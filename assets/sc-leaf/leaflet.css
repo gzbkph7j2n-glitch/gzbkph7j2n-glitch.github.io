@@ -389,35 +389,39 @@ html.sc-compact .sc-bird-gate .lf-p2 h2 em {font-size:28px}
 html.sc-compact .sc-bird-gate .lf-right {top:40%}
 html.sc-compact .sc-bird-gate .lf-left {top:61%}
 
-/* ---------- v36：须知页 · 自由文字编排（阶梯大字 + 竖排 + 行内小图），按面板高度等比 ---------- */
-.lf-panel.lf-v36 {container-type:size}
-.lf-v36 .lf-steps {position:absolute;z-index:6;left:16px;top:4cqh;margin:0;width:60%;height:40cqh;display:block;font:400 11.5cqh/1 var(--serif);color:var(--moss);letter-spacing:0;border:0;padding:0}
-.lf-v36 .lf-steps span {position:absolute;display:block;font:inherit;letter-spacing:0;border:0;padding:0;opacity:1;color:var(--moss)}
-.lf-v36 .lf-steps span:nth-child(1) {left:0;top:0}
-.lf-v36 .lf-steps span:nth-child(2) {left:9cqh;top:11cqh;font-size:9.5cqh;color:var(--ink)}
-.lf-v36 .lf-steps span:nth-child(3) {left:17.5cqh;top:20.5cqh;font-size:12.5cqh}
-.lf-v36 .lf-steps small {position:absolute;left:19cqh;top:35cqh;font:400 max(10px,2.2cqh)/1 var(--serif);letter-spacing:.42em;color:var(--muted);white-space:nowrap}
-.lf-v36 .lf-vlabel {position:absolute;z-index:6;left:18px;top:18cqh;margin:0;writing-mode:vertical-rl;font:400 8px/1 var(--mono);letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
-.lf-v36 .lf-cols p {position:absolute;z-index:6;top:4cqh;margin:0;writing-mode:vertical-rl;white-space:nowrap;font:400 max(10px,2.2cqh)/1.2 var(--serif);letter-spacing:.14em;color:var(--ink)}
-.lf-v36 .lf-cols p:nth-child(1) {right:14px}
-.lf-v36 .lf-cols p:nth-child(2) {right:36px;top:9cqh}
-.lf-v36 .lf-cols p:nth-child(3) {right:58px;top:6cqh}
-.lf-v36 .lf-cols i {font-style:normal;color:var(--moss);margin-bottom:5px;display:inline-block}
-.lf-v36 .lf-cols b {font-weight:600;font-size:max(11px,2.5cqh);color:var(--moss)}
-.lf-v36 .lf-chip {position:absolute;z-index:5;left:46%;top:43cqh;width:16cqh;height:10.5cqh;object-fit:cover;transform:rotate(4deg);box-shadow:0 2px 6px #1d2b2240;border:2px solid #f6f7f3}
-.lf-v36 .lf-prose {position:absolute;z-index:6;left:18px;right:18px;top:55cqh;font:400 max(10px,2.2cqh)/1.7 var(--serif);color:var(--ink);letter-spacing:.04em}
-.lf-v36 .lf-prose p {margin:0 0 1.2cqh}
-.lf-v36 .lf-prose p:nth-child(2) {padding-left:20px}
-.lf-v36 .lf-prose p:nth-child(3) {color:var(--muted)}
-.lf-v36 .lf-prose b {font-weight:600;color:var(--moss);font-size:max(11.5px,2.6cqh)}
-.lf-v36 .lf-prose .lf-big {display:block;margin-top:1px;font-size:3.8cqh;line-height:1.3;letter-spacing:.16em;font-weight:400;color:var(--ink)}
-.lf-v36 .lf-inl {display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em;margin:0 3px;transform:rotate(-14deg)}
-.lf-v36 .lf-reach {position:absolute;z-index:6;left:18px;right:18px;bottom:7.5cqh;margin:0;font:400 max(9.5px,2cqh)/1.5 var(--serif);letter-spacing:.12em;color:var(--muted)}
-.lf-v36 .lf-reach b {display:block;font:400 4.4cqh/1.15 var(--didot);letter-spacing:.02em;color:var(--moss);user-select:all;-webkit-user-select:all}
-.lf-v36 .lf-reach span {position:absolute;right:0;bottom:.3em;font-size:max(10.5px,2.3cqh);letter-spacing:.3em;color:var(--ink)}
-.lf-v36 .lf-gzh2 {position:absolute;z-index:6;left:18px;bottom:3cqh;margin:0;font:400 9px/1 var(--serif);letter-spacing:.4em;color:var(--muted);opacity:.6}
-.night-mode .lf-v36 .lf-chip {border-color:#1b2420}
-/* 竖排改用逐字换行，避免个别字体缺竖排度量时字叠在一起 */
-.lf-v36 .lf-cols p {writing-mode:horizontal-tb;white-space:normal;width:1.15em;word-break:break-all;overflow-wrap:anywhere;text-align:center;line-height:1.18;letter-spacing:0}
-.lf-v36 .lf-cols i {margin:0 0 3px;display:block}
-.lf-v36 .lf-cols b {display:block;margin-top:6px}
+/* ---------- v37：须知页 · 约稿须知式（贯穿主体半调枝 + 微排版 + 叠纸 + 底部色带） ---------- */
+.lf-panel.lf-v37 {container-type:size;background:#f4f5f2}
+.night-mode .lf-panel.lf-v37 {background:#151c18}
+.lf-v37::before {opacity:.5}
+.lf-sheet {position:absolute;z-index:1;border:.5px solid #2f623326;background:#fafbf8;box-shadow:0 1px 3px #1d2b2214}
+.night-mode .lf-sheet {background:#1a221e;border-color:#a9d1b222}
+.lf-sheet.sh1 {left:10px;top:12px;right:34%;bottom:46%;transform:rotate(-1.2deg)}
+.lf-sheet.sh2 {left:22px;top:48%;right:14px;bottom:20%;transform:rotate(.8deg)}
+.lf-branch {position:absolute;z-index:4;right:-40%;top:-6%;width:86%;transform:rotate(8deg);pointer-events:none;opacity:.95}
+.night-mode .lf-branch {filter:brightness(1.4) saturate(.8)}
+.lf-v37 small {display:block;font:400 5.5px/1.5 var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.lf-kick {position:absolute;z-index:6;left:20px;top:4.5cqh;margin:0;font:600 8px/1.4 var(--serif);letter-spacing:.06em;color:var(--ink)}
+.lf-hand {position:absolute;z-index:6;margin:0;font:italic 400 15px/1.1 "Snell Roundhand","Bradley Hand",var(--didot);color:var(--ink);letter-spacing:.02em}
+.lf-hand small {font:italic 400 8px/1.4 "Snell Roundhand","Bradley Hand",var(--didot);letter-spacing:.06em;text-transform:none;margin-left:14px;border-bottom:.5px solid var(--moss);display:inline-block}
+.lf-v37 #lfNoticeTitle {left:18px;top:12cqh;font-family:var(--serif);font-style:normal;font-size:13px}
+.lf-micro {position:absolute;z-index:6;left:20px;top:20cqh;width:56%;margin:0;padding:0;list-style:none;counter-reset:m}
+.lf-micro li {counter-increment:m;position:relative;padding-left:14px;margin-bottom:1.6cqh}
+.lf-micro li::before {content:counter(m);position:absolute;left:0;top:1px;width:9px;height:9px;border:.5px solid var(--moss);border-radius:50%;font:400 6px/9px var(--mono);text-align:center;color:var(--moss)}
+.lf-micro li:nth-child(2) {margin-left:8px}
+.lf-micro span {display:block;font:400 9px/1.5 var(--serif);color:var(--ink);letter-spacing:.03em}
+.lf-micro li:nth-child(2) span {color:var(--moss)}
+.lf-wire {position:absolute;z-index:5;left:30%;top:41cqh;width:38%;height:7cqh;border-left:.5px solid var(--moss);border-bottom:.5px solid var(--moss)}
+.lf-wire::before,.lf-wire::after {content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--moss)}
+.lf-wire::before {left:-2px;top:-2px}.lf-wire::after {right:-2px;bottom:-2px}
+.lf-h2 {right:22px;top:50cqh;font-family:var(--serif);font-style:normal;font-size:12px;text-align:right}
+.lf-micro2 {position:absolute;z-index:6;right:22px;top:56cqh;width:66%;text-align:right}
+.lf-micro2 p {margin:0 0 1.3cqh;font:400 9px/1.5 var(--serif);color:var(--ink);letter-spacing:.03em}
+.lf-micro2 p:nth-child(2) {color:var(--moss);margin-right:10px}
+.lf-curve {position:absolute;z-index:5;left:12px;top:52cqh;margin:0;writing-mode:vertical-rl;font:italic 400 8px/1 "Snell Roundhand",var(--didot);color:var(--muted);letter-spacing:.08em}
+.lf-band {position:absolute;z-index:3;left:0;right:0;bottom:0;height:20%;background:#cfe0cf}
+.night-mode .lf-band {background:#22352a}
+.lf-bloom {position:absolute;left:-6%;bottom:-8%;width:42%;transform:rotate(-12deg)}
+.lf-contact {position:absolute;right:20px;top:22%;text-align:right}
+.lf-contact b {display:block;font:400 15px/1.3 var(--didot);color:var(--ink);letter-spacing:.02em;user-select:all;-webkit-user-select:all}
+.lf-contact span {font:400 9px/1.4 var(--serif);color:var(--moss);letter-spacing:.1em}
+.lf-gzh3 {position:absolute;left:44%;bottom:12%;margin:0;font:400 8px/1.3 var(--serif);letter-spacing:.3em;color:var(--muted)}
