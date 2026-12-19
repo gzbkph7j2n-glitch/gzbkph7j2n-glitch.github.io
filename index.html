@@ -1665,6 +1665,49 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 }
 </style>
   <link rel="stylesheet" href="assets/sc-leaf/leaflet.css">
+
+<style id="lf-form-soft">
+/* 登录/注册页：跟须知页同一套语言（雾面纸、叠纸、胶带、半调枝、宋体字距） */
+.lf-qq{font-style:normal;font-size:.62em;letter-spacing:.08em;margin-right:.3em;vertical-align:.12em;font-family:var(--serif)}
+.lf-contact b .lf-qq{font-size:.55em;margin-right:.45em;color:var(--moss)}
+.lf-p3.lf-soft{background:#f4f5f2;container-type:size}
+.night-mode .lf-p3.lf-soft{background:#151c18}
+.lf-p3.lf-soft::before{opacity:.5}
+.lf-p3 .lf-sheet.sh3{left:12px;right:12px;top:15cqh;bottom:9cqh;transform:rotate(-.8deg);border-radius:24px 10px 28px 14px/14px 26px 12px 22px}
+.lf-p3 .lf-sheet.sh3::before{left:34%;transform:rotate(-4deg)}
+.lf-branch3{right:-46%;top:-9%;width:80%;opacity:.75}
+.lf-bloom3{position:absolute;z-index:2;left:-12%;bottom:-6%;width:44%;transform:rotate(-14deg);opacity:.7;pointer-events:none}
+.lf-p3.lf-soft .lf-inner{padding:4.5cqh 30px 10cqh 28px}
+.lf-kick3{position:relative;z-index:3;margin:0;font:600 8px/1.4 var(--serif);letter-spacing:.06em;color:var(--ink)}
+.lf-kick3 small{display:block;font:400 5.5px/1.6 var(--mono);letter-spacing:.12em;color:var(--muted)}
+.lf-p3.lf-soft .lf-head{margin-top:6.5cqh}
+.lf-p3.lf-soft .lf-head h1,html.sc-compact .sc-bird-gate .lf-p3.lf-soft .lf-head h1{margin:0;padding:0;background:none;box-shadow:none;transform:none;color:var(--ink);
+  font:400 20px/1.1 var(--serif);letter-spacing:.24em}
+.lf-p3.lf-soft .lf-head h1 small{display:block;margin-top:5px;font:italic 400 9px/1 "Snell Roundhand","Bradley Hand",var(--didot);letter-spacing:.06em;color:var(--muted)}
+.lf-p3.lf-soft .lf-note{margin:10px 0 4px;font:400 9.5px/1.6 var(--serif);letter-spacing:.04em;color:var(--muted)}
+.lf-p3.lf-soft .lf-fields{gap:0}
+.lf-p3.lf-soft .lf-fields label{grid-template-columns:52px 1fr;font:400 11.5px/1.2 var(--serif);letter-spacing:.14em;color:var(--moss);padding-top:9px}
+.lf-p3.lf-soft .lf-fields input{font:400 13px/1.3 var(--serif);padding:6px 0 4px;border-bottom:.8px dashed #2f623355;letter-spacing:.03em}
+.night-mode .lf-p3.lf-soft .lf-fields input{border-bottom-color:#a9d1b244}
+.lf-p3.lf-soft .lf-fields input::placeholder{font-size:11.5px;letter-spacing:.06em}
+.lf-p3.lf-soft .lf-fields input:focus{border-bottom:.8px solid var(--moss);background:none}
+.lf-p3.lf-soft .lf-fields input[readonly]{font:500 11px/1.3 var(--mono);letter-spacing:.06em;color:var(--moss)}
+.lf-device{display:flex;align-items:end;gap:8px}
+.lf-device label{flex:1;min-width:0}
+.lf-copy{flex:none;margin-bottom:3px;padding:4px 10px;border:0;border-radius:999px;background:#2f623314;color:var(--moss);
+  font:400 10px/1.2 var(--serif);letter-spacing:.16em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.lf-copy.on{background:var(--moss);color:#f4f5f2}
+.night-mode .lf-copy{background:#a9d1b222}
+.lf-p3.lf-soft #scKeyStatus{min-height:14px;margin:8px 0 0;font:400 10.5px/1.4 var(--serif);letter-spacing:.04em;color:var(--seal)}
+.lf-p3.lf-soft #scKeyStatus.ok{color:var(--moss)}
+.lf-p3.lf-soft .lf-submit{margin-top:6px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--moss);color:#f4f5f2;
+  box-shadow:0 10px 22px -12px #2f6233aa;font:400 13px/1 var(--serif);letter-spacing:.36em;justify-content:center;gap:10px}
+.lf-p3.lf-soft .lf-submit small{font:400 6.5px/1 var(--mono);letter-spacing:.16em;opacity:.7}
+.lf-p3.lf-soft .lf-submit::after{content:none}
+.lf-p3.lf-soft .lf-submit:active{transform:scale(.98);box-shadow:0 6px 14px -10px #2f6233aa}
+.lf-p3.lf-soft .lf-switch{margin-top:8px;min-height:34px;font:400 10.5px/1 var(--serif);letter-spacing:.14em;color:var(--moss);
+  text-decoration:underline dashed;text-underline-offset:5px;text-decoration-thickness:.5px}
+</style>
 <style id="lf-notice-soft">
 /* 须知页 · 柔化：去掉硬边框，纸片带不规则圆角、柔影和和纸胶带 */
 .lf-sheet{border:0;border-radius:22px 8px 26px 12px/12px 24px 10px 20px;
@@ -1673,7 +1716,7 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 .night-mode .lf-sheet{background:linear-gradient(160deg,#1d2622,#18201c);box-shadow:0 10px 26px -12px #0008}
 .lf-sheet.sh1{left:12px;top:10cqh;right:30%;bottom:50%;transform:rotate(-2.2deg)}
 .lf-sheet.sh2{left:26px;top:47cqh;right:12px;bottom:21%;transform:rotate(1.6deg);border-radius:10px 28px 14px 30px/24px 10px 26px 12px}
-.lf-sheet.sh1::before,.lf-sheet.sh2::before{content:"";position:absolute;top:-7px;width:46px;height:14px;
+.lf-sheet.sh1::before,.lf-sheet.sh2::before,.lf-sheet.sh3::before{content:"";position:absolute;top:-7px;width:46px;height:14px;
   background:#cfe0cfcc;border-radius:2px;mix-blend-mode:multiply;
   -webkit-mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent 0);
   mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent 0)}
@@ -1981,21 +2024,20 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           <p class="lf-curve" aria-hidden="true">the white tree grows from the eye</p>
           <div class="lf-band">
             <img class="lf-bloom" src="assets/sc-leaf/petal-ht.webp" alt="" aria-hidden="true">
-            <div class="lf-contact"><small>有事来找我 · CONTACT</small><b>QQ 3894155370</b><span>（小郁米…）</span></div>
+            <div class="lf-contact"><small>有事来找我 · CONTACT</small><b><i class="lf-qq">QQ</i>3894155370</b><span>（小郁米…）</span></div>
             <p class="lf-gzh3">耕织同心<small>留白待续</small></p>
           </div>
           <i class="lf-shade" aria-hidden="true"></i>
         </article>
 
-        <article class="lf-panel lf-p3" aria-labelledby="scKeyTitle">
-          <i class="lf-frame" aria-hidden="true"></i>
-          <i class="lf-ghost" aria-hidden="true"></i>
-          <i class="lf-cross" style="right:16px;top:16px" aria-hidden="true"></i>
-          <i class="lf-ticks" style="left:9px;top:30%;height:40%" aria-hidden="true"></i>
+        <article class="lf-panel lf-p3 lf-soft" aria-labelledby="scKeyTitle">
+          <i class="lf-sheet sh3" aria-hidden="true"></i>
+          <img class="lf-branch lf-branch3" src="assets/sc-leaf/branch-ht.webp" alt="" aria-hidden="true">
+          <img class="lf-bloom3" src="assets/sc-leaf/petal-ht.webp" alt="" aria-hidden="true">
           <div class="lf-inner">
-            <div class="lf-mono" id="lfModeTag">（叁）Register — III</div>
-            <div class="lf-head"><h1 id="scKeyTitle" tabindex="-1">Register</h1></div>
-            <p id="scKeyNote" class="lf-note">界面预览，不验证或保存登录信息。</p>
+            <p class="lf-kick3" id="lfModeTag">· 郁闭层小手机 · 注册<small>STRATUM CLAUSUM · REGISTER</small></p>
+            <div class="lf-head"><h1 id="scKeyTitle" tabindex="-1">注册<small>register</small></h1></div>
+            <p id="scKeyNote" class="lf-note">激活码请向作者领取，账号只保存在这台设备上。</p>
             <form id="scFolioForm" novalidate aria-describedby="scKeyNote scKeyStatus">
               <div class="lf-fields" id="scFolioFields"></div>
               <p id="scKeyStatus" role="status" aria-live="polite"></p>
@@ -4668,6 +4710,11 @@ function createCanopyScene(canvas, night = false) {
       }
     }
     const CURRENT_DEVICE_CODE = getFixedDeviceCode();
+    function simpleHash(str){let h=2166136261>>>0;for(let i=0;i<String(str).length;i++){h^=String(str).charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return 'h'+h.toString(36);}
+    const ACTIVATION_KEYS=['YBM-2026-OPEN'];
+    function isValidActivationKey(k){return ACTIVATION_KEYS.includes(String(k||'').trim().toUpperCase());}
+    function saveData(){savePersistent();}
+    function syncProfileUI(){}
 
     let authMode = 'register';
     let authSwitching = false;
@@ -4831,7 +4878,7 @@ function createCanopyScene(canvas, night = false) {
         const now = Date.now();
         if (now - lastTouchEnd <= 280) {
           const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-          if (tag !== 'input' && tag !== 'textarea') e.preventDefault();
+          if (tag !== 'input' && tag !== 'textarea' && !(e.target.closest && e.target.closest('button,label,a,[role="button"]'))) e.preventDefault();
         }
         lastTouchEnd = now;
       }, { passive: false });
@@ -5057,22 +5104,29 @@ function createCanopyScene(canvas, night = false) {
     const folioHeading=document.getElementById('scKeyTitle');
     const folioSwitch=document.getElementById('scFolioSwitch');
     let folioMode='register';
+    function copyDeviceCode(btn){
+      const code=CURRENT_DEVICE_CODE;
+      const done=ok=>{btn.textContent=ok?'已复制':'复制失败';btn.classList.toggle('on',ok);setTimeout(()=>{btn.textContent='复制';btn.classList.remove('on')},1600);};
+      const fallback=()=>{try{const t=document.createElement('textarea');t.value=code;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,code.length);const ok=document.execCommand('copy');t.remove();done(ok);}catch(_){done(false);}};
+      if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(code).then(()=>done(true),fallback);else fallback();
+    }
     function renderFolioMode(mode,turn=false){
       folioMode=mode;
-      folioHeading.textContent=mode==='register'?'Register':'Log in';
-      document.getElementById('lfModeTag').textContent=mode==='register'?'（叁）注册 — III':'（叁）登录 — III';
-      document.getElementById('scFolioSubmit').textContent=mode==='register'?'Register':'Log in';
-      folioSwitch.textContent=mode==='register'?'Have an account? Log in':'No account? Register';
-      folioStatus.textContent='';
-      const qq='<label>QQ 号<input id="scFoldQQ" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="输入 QQ 号"></label>';
+      folioHeading.innerHTML=mode==='register'?'注册<small>register</small>':'登录<small>log in</small>';
+      document.getElementById('lfModeTag').innerHTML=mode==='register'?'· 郁闭层小手机 · 注册<small>STRATUM CLAUSUM · REGISTER</small>':'· 郁闭层小手机 · 登录<small>STRATUM CLAUSUM · LOG IN</small>';
+      document.getElementById('scFolioSubmit').innerHTML=mode==='register'?'<span>注册</span><small>REGISTER</small>':'<span>登录</span><small>LOG IN</small>';
+      folioSwitch.textContent=mode==='register'?'已有账号？去登录':'还没有账号？去注册';
+      folioStatus.textContent='';folioStatus.classList.remove('ok');
+      const qq='<label><span><i class="lf-qq">QQ</i>号</span><input id="scFoldQQ" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="输入 QQ 号"></label>';
       if(mode==='register'){
         folioFields.innerHTML=qq+
           '<label>称谓<input id="scFoldName" type="text" autocomplete="off" maxlength="48" placeholder="你的称谓"></label>'+
-          '<label>设备码<input id="scFoldDevice" type="text" readonly aria-label="设备码"></label>'+
+          '<div class="lf-device"><label><span>设备码</span><input id="scFoldDevice" type="text" readonly aria-label="设备码"></label><button id="scCopyDevice" type="button" class="lf-copy">复制</button></div>'+
           '<label>激活码<input id="scFoldKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="128" placeholder="输入激活码"></label>'+
           '<label>密码<input id="scFoldPass" type="password" autocomplete="off" maxlength="128" placeholder="设置账号密码"></label>'+
           '<label>确认密码<input id="scFoldConfirm" type="password" autocomplete="off" maxlength="128" placeholder="再输入一次"></label>';
         document.getElementById('scFoldDevice').value=CURRENT_DEVICE_CODE;
+        document.getElementById('scCopyDevice').addEventListener('click',e=>{e.preventDefault();copyDeviceCode(e.currentTarget);});
       }else{
         folioFields.innerHTML=qq+'<label>密码<input id="scFoldPass" type="password" autocomplete="off" maxlength="128" placeholder="输入账号密码"></label>';
       }
@@ -5100,13 +5154,15 @@ function createCanopyScene(canvas, night = false) {
     }
     window.addEventListener('resize',measureGate);
     if(typeof ResizeObserver==='function')new ResizeObserver(measureGate).observe(birdGate);
+    const leafFormIdx=leafPanels.findIndex(p=>p.classList.contains('lf-p3'));
     function paintLeaf(){
       const rad=leafAngle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad),n=leafPanels.length;
       const shift=n*leafW*(1-c)/2;
       birdGate.style.setProperty('--lf-s',s.toFixed(3));
       leafPanels.forEach((panel,i)=>{
         const odd=i%2===1,x=shift+i*leafW*c,z=odd?-leafW*s:0;
-        panel.style.transform='translate3d('+x.toFixed(2)+'px,0,'+z.toFixed(2)+'px) rotateY('+(odd?-leafAngle:leafAngle).toFixed(2)+'deg)';
+        // 完全展平时用 2D 位移：iOS 在 3D 变换里的可滚动区域点击会失灵
+        panel.style.transform=leafAngle===0?'translate('+x.toFixed(2)+'px,0)':'translate3d('+x.toFixed(2)+'px,0,'+z.toFixed(2)+'px) rotateY('+(odd?-leafAngle:leafAngle).toFixed(2)+'deg)';
         const sh=leafShadows[i];
         if(sh){sh.style.transform='translate3d('+x.toFixed(2)+'px,'+(odd?10*s:0).toFixed(1)+'px,0) scaleX('+c.toFixed(3)+')';sh.style.opacity=(1-.35*s).toFixed(3);}
       });
@@ -5115,12 +5171,13 @@ function createCanopyScene(canvas, night = false) {
       const el=document.activeElement;
       if(!el||!birdGate.contains(el))return false;
       // 输入时，或焦点仍在注册/登录页（例如刚点完切换按钮）时都保持展开
-      return el.matches('input:not([readonly]),textarea')||(!!el.closest('.lf-p3')&&Math.round(keyPane.scrollLeft/leafW)===leafPanels.findIndex(p=>p.classList.contains('lf-p3')));
+      return el.matches('input:not([readonly]),textarea');
     }
     function leafFrame(now){
       leafRaf=0;
       const moving=leafTouching||now-leafLastMove<180;
-      const target=(moving||leafTyping())?LEAF_OPEN:LEAF_REST;
+      const onForm=Math.round(keyPane.scrollLeft/leafW)===leafFormIdx;
+      const target=onForm&&!moving?0:((moving||leafTyping())?LEAF_OPEN:LEAF_REST);
       const k=leafReduce.matches?1:(target<leafAngle?.2:.075);
       leafAngle+=(target-leafAngle)*k;
       if(Math.abs(target-leafAngle)<.04)leafAngle=target;
@@ -5140,7 +5197,7 @@ function createCanopyScene(canvas, night = false) {
       }
     }
     keyPane.addEventListener('scroll',()=>leafScrolled(true),{passive:true});
-    keyPane.addEventListener('touchstart',()=>{leafTouching=true;leafLastMove=performance.now();kickLeaf();},{passive:true});
+    keyPane.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('button,input,textarea,label,a'))return;leafTouching=true;leafLastMove=performance.now();kickLeaf();},{passive:true});
     for(const evt of ['touchend','touchcancel'])keyPane.addEventListener(evt,()=>{leafTouching=false;leafLastMove=performance.now();kickLeaf();},{passive:true});
     keyPane.addEventListener('wheel',e=>{
       // 桌面端：竖向滚轮也翻到右边
@@ -5276,14 +5333,13 @@ function createCanopyScene(canvas, night = false) {
       keyPane.focus({preventScroll:true});
     });
     // iOS 上点按钮会先让输入框失焦，折页就会合上；这里在按下时就锁住展开
-    folioSwitch.addEventListener('pointerdown',()=>{leafLastMove=performance.now();kickLeaf();});
     folioSwitch.addEventListener('click',e=>{
       e.preventDefault();e.stopPropagation();
       renderFolioMode(folioMode==='register'?'login':'register',true);
       folioHeading.focus({preventScroll:true});
       const i=leafPanels.indexOf(folioHeading.closest('.lf-panel'));
       if(i>=0&&Math.abs(keyPane.scrollLeft-i*leafW)>2)keyPane.scrollTo({left:i*leafW,behavior:'auto'});
-      leafLastMove=performance.now();kickLeaf();
+      kickLeaf();
     });
     folioForm.addEventListener('input',e=>{folioStatus.textContent='';e.target.removeAttribute('aria-invalid')});
     folioForm.addEventListener('submit',e=>{
@@ -5297,10 +5353,23 @@ function createCanopyScene(canvas, night = false) {
         if(read('scFoldPass').value.length<4)return fail('scFoldPass','密码至少 4 位。');
         if(read('scFoldPass').value!==read('scFoldConfirm').value)return fail('scFoldConfirm','两次密码不一致。');
       }else if(!read('scFoldPass').value)return fail('scFoldPass','请输入账号密码。');
-      // This frontend preview does not issue credentials, persist them, or
-      // imply that an activation or login request has been accepted.
-      const device=read('scFoldDevice')?.value;folioForm.reset();if(device)read('scFoldDevice').value=device;
-      folioStatus.textContent='验证尚未接入，没有发送或保存这些信息。';
+      const qqv=read('scFoldQQ').value.trim(),pass=read('scFoldPass').value,acc=appData.account;
+      if(folioMode==='register'){
+        const key=read('scFoldKey').value.trim().toUpperCase();
+        if(!isValidActivationKey(key))return fail('scFoldKey','激活码无效，请向作者领取。');
+        acc.qq=qqv;acc.name=read('scFoldName').value.trim();acc.deviceCode=CURRENT_DEVICE_CODE;
+        acc.activationCode=key;acc.passwordHash=simpleHash(pass);acc.password='';
+        acc.isRegistered=true;acc.isLoggedIn=true;acc.registeredAt=formatDateTime(new Date());
+        acc.avatarUrl='https://q1.qlogo.cn/g?b=qq&nk='+qqv+'&s=640';
+      }else{
+        if(!acc.isRegistered)return fail('scFoldQQ','这台设备还没有注册，请先去注册。');
+        if(acc.deviceCode&&acc.deviceCode!==CURRENT_DEVICE_CODE)return fail('scFoldQQ','设备码不匹配，不能跨设备登录。');
+        if(qqv!==String(acc.qq)||simpleHash(pass)!==acc.passwordHash)return fail('scFoldPass','QQ 号或密码错误。');
+        acc.isLoggedIn=true;
+      }
+      savePersistent();
+      folioStatus.classList.add('ok');folioStatus.textContent=folioMode==='register'?'注册成功，欢迎来到郁闭层。':'登录成功。';
+      setTimeout(()=>{birdGate.hidden=true;folioForm.reset();showToast(folioMode==='register'?('欢迎来到郁闭层，'+acc.name):('欢迎回来，'+acc.name));},600);
     });
     birdGate.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&foldEntry==='app'){
