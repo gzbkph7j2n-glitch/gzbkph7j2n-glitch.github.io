@@ -3,11 +3,6 @@
    横向四折页 · 静止时微微折起 · 横滑时展开 · 拼贴 × 瘦金
    ========================================================== */
 
-@font-face {
-  font-family:"SCShoujin";
-  src:url("shoujin.woff2") format("woff2");
-  font-display:swap;
-}
 
 .sc-bird-gate[hidden], .sc-bird-gate [hidden] { display:none!important; }
 
@@ -17,7 +12,7 @@
   --moss:#2f6233;--deep:#24452f;--sage:#7fa9a5;--rule:#2f623340;--hair:#2f623359;
   --tape:#dff2f3b8;--field-line:#2f623366;--on-deep:#e6f2ef;--seal:#a8493b;--seal-ink:#f6ece4;
   --lf-w:300px;--lf-h:540px;--lf-pad:40px;--lf-s:.4;
-  --shou:"SCShoujin","Songti SC","Noto Serif CJK SC",serif;
+  --shou:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC",serif;
   --serif:"Songti SC","Noto Serif CJK SC","Noto Serif SC",serif;
   --didot:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;
   --mono:ui-monospace,"SF Mono",Menlo,"Courier New",monospace;
@@ -288,3 +283,30 @@ html.sc-compact .sc-bird-gate .lf-poem {font-size:12px}
 .lf-submit::after {content:"⟶";font:400 16px/1 var(--didot)}
 .lf-switch {font:italic 400 15px/1 var(--didot);letter-spacing:.02em}
 html.sc-compact .sc-bird-gate .lf-head h1 {font-size:30px}
+
+/* ---------- v33：须知（替换文案留白），去掉瘦金 ---------- */
+.lf-p2 .lf-tree {height:30%;opacity:.55}
+.lf-p2 h2 span {font-weight:600;letter-spacing:.3em}
+.lf-rules {position:relative;z-index:4;list-style:none;margin:10px 0 0;padding:0;counter-reset:r}
+.lf-rules li {counter-increment:r;display:grid;grid-template-columns:22px 36px 1fr;align-items:baseline;gap:0 6px;padding:7px 0;border-bottom:.5px solid #dff2f333}
+.lf-rules li::before {content:counter(r,cjk-ideographic);font:400 10px/1 var(--mono);color:#9fc2b4}
+.lf-rules b {font:600 12.5px/1.4 var(--serif);letter-spacing:.12em;color:#e6f2ef}
+.lf-rules span {font:400 11.5px/1.55 var(--serif);color:#cfe2da;letter-spacing:.02em}
+.lf-agree {position:relative;z-index:4;margin:8px 0 0;font:400 10.5px/1.5 var(--serif);color:#9fc2b4;letter-spacing:.06em}
+.lf-slot {position:relative;z-index:4;margin-top:auto;margin-bottom:8px;min-height:54px;border:1px dashed #dff2f359;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#15301f66}
+.lf-slot span {font:600 13px/1 var(--serif);letter-spacing:.4em;color:#e6f2ef}
+.lf-slot i {font:italic 400 10px/1 var(--serif);color:#9fc2b4;letter-spacing:.2em}
+.lf-sign {position:relative;z-index:4;margin:0;text-align:right;font:400 15px/1 var(--serif);letter-spacing:.2em;color:#e6f2ef}
+.lf-sign span {font:500 9px/1 var(--mono);letter-spacing:.2em;color:#9fc2b4;margin-right:8px;vertical-align:middle}
+html.sc-compact .sc-bird-gate .lf-rules li {padding:4px 0}
+html.sc-compact .sc-bird-gate .lf-slot {min-height:40px}
+.lf-p2 .lf-inner {overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.lf-p2 .lf-inner::-webkit-scrollbar {display:none}
+.lf-p2 .lf-tree {opacity:.38}
+.lf-slot {background:#15301fb3}
+html.sc-compact .sc-bird-gate .lf-p2 h2 {font-size:30px;margin-top:8px}
+html.sc-compact .sc-bird-gate .lf-p2 .lf-hair {margin:6px 0 0}
+html.sc-compact .sc-bird-gate .lf-rules {margin-top:4px}
+html.sc-compact .sc-bird-gate .lf-rules span {font-size:11px;line-height:1.4}
+html.sc-compact .sc-bird-gate .lf-agree {margin-top:4px}
+html.sc-compact .sc-bird-gate .lf-slot {min-height:32px;flex-direction:row;gap:10px;margin-bottom:6px}

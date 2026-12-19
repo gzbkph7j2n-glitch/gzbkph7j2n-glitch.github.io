@@ -1921,29 +1921,31 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
             <img class="lf-flower" src="assets/sc-door/petal-day.webp" alt="" style="right:14px;bottom:calc(var(--ph) + 30px);width:50px;transform:rotate(14deg)">
             <img class="lf-flower" src="assets/sc-night/33.webp" alt="" style="right:30%;top:36%;width:22px">
             <i class="lf-ticks" style="right:10px;top:22%;height:30%" aria-hidden="true"></i>
-            <div class="lf-bottom"><b>展开折页</b><span class="lf-mono">Swipe ⟶</span></div>
+            <div class="lf-bottom"><b>展开折页</b><span class="lf-mono">by 小郁米 · Swipe ⟶</span></div>
           </div>
           <i class="lf-shade" aria-hidden="true"></i>
         </article>
 
-        <article class="lf-panel lf-p2" aria-label="文案留白">
+        <article class="lf-panel lf-p2" aria-labelledby="lfNoticeTitle">
           <i class="lf-frame" aria-hidden="true"></i>
-          <div class="lf-giant" aria-hidden="true"><span>留</span><span>白</span></div>
-          <i class="lf-ring" style="right:-90px;top:46%;width:240px;height:240px" aria-hidden="true"></i>
-          <div class="lf-boxes" aria-hidden="true"><i style="left:22px;top:52%;width:42%;height:26%"></i><i style="left:44%;top:46%;width:36%;height:38%"></i></div>
+          <i class="lf-ring" style="right:-110px;top:-60px;width:240px;height:240px" aria-hidden="true"></i>
           <div class="lf-tree" aria-hidden="true"></div>
           <div class="lf-inner">
-            <div class="lf-mono">（贰）Notes — II</div>
-            <h2><span>文案</span><em>Notes;</em></h2>
+            <div class="lf-mono">（贰）Notice — II</div>
+            <h2 id="lfNoticeTitle"><span>须知</span><em>Notice;</em></h2>
             <i class="lf-hair" aria-hidden="true"></i>
-            <section class="lf-notes" aria-label="文案留白">
-              <label for="scFolioHeading">标题</label>
-              <input id="scFolioHeading" type="text" maxlength="44" placeholder="在这里填标题" autocomplete="off">
-              <label for="scFolioText">正文</label>
-              <textarea id="scFolioText" rows="2" maxlength="360" placeholder="在这里填正文"></textarea>
-            </section>
+            <ol class="lf-rules">
+              <li><b>API</b><span>接口与 Key 自备，调用产生的费用由使用者自行承担。</span></li>
+              <li><b>隐私</b><span>数据只存在你自己的设备里，作者不收集、不上传。</span></li>
+              <li><b>备份</b><span>清除浏览器数据或换机会丢失记录，请定期导出备份。</span></li>
+              <li><b>版权</b><span>素材与代码归作者所有，禁止二改、商用、二传、倒卖。</span></li>
+              <li><b>对象</b><span>女性向作品，谢绝未成年人及男性使用。</span></li>
+            </ol>
+            <p class="lf-agree">激活即视为已阅读并同意以上须知。</p>
+            <div class="lf-slot" aria-label="耕织同心（预留）"><span>耕织同心</span><i>— 留白待续 —</i></div>
+            <p class="lf-sign"><span>作者</span>小郁米</p>
           </div>
-          <img class="lf-flower" src="assets/sc-night/34.webp" alt="" style="right:26px;bottom:34%;width:28px">
+          <img class="lf-flower" src="assets/sc-night/34.webp" alt="" style="right:18px;top:64px;width:24px">
           <i class="lf-shade" aria-hidden="true"></i>
         </article>
 
@@ -5016,18 +5018,7 @@ function createCanopyScene(canvas, night = false) {
     const folioStatus=document.getElementById('scKeyStatus');
     const folioHeading=document.getElementById('scKeyTitle');
     const folioSwitch=document.getElementById('scFolioSwitch');
-    const folioLabel=document.getElementById('scFolioHeading');
-    const folioCopy=document.getElementById('scFolioText');
-    const folioTextStore='stratum-clausum:folio-copy-v1';
     let folioMode='register';
-    try{
-      const saved=JSON.parse(localStorage.getItem(folioTextStore)||'{}');
-      folioLabel.value=typeof saved.title==='string'?saved.title.slice(0,44):'';
-      folioCopy.value=typeof saved.copy==='string'?saved.copy.slice(0,360):'';
-    }catch(_){}
-    for(const edit of [folioLabel,folioCopy])edit.addEventListener('input',()=>{
-      try{localStorage.setItem(folioTextStore,JSON.stringify({title:folioLabel.value,copy:folioCopy.value}));}catch(_){}
-    });
     function renderFolioMode(mode,turn=false){
       folioMode=mode;
       folioHeading.textContent=mode==='register'?'Register':'Log in';
