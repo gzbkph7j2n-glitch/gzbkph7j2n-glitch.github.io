@@ -1666,6 +1666,11 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 </style>
   <link rel="stylesheet" href="assets/sc-leaf/leaflet.css">
 
+<style id="lf-hit-fix">
+/* 折页整体 rotateX 倾斜后，上半截面板会落到轨道平面后面，被透明的轨道挡住点击。轨道不接收点击，面板才接收 */
+.sc-bird-gate .lf-track,.sc-bird-gate .lf-leaflet{pointer-events:none}
+.sc-bird-gate .lf-panel{pointer-events:auto}
+</style>
 <style id="lf-form-soft">
 /* 登录/注册页：跟须知页同一套语言（雾面纸、叠纸、胶带、半调枝、宋体字距） */
 .lf-qq{font-style:normal;font-size:.62em;letter-spacing:.08em;margin-right:.3em;vertical-align:.12em;font-family:var(--serif)}
@@ -1673,28 +1678,27 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 .lf-p3.lf-soft{background:#f4f5f2;container-type:size}
 .night-mode .lf-p3.lf-soft{background:#151c18}
 .lf-p3.lf-soft::before{opacity:.5}
-.lf-p3 .lf-sheet.sh3{left:12px;right:12px;top:15cqh;bottom:9cqh;transform:rotate(-.8deg);border-radius:24px 10px 28px 14px/14px 26px 12px 22px}
+.lf-p3 .lf-sheet.sh3{left:12px;right:12px;top:13cqh;bottom:5cqh;transform:rotate(-.8deg);border-radius:24px 10px 28px 14px/14px 26px 12px 22px}
 .lf-p3 .lf-sheet.sh3::before{left:34%;transform:rotate(-4deg)}
 .lf-branch3{right:-46%;top:-9%;width:80%;opacity:.75}
 .lf-bloom3{position:absolute;z-index:2;left:-12%;bottom:-6%;width:44%;transform:rotate(-14deg);opacity:.7;pointer-events:none}
-.lf-p3.lf-soft .lf-inner{padding:4.5cqh 30px 10cqh 28px}
+.lf-p3.lf-soft .lf-inner{padding:4cqh 30px 6cqh 28px}
 .lf-kick3{position:relative;z-index:3;margin:0;font:600 8px/1.4 var(--serif);letter-spacing:.06em;color:var(--ink)}
 .lf-kick3 small{display:block;font:400 5.5px/1.6 var(--mono);letter-spacing:.12em;color:var(--muted)}
-.lf-p3.lf-soft .lf-head{margin-top:6.5cqh}
+.lf-p3.lf-soft .lf-head{margin-top:5cqh}
 .lf-p3.lf-soft .lf-head h1,html.sc-compact .sc-bird-gate .lf-p3.lf-soft .lf-head h1{margin:0;padding:0;background:none;box-shadow:none;transform:none;color:var(--ink);
   font:400 20px/1.1 var(--serif);letter-spacing:.24em}
 .lf-p3.lf-soft .lf-head h1 small{display:block;margin-top:5px;font:italic 400 9px/1 "Snell Roundhand","Bradley Hand",var(--didot);letter-spacing:.06em;color:var(--muted)}
 .lf-p3.lf-soft .lf-note{margin:10px 0 4px;font:400 9.5px/1.6 var(--serif);letter-spacing:.04em;color:var(--muted)}
 .lf-p3.lf-soft .lf-fields{gap:0}
-.lf-p3.lf-soft .lf-fields label{grid-template-columns:52px 1fr;font:400 11.5px/1.2 var(--serif);letter-spacing:.14em;color:var(--moss);padding-top:9px}
+.lf-p3.lf-soft .lf-fields label{grid-template-columns:60px 1fr;font:400 11.5px/1.2 var(--serif);letter-spacing:.1em;white-space:nowrap;color:var(--moss);padding-top:9px}
 .lf-p3.lf-soft .lf-fields input{font:400 13px/1.3 var(--serif);padding:6px 0 4px;border-bottom:.8px dashed #2f623355;letter-spacing:.03em}
 .night-mode .lf-p3.lf-soft .lf-fields input{border-bottom-color:#a9d1b244}
 .lf-p3.lf-soft .lf-fields input::placeholder{font-size:11.5px;letter-spacing:.06em}
 .lf-p3.lf-soft .lf-fields input:focus{border-bottom:.8px solid var(--moss);background:none}
-.lf-p3.lf-soft .lf-fields input[readonly]{font:500 11px/1.3 var(--mono);letter-spacing:.06em;color:var(--moss)}
-.lf-device{display:flex;align-items:end;gap:8px}
-.lf-device label{flex:1;min-width:0}
-.lf-copy{flex:none;margin-bottom:3px;padding:4px 10px;border:0;border-radius:999px;background:#2f623314;color:var(--moss);
+.lf-p3.lf-soft .lf-fields input[readonly]{font:500 10.5px/1.3 var(--mono);letter-spacing:.06em;color:var(--moss)}
+.lf-device{position:relative;margin-bottom:10px}
+.lf-copy{position:absolute;left:0;top:100%;margin-top:3px;padding:2px 8px;font-size:9px!important;letter-spacing:.08em!important;border:0;border-radius:999px;background:#2f623314;color:var(--moss);
   font:400 10px/1.2 var(--serif);letter-spacing:.16em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
 .lf-copy.on{background:var(--moss);color:#f4f5f2}
 .night-mode .lf-copy{background:#a9d1b222}
@@ -1737,6 +1741,11 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 .lf-micro2 p:nth-child(2){margin-right:6px}
 .lf-micro2 .lf-strict{font-weight:600;color:var(--ink);letter-spacing:.05em}
 .lf-micro2 .lf-strict small{color:var(--moss);opacity:.9}
+/* 特别鸣谢 */
+.lf-thanks{position:absolute;z-index:3;left:18px;top:20%;padding:5px 10px 6px;border-radius:14px 10px 16px 8px;background:#eef4ecd9;box-shadow:0 6px 16px -10px #1d2b2240}
+.night-mode .lf-thanks{background:#1d2a23d9}
+.lf-thanks small{font:400 6px/1.5 var(--mono);letter-spacing:.12em;color:var(--moss)}
+.lf-thanks b{display:block;margin-top:2px;font:400 12px/1.3 var(--serif);letter-spacing:.22em;color:var(--ink)}
 /* 底部色带：顶边改成缓坡，不再是一整块直条 */
 .lf-band{background:linear-gradient(180deg,#cfe0cf00 0,#cfe0cfcc 22%,#cfe0cf 100%);
   border-radius:58% 42% 0 0/26px 14px 0 0}
@@ -2024,6 +2033,7 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           <p class="lf-curve" aria-hidden="true">the white tree grows from the eye</p>
           <div class="lf-band">
             <img class="lf-bloom" src="assets/sc-leaf/petal-ht.webp" alt="" aria-hidden="true">
+            <div class="lf-thanks"><small>特别鸣谢 · SPECIAL THANKS</small><b>津久井真央</b></div>
             <div class="lf-contact"><small>有事来找我 · CONTACT</small><b><i class="lf-qq">QQ</i>3894155370</b><span>（小郁米…）</span></div>
             <p class="lf-gzh3">耕织同心<small>留白待续</small></p>
           </div>
@@ -2037,7 +2047,7 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           <div class="lf-inner">
             <p class="lf-kick3" id="lfModeTag">· 郁闭层小手机 · 注册<small>STRATUM CLAUSUM · REGISTER</small></p>
             <div class="lf-head"><h1 id="scKeyTitle" tabindex="-1">注册<small>register</small></h1></div>
-            <p id="scKeyNote" class="lf-note">激活码请向作者领取，账号只保存在这台设备上。</p>
+            <p id="scKeyNote" class="lf-note">一机一码：复制设备码发给作者，领取本机专属激活码。</p>
             <form id="scFolioForm" novalidate aria-describedby="scKeyNote scKeyStatus">
               <div class="lf-fields" id="scFolioFields"></div>
               <p id="scKeyStatus" role="status" aria-live="polite"></p>
@@ -4711,8 +4721,16 @@ function createCanopyScene(canvas, night = false) {
     }
     const CURRENT_DEVICE_CODE = getFixedDeviceCode();
     function simpleHash(str){let h=2166136261>>>0;for(let i=0;i<String(str).length;i++){h^=String(str).charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return 'h'+h.toString(36);}
-    const ACTIVATION_KEYS=['YBM-2026-OPEN'];
-    function isValidActivationKey(k){return ACTIVATION_KEYS.includes(String(k||'').trim().toUpperCase());}
+    // 一机一码：激活码由设备码推算，作者用 keygen 页生成
+    const SC_KEY_SALT='ybm·fc85c3415435fbac';
+    function scDeriveKey(dev){
+      const src=SC_KEY_SALT+'|'+String(dev||'').trim().toUpperCase(),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out='';
+      for(let r=0;r<2;r++){let h=(0x811c9dc5^(r*0x9e3779b9))>>>0;for(let k=0;k<3;k++)for(let i=0;i<src.length;i++){h^=src.charCodeAt(i)+k;h=Math.imul(h,16777619)>>>0;}
+        for(let j=0;j<4;j++){out+=A[h%32];h=Math.floor(h/32);} }
+      return 'YBM-'+out.slice(0,4)+'-'+out.slice(4,8);
+    }
+    function isValidActivationKey(k){return String(k||'').trim().toUpperCase().replace(/\s+/g,'')===scDeriveKey(CURRENT_DEVICE_CODE);}
     function saveData(){savePersistent();}
     function syncProfileUI(){}
 
@@ -4750,7 +4768,7 @@ function createCanopyScene(canvas, night = false) {
             <input class="inv-input" id="invRegDevice" type="text" readonly value="${CURRENT_DEVICE_CODE}" />
           </div>
           <div class="inv-field-row">
-            <div class="inv-field-label"><span>Invitation Key</span><span class="inv-field-hint">YBM-2026-OPEN</span></div>
+            <div class="inv-field-label"><span>Invitation Key</span><span class="inv-field-hint">One key per device</span></div>
             <input class="inv-input" id="invRegKey" type="text" placeholder="找作者领取激活码" />
           </div>
           <div class="inv-field-row">
@@ -4787,7 +4805,7 @@ function createCanopyScene(canvas, night = false) {
           const errEl = body.querySelector('#invErrMsg');
           if (!/^\d{5,12}$/.test(qq)) { errEl.textContent = '请输入有效的 QQ 号（5-12 位数字）'; return; }
           if (!name) { errEl.textContent = '请填写你在《郁闭层》的名称'; return; }
-          if (!isValidActivationKey(key)) { errEl.textContent = '激活码无效，请联系小郁米领取或输入 YBM-2026-OPEN'; return; }
+          if (!isValidActivationKey(key)) { errEl.textContent = '激活码无效，请把设备码发给小郁米领取'; return; }
           if (!p1 || p1.length < 4) { errEl.textContent = '请设置至少 4 位账号密码'; return; }
           if (p1 !== p2) { errEl.textContent = '两次输入的密码不一致'; return; }
 
@@ -5356,7 +5374,7 @@ function createCanopyScene(canvas, night = false) {
       const qqv=read('scFoldQQ').value.trim(),pass=read('scFoldPass').value,acc=appData.account;
       if(folioMode==='register'){
         const key=read('scFoldKey').value.trim().toUpperCase();
-        if(!isValidActivationKey(key))return fail('scFoldKey','激活码无效，请向作者领取。');
+        if(!isValidActivationKey(key))return fail('scFoldKey','激活码与本机设备码不匹配，请把设备码发给作者领取。');
         acc.qq=qqv;acc.name=read('scFoldName').value.trim();acc.deviceCode=CURRENT_DEVICE_CODE;
         acc.activationCode=key;acc.passwordHash=simpleHash(pass);acc.password='';
         acc.isRegistered=true;acc.isLoggedIn=true;acc.registeredAt=formatDateTime(new Date());
