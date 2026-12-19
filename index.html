@@ -1954,14 +1954,14 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           <i class="lf-ticks" style="left:9px;top:30%;height:40%" aria-hidden="true"></i>
           <div class="lf-inner">
             <div class="lf-mono" id="lfModeTag">（叁）Register — III</div>
-            <div class="lf-head"><h1 id="scKeyTitle" tabindex="-1">注册</h1></div>
+            <div class="lf-head"><h1 id="scKeyTitle" tabindex="-1">Register</h1></div>
             <p id="scKeyNote" class="lf-note">界面预览，不验证或保存登录信息。</p>
             <form id="scFolioForm" novalidate aria-describedby="scKeyNote scKeyStatus">
               <div class="lf-fields" id="scFolioFields"></div>
               <p id="scKeyStatus" role="status" aria-live="polite"></p>
-              <button id="scFolioSubmit" class="lf-submit" type="submit">注册</button>
+              <button id="scFolioSubmit" class="lf-submit" type="submit">Register</button>
             </form>
-            <button id="scFolioSwitch" type="button" class="lf-switch">已有账号？登录</button>
+            <button id="scFolioSwitch" type="button" class="lf-switch">Have an account? Log in</button>
           </div>
           <i class="lf-shade" aria-hidden="true"></i>
         </article>
@@ -1991,7 +1991,7 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
   </footer>
 </section>
       <section class="sc-folio-account" aria-labelledby="scKeyTitle">
-        <h1 id="scKeyTitle" tabindex="-1">注册</h1>
+        <h1 id="scKeyTitle" tabindex="-1">Register</h1>
         <p id="scKeyNote" class="sc-folio-note">界面预览，不验证或保存登录信息。</p>
         <form id="scFolioForm" novalidate aria-describedby="scKeyNote scKeyStatus">
           <div class="sc-folio-fields" id="scFolioFields"></div>
@@ -5030,10 +5030,10 @@ function createCanopyScene(canvas, night = false) {
     });
     function renderFolioMode(mode,turn=false){
       folioMode=mode;
-      folioHeading.textContent=mode==='register'?'注册':'登录';
-      document.getElementById('lfModeTag').textContent=mode==='register'?'（叁）Register — III':'（叁）Log in — III';
-      document.getElementById('scFolioSubmit').textContent=mode==='register'?'注册':'登录';
-      folioSwitch.textContent=mode==='register'?'已有账号？登录':'没有账号？注册';
+      folioHeading.textContent=mode==='register'?'Register':'Log in';
+      document.getElementById('lfModeTag').textContent=mode==='register'?'（叁）注册 — III':'（叁）登录 — III';
+      document.getElementById('scFolioSubmit').textContent=mode==='register'?'Register':'Log in';
+      folioSwitch.textContent=mode==='register'?'Have an account? Log in':'No account? Register';
       folioStatus.textContent='';
       const qq='<label>QQ 号<input id="scFoldQQ" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="输入 QQ 号"></label>';
       if(mode==='register'){
