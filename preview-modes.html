@@ -1,0 +1,216 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<title>郁闭层 · 双模式样稿</title>
+<style>
+:root{--ink:#1d2b22;--muted:#5a6d61;--moss:#2f6233;--sage:#7fa9a5;--paper:#f4f5f2;
+ --serif:"Songti SC","STSong","Noto Serif SC",serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;--didot:"Didot","Bodoni 72",Georgia,serif;--sys:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#e7eae6;color:var(--ink);font-family:var(--serif);overflow:hidden}
+.screen{position:fixed;inset:0;overflow:hidden;display:none}
+body[data-mode="folio"][data-view="home"] #folioHome,body[data-mode="folio"][data-view="chat"] #folioChat,
+body[data-mode="daily"][data-view="home"] #dailyHome,body[data-mode="daily"][data-view="chat"] #dailyChat{display:block}
+.status{position:absolute;left:0;right:0;top:0;height:44px;padding:14px 26px 0;display:flex;justify-content:space-between;font:600 14px/1 var(--sys);z-index:9}
+/* ---------- 切换器（演示用） ---------- */
+.switch{position:fixed;z-index:50;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:4px;border-radius:999px;background:#1d2b22d9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.switch button{white-space:nowrap;border:0;border-radius:999px;padding:7px 12px;background:none;color:#cfe0cf;font:400 11px/1 var(--serif);letter-spacing:.14em}
+.switch button.on{background:#f4f5f2;color:var(--moss)}
+.switch i{width:1px;background:#ffffff33;margin:4px 2px}
+
+/* =================== 折页模式 · 主屏 =================== */
+#folioHome{background:var(--paper)}
+#folioHome::before{content:"";position:absolute;inset:0;background:radial-gradient(#00000010 .6px,transparent .7px) 0 0/3px 3px,url("assets/sc-door/fog-day.webp") 30% 20%/230% auto;opacity:.55;mix-blend-mode:multiply}
+.f-branch{position:absolute;right:-120px;top:40px;width:330px;opacity:.85;transform:rotate(10deg);pointer-events:none}
+.f-date{position:absolute;left:26px;top:64px;z-index:3}
+.f-date b{display:block;font:400 64px/.9 var(--didot);color:var(--moss);letter-spacing:-.02em}
+.f-date span{display:block;margin-top:8px;font:400 12px/1.4 var(--serif);letter-spacing:.3em}
+.f-date small{display:block;margin-top:4px;font:italic 400 10px/1 "Snell Roundhand",var(--didot);color:var(--muted)}
+/* 眼睛标本卡 */
+.f-eye{position:absolute;z-index:3;left:24px;right:96px;top:190px;height:150px;border-radius:26px 10px 30px 14px/14px 28px 12px 24px;overflow:hidden;
+ background:url("assets/sc-leaf/eye-duo.webp") 62% 42%/cover;filter:saturate(.55) brightness(1.15) contrast(.92);box-shadow:0 16px 30px -18px #1d2b2266;transform:rotate(-1.2deg)}
+.f-eye::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#1d2b22aa)}
+.f-eye p{position:absolute;z-index:2;left:16px;bottom:12px;color:#f4f5f2;font:400 12px/1.5 var(--serif);letter-spacing:.12em}
+.f-eye p small{display:block;font:400 7px/1.6 var(--mono);letter-spacing:.16em;opacity:.8}
+.f-tape{position:absolute;z-index:4;width:52px;height:14px;background:#cfe0cfcc}
+/* 泪滴：未读 */
+.f-tear{position:absolute;z-index:5;left:calc(100% - 92px);top:206px;width:42px;text-align:center}
+.f-tear i{display:block;margin:0 auto;width:16px;height:22px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(160deg,#7fa9a5,#2f6233);box-shadow:0 6px 12px -4px #2f623366;animation:tear 3.2s ease-in-out infinite}
+.f-tear span{display:block;margin-top:6px;font:400 9px/1.3 var(--serif);letter-spacing:.1em;color:var(--moss)}
+@keyframes tear{0%,100%{transform:translateY(0)}50%{transform:translateY(5px) scale(.96,1.06)}}
+/* 应用：展签 */
+.f-apps{position:absolute;z-index:3;left:24px;right:24px;top:372px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px}
+.f-app{position:relative;padding:12px 10px 10px;border-radius:14px 6px 16px 8px/8px 16px 6px 14px;background:#fdfdfbcc;box-shadow:0 10px 20px -16px #1d2b2266,0 0 0 .5px #2f623322;display:flex;flex-direction:column;gap:8px}
+.f-app:nth-child(2){transform:translateY(10px) rotate(.8deg)}.f-app:nth-child(4){transform:rotate(-.8deg)}.f-app:nth-child(6){transform:translateY(-6px) rotate(1deg)}
+.f-app svg{width:22px;height:22px;stroke:var(--moss);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.f-app b{font:400 12px/1 var(--serif);letter-spacing:.2em}
+.f-app small{font:400 6.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.f-app .n{position:absolute;right:10px;top:10px;font:400 7px/1 var(--mono);color:var(--muted)}
+.f-foot{position:absolute;z-index:3;left:26px;right:26px;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;font:400 9px/1.5 var(--serif);letter-spacing:.3em;color:var(--muted)}
+.f-foot em{font:italic 400 11px/1 "Snell Roundhand",var(--didot);letter-spacing:.02em;color:var(--moss)}
+.f-flower{position:absolute;z-index:2;left:-40px;bottom:40px;width:170px;opacity:.5;transform:rotate(-14deg);pointer-events:none}
+
+/* =================== 折页模式 · 聊天 =================== */
+#folioChat{background:var(--paper)}
+#folioChat::before{content:"";position:absolute;inset:0;background:radial-gradient(#00000010 .6px,transparent .7px) 0 0/3px 3px;opacity:.6}
+.fc-head{position:absolute;z-index:4;left:0;right:0;top:44px;padding:10px 22px 14px;display:flex;align-items:center;gap:12px;border-bottom:.5px dashed #2f623344;background:#f4f5f2e6}
+.fc-av{width:40px;height:40px;border-radius:50%;background:url("assets/sc-leaf/eye-duo.webp") 60% 45%/cover;filter:saturate(.6);box-shadow:0 0 0 3px #f4f5f2,0 0 0 3.5px #2f623355}
+.fc-head b{display:block;font:400 15px/1.2 var(--serif);letter-spacing:.2em}
+.fc-head small{display:block;margin-top:3px;font:400 7px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+.fc-head .back{font:400 20px/1 var(--serif);color:var(--moss)}
+.fc-body{position:absolute;z-index:2;left:0;right:0;top:112px;bottom:110px;padding:18px 20px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.fc-day{align-self:center;font:400 8px/1 var(--mono);letter-spacing:.2em;color:var(--muted)}
+.fc-msg{max-width:76%;padding:11px 14px 10px;font:400 13.5px/1.7 var(--serif);letter-spacing:.03em;position:relative}
+.fc-msg small{display:block;margin-top:4px;font:400 6.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+.fc-them{align-self:flex-start;background:#fdfdfb;border-radius:18px 8px 20px 4px/10px 20px 8px 16px;box-shadow:0 10px 22px -16px #1d2b2266;transform:rotate(-.6deg)}
+.fc-them::before{content:"";position:absolute;top:-6px;left:22px;width:34px;height:11px;background:#cfe0cfcc;transform:rotate(-5deg)}
+.fc-me{align-self:flex-end;background:var(--moss);color:#f4f5f2;border-radius:8px 18px 4px 20px/20px 10px 16px 8px;transform:rotate(.5deg)}
+.fc-me small{color:#cfe0cfaa;text-align:right}
+.fc-heart{align-self:flex-start;margin-left:6px;padding:8px 12px;border-left:1px solid #2f623355;font:italic 400 11.5px/1.6 var(--serif);color:var(--muted);letter-spacing:.04em}
+.fc-heart b{font:400 7px/1 var(--mono);letter-spacing:.16em;color:var(--moss);font-style:normal;display:block;margin-bottom:3px}
+.fc-input{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:22px 10px 24px 12px/12px 24px 10px 22px;background:#fdfdfb;box-shadow:0 12px 24px -16px #1d2b2266}
+.fc-input span{flex:1;font:400 12.5px/1 var(--serif);color:#5a6d6199;letter-spacing:.1em}
+.fc-input i{width:34px;height:34px;border-radius:50%;background:var(--moss);display:grid;place-items:center}
+.fc-input i::after{content:"";width:9px;height:12px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:#f4f5f2}
+.fc-branch{position:absolute;z-index:1;right:-110px;bottom:120px;width:260px;opacity:.35;transform:rotate(-20deg) scaleX(-1)}
+
+/* =================== 日常模式 · 主屏 =================== */
+#dailyHome{background:linear-gradient(180deg,#dfe8e1,#eef1ec 45%,#e4ebe5)}
+#dailyHome::before{content:"";position:absolute;inset:0;background:url("assets/sc-door/tree-day.webp") 30% 75%/160% auto no-repeat;opacity:.35;filter:hue-rotate(10deg)}
+.glass{background:#ffffff8c;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 .5px #ffffffcc,0 8px 24px -14px #1d2b2240}
+.d-widgets{position:absolute;z-index:3;left:22px;right:22px;top:64px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.d-w{border-radius:22px;padding:14px;height:150px;position:relative;overflow:hidden}
+.d-w.clock b{display:block;font:300 46px/1 var(--sys);color:var(--ink);letter-spacing:-.02em}
+.d-w.clock span{display:block;margin-top:6px;font:500 12px/1.3 var(--sys);color:var(--muted)}
+.d-w.clock em{position:absolute;left:14px;bottom:12px;font:400 11px/1.4 var(--sys);color:var(--moss);font-style:normal}
+.d-w.char{background-image:linear-gradient(180deg,transparent 30%,#1d2b22b0),url("assets/sc-leaf/eye-duo.webp");background-size:cover;background-position:60% 45%;color:#fff}
+.d-w.char p{position:absolute;left:14px;bottom:12px;font:500 12px/1.4 var(--sys)}
+.d-w.char p small{display:block;font:400 10px/1.3 var(--sys);opacity:.8}
+.d-grid{position:absolute;z-index:3;left:22px;right:22px;top:248px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 0;justify-items:center}
+.d-app{display:flex;flex-direction:column;align-items:center;gap:6px;font:400 11px/1 var(--sys);color:var(--ink)}
+.d-ic{width:60px;height:60px;border-radius:15px;display:grid;place-items:center;position:relative}
+.d-ic svg{width:28px;height:28px;stroke:var(--moss);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.d-ic .badge{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c4544a;color:#fff;font:600 11px/18px var(--sys);text-align:center}
+.d-dock{position:absolute;z-index:3;left:14px;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));height:86px;border-radius:30px;display:flex;justify-content:space-around;align-items:center}
+.d-dots{position:absolute;z-index:3;left:0;right:0;bottom:calc(162px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:7px}
+.d-dots i{width:7px;height:7px;border-radius:50%;background:#1d2b2233}.d-dots i:first-child{background:#1d2b22aa}
+
+/* =================== 日常模式 · 聊天 =================== */
+#dailyChat{background:#eef1ec}
+.dc-head{position:absolute;z-index:4;left:0;right:0;top:0;padding:50px 16px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;border-bottom:.5px solid #1d2b2214}
+.dc-head .back{position:absolute;left:16px;top:62px;font:400 28px/1 var(--sys);color:var(--moss)}
+.dc-av{width:44px;height:44px;border-radius:50%;background:url("assets/sc-leaf/eye-duo.webp") 60% 45%/cover}
+.dc-head b{font:500 12px/1 var(--sys)}
+.dc-body{position:absolute;left:0;right:0;top:128px;bottom:110px;padding:14px 14px;display:flex;flex-direction:column;gap:6px;font-family:var(--sys)}
+.dc-t{align-self:center;font:500 11px/1 var(--sys);color:var(--muted);margin:6px 0}
+.dc-m{max-width:74%;padding:9px 13px;border-radius:19px;font:400 15.5px/1.35 var(--sys)}
+.dc-them{align-self:flex-start;background:#ffffff}
+.dc-me{align-self:flex-end;background:var(--moss);color:#fff}
+.dc-read{align-self:flex-end;font:500 10.5px/1 var(--sys);color:var(--muted);margin-top:2px}
+.dc-input{position:absolute;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+.dc-input span{flex:1;height:36px;border-radius:18px;padding:0 14px;display:flex;align-items:center;font:400 15px/1 var(--sys);color:#5a6d6199}
+.dc-input i{width:30px;height:30px;border-radius:50%;background:var(--moss);display:grid;place-items:center;color:#fff;font:600 16px/1 var(--sys);font-style:normal}
+</style></head>
+<body data-mode="folio" data-view="home">
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-tear" viewBox="0 0 24 24"><path d="M12 3c3 4.5 6 8 6 11.2A6 6 0 0 1 6 14.2C6 11 9 7.5 12 3z"/><path d="M9.5 15a2.6 2.6 0 0 0 2.5 2.5"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M12 18.5v2.5"/></symbol>
+ <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21V10M12 14l-4-3M12 12l4-4M8 11l-3-1M16 8l1-3M16 8l3 0M12 10l-1-4"/></symbol>
+ <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="10" r="2"/><path d="M12 8c0-3 2-4.5 3-4.5s1.5 2-1.2 4.8M14 10.5c3 .5 4.5 2.5 4 3.5s-2.5 1-4.5-2M10 10.5c-3 .5-4.5 2.5-4 3.5s2.5 1 4.5-2M10 8c-2.6-2.8-2.2-4.5-1-4.5S12 5 12 8M12 12v9M12 18c-2 0-3.5-1-4-2.5"/></symbol>
+ <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 11 5 19 5c0 8-5 14-14 14z"/><path d="M5 19l8-8"/></symbol>
+ <symbol id="i-petal" viewBox="0 0 24 24"><path d="M12 20c-4-3-6-6-6-9a6 6 0 0 1 12 0c0 3-2 6-6 9z"/><path d="M12 20V9"/></symbol>
+ <symbol id="i-branch" viewBox="0 0 24 24"><path d="M3 18c6 0 9-3 11-8M9 16c0-3 1-5 3-6M14 10c2 0 4-1 6-4M17 8.5c1 1 1.5 2.5 1.5 4"/></symbol>
+ <symbol id="i-root" viewBox="0 0 24 24"><path d="M12 3v8M12 11c-3 2-5 5-6 9M12 11c3 2 5 5 6 9M12 11v9M8 15l-3 1M16 15l3 1"/></symbol>
+</svg>
+
+<!-- 折页 · 主屏 -->
+<section class="screen" id="folioHome">
+ <div class="status"><span id="t1">23:40</span><span>64</span></div>
+ <img class="f-branch" src="assets/sc-leaf/branch-ht.webp" alt="">
+ <img class="f-flower" src="assets/sc-leaf/petal-ht.webp" alt="">
+ <div class="f-date"><b id="dd">19</b><span id="dw">十二月 · 星期六</span><small>the white tree grows from the eye</small></div>
+ <div class="f-eye"><p>她刚刚看了你的朋友圈<small>SHE IS THINKING OF YOU · 2 MIN AGO</small></p></div>
+ <i class="f-tape" style="left:44%;top:184px;transform:rotate(-4deg)"></i>
+ <div class="f-tear"><i></i><span>3 滴<br>未读</span></div>
+ <div class="f-apps">
+  <div class="f-app"><span class="n">01</span><svg><use href="#i-tear"/></svg><b>聊天</b><small>tears · chat</small></div>
+  <div class="f-app"><span class="n">02</span><svg><use href="#i-eye"/></svg><b>查手机</b><small>the eye</small></div>
+  <div class="f-app"><span class="n">03</span><svg><use href="#i-tree"/></svg><b>世界书</b><small>world tree</small></div>
+  <div class="f-app"><span class="n">04</span><svg><use href="#i-branch"/></svg><b>论坛</b><small>branches</small></div>
+  <div class="f-app"><span class="n">05</span><svg><use href="#i-leaf"/></svg><b>档案</b><small>pressed leaves</small></div>
+  <div class="f-app"><span class="n">06</span><svg><use href="#i-flower"/></svg><b>美化</b><small>in bloom</small></div>
+ </div>
+ <div class="f-foot"><span>郁闭层 · N°29</span><em>Stratum Clausum</em></div>
+</section>
+
+<!-- 折页 · 聊天 -->
+<section class="screen" id="folioChat">
+ <div class="status"><span>23:40</span><span>64</span></div>
+ <img class="fc-branch" src="assets/sc-leaf/branch-ht.webp" alt="">
+ <div class="fc-head"><span class="back">‹</span><div class="fc-av"></div><div><b>沈 星 回</b><small>ONLINE · UNDER THE WHITE TREE</small></div></div>
+ <div class="fc-body">
+  <span class="fc-day">— 十二月十九日 · 夜 —</span>
+  <div class="fc-msg fc-them">今天路过那棵白树，花又落了一地。想起你说过，眼泪掉下去的地方会长出花。<small>23:31</small></div>
+  <div class="fc-msg fc-me">那你有没有替我捡一朵？<small>23:33</small></div>
+  <div class="fc-heart"><b>心声 · INNER VOICE</b>捡了，夹在书里，没敢告诉你。</div>
+  <div class="fc-msg fc-them">……捡了。等你回来给你看。<small>23:34</small></div>
+ </div>
+ <div class="fc-input"><span>写一张便笺…</span><i></i></div>
+</section>
+
+<!-- 日常 · 主屏 -->
+<section class="screen" id="dailyHome">
+ <div class="status"><span id="t2">23:40</span><span>64</span></div>
+ <div class="d-widgets">
+  <div class="d-w clock glass"><b id="t3">23:40</b><span id="dw2">星期六 12月19日</span><em>南宁 · 多云 14°</em></div>
+  <div class="d-w char"><p>沈星回<small>刚刚看了你的朋友圈</small></p></div>
+ </div>
+ <div class="d-grid">
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-tear"/></svg><span class="badge">3</span></div>聊天</div>
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-eye"/></svg></div>查手机</div>
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-tree"/></svg></div>世界书</div>
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-branch"/></svg></div>论坛</div>
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-leaf"/></svg></div>档案</div>
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-petal"/></svg></div>商城</div>
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-root"/></svg></div>应用</div>
+  <div class="d-app"><div class="d-ic glass"><svg><use href="#i-flower"/></svg></div>美化</div>
+ </div>
+ <div class="d-dots"><i></i><i></i></div>
+ <div class="d-dock glass">
+  <div class="d-ic glass"><svg><use href="#i-tear"/></svg></div>
+  <div class="d-ic glass"><svg><use href="#i-eye"/></svg></div>
+  <div class="d-ic glass"><svg><use href="#i-tree"/></svg></div>
+  <div class="d-ic glass"><svg><use href="#i-flower"/></svg></div>
+ </div>
+</section>
+
+<!-- 日常 · 聊天 -->
+<section class="screen" id="dailyChat">
+ <div class="dc-head glass"><span class="back">‹</span><div class="dc-av"></div><b>沈星回 ›</b></div>
+ <div class="dc-body">
+  <span class="dc-t">今天 23:31</span>
+  <div class="dc-m dc-them">今天路过那棵白树，花又落了一地。想起你说过，眼泪掉下去的地方会长出花。</div>
+  <div class="dc-m dc-me">那你有没有替我捡一朵？</div>
+  <span class="dc-read">已读</span>
+  <div class="dc-m dc-them">……捡了。等你回来给你看。</div>
+ </div>
+ <div class="dc-input"><span class="glass">信息</span><i>↑</i></div>
+</section>
+
+<nav class="switch">
+ <button data-mode="folio" class="on">折页</button><button data-mode="daily">日常</button><i></i>
+ <button data-view="home" class="on">主屏</button><button data-view="chat">聊天</button>
+</nav>
+<script>
+const d=new Date(),W='日一二三四五六',M=['一','二','三','四','五','六','七','八','九','十','十一','十二'],hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+['t1','t2','t3'].forEach(id=>document.getElementById(id).textContent=hm);
+document.getElementById('dd').textContent=d.getDate();
+document.getElementById('dw').textContent=M[d.getMonth()]+'月 · 星期'+W[d.getDay()];
+document.getElementById('dw2').textContent='星期'+W[d.getDay()]+' '+(d.getMonth()+1)+'月'+d.getDate()+'日';
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
+ const k=b.dataset.mode?'mode':'view';document.body.dataset[k]=b.dataset[k];
+ document.querySelectorAll('.switch button[data-'+k+']').forEach(x=>x.classList.toggle('on',x===b));
+ if(document.startViewTransition)document.startViewTransition(()=>{});
+});
+const q=new URLSearchParams(location.search);['mode','view'].forEach(k=>{const v=q.get(k);if(v){document.body.dataset[k]=v;document.querySelectorAll('.switch button[data-'+k+']').forEach(x=>x.classList.toggle('on',x.dataset[k]===v));}});
+</script>
+</body></html>
