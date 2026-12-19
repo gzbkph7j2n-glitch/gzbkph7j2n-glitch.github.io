@@ -1691,6 +1691,25 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
   font:400 11.5px/1 var(--serif);letter-spacing:.2em}
 .night-mode .lf-back{background:#a9d1b222}
 </style>
+<style id="lf-tear">
+/* 密码圆点缩小 */
+.lf-p3.lf-soft .lf-fields input[type=password]{font:400 9px/1.9 -apple-system,"Helvetica Neue",sans-serif;letter-spacing:.32em;padding:7px 0 5px}
+.lf-p3.lf-soft #scFoldKey{text-transform:uppercase;font:500 12px/1.3 var(--mono);letter-spacing:.08em}
+.lf-p3.lf-soft #scFoldKey::placeholder{font:400 11.5px/1.3 var(--serif);text-transform:none;letter-spacing:.06em}
+/* 登录后：一滴泪落下，晕开成主屏 */
+.sc-bird-gate.sc-tear-out{clip-path:circle(150% at 50% 58%);animation:scTearOpen 1s cubic-bezier(.65,0,.35,1) .55s forwards}
+@keyframes scTearOpen{to{clip-path:circle(0% at 50% 58%)}}
+.sc-tear{position:fixed;z-index:2147483000;left:50%;top:-40px;width:14px;height:20px;margin-left:-7px;pointer-events:none;
+  background:radial-gradient(circle at 38% 62%,#ffffffcc 0 18%,transparent 20%),linear-gradient(160deg,#5f8f68,#2f6233);
+  border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform-origin:50% 80%;box-shadow:0 4px 10px -2px #2f623366;
+  animation:scTearFall .6s cubic-bezier(.55,0,.9,.4) forwards}
+@keyframes scTearFall{0%{transform:translateY(0) scale(.6,.7)}80%{transform:translateY(calc(58vh + 40px)) scale(.95,1.15)}100%{transform:translateY(calc(58vh + 46px)) scale(1.5,.5);opacity:0}}
+.sc-tear-ring{position:fixed;z-index:2147483000;left:50%;top:58vh;width:8px;height:8px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
+  border:1px solid #2f6233aa;animation:scTearRing 1.1s ease-out .55s forwards;opacity:0}
+.sc-tear-ring.r2{border-color:#2f623355;animation-delay:.72s}
+@keyframes scTearRing{0%{opacity:1;width:8px;height:8px}100%{opacity:0;width:150vmax;height:150vmax}}
+@media (prefers-reduced-motion:reduce){.sc-bird-gate.sc-tear-out{animation-duration:.01s;animation-delay:0s}.sc-tear,.sc-tear-ring{display:none}}
+</style>
 <style id="lf-hit-fix">
 /* 折页整体 rotateX 倾斜后，上半截面板会落到轨道平面后面，被透明的轨道挡住点击。轨道不接收点击，面板才接收 */
 .sc-bird-gate .lf-track,.sc-bird-gate .lf-leaflet{pointer-events:none}
@@ -5165,7 +5184,7 @@ function createCanopyScene(canvas, night = false) {
         folioFields.innerHTML=qq+
           '<label>称谓<input id="scFoldName" type="text" autocomplete="off" maxlength="48" placeholder="你的称谓"></label>'+
           '<div class="lf-device"><label><span>设备码</span><input id="scFoldDevice" type="text" readonly aria-label="设备码"></label><button id="scCopyDevice" type="button" class="lf-copy">复制</button></div>'+
-          '<label>激活码<input id="scFoldKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="128" placeholder="输入激活码"></label>'+
+          '<label>激活码<input id="scFoldKey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="YBM-XXXX-XXXX"></label>'+
           '<label>密码<input id="scFoldPass" type="password" autocomplete="off" maxlength="128" placeholder="设置账号密码"></label>'+
           '<label>确认密码<input id="scFoldConfirm" type="password" autocomplete="off" maxlength="128" placeholder="再输入一次"></label>';
         document.getElementById('scFoldDevice').value=CURRENT_DEVICE_CODE;
@@ -5414,7 +5433,18 @@ function createCanopyScene(canvas, night = false) {
       }
       savePersistent();
       folioStatus.classList.add('ok');folioStatus.textContent=folioMode==='register'?'注册成功，欢迎来到郁闭层。':'登录成功。';
-      setTimeout(()=>{birdGate.hidden=true;folioForm.reset();showToast(folioMode==='register'?('欢迎来到郁闭层，'+acc.name):('欢迎回来，'+acc.name));},600);
+      const mode=folioMode;
+      setTimeout(()=>{
+        // 泪滴落下 → 涟漪晕开 → 折页收成一点，露出主屏
+        const tear=document.createElement('i');tear.className='sc-tear';
+        const r1=document.createElement('i');r1.className='sc-tear-ring';const r2=document.createElement('i');r2.className='sc-tear-ring r2';
+        document.body.append(tear,r1,r2);
+        birdGate.classList.add('sc-tear-out');
+        setTimeout(()=>{
+          birdGate.hidden=true;birdGate.classList.remove('sc-tear-out');tear.remove();r1.remove();r2.remove();folioForm.reset();
+          showToast(mode==='register'?('欢迎来到郁闭层，'+acc.name):('欢迎回来，'+acc.name));
+        },1650);
+      },450);
     });
     birdGate.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&foldEntry==='app'){
