@@ -17,61 +17,78 @@ body[data-mode="daily"][data-view="home"] #dailyHome,body[data-mode="daily"][dat
 .switch button.on{background:#f4f5f2;color:var(--moss)}
 .switch i{width:1px;background:#ffffff33;margin:4px 2px}
 
-/* =================== 折页模式 · 主屏 =================== */
-#folioHome{background:var(--paper)}
-#folioHome::before{content:"";position:absolute;inset:0;background:radial-gradient(#00000010 .6px,transparent .7px) 0 0/3px 3px,url("assets/sc-door/fog-day.webp") 30% 20%/230% auto;opacity:.55;mix-blend-mode:multiply}
-.f-branch{position:absolute;right:-120px;top:40px;width:330px;opacity:.85;transform:rotate(10deg);pointer-events:none}
-.f-date{position:absolute;left:26px;top:64px;z-index:3}
-.f-date b{display:block;font:400 64px/.9 var(--didot);color:var(--moss);letter-spacing:-.02em}
-.f-date span{display:block;margin-top:8px;font:400 12px/1.4 var(--serif);letter-spacing:.3em}
-.f-date small{display:block;margin-top:4px;font:italic 400 10px/1 "Snell Roundhand",var(--didot);color:var(--muted)}
-/* 眼睛标本卡 */
-.f-eye{position:absolute;z-index:3;left:24px;right:96px;top:190px;height:150px;border-radius:26px 10px 30px 14px/14px 28px 12px 24px;overflow:hidden;
- background:url("assets/sc-leaf/eye-duo.webp") 62% 42%/cover;filter:saturate(.55) brightness(1.15) contrast(.92);box-shadow:0 16px 30px -18px #1d2b2266;transform:rotate(-1.2deg)}
-.f-eye::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#1d2b22aa)}
-.f-eye p{position:absolute;z-index:2;left:16px;bottom:12px;color:#f4f5f2;font:400 12px/1.5 var(--serif);letter-spacing:.12em}
-.f-eye p small{display:block;font:400 7px/1.6 var(--mono);letter-spacing:.16em;opacity:.8}
-.f-tape{position:absolute;z-index:4;width:52px;height:14px;background:#cfe0cfcc}
-/* 泪滴：未读 */
-.f-tear{position:absolute;z-index:5;left:calc(100% - 92px);top:206px;width:42px;text-align:center}
-.f-tear i{display:block;margin:0 auto;width:16px;height:22px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(160deg,#7fa9a5,#2f6233);box-shadow:0 6px 12px -4px #2f623366;animation:tear 3.2s ease-in-out infinite}
-.f-tear span{display:block;margin-top:6px;font:400 9px/1.3 var(--serif);letter-spacing:.1em;color:var(--moss)}
-@keyframes tear{0%,100%{transform:translateY(0)}50%{transform:translateY(5px) scale(.96,1.06)}}
-/* 应用：展签 */
-.f-apps{position:absolute;z-index:3;left:24px;right:24px;top:372px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px}
-.f-app{position:relative;padding:12px 10px 10px;border-radius:14px 6px 16px 8px/8px 16px 6px 14px;background:#fdfdfbcc;box-shadow:0 10px 20px -16px #1d2b2266,0 0 0 .5px #2f623322;display:flex;flex-direction:column;gap:8px}
-.f-app:nth-child(2){transform:translateY(10px) rotate(.8deg)}.f-app:nth-child(4){transform:rotate(-.8deg)}.f-app:nth-child(6){transform:translateY(-6px) rotate(1deg)}
-.f-app svg{width:22px;height:22px;stroke:var(--moss);fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-.f-app b{font:400 12px/1 var(--serif);letter-spacing:.2em}
-.f-app small{font:400 6.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-.f-app .n{position:absolute;right:10px;top:10px;font:400 7px/1 var(--mono);color:var(--muted)}
-.f-foot{position:absolute;z-index:3;left:26px;right:26px;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;font:400 9px/1.5 var(--serif);letter-spacing:.3em;color:var(--muted)}
-.f-foot em{font:italic 400 11px/1 "Snell Roundhand",var(--didot);letter-spacing:.02em;color:var(--moss)}
-.f-flower{position:absolute;z-index:2;left:-40px;bottom:40px;width:170px;opacity:.5;transform:rotate(-14deg);pointer-events:none}
+/* =================== 折页模式 · 拼贴主屏 =================== */
+#folioHome{background:#efefeb;color:#161a17}
+#folioHome .status{color:#161a17}
+.c-paper{position:absolute;inset:0;background:radial-gradient(#00000014 .6px,transparent .75px) 0 0/3px 3px}
+.c-blk{position:absolute;overflow:hidden;filter:grayscale(1) contrast(1.08)}
+.c-blk::after{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff38 .7px,transparent .8px) 0 0/3px 3px;mix-blend-mode:screen}
+.c-eye{left:28%;top:13%;width:46%;height:12%;background:url("assets/sc-leaf/eye-halftone.webp") 55% 45%/cover}
+.c-cloud{left:-6%;top:26%;width:30%;height:14%;background:url("assets/sc-night/cloud.webp") 50% 40%/260% auto;opacity:.55}
+.c-moss{right:-4%;top:36%;width:26%;height:16%;background:url("assets/sc-leaf/moss.webp") center/cover;opacity:.45}
+.c-fog{left:60%;top:10.5%;width:28%;height:8%;background:url("assets/sc-door/fog-day.webp") 40% 30%/300% auto;opacity:.9;filter:grayscale(1) contrast(1.3)}
+.c-root{left:28%;top:69%;width:46%;height:17%;background:#141814;filter:none}
+.c-root img{position:absolute;left:50%;top:-6%;width:170%;transform:translateX(-50%) rotate(92deg);opacity:.95}
+.c-grid{position:absolute;left:4%;top:60%;width:24%;height:22%;background:linear-gradient(#16191633 .5px,transparent .5px) 0 0/100% 9px,linear-gradient(90deg,#16191633 .5px,transparent .5px) 0 0/9px 100%;opacity:.7}
+.c-dots{position:absolute;right:4%;top:58%;width:22%;height:26%;background:radial-gradient(#161916 .9px,transparent 1px) 0 0/6px 6px;opacity:.35}
+.c-tree{position:absolute;z-index:3;left:50%;top:27%;width:118%;transform:translateX(-53%);filter:invert(1) grayscale(1) contrast(.9) brightness(1.35);opacity:.9;mix-blend-mode:multiply;pointer-events:none}
+.c-tear{position:absolute;z-index:5;width:12px;filter:none}
+.c-tear.t1{left:50%;top:22.5%;width:9px;animation:drip 4.5s cubic-bezier(.5,0,.9,.5) infinite}
+@keyframes drip{0%,15%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:1;transform:translateY(0) scale(1)}80%{transform:translateY(22vh) scale(1,1.15);opacity:1}100%{transform:translateY(24vh);opacity:0}}
+.c-tear img{width:100%;display:block;filter:drop-shadow(0 2px 2px #0003) hue-rotate(80deg) saturate(.4) brightness(.92)}
+.c-dash{position:absolute;inset:0;z-index:4;pointer-events:none}
+.c-dash path,.c-dash line{fill:none;stroke:#161916;stroke-width:.6;vector-effect:non-scaling-stroke}
+.c-dash .d{stroke-dasharray:3 3;opacity:.55}
+.c-dash circle{fill:#efefeb;stroke:#161916;stroke-width:.7;vector-effect:non-scaling-stroke}
+.c-flw{position:absolute;z-index:6;filter:grayscale(1) drop-shadow(0 3px 4px #0003)}
+.c-type{position:absolute;z-index:6;font:700 8px/1.25 "Courier New",var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#161916}
+.c-type.v{writing-mode:vertical-rl;transform:rotate(180deg)}
+.c-type.bar{padding-left:6px;border-left:3px double #161916}
+.c-app{position:absolute;z-index:7;color:#161916;text-decoration:none;padding:7px 11px 7px 10px;background:#f2f2eeee;box-shadow:0 6px 14px -8px #0005,0 0 0 .5px #16191622}
+.c-app::before{content:attr(data-n);position:absolute;top:5px;right:7px;font:400 6px/1 'Courier New',var(--mono);color:#16191688}.c-app.r::before{right:auto;left:7px}.c-app:not(.r)::before{right:auto;left:7px;top:3px}
+.c-app b{display:block;font:italic 400 17px/1 var(--didot);letter-spacing:0}
+.c-app span{display:block;margin-top:4px;font:400 9px/1.2 var(--serif);letter-spacing:.26em;color:#3d453f}
+.c-app.r{text-align:right}
+.c-app::after{content:"";position:absolute;top:calc(50% - 4px);left:100%;width:var(--l,40px);height:8px;
+ background:linear-gradient(#161916,#161916) 0 50%/calc(100% - 7px) .7px no-repeat,radial-gradient(circle at calc(100% - 4px) 50%,#efefeb 0 2.2px,#161916 2.3px 3px,transparent 3.2px)}
+.c-app.r::after{left:auto;right:100%;background:linear-gradient(#161916,#161916) 100% 50%/calc(100% - 7px) .7px no-repeat,radial-gradient(circle at 4px 50%,#efefeb 0 2.2px,#161916 2.3px 3px,transparent 3.2px)}
+.c-app .badge{display:inline-block;vertical-align:top;margin-left:5px;margin-top:-2px;width:7px;height:10px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:var(--moss)}
+.c-mast{position:absolute;z-index:8;left:6%;right:6%;top:5.6%;display:flex;justify-content:space-between;align-items:flex-end}
+.c-mast b{font:italic 400 25px/1 "Snell Roundhand","Bradley Hand",var(--didot);color:#161916}
+.c-mast span{font:400 8px/1.5 "Courier New",var(--mono);letter-spacing:.12em;text-align:right;text-transform:uppercase}
+.c-tabs{position:absolute;z-index:8;left:6%;right:6%;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;border-top:.5px solid #16191655;padding-top:10px}
+.c-tabs span{font:italic 400 17px/1 var(--didot);color:#16191688;position:relative}
+.c-tabs span.on{color:#161916}
+.c-tabs span.on::after{content:"✦";position:absolute;left:50%;top:22px;transform:translateX(-50%);font:normal 8px/1 serif;color:var(--moss)}
+.c-design{position:absolute;z-index:6;left:6%;bottom:calc(112px + env(safe-area-inset-bottom));font:400 7px/1 "Courier New",var(--mono);letter-spacing:.5em;color:#16191699}
 
-/* =================== 折页模式 · 聊天 =================== */
-#folioChat{background:var(--paper)}
-#folioChat::before{content:"";position:absolute;inset:0;background:radial-gradient(#00000010 .6px,transparent .7px) 0 0/3px 3px;opacity:.6}
-.fc-head{position:absolute;z-index:4;left:0;right:0;top:44px;padding:10px 22px 14px;display:flex;align-items:center;gap:12px;border-bottom:.5px dashed #2f623344;background:#f4f5f2e6}
-.fc-av{width:40px;height:40px;border-radius:50%;background:url("assets/sc-leaf/eye-duo.webp") 60% 45%/cover;filter:saturate(.6);box-shadow:0 0 0 3px #f4f5f2,0 0 0 3.5px #2f623355}
-.fc-head b{display:block;font:400 15px/1.2 var(--serif);letter-spacing:.2em}
-.fc-head small{display:block;margin-top:3px;font:400 7px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
-.fc-head .back{font:400 20px/1 var(--serif);color:var(--moss)}
-.fc-body{position:absolute;z-index:2;left:0;right:0;top:112px;bottom:110px;padding:18px 20px;display:flex;flex-direction:column;gap:16px;overflow:auto}
-.fc-day{align-self:center;font:400 8px/1 var(--mono);letter-spacing:.2em;color:var(--muted)}
-.fc-msg{max-width:76%;padding:11px 14px 10px;font:400 13.5px/1.7 var(--serif);letter-spacing:.03em;position:relative}
-.fc-msg small{display:block;margin-top:4px;font:400 6.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
-.fc-them{align-self:flex-start;background:#fdfdfb;border-radius:18px 8px 20px 4px/10px 20px 8px 16px;box-shadow:0 10px 22px -16px #1d2b2266;transform:rotate(-.6deg)}
-.fc-them::before{content:"";position:absolute;top:-6px;left:22px;width:34px;height:11px;background:#cfe0cfcc;transform:rotate(-5deg)}
-.fc-me{align-self:flex-end;background:var(--moss);color:#f4f5f2;border-radius:8px 18px 4px 20px/20px 10px 16px 8px;transform:rotate(.5deg)}
-.fc-me small{color:#cfe0cfaa;text-align:right}
-.fc-heart{align-self:flex-start;margin-left:6px;padding:8px 12px;border-left:1px solid #2f623355;font:italic 400 11.5px/1.6 var(--serif);color:var(--muted);letter-spacing:.04em}
-.fc-heart b{font:400 7px/1 var(--mono);letter-spacing:.16em;color:var(--moss);font-style:normal;display:block;margin-bottom:3px}
-.fc-input{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:22px 10px 24px 12px/12px 24px 10px 22px;background:#fdfdfb;box-shadow:0 12px 24px -16px #1d2b2266}
-.fc-input span{flex:1;font:400 12.5px/1 var(--serif);color:#5a6d6199;letter-spacing:.1em}
-.fc-input i{width:34px;height:34px;border-radius:50%;background:var(--moss);display:grid;place-items:center}
-.fc-input i::after{content:"";width:9px;height:12px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:#f4f5f2}
-.fc-branch{position:absolute;z-index:1;right:-110px;bottom:120px;width:260px;opacity:.35;transform:rotate(-20deg) scaleX(-1)}
+/* =================== 折页模式 · 拼贴聊天 =================== */
+#folioChat{background:#efefeb;color:#161916}
+#folioChat::before{content:"";position:absolute;inset:0;background:radial-gradient(#00000014 .6px,transparent .75px) 0 0/3px 3px}
+.fc-tree{position:absolute;z-index:1;left:50%;bottom:-4%;width:150%;transform:translateX(-50%);filter:invert(1) grayscale(1) brightness(1.75);opacity:.22;mix-blend-mode:multiply}
+.fc-head{position:absolute;z-index:4;left:0;right:0;top:44px;height:92px;display:flex;align-items:flex-end;gap:12px;padding:0 20px 12px;border-bottom:.6px solid #161916}
+.fc-strip{position:absolute;left:48%;right:0;top:0;bottom:12px;background:url("assets/sc-leaf/eye-halftone.webp") 50% 45%/cover;filter:grayscale(1) contrast(1.1);opacity:.85}
+.fc-strip::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#efefeb,transparent 40%)}
+.fc-head .back{position:relative;font:400 22px/1 var(--didot);margin-bottom:6px}
+.fc-name{position:relative;z-index:2}
+.fc-name b{display:block;font:italic 400 26px/1 var(--didot)}
+.fc-name span{display:block;margin-top:5px;font:400 7px/1 "Courier New",var(--mono);letter-spacing:.16em}
+.fc-name span i{display:inline-block;width:6px;height:8px;margin-right:5px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:var(--moss);vertical-align:-1px}
+.fc-body{position:absolute;z-index:2;left:0;right:0;top:146px;bottom:118px;padding:16px 18px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.fc-day{align-self:center;font:400 7.5px/1 "Courier New",var(--mono);letter-spacing:.3em;padding:3px 8px;border:.6px solid #161916}
+.fc-msg{max-width:78%;padding:12px 14px 11px;font:400 13.5px/1.75 var(--serif);letter-spacing:.03em;position:relative}
+.fc-msg small{display:block;margin-top:5px;font:400 6.5px/1 "Courier New",var(--mono);letter-spacing:.16em;opacity:.6}
+.fc-them{align-self:flex-start;background:#fbfbf8;filter:drop-shadow(0 6px 8px #0002);
+ clip-path:polygon(0 3%,6% 0,14% 2%,22% 0,31% 2.5%,40% .5%,52% 2%,63% 0,74% 2.5%,85% .5%,94% 2%,100% 0,99% 96%,92% 100%,80% 97.5%,68% 100%,55% 98%,43% 100%,30% 97.5%,18% 100%,8% 98%,0 100%)}
+.fc-tape{position:absolute;z-index:3;width:38px;height:12px;background:#d6dcd6d9;transform:rotate(-6deg)}
+.fc-me{align-self:flex-end;background:#161916;color:#efefeb}
+.fc-heart{align-self:flex-start;max-width:70%;margin-left:8px;padding:9px 12px;background:repeating-linear-gradient(#efefeb 0 17px,#16191622 17px 18px);border-left:3px double #161916;font:400 11.5px/18px "Courier New",var(--serif);letter-spacing:.02em}
+.fc-heart b{display:block;font:700 7px/1 "Courier New",var(--mono);letter-spacing:.2em;margin-bottom:6px}
+.fc-flw{position:absolute;z-index:3;filter:grayscale(1) drop-shadow(0 3px 4px #0003)}
+.fc-input{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;background:#fbfbf8;border:.6px solid #161916}
+.fc-input span{flex:1;font:italic 400 13px/1 var(--didot);color:#16191677}
+.fc-input i{width:34px;height:34px;background:#161916;display:grid;place-items:center}
+.fc-input i::after{content:"";width:8px;height:11px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:#efefeb}
 
 /* =================== 日常模式 · 主屏 =================== */
 #dailyHome{background:linear-gradient(180deg,#dfe8e1,#eef1ec 45%,#e4ebe5)}
@@ -124,37 +141,49 @@ body[data-mode="daily"][data-view="home"] #dailyHome,body[data-mode="daily"][dat
 
 <!-- 折页 · 主屏 -->
 <section class="screen" id="folioHome">
+ <div class="c-paper"></div>
  <div class="status"><span id="t1">23:40</span><span>64</span></div>
- <img class="f-branch" src="assets/sc-leaf/branch-ht.webp" alt="">
- <img class="f-flower" src="assets/sc-leaf/petal-ht.webp" alt="">
- <div class="f-date"><b id="dd">19</b><span id="dw">十二月 · 星期六</span><small>the white tree grows from the eye</small></div>
- <div class="f-eye"><p>她刚刚看了你的朋友圈<small>SHE IS THINKING OF YOU · 2 MIN AGO</small></p></div>
- <i class="f-tape" style="left:44%;top:184px;transform:rotate(-4deg)"></i>
- <div class="f-tear"><i></i><span>3 滴<br>未读</span></div>
- <div class="f-apps">
-  <div class="f-app"><span class="n">01</span><svg><use href="#i-tear"/></svg><b>聊天</b><small>tears · chat</small></div>
-  <div class="f-app"><span class="n">02</span><svg><use href="#i-eye"/></svg><b>查手机</b><small>the eye</small></div>
-  <div class="f-app"><span class="n">03</span><svg><use href="#i-tree"/></svg><b>世界书</b><small>world tree</small></div>
-  <div class="f-app"><span class="n">04</span><svg><use href="#i-branch"/></svg><b>论坛</b><small>branches</small></div>
-  <div class="f-app"><span class="n">05</span><svg><use href="#i-leaf"/></svg><b>档案</b><small>pressed leaves</small></div>
-  <div class="f-app"><span class="n">06</span><svg><use href="#i-flower"/></svg><b>美化</b><small>in bloom</small></div>
- </div>
- <div class="f-foot"><span>郁闭层 · N°29</span><em>Stratum Clausum</em></div>
+ <div class="c-blk c-fog"></div>
+ <div class="c-blk c-eye"></div>
+ <div class="c-blk c-cloud"></div>
+ <div class="c-blk c-moss"></div>
+ <div class="c-grid"></div><div class="c-dots"></div>
+ <div class="c-blk c-root"><img src="assets/sc-night/15.webp" alt=""></div>
+ <img class="c-tree" src="assets/sc-door/tree-day.webp" alt="">
+ <div class="c-tear t1"><img src="assets/sc-night/23.webp" alt=""></div>
+ <svg class="c-dash" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <path class="d" d="M51 26 C 49 30, 53 33, 50.5 39"/>
+  <path class="d" d="M88 19 C 80 24, 76 18, 68 22"/>
+ </svg>
+ <img class="c-flw" src="assets/sc-night/34.webp" alt="" style="left:66%;top:23%;width:11%;transform:rotate(-12deg)">
+ <img class="c-flw" src="assets/sc-night/33.webp" alt="" style="left:36%;top:41%;width:8%;transform:rotate(18deg)">
+ <img class="c-flw" src="assets/sc-night/21.webp" alt="" style="left:58%;top:49%;width:9%;transform:rotate(-6deg)">
+ <div class="c-mast"><b>Stratum Clausum</b><span id="dw">Sat · Dec 19<br>郁闭层 N°29</span></div>
+ <p class="c-type v" style="right:3%;top:14%">The white tree<br>grows from the eye</p>
+ <p class="c-type bar" style="left:6%;top:15.5%">Tears fall<br>where flowers<br>grow.</p>
+ <a class="c-app" style="left:5%;top:33%;--l:70px" data-n="01"><b>Letters<i class="badge"></i></b><span>聊天 · 泪</span></a>
+ <a class="c-app r" style="right:5%;top:29%;--l:46px" data-n="02"><b>The Eye</b><span>查手机</span></a>
+ <a class="c-app" style="left:5%;top:45%;--l:34px" data-n="03"><b>World Tree</b><span>世界书</span></a>
+ <a class="c-app r" style="right:5%;top:41%;--l:56px" data-n="04"><b>Branches</b><span>论坛</span></a>
+ <a class="c-app" style="left:5%;top:57%;--l:90px" data-n="05"><b>Pressed</b><span>档案</span></a>
+ <a class="c-app r" style="right:5%;top:53%;--l:70px" data-n="06"><b>Bloom</b><span>美化</span></a>
+ <p class="c-design">ROOTS · 根</p>
+ <nav class="c-tabs"><span class="on">Tree</span><span>Tears</span><span>Eye</span><span>Bloom</span></nav>
 </section>
 
 <!-- 折页 · 聊天 -->
 <section class="screen" id="folioChat">
  <div class="status"><span>23:40</span><span>64</span></div>
- <img class="fc-branch" src="assets/sc-leaf/branch-ht.webp" alt="">
- <div class="fc-head"><span class="back">‹</span><div class="fc-av"></div><div><b>沈 星 回</b><small>ONLINE · UNDER THE WHITE TREE</small></div></div>
+ <img class="fc-tree" src="assets/sc-door/tree-day.webp" alt="">
+ <div class="fc-head"><div class="fc-strip"></div><span class="back">←</span><div class="fc-name"><b>Shen Xinghui</b><span><i></i>沈星回 · ONLINE · UNDER THE WHITE TREE</span></div></div>
  <div class="fc-body">
-  <span class="fc-day">— 十二月十九日 · 夜 —</span>
-  <div class="fc-msg fc-them">今天路过那棵白树，花又落了一地。想起你说过，眼泪掉下去的地方会长出花。<small>23:31</small></div>
-  <div class="fc-msg fc-me">那你有没有替我捡一朵？<small>23:33</small></div>
-  <div class="fc-heart"><b>心声 · INNER VOICE</b>捡了，夹在书里，没敢告诉你。</div>
-  <div class="fc-msg fc-them">……捡了。等你回来给你看。<small>23:34</small></div>
+  <span class="fc-day">DEC 19 · NIGHT</span>
+  <div style="position:relative;align-self:flex-start;max-width:78%"><i class="fc-tape" style="left:18px;top:-6px"></i><div class="fc-msg fc-them" style="max-width:100%">今天路过那棵白树，花又落了一地。想起你说过，眼泪掉下去的地方会长出花。<small>23:31</small></div></div>
+  <div class="fc-msg fc-me">那你有没有替我捡一朵？<small>23:33 · READ</small></div>
+  <div class="fc-heart"><b>INNER VOICE · 心声</b>捡了，夹在书里，没敢告诉你。</div>
+  <div style="position:relative;align-self:flex-start;max-width:78%"><img class="fc-flw" src="assets/sc-night/34.webp" alt="" style="right:-22px;top:-16px;width:40px;transform:rotate(14deg)"><div class="fc-msg fc-them" style="max-width:100%">……捡了。等你回来给你看。<small>23:34</small></div></div>
  </div>
- <div class="fc-input"><span>写一张便笺…</span><i></i></div>
+ <div class="fc-input"><span>Write a note…</span><i></i></div>
 </section>
 
 <!-- 日常 · 主屏 -->
@@ -203,8 +232,7 @@ body[data-mode="daily"][data-view="home"] #dailyHome,body[data-mode="daily"][dat
 <script>
 const d=new Date(),W='日一二三四五六',M=['一','二','三','四','五','六','七','八','九','十','十一','十二'],hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 ['t1','t2','t3'].forEach(id=>document.getElementById(id).textContent=hm);
-document.getElementById('dd').textContent=d.getDate();
-document.getElementById('dw').textContent=M[d.getMonth()]+'月 · 星期'+W[d.getDay()];
+document.getElementById('dw').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' · '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+'<br>郁闭层 N°29';
 document.getElementById('dw2').textContent='星期'+W[d.getDay()]+' '+(d.getMonth()+1)+'月'+d.getDate()+'日';
 document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
  const k=b.dataset.mode?'mode':'view';document.body.dataset[k]=b.dataset[k];
