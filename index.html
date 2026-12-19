@@ -1665,6 +1665,41 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 }
 </style>
   <link rel="stylesheet" href="assets/sc-leaf/leaflet.css">
+<style id="lf-notice-soft">
+/* 须知页 · 柔化：去掉硬边框，纸片带不规则圆角、柔影和和纸胶带 */
+.lf-sheet{border:0;border-radius:22px 8px 26px 12px/12px 24px 10px 20px;
+  background:linear-gradient(160deg,#fdfdfb 0%,#f6f8f3 70%,#eef3ec 100%);
+  box-shadow:0 10px 26px -12px #1d2b2233,0 1px 2px #1d2b2210}
+.night-mode .lf-sheet{background:linear-gradient(160deg,#1d2622,#18201c);box-shadow:0 10px 26px -12px #0008}
+.lf-sheet.sh1{left:12px;top:10cqh;right:30%;bottom:50%;transform:rotate(-2.2deg)}
+.lf-sheet.sh2{left:26px;top:47cqh;right:12px;bottom:21%;transform:rotate(1.6deg);border-radius:10px 28px 14px 30px/24px 10px 26px 12px}
+.lf-sheet.sh1::before,.lf-sheet.sh2::before{content:"";position:absolute;top:-7px;width:46px;height:14px;
+  background:#cfe0cfcc;border-radius:2px;mix-blend-mode:multiply;
+  -webkit-mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent 0);
+  mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent 0)}
+.lf-sheet.sh1::before{left:38%;transform:rotate(-5deg)}
+.lf-sheet.sh2::before{right:18%;transform:rotate(4deg);background:#e7d9c8cc}
+.night-mode .lf-sheet::before{mix-blend-mode:normal;opacity:.35}
+.lf-v37 #lfNoticeTitle{top:13cqh;left:24px;font-size:14px;letter-spacing:.18em}
+.lf-v37 #lfNoticeTitle small,.lf-v37 .lf-h2 small{border-bottom:0;margin-left:8px;opacity:.75}
+.lf-micro{top:20.5cqh;left:24px;width:58%}
+.lf-micro li:nth-child(2){margin-left:4px}
+.lf-micro li::before{border:0;background:#2f623318}
+.night-mode .lf-micro li::before{background:#a9d1b222}
+/* 原来的直角折线改成一道柔和的虚线弧 */
+.lf-wire{left:28%;top:40cqh;width:40%;height:8cqh;border:0;border-bottom:.8px dashed var(--moss);border-left:.8px dashed var(--moss);border-bottom-left-radius:60% 90%;opacity:.55}
+.lf-h2{top:50.5cqh;right:26px;font-size:14px;letter-spacing:.18em}
+.lf-micro2{top:56.5cqh;right:26px;width:64%}
+.lf-micro2 p{margin-bottom:1.5cqh}
+.lf-micro2 p:nth-child(2){margin-right:6px}
+.lf-micro2 .lf-strict{font-weight:600;color:var(--ink);letter-spacing:.05em}
+.lf-micro2 .lf-strict small{color:var(--moss);opacity:.9}
+/* 底部色带：顶边改成缓坡，不再是一整块直条 */
+.lf-band{background:linear-gradient(180deg,#cfe0cf00 0,#cfe0cfcc 22%,#cfe0cf 100%);
+  border-radius:58% 42% 0 0/26px 14px 0 0}
+.night-mode .lf-band{background:linear-gradient(180deg,#22352a00 0,#22352acc 22%,#22352a 100%)}
+</style>
+
 </head>
 <body>
 
@@ -1930,18 +1965,18 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           <i class="lf-sheet sh1" aria-hidden="true"></i><i class="lf-sheet sh2" aria-hidden="true"></i>
           <img class="lf-branch" src="assets/sc-leaf/branch-ht.webp" alt="" aria-hidden="true">
           <p class="lf-kick">· 郁闭层小手机 · 使用须知<br><small>STRATUM CLAUSUM · BEFORE YOU OPEN IT</small></p>
-          <h2 id="lfNoticeTitle" class="lf-hand">（写给你的话…）<small>a letter for you</small></h2>
+          <h2 id="lfNoticeTitle" class="lf-hand">使用须知<small>notice</small></h2>
           <ol class="lf-micro">
             <li><span>接口与 Key 自备，额度花费自理</span><small>API &amp; KEY ON YOUR OWN · COSTS ARE YOURS</small></li>
-            <li><span>聊天与设定只留在你的手机里</span><small>STAYS ON YOUR DEVICE · NOTHING UPLOADED</small></li>
+            <li><span>聊天与设定只留在你的手机里，作者不会读取到你的隐私信息</span><small>STAYS ON YOUR DEVICE · NEVER READ BY THE AUTHOR</small></li>
             <li><span>换机、清缓存前记得导出备份</span><small>EXPORT A BACKUP BEFORE YOU MOVE</small></li>
           </ol>
           <i class="lf-wire" aria-hidden="true"></i>
-          <h3 class="lf-hand lf-h2">（约定…）<small>promise</small></h3>
+          <h3 class="lf-hand lf-h2">使用条款<small>terms</small></h3>
           <div class="lf-micro2">
-            <p>你上传的图与文字，版权都归你<small>YOUR UPLOADS BELONG TO YOU</small></p>
-            <p>小手机请勿二改 · 商用 · 二传 · 倒卖<small>NO EDITS · NO RESALE · NO REPOST</small></p>
-            <p>女孩子们的小手机，未成年与男生止步<small>FOR GIRLS · ADULTS ONLY</small></p>
+            <p>用户上传的图片与文字，著作权归上传者本人所有<small>ALL RIGHTS TO UPLOADS REMAIN WITH THE USER</small></p>
+            <p>禁止二改、商用、二传及倒卖<small>NO EDITS · NO RESALE · NO REPOST</small></p>
+            <p class="lf-strict">仅对成年女性开放使用，未成年人及男性禁止使用<small>ADULT WOMEN ONLY · NO EXCEPTIONS</small></p>
           </div>
           <p class="lf-curve" aria-hidden="true">the white tree grows from the eye</p>
           <div class="lf-band">
@@ -5078,7 +5113,9 @@ function createCanopyScene(canvas, night = false) {
     }
     function leafTyping(){
       const el=document.activeElement;
-      return !!el&&birdGate.contains(el)&&el.matches('input:not([readonly]),textarea');
+      if(!el||!birdGate.contains(el))return false;
+      // 输入时，或焦点仍在注册/登录页（例如刚点完切换按钮）时都保持展开
+      return el.matches('input:not([readonly]),textarea')||(!!el.closest('.lf-p3')&&Math.round(keyPane.scrollLeft/leafW)===leafPanels.findIndex(p=>p.classList.contains('lf-p3')));
     }
     function leafFrame(now){
       leafRaf=0;
@@ -5238,9 +5275,15 @@ function createCanopyScene(canvas, night = false) {
       keyPane.scrollTo({left:0,behavior:leafReduce.matches?'auto':'smooth'});
       keyPane.focus({preventScroll:true});
     });
-    folioSwitch.addEventListener('click',()=>{
+    // iOS 上点按钮会先让输入框失焦，折页就会合上；这里在按下时就锁住展开
+    folioSwitch.addEventListener('pointerdown',()=>{leafLastMove=performance.now();kickLeaf();});
+    folioSwitch.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
       renderFolioMode(folioMode==='register'?'login':'register',true);
       folioHeading.focus({preventScroll:true});
+      const i=leafPanels.indexOf(folioHeading.closest('.lf-panel'));
+      if(i>=0&&Math.abs(keyPane.scrollLeft-i*leafW)>2)keyPane.scrollTo({left:i*leafW,behavior:'auto'});
+      leafLastMove=performance.now();kickLeaf();
     });
     folioForm.addEventListener('input',e=>{folioStatus.textContent='';e.target.removeAttribute('aria-invalid')});
     folioForm.addEventListener('submit',e=>{
