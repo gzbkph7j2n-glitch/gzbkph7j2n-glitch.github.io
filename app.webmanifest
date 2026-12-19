@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "郁闭层 · Stratum Clausum",
+  "short_name": "郁闭层",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f0",
+  "theme_color": "#f7f7f0",
+  "icons": [
+    {
+      "src": "./icons/regular-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/regular-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
