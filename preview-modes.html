@@ -47,6 +47,8 @@ body[data-mode="daily"][data-view="home"] #dailyHome,body[data-mode="daily"][dat
 .c-tabs span.on{color:#161916}
 .c-tabs span.on::after{content:"✦";position:absolute;left:50%;top:20px;transform:translateX(-50%);font:normal 7px/1 serif}
 
+#folioHome .c-tree2{position:absolute;z-index:3;left:0;right:0;top:17%;width:100%;height:56%;pointer-events:none}
+#folioHome .c-tree2 path{fill:none;stroke:#161916;stroke-linecap:round}
 /* =================== 折页模式 · 拼贴聊天 =================== */
 #folioChat{background:#efefeb;color:#161916}
 #folioChat::before{content:"";position:absolute;inset:0;background:radial-gradient(#00000014 .6px,transparent .75px) 0 0/3px 3px}
@@ -130,7 +132,7 @@ body[data-mode="daily"][data-view="home"] #dailyHome,body[data-mode="daily"][dat
  <div class="status"><span id="t1">23:40</span><span>64</span></div>
  <div class="c-mast"><b>Stratum Clausum</b><span id="dw">Sat · Dec 19<br>郁闭层 N°29</span></div>
  <div class="c-halo"></div>
- <img class="c-tree" src="assets/sc-door/tree-day.webp" alt="">
+ <svg class="c-tree2" id="thinTree" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax meet"></svg>
  <div class="c-tear t1"><img src="assets/sc-night/23.webp" alt=""></div>
  <img class="c-flw" src="assets/sc-night/34.webp" alt="" style="left:63%;top:30%;width:8%;transform:rotate(-12deg)">
  <a class="c-app" style="left:7%;top:30%;--l:62px"><b>Letters<i class="badge"></i></b><span>聊天</span></a>
@@ -212,5 +214,14 @@ document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{
  if(document.startViewTransition)document.startViewTransition(()=>{});
 });
 const q=new URLSearchParams(location.search);['mode','view'].forEach(k=>{const v=q.get(k);if(v){document.body.dataset[k]=v;document.querySelectorAll('.switch button[data-'+k+']').forEach(x=>x.classList.toggle('on',x.dataset[k]===v));}});
+
+(function(){let seed=29;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;const out=[];
+function br(x,y,len,ang,d){const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len,bend=(R()-.5)*len*.35;
+ const cx=(x+ex)/2+Math.cos(ang+1.57)*bend,cy=(y+ey)/2+Math.sin(ang+1.57)*bend;
+ out.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke-width="${Math.max(.35,d*.17).toFixed(2)}" opacity="${(.45+d*.06).toFixed(2)}"/>`);
+ if(d<=0)return;const n=d>6?2:(R()<.3?3:2);
+ for(let i=0;i<n;i++){const sp=.32+R()*.38;br(ex,ey,len*(.7+R()*.14),ang+(i-(n-1)/2)*sp*1.25+(R()-.5)*.2,d-1)}}
+br(200,520,92,-1.5708,9);
+document.getElementById('thinTree').innerHTML=out.join('');})();
 </script>
 </body></html>
