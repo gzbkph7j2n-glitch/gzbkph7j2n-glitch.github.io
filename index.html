@@ -5181,7 +5181,7 @@ function createCanopyScene(canvas, night = false) {
     }
 
     /* ---- 折页引擎：静止时微微折起，横滑 / 手指按住 / 输入时展开 ---- */
-    const LEAF_REST=27,LEAF_OPEN=1.2,LEAF_CLOSED=78;
+    const LEAF_REST=27,LEAF_OPEN=1.2,LEAF_CLOSED=78,LEAF_HOLD=6000;
     const leafReduce=window.matchMedia('(prefers-reduced-motion: reduce)');
     let leafAngle=LEAF_CLOSED,leafW=300,leafLastMove=-1e9,leafTouching=false,leafRaf=0;
     function measureGate(){
@@ -5219,13 +5219,15 @@ function createCanopyScene(canvas, night = false) {
     function leafFrame(now){
       leafRaf=0;
       const moving=leafTouching||now-leafLastMove<180;
+      // 停手后先保持展开一段时间再慢慢合回，避免看内容时来回晃
+      const held=now-leafLastMove<LEAF_HOLD;
       const onForm=Math.round(keyPane.scrollLeft/leafW)===leafFormIdx;
-      const target=onForm&&!moving?0:((moving||leafTyping())?LEAF_OPEN:LEAF_REST);
-      const k=leafReduce.matches?1:(target<leafAngle?.2:.075);
+      const target=onForm&&!moving?0:((moving||held||leafTyping())?LEAF_OPEN:LEAF_REST);
+      const k=leafReduce.matches?1:(target<leafAngle?.2:.028);
       leafAngle+=(target-leafAngle)*k;
       if(Math.abs(target-leafAngle)<.04)leafAngle=target;
       paintLeaf();
-      if(!birdGate.hidden&&(leafAngle!==target||moving))leafRaf=requestAnimationFrame(leafFrame);
+      if(!birdGate.hidden&&(leafAngle!==target||moving||held))leafRaf=requestAnimationFrame(leafFrame);
     }
     function kickLeaf(){if(!leafRaf&&!birdGate.hidden)leafRaf=requestAnimationFrame(leafFrame);}
     function leafScrolled(byUser=true){
