@@ -1666,6 +1666,31 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 </style>
   <link rel="stylesheet" href="assets/sc-leaf/leaflet.css">
 
+<style id="lf-end-soft">
+/* 封底：跟前几页一样留白，绿只做点缀 */
+.lf-p4{background:#f4f5f2;color:var(--ink);container-type:size}
+.night-mode .lf-p4{background:#151c18}
+.lf-p4::before{opacity:.5}
+.lf-p4 .lf-frame{border-color:#2f623326;inset:10px}
+.lf-p4 .lf-frame::before{border-color:#2f623314}
+.lf-p4 .lf-frame::after{filter:none;opacity:.45}
+.lf-p4 .lf-eye{inset:7% 9% auto 9%;height:36%;border-radius:26px 10px 30px 14px/14px 28px 12px 24px;
+  background:url("assets/sc-leaf/eye-duo.webp") 62% 40% / cover;filter:saturate(.55) brightness(1.18) contrast(.9);opacity:.82;
+  box-shadow:0 14px 30px -18px #1d2b2259;transform:rotate(-1.4deg)}
+.lf-p4 .lf-eye::after{background:linear-gradient(180deg,transparent 55%,#f4f5f2aa),radial-gradient(#ffffff30 .8px,transparent .9px) 0 0 / 3px 3px;border-radius:inherit}
+.night-mode .lf-p4 .lf-eye{filter:saturate(.5) brightness(.7);opacity:.7}
+.night-mode .lf-p4 .lf-eye::after{background:linear-gradient(180deg,transparent 55%,#151c18aa)}
+.lf-p4 .lf-eye::before{content:"";position:absolute;z-index:2;top:-7px;left:40%;width:50px;height:14px;background:#cfe0cfcc;transform:rotate(-4deg)}
+.lf-p4 .lf-tree,.night-mode .lf-p4 .lf-tree{left:auto;right:-38%;top:24%;width:92%;height:46%;
+  background:url("assets/sc-leaf/branch-ht.webp") center / contain no-repeat;filter:none;opacity:.8;transform:rotate(-6deg)}
+.lf-p4 .lf-thread{opacity:.35}
+.lf-p4 .lf-mono{color:var(--muted)}
+.lf-p4 .lf-mono b{color:var(--ink);font-family:var(--serif)}
+.lf-p4 .lf-meta{left:24px;right:24px;bottom:24px}
+.lf-back{min-height:34px;padding:0 16px;border:0;border-radius:999px;background:#2f623314;color:var(--moss);
+  font:400 11.5px/1 var(--serif);letter-spacing:.2em}
+.night-mode .lf-back{background:#a9d1b222}
+</style>
 <style id="lf-hit-fix">
 /* 折页整体 rotateX 倾斜后，上半截面板会落到轨道平面后面，被透明的轨道挡住点击。轨道不接收点击，面板才接收 */
 .sc-bird-gate .lf-track,.sc-bird-gate .lf-leaflet{pointer-events:none}
@@ -5333,7 +5358,7 @@ function createCanopyScene(canvas, night = false) {
     const scNightNow=()=>!!appData.theme.nightMode||phoneShell.classList.contains('night-mode');
     scInk.add(document.getElementById('lfInkCover'),{box:[392,380,708,880],ink:()=>scNightNow()?'#bdd7c3':'#184f33'});
     scInk.add(document.getElementById('lfInkMast'),{box:[404,484,694,640],drips:false,seal:false,ink:()=>scNightNow()?'#bdd7c3':'#184f33'});
-    scInk.add(document.getElementById('lfInkEnd'),{box:[392,380,708,820],ink:()=>'#dcebe6'});
+    scInk.add(document.getElementById('lfInkEnd'),{box:[392,380,708,820],ink:()=>scNightNow()?'#bdd7c3':'#184f33'});
     function showBirdGate(focus = true) {
       folioForm.reset();folioStatus.textContent='';
       birdGate.hidden=false;delete birdGate.dataset.swiped;
