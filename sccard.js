@@ -240,25 +240,62 @@ async function drawTicket(t){const [cv,ctx]=newCanvas();{const g=ctx.createRadia
   barcode(ctx,tx,st+bs-82,tw,52,t.seed,INK);ctx.font=`500 19px ${MONO}`;ctx.fillStyle=INK2;ctx.fillText(ell(ctx,String(t.seed).padStart(10,'0')+t.no+' SC售',tw),tx,st+bs+2);
   ctx.restore();return cv}
 
+/* ---------- 档案卡（黑底 · 灰阶肖像 · 衬线大名 · HUD 键值） ---------- */
+/* d: {label,no,subj,img,glyph,name,nameSub,status,kv:[[k,v]x6],para,paraLab,tags,seed,portrait(ctx,x,y,w,h)} */
+async function drawDossier(d){const [cv,ctx]=newCanvas();ctx.fillStyle='#0b0b0c';ctx.fillRect(0,0,W,H);
+  const L=72,R=W-72,CW=R-L,WH='#f2f2f0',G1='rgba(242,242,240,.62)',G2='rgba(242,242,240,.36)',HL='rgba(242,242,240,.14)';
+  const hair=y=>{ctx.fillStyle=HL;ctx.fillRect(L,y,CW,1.5)};ctx.textBaseline='alphabetic';
+  // 顶栏
+  ctx.font=`500 20px ${MONO}`;ctx.fillStyle=G1;spaced(ctx,'STRATUM CLAUSUM',L,92,6);ctx.fillStyle=G2;spaced(ctx,d.label,L,124,5);
+  ctx.fillStyle=WH;ctx.font=`500 22px ${MONO}`;spaced(ctx,'SUBJECT. '+d.subj,R,92,5,'right');ctx.fillStyle=G2;ctx.font=`500 18px ${MONO}`;spaced(ctx,'NO. '+d.no,R,124,4,'right');hair(150);
+  // 肖像区
+  const PX=L,PY=176,PW=CW,PH=590;ctx.save();rr(ctx,PX,PY,PW,PH,28);ctx.clip();
+  {const g=ctx.createLinearGradient(0,PY,0,PY+PH);g.addColorStop(0,'#1c1c1e');g.addColorStop(1,'#0f0f10');ctx.fillStyle=g;ctx.fillRect(PX,PY,PW,PH)}
+  if(d.portrait)await d.portrait(ctx,PX,PY,PW,PH);
+  else if(d.img){ctx.filter='grayscale(1) contrast(1.1) brightness(.92)';cover(ctx,d.img,PX,PY,PW,PH,.28);ctx.filter='none'}
+  else{dots(ctx,PX,PY,PW,PH,22,'rgba(242,242,240,.07)');ctx.fillStyle='rgba(242,242,240,.9)';ctx.textAlign='center';ctx.font=`500 340px ${SERIF}`;ctx.fillText(d.glyph||'?',PX+PW/2,PY+PH*.64);ctx.textAlign='left'}
+  {const g=ctx.createLinearGradient(0,PY+PH*.5,0,PY+PH);g.addColorStop(0,'rgba(11,11,12,0)');g.addColorStop(1,'rgba(11,11,12,.92)');ctx.fillStyle=g;ctx.fillRect(PX,PY,PW,PH)}
+  ctx.restore();
+  // 角标括号 + 点阵
+  ctx.strokeStyle='rgba(242,242,240,.55)';ctx.lineWidth=2;const br=(x,y,sx,sy)=>{ctx.beginPath();ctx.moveTo(x,y+sy*26);ctx.lineTo(x,y);ctx.lineTo(x+sx*26,y);ctx.stroke()};
+  br(PX+18,PY+18,1,1);br(PX+PW-18,PY+18,-1,1);br(PX+18,PY+PH-18,1,-1);br(PX+PW-18,PY+PH-18,-1,-1);
+  dots(ctx,PX+PW-150,PY+44,110,70,14,'rgba(242,242,240,.5)',(xx,yy)=>((hash(d.seed+''+Math.round(xx)+Math.round(yy))%5)>1?2.2:0));
+  ctx.font=`500 17px ${MONO}`;ctx.fillStyle='rgba(242,242,240,.7)';spaced(ctx,'FIG. '+d.subj+' — '+(d.fig||'PORTRAIT'),PX+44,PY+62,4);
+  if(d.status){ctx.font=`500 18px ${MONO}`;const t='STATUS · '+d.status;const tw=ctx.measureText(t).width+String(t).length*3+40;rr(ctx,PX+PW-tw-36,PY+PH-74,tw,40,20);ctx.fillStyle='rgba(242,242,240,.14)';ctx.fill();ctx.fillStyle=WH;spaced(ctx,t,PX+PW-36-tw/2,PY+PH-48,3,'center')}
+  // 名字
+  ctx.font=`500 18px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,'NAME',L,PY+PH+50,6);
+  ctx.fillStyle=WH;fit(ctx,d.name,CW,104,48,`600 $px ${SERIF}`);ctx.fillText(ell(ctx,d.name,CW),L,PY+PH+150);
+  ctx.font=`500 22px ${MONO}`;ctx.fillStyle=G1;spaced(ctx,ell(ctx,String(d.nameSub||'').toUpperCase(),CW-120),L,PY+PH+196,4);
+  // 键值
+  const ky=1044;hair(ky-36);const kv=(d.kv||[]).slice(0,6),cw=CW/3;
+  kv.forEach(([k,v],i)=>{const x=L+(i%3)*cw,y=ky+Math.floor(i/3)*112;if(i%3)ctx.fillStyle=HL,ctx.fillRect(x-1,y-22,1.5,82);const ix=x+(i%3?28:0);
+    ctx.font=`500 17px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,k,ix,y,4);ctx.fillStyle=WH;fit(ctx,String(v),cw-44,40,22,`500 $px ${SERIF}`);ctx.fillText(ell(ctx,String(v),cw-44),ix,y+50)});
+  // 人设
+  const py=ky+(kv.length>3?224:112);hair(py-30);ctx.font=`500 17px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,d.paraLab||'PERSONA',L,py+6,5);
+  ctx.font=`400 25px ${SERIF}`;ctx.fillStyle=G1;const lines=wrap(ctx,d.para||'——',CW-200,2);lines.forEach((l,i)=>ctx.fillText(l,L+180,py+8+i*38));
+  // 页脚
+  hair(H-104);ctx.font=`500 16px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,'SC-'+String(d.seed%100000000).padStart(8,'0')+' · 仅供本手机导入',L,H-66,3);
+  barcode(ctx,R-200,H-86,200,26,d.seed,'rgba(242,242,240,.45)');
+  ctx.restore();return cv}
+
 /* ---------- 角色卡 ---------- */
 async function drawCharacter(c,data,coverSrc){coverSrc=coverSrc||(typeof c.cover==='string'&&/^data:image/.test(c.cover)?c.cover:'');const img=await loadImg(coverSrc)||await loadImg(realAvatar(c));
   const live=chars().find(x=>x.id===data.srcId)||c,seed=hash(data.srcId||c.name),nm=short(c.name),sub=String(c.name||'').includes('·')?String(c.name).split('·').slice(1).join('·').trim():'';
   const bd=bdOf(c.birthday);let z='';try{z=window.charImport&&charImport.zodiac&&c.birthday?charImport.zodiac(c.birthday):''}catch(e){}
-  const seat=[c.mbti,c.height?c.height+' cm':''].filter(Boolean);const st=[];if(Array.isArray(c.memories)&&c.memories.length)st.push(`记忆 ${c.memories.length}`);if(data.worldbooks&&data.worldbooks.length)st.push(`世界书 ${data.worldbooks.length}`);
-  return drawTicket({label:'角色票',seed,no:tno(seed),from:c.city||'未知',fromEn:'FROM · '+(c.city?'ORIGIN':'UNKNOWN'),to:userCity(),toEn:'TO · YOU',train:trainNo(seed),
-    date:bd?`${String(bd.m).padStart(2,'0')}月${String(bd.d).padStart(2,'0')}日 开`:(c.age?c.age+' 岁':'日期未知'),dateSub:[z,c.gender].filter(Boolean).join(' · '),
-    seat:seat[0]||'自由座',seatSub:seat.slice(1).join(' · ')||(c.tag||''),fare:live.affinity!=null?`¥ ${(+live.affinity||0).toFixed(1)} 元`:'¥ —',cls:c.relation||'同行者',
-    name:nm,nameSub:sub||(c.callMe?'CALL ME '+c.callMe:'PASSENGER'),idLine:(c.wxid?String(c.wxid).slice(0,4)+'****'+String(seed%10000).padStart(4,'0'):'0000****'+String(seed%10000).padStart(4,'0'))+'  '+nm,
-    fine:c.persona||'',img,glyph:(nm.trim()[0]||'?').toUpperCase(),stubLines:[`${nm} · ${trainNo(seed)} 次`,st.join(' · ')||'仅供本手机导入使用']})}
+  const idx=Math.max(0,chars().findIndex(x=>x.id===data.srcId));const aff=live.affinity!=null?Math.round(+live.affinity||0):null;
+  return drawDossier({label:'DOSSIER · 角色档案',seed,no:tno(seed),subj:String(idx+1).padStart(2,'0'),img,glyph:(nm.trim()[0]||'?').toUpperCase(),name:nm,
+    nameSub:[sub,c.tag,c.city].filter(Boolean).join(' · ')||'SUBJECT',status:live.id&&live.id===PD().activeCharId?'ACTIVE':'ARCHIVED',
+    kv:[['MBTI',c.mbti||'—'],['身高 HEIGHT',c.height?(/^\d+(\.\d+)?$/.test(String(c.height))?c.height+' cm':c.height):'—'],['生日 BIRTH',bd?`${bd.m}.${String(bd.d).padStart(2,'0')}${z?' '+z:''}`:'—'],
+      ['关系 RELATION',c.relation||c.tag||'—'],['好感度 AFFINITY',aff!=null?aff+' / 100':'—'],['记忆 MEMORY',Array.isArray(c.memories)?c.memories.length+' 条':'—']],
+    para:String(c.persona||'').replace(/\s+/g,' ')})}
 
 /* ---------- 世界书卡 ---------- */
 async function drawWorldbook(pk,coverSrc){const bk=pk.book||{},L=pk.entries||[];const img=await loadImg(coverSrc);const nm=String(bk.name||'世界书');const seed=hash(nm+L.length);
   const nk=L.filter(e=>e.trigger==='关键词').length,nc=L.length-nk;let to='全局';if(bk.scope==='char'){const ch=chars().find(x=>x.id===bk.charId);to=ch?short(ch.name):'角色'}
-  const cats=[];L.forEach(e=>{const k=String(e.cat||'').trim();if(k&&!cats.includes(k))cats.push(k)});const d=new Date();
-  return drawTicket({label:'世界书票',seed,no:tno(seed),from:nm,fromEn:'FROM · WORLDBOOK',to,toEn:bk.scope==='char'?'TO · CHARACTER':'TO · GLOBAL',train:'V'+String(bk.version||'1.0').replace(/^v/i,''),
-    date:`${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 开`,dateSub:cats.slice(0,3).join(' · '),seat:`${L.length} 条词条`,seatSub:`常驻 ${nc} · 关键词 ${nk}`,
-    fare:`¥ ${L.length}.0 元`,cls:bk.scope==='char'?'角色专属':'全局生效',name:bk.author||'佚名',nameSub:'AUTHOR',idLine:'WB'+String(seed%100000000).padStart(8,'0')+'  '+nm,
-    fine:bk.info||L.map(e=>e.title).filter(Boolean).join('、'),img,glyph:(nm.replace(/[《》【】\s]/g,'')[0]||'书'),stubLines:[`${L.length} 条 · ${cats.length} 个分类`,'仅供本手机导入使用']})}
+  const cats=[];L.forEach(e=>{const k=String(e.cat||'').trim();if(k&&!cats.includes(k))cats.push(k)});
+  return drawDossier({label:'CODEX · 世界书',fig:'COVER',seed,no:tno(seed),subj:'WB',img,glyph:(nm.replace(/[《》【】\s]/g,'')[0]||'书'),name:nm,nameSub:'AUTHOR · '+(bk.author||'佚名')+' · V'+String(bk.version||'1.0').replace(/^v/i,''),
+    status:bk.scope==='char'?'BOUND':'GLOBAL',kv:[['词条 ENTRIES',L.length+' 条'],['常驻 CONSTANT',nc],['关键词 KEYWORD',nk],['分类 SECTORS',cats.length||'—'],['作用 SCOPE',to],['版本 VERSION','V'+String(bk.version||'1.0').replace(/^v/i,'')]],
+    paraLab:'ABSTRACT',para:bk.info||L.map(e=>e.title).filter(Boolean).join('、')})}
 
 /* ---------- 主题卡 ---------- */
 function themeStats(t){const a=[];const f=(t.fontPresets||[]).find(x=>x.name===t.activeFont);if(f&&f.family)a.push('字体 '+f.name);
@@ -288,12 +325,13 @@ async function drawPhone(ctx,x,y,w,h,wallSrc,dark,t,lock){const r=w*.16;ctx.save
   for(let i=0;i<4;i++){const cx=sx+pad+(i)*(isz+gap),cy=sy+sh-sh*.13+(sh*.1-isz)/2;rr(ctx,cx,cy,isz,isz,isz*.24);ctx.fillStyle=tileDark?'#1f1f22':'rgba(255,255,255,.92)';ctx.fill()}
   ctx.restore();rr(ctx,sx,sy,sw,sh,sr);ctx.strokeStyle='rgba(255,255,255,.08)';ctx.stroke()}
 async function drawTheme(d,coverSrc){const t=d.theme||{},dark=!!t.nightMode;const st=themeStats(t);const seed=hash(JSON.stringify(st)+(t.activeFont||''));const f=(t.fontPresets||[]).find(x=>x.name===t.activeFont);
-  const wall=await loadImg(coverSrc||t.homeWallUrl);const dd=new Date();
-  return drawTicket({label:'主题票',seed,no:tno(seed),from:'当前主题',fromEn:'FROM · THEME',to:'你的桌面',toEn:'TO · HOME SCREEN',train:trainNo(seed),
-    date:`${String(dd.getMonth()+1).padStart(2,'0')}月${String(dd.getDate()).padStart(2,'0')}日 开`,dateSub:dark?'夜间模式':'日间模式',seat:t.iconTheme==='dark'?'墨曜图标':'浅瓷图标',seatSub:f&&f.family?'字体 '+f.name:'系统字体',
-    fare:`¥ ${st.length}.0 元`,cls:d.peekDeco?'含查手机':'桌面套装',name:'主题 Theme',nameSub:d.peekFrom?'PEEK · '+d.peekFrom:'DESKTOP PACK',idLine:'TH'+String(seed%100000000).padStart(8,'0'),
-    fine:[dark?'夜间':'日间'].concat(st).join(' · ')+(d.peekDeco?` · 含查手机美化${d.peekFrom?'（'+d.peekFrom+'）':''}`:''),img:wall,glyph:'主',
-    stub:async(ctx,x,y,w,h)=>{const pw=h*.48;await drawPhone(ctx,x+(w-pw)/2,y,pw,h,coverSrc||t.homeWallUrl,dark,t,false)},stubLines:[st.slice(0,3).join(' · ')||'基础设置','仅供本手机导入使用']})}
+  const ws=coverSrc||t.homeWallUrl;
+  return drawDossier({label:'THEME · 桌面主题',fig:'PREVIEW',seed,no:tno(seed),subj:'TH',name:'主题 Theme',nameSub:d.peekFrom?'PEEK · '+d.peekFrom:'DESKTOP PACK',status:dark?'NIGHT':'DAY',
+    portrait:async(ctx,x,y,w,h)=>{const wall=await loadImg(ws);if(wall){ctx.save();ctx.filter='grayscale(1) blur(18px) brightness(.55)';cover(ctx,wall,x-40,y-40,w+80,h+80);ctx.restore()}else dots(ctx,x,y,w,h,22,'rgba(242,242,240,.07)');
+      const ph=h-90,pw=ph*.48;await drawPhone(ctx,x+(w-pw)/2,y+44,pw,ph,ws,dark,t,false)},
+    kv:[['模式 MODE',dark?'夜间':'日间'],['图标 ICONS',Object.keys(t.customIcons||{}).length||(t.iconTheme==='dark'?'墨曜':'浅瓷')],['字体 FONT',f&&f.family?f.name:'系统'],
+      ['壁纸 WALL',t.homeWallUrl||t.lockWallUrl?'已含':'—'],['小组件 WIDGET',(t.activeWidgets||[]).length],['查手机 PEEK',d.peekDeco?'含':'—']],
+    paraLab:'CONTENTS',para:[dark?'夜间':'日间'].concat(st).join(' · ')+(d.peekDeco?` · 含查手机美化${d.peekFrom?'（'+d.peekFrom+'）':''}`:'')})}
 
 /* ---------- 生成 PNG ---------- */
 const toBlob=cv=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('生成图片失败')),'image/png'));
@@ -308,19 +346,8 @@ const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024)
 const IC={x:'<path d="M7 7l10 10M17 7L7 17"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4.5 17l5-4.5 3.5 3 2.5-2 4 3.5"/>',dl:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6.5 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5"/>',card:'<rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M8.5 16.5h7M8.5 13h4"/><circle cx="12" cy="8.5" r="2"/>',imp:'<path d="M12 4v10M7.5 9.5L12 14l4.5-4.5M5 19.5h14"/>'};
 const ic=k=>`<svg class="scc-i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 /* 预览：拼图拼合动画（仅预览，尊重减少动态） */
-function jigsaw(card,url){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
-  const w=card.clientWidth,h=card.clientHeight;if(!w||!h)return;const C=3,R=4,pw=w/C,ph=h/R;let sd=hash(url)||5;const rnd=()=>{sd=(Math.imul(sd,1103515245)+12345)>>>0;return (sd>>>8)/16777216};
-  const hz=[],vt=[];for(let r=0;r<=R;r++){hz[r]=[];for(let c=0;c<C;c++)hz[r][c]=(r===0||r===R)?0:(rnd()<.5?1:-1)}for(let r=0;r<R;r++){vt[r]=[];for(let c=0;c<=C;c++)vt[r][c]=(c===0||c===C)?0:(rnd()<.5?1:-1)}
-  const f=n=>n.toFixed(1);
-  function edge(x1,y1,x2,y2,d){if(!d)return `L${f(x2)} ${f(y2)}`;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*d,ny=ux*d,t=Math.min(pw,ph)*.22;
-    const P=(a,b)=>`${f(x1+ux*a*L+nx*b)} ${f(y1+uy*a*L+ny*b)}`;return `L${P(.36,0)} C${P(.42,0)} ${P(.32,t)} ${P(.5,t)} C${P(.68,t)} ${P(.58,0)} ${P(.64,0)} L${f(x2)} ${f(y2)}`}
-  const wrap=document.createElement('div');wrap.className='scc-jig';card.appendChild(wrap);card.classList.add('jig');
-  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const x0=c*pw,y0=r*ph,x1=x0+pw,y1=y0+ph;
-    const d=`M${f(x0)} ${f(y0)} ${edge(x0,y0,x1,y0,-hz[r][c])} ${edge(x1,y0,x1,y1,-vt[r][c+1])} ${edge(x1,y1,x0,y1,hz[r+1][c])} ${edge(x0,y1,x0,y0,vt[r][c])} Z`;
-    const el=document.createElement('i');el.style.backgroundImage=`url("${url}")`;el.style.clipPath=`path('${d}')`;
-    const a=rnd()*6.283,dist=(w+h)*.45*(.6+rnd()*.5);el.style.setProperty('--tx',f(Math.cos(a)*dist)+'px');el.style.setProperty('--ty',f(Math.sin(a)*dist)+'px');el.style.setProperty('--rt',f((rnd()-.5)*70)+'deg');
-    el.style.animationDelay=f(((r*C+c)*37+rnd()*120)%300)+'ms';el.style.transformOrigin=`${f(x0+pw/2)}px ${f(y0+ph/2)}px`;wrap.appendChild(el)}
-  setTimeout(()=>{card.classList.remove('jig');wrap.remove()},1150)}
+function jigsaw(card,url){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}if(!card.animate)return;
+  card.animate([{opacity:0,clipPath:'inset(0 0 100% 0)',filter:'blur(6px)'},{opacity:1,clipPath:'inset(0 0 0% 0)',filter:'blur(0)'}],{duration:760,easing:'cubic-bezier(.2,.8,.2,1)'})}
 let SH=null;
 function closeSheet(now){const w=SH;SH=null;if(!w)return;if(w._url)URL.revokeObjectURL(w._url);if(now)return w.remove();w.classList.remove('on');setTimeout(()=>w.remove(),320)}
 /* o: {kind,title,name,opts:[{k,label,on}],build:(opts)=>data,file} */
