@@ -7318,10 +7318,11 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 #scDesk .dk-dots{position:absolute;left:50%;bottom:94px;transform:translateX(-50%);display:flex;gap:7px;z-index:6}
 #scDesk .dk-dots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--ink);opacity:.45;transition:all .3s}
 #scDesk .dk-dots i.on{background:var(--ink);opacity:.9;width:16px;border-radius:4px}
-#scDesk .dk-p2h{position:absolute;left:8%;top:150px;z-index:2}
+#scDesk .dk-p2h{position:absolute;left:8%;top:128px;z-index:2}
 #scDesk .dk-p2h i{display:block;font:italic 400 17px/1.2 var(--serif);color:var(--ink)}
 #scDesk .dk-p2h small{display:block;margin-top:5px;font:400 8px/1.4 var(--mono);color:var(--t2);letter-spacing:1.4px}
-#scDesk .dk-pond{position:absolute;left:4%;right:4%;top:205px;bottom:110px}
+#scDesk .dk-pond{position:absolute;left:4%;right:4%;top:178px;bottom:150px}
+#scDesk .dk-pad:nth-child(n+5) .dk-pl span{font-size:12.5px}
 #scDesk .dk-pad{position:absolute;width:calc(var(--sz) * 100%);aspect-ratio:1;cursor:pointer;animation:dkDrift 13s ease-in-out infinite;z-index:2}
 #scDesk .dk-pad:nth-child(2){animation-duration:15s}#scDesk .dk-pad:nth-child(3){animation-duration:17s}#scDesk .dk-pad:nth-child(4){animation-duration:11s}
 @keyframes dkDrift{0%,100%{translate:0 0;rotate:0deg}30%{translate:6px -5px;rotate:2deg}65%{translate:-5px 4px;rotate:-1.5deg}}
@@ -7414,8 +7415,8 @@ const $=s=>D.querySelector(s);
  D.querySelectorAll('.dk-deco,.dk-app,.dk-en,.dk-vtxt').forEach(e=>p1.appendChild(e));D.insertBefore(tr,D.querySelector('.dk-sky').nextSibling);
  const IM='assets/apps-skin/';
  // 第二页：一池水，四片大小不一的点阵浮叶慢慢漂，鱼从底下游过；点一下荡开波纹再进去
- const PADS=[['论坛','AGORA','forum','moss',.50,.06,.02,0],['应用','OPERA','apps','branch',.38,.56,.10,1.7],['查手机','SPECULUM','peek','petal',.42,.10,.40,3.1],['商城','CURIO','shop','petalht',.34,.58,.47,4.4]];
- const p2=document.createElement('div');p2.className='dk-pane p2';p2.innerHTML=`<div class="dk-p2h"><i>The still pond —</i><small>FOUR LEAVES ADRIFT</small></div><div class="dk-pond">${PADS.map(([n,en,id,k,sz,x,y,ph],q)=>`<div class="dk-pad" data-app="${id}" style="--sz:${sz};left:${x*100}%;top:${y*100}%;animation-delay:${-ph*2}s"><canvas></canvas><div class="dk-pl"><span>${n}</span><small>${en}</small></div></div>`).join('')}</div>`;tr.appendChild(p2);
+ const PADS=[['论坛','AGORA','forum','moss',.50,.06,.02,0],['应用','OPERA','apps','branch',.38,.56,.10,1.7],['查手机','SPECULUM','peek','petal',.42,.10,.40,3.1],['商城','CURIO','shop','petalht',.34,.58,.47,4.4],['消息','EPISTULA','chat','branch',.27,.03,.77,5.2],['相册','IMAGINES','peek','moss',.25,.37,.80,6.1],['日记','DIARIUM','archive','petal',.26,.70,.76,7.3]];
+ const p2=document.createElement('div');p2.className='dk-pane p2';p2.innerHTML=`<div class="dk-p2h"><i>The still pond —</i><small>SEVEN LEAVES ADRIFT</small></div><div class="dk-pond">${PADS.map(([n,en,id,k,sz,x,y,ph],q)=>`<div class="dk-pad" data-app="${id}" style="--sz:${sz};left:${x*100}%;top:${y*100}%;animation-delay:${-ph*2}s"><canvas></canvas><div class="dk-pl"><span>${n}</span><small>${en}</small></div></div>`).join('')}</div>`;tr.appendChild(p2);
  const padSt=[...p2.querySelectorAll('.dk-pad')].map((el,q)=>({el,cv:el.querySelector('canvas'),k:PADS[q][3],ph:PADS[q][7],rp:-1}));
  let padT=0,padLast=0;const padDraw=ts=>{requestAnimationFrame(padDraw);if(!pg||!window.__dkART)return;const dt=Math.min(.05,(ts-(padLast||ts))/1000);padLast=ts;padT+=dt;const nt=!!D.closest('.night-mode'),N2=window.__dkN;
   padSt.forEach(P=>{const c=P.cv,w=c.clientWidth;if(!w)return;const dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*dpr)){c.width=c.height=Math.round(w*dpr)}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,w);
