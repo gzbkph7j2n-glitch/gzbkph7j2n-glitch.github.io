@@ -2,7 +2,7 @@
 window.mountCanopy=function(pane,vp,actions){
  const items=[
    ['Vacant','空位'],['Album','相册','peek','[data-pt="photos"]'],
-   ['Diary','日记','archive'],['Vacant','空位'],['Vacant','空位'],['Vacant','空位']
+   ['Vacant','空位'],['Vacant','空位'],['Vacant','空位'],['Vacant','空位']
  ]
  const BASE='assets/'
  pane.innerHTML=`<section class="can-page" aria-label="郁闭层 · 白树">
