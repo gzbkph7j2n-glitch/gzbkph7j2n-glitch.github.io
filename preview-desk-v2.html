@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>桌面 · 新版</title>
+<style>
+/* ===== 配色：纸白 + 墨黑 + 一点电光蓝紫，彻底去掉绿色 ===== */
+:root{
+  --bg:#f3f2ee;--bg2:#ebeae5;--ink:#1c1c1a;--t2:#8b8a84;--line:#1c1c1a26;--line2:#1c1c1a55;
+  --acc:#5b5bf0;--acc2:#b06cf5;--glow:#5b5bf033;
+  --serif:"Georgia","Times New Roman","Songti SC",serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --sys:-apple-system,"PingFang SC",sans-serif;
+}
+html.night{--bg:#0c0c0e;--bg2:#141417;--ink:#ecebe6;--t2:#76757e;--line:#ecebe61f;--line2:#ecebe64d;--acc:#8d8dff;--acc2:#c99bff;--glow:#8d8dff40}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);overflow:hidden;touch-action:none;transition:background .6s}
+body{font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiased}
+.desk{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto}
+/* 背景：极淡的点阵网格 + 一团会慢慢漂的光 */
+.desk::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) .8px,transparent .8px);background-size:14px 14px;opacity:.55;pointer-events:none}
+.aura{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);filter:blur(20px);left:20%;top:25%;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(-20%,-10%) scale(1)}50%{transform:translate(15%,20%) scale(1.15)}100%{transform:translate(-5%,45%) scale(.9)}}
+
+#deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--ink)}
+#deco .ln{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.title{position:absolute;left:7%;top:calc(env(safe-area-inset-top) + 34px);font:400 13px/1 var(--serif)}
+.title .big{display:flex;align-items:baseline;gap:10px;font:400 40px/1 var(--serif);letter-spacing:.5px}
+.title .big b{font-weight:300;color:var(--t2);font-size:26px}
+.digit{display:inline-block;animation:roll .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes roll{from{transform:translateY(-40%);opacity:0;filter:blur(3px)}}
+.title .sub{display:block;margin-top:12px;font:400 10.5px/1 var(--mono);color:var(--t2);letter-spacing:1px}
+.title .sub .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:6px;box-shadow:0 0 8px var(--acc);animation:blink 2.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.pills{position:absolute;right:6%;top:calc(env(safe-area-inset-top) + 40px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.pills span{position:relative;display:flex;align-items:center;gap:14px;height:26px;padding:0 10px 0 14px;border-radius:13px;font:400 12px/1 var(--serif);border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:all .35s}
+.pills span::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.pills span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pills span.on::after{background:var(--acc);box-shadow:0 0 6px var(--acc)}
+
+.vtxt{position:absolute;left:2.5%;top:44%;writing-mode:vertical-rl;transform:rotate(180deg);font:400 9.5px/1 var(--mono);color:var(--t2);letter-spacing:2px}
+.cap{position:absolute;font:italic 400 11px/1.45 var(--serif);color:var(--t2)}
+.cap b{font-style:normal;color:var(--ink);font-weight:400}
+.note{position:absolute;padding:11px 13px;font:400 11px/1.6 var(--serif);border-radius:10px;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+.note .typing::after{content:"▍";color:var(--acc);animation:blink 1s steps(1) infinite}
+
+/* ===== 应用框：细线 + 四角取景标记 + 扫描光 ===== */
+.app{position:absolute;opacity:0;transform:translateY(14px);animation:in .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.app .no{display:flex;justify-content:space-between;font:400 9.5px/1 var(--mono);color:var(--t2);letter-spacing:1px;margin-bottom:7px}
+.app .no em{font-style:normal;color:var(--acc);opacity:.85}
+.fr{position:relative;aspect-ratio:1;border-radius:6px;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.fr::before{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:6px;pointer-events:none}
+.fr .c{position:absolute;width:9px;height:9px;border-color:var(--ink);border-style:solid;opacity:.7}
+.fr .c.a{left:-1px;top:-1px;border-width:1px 0 0 1px}.fr .c.b{right:-1px;top:-1px;border-width:1px 1px 0 0}
+.fr .c.d{left:-1px;bottom:-1px;border-width:0 0 1px 1px}.fr .c.e{right:-1px;bottom:-1px;border-width:0 1px 1px 0}
+.fr canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}
+.fr.press{transform:scale(.96)}
+.app .lb{display:flex;align-items:baseline;justify-content:space-between;margin-top:8px;font:400 12.5px/1 var(--serif)}
+.app .lb small{font:400 9.5px/1 var(--mono);color:var(--t2);letter-spacing:.5px}
+
+/* 小鸟画布覆盖整个桌面，不挡点击 */
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#birdHit{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:6;border-radius:50%}
+
+.sw{position:fixed;right:10px;bottom:10px;z-index:9}
+.sw button{border:1px solid var(--line2);border-radius:12px;padding:5px 10px;font:400 10px var(--mono);background:transparent;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.aura,.digit,#deco .ln{animation:none!important;stroke-dashoffset:0}}
+</style></head>
+<body>
+<div class="desk" id="desk">
+ <div class="aura"></div>
+ <svg id="deco" viewBox="0 0 390 844" preserveAspectRatio="none"></svg>
+ <div class="title"><span class="big" id="clk"></span><span class="sub"><span class="dot"></span><span id="dt"></span></span></div>
+ <div class="pills"><span class="on">消息</span><span>相册</span><span>日记</span></div>
+ <div class="vtxt">TREE · TEAR · EYE · PETAL</div>
+ <div class="note" style="left:7%;top:23%;width:40%">今天有 3 条新消息，<br><span class="typing" id="typ"></span></div>
+ <canvas id="sky"></canvas>
+ <div id="birdHit"></div>
+</div>
+<div class="sw"><button id="tg">DAY / NIGHT</button></div>
+<script src="desk-art.js"></script>
+<script>
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),hr=new Date().getHours();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(q.get('theme')==='night'||(!q.get('theme')&&(hr<6||hr>=18)))document.documentElement.classList.add('night');
+$('#tg').onclick=()=>{document.documentElement.classList.toggle('night');readColors()};
+let C={};function readColors(){const s=getComputedStyle(document.documentElement);['--ink','--acc','--acc2','--bg'].forEach(k=>C[k.slice(2)]=s.getPropertyValue(k).trim())}
+readColors();
+
+/* ---------- 时钟：数字变化时滚动出现 ---------- */
+let last='';
+function tick(){const d=new Date(),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+ if(t!==last){$('#clk').innerHTML='<span>'+[...t].map((ch,i)=>ch!==last[i]?`<span class="digit">${ch}</span>`:ch).join('')+'</span><b>—</b>';last=t}
+ $('#dt').textContent=`${d.getMonth()+1}月${d.getDate()}日 · 星期${'日一二三四五六'[d.getDay()]}`}
+tick();setInterval(tick,5000);
+/* 打字机 */
+(function(){const s='上次聊天在 2 小时前。';let i=0;const el=$('#typ');const f=()=>{el.textContent=s.slice(0,++i);if(i<s.length)setTimeout(f,70+Math.random()*80)};setTimeout(f,900)})();
+
+/* ---------- 装饰线：自己画出来 ---------- */
+$('#deco').innerHTML=`<g fill="none" stroke="currentColor" stroke-width=".7" opacity=".35">
+<path class="ln" id="L1" d="M40 330C70 200 210 150 330 190"/>
+<circle class="ln" cx="118" cy="420" r="95" stroke-dasharray="3 4"/>
+<path class="ln" id="L2" d="M290 470C390 520 380 700 300 740"/>
+<path d="M195 120V820" stroke-dasharray="2 5"/>
+<path class="ln" id="L3" d="M150 400H230"/><path class="ln" id="L4" d="M190 600H262"/></g>
+<g fill="currentColor" opacity=".8"><circle cx="40" cy="330" r="2.5"/><circle cx="330" cy="190" r="2.5"/><circle cx="213" cy="420" r="2.5"/><circle cx="300" cy="740" r="2.5"/></g>
+<text x="200" y="140" font-size="8" font-family="ui-monospace,Menlo" fill="currentColor" opacity=".5">01 / 05</text>`;
+document.querySelectorAll('#deco .ln').forEach((p,i)=>{if(p.getTotalLength){p.style.setProperty('--len',p.getTotalLength());p.style.animationDelay=(.2+i*.15)+'s'}});
+
+/* ---------- 五个应用 ---------- */
+// [名称, [画面A, 画面B], left%, top%, 英文, 宽%]
+const APPS=[['消息',['eye','eyeht'],54,24,'MESSAGES',40],['表情包',['petalht','petal'],8,40,'STICKERS',38],['钱包',['moss','mossd'],58,52,'WALLET',34],['美化',['branch','tree'],8,66,'THEME',34],['设置',['folio','eyed'],56,77,'SETTINGS',26]];
+const HOME=3; // 小鸟住在「美化」这棵树里
+$('#desk').insertAdjacentHTML('beforeend',`<div class="cap" style="left:8%;top:31%"><b>上一条</b><br>“晚点再说吧。”</div><div class="cap" style="left:8%;top:92.5%">余额 ¥ 1,280.00<br>本月表情 46 个</div>`);
+$('#desk').insertAdjacentHTML('beforeend',APPS.map(([n,k,x,y,b,w],i)=>`<div class="app" style="left:${x}%;top:${y}%;width:${w}%;animation-delay:${.35+i*.12}s"><div class="no"><span>[ 0${i+1} ]</span><em>${i===HOME?'● NEST':'LIVE'}</em></div><div class="fr" data-i="${i}"><canvas></canvas><i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i></div><div class="lb">${n} ↗<small>${b}</small></div></div>`).join(''));
+
+/* ---------- 点阵画面：素材会呼吸、会在两张图之间变形、手指划过会散开 ---------- */
+const A=window.DESK_ART,N=A.N,ART={};
+for(const k in A.d){const s=atob(A.d[k]),a=new Float32Array(N*N);for(let i=0;i<a.length;i++)a[i]=s.charCodeAt(i)/255;ART[k]=a}
+const DPR=Math.min(devicePixelRatio||1,2);
+const FR=[...document.querySelectorAll('.fr')].map((el,i)=>{const cv=el.querySelector('canvas');
+ const o={el,cv,ctx:cv.getContext('2d'),a:ART[APPS[i][1][0]],b:ART[APPS[i][1][1]],w:0,
+   off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null};
+ el.addEventListener('pointerdown',e=>{el.classList.add('press');const r=el.getBoundingClientRect();o.ripple={x:(e.clientX-r.left)/r.width*N,y:(e.clientY-r.top)/r.height*N,t:0}});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>el.classList.remove('press')));
+ return o});
+function sizeFrames(){FR.forEach(f=>{const r=f.el.getBoundingClientRect();f.w=r.width;f.cv.width=r.width*DPR;f.cv.height=r.width*DPR})}
+let touch=null;
+addEventListener('pointermove',e=>touch={x:e.clientX,y:e.clientY});
+addEventListener('pointerdown',e=>touch={x:e.clientX,y:e.clientY});
+addEventListener('pointerup',()=>setTimeout(()=>touch=null,300));
+
+function drawFrame(f,T){
+ const {ctx,w,a,b,off,vel}=f;if(!w)return;const cs=w/N;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,w);
+ // 每 9 秒在 A/B 两张图之间平滑变形一次
+ const cyc=(T*0.11+f.phase*.1)%2,m=cyc<1?ease(clamp((cyc-.75)*4,0,1)):1-ease(clamp((cyc-1.75)*4,0,1));
+ const r=f.el.getBoundingClientRect();let tx=-1e3,ty=-1e3;
+ if(touch){tx=(touch.x-r.left)/cs;ty=(touch.y-r.top)/cs}
+ const scan=((T*0.35+f.phase)%1.6)*N-N*.3; // 一道扫描光从上往下
+ const rp=f.ripple;if(rp){rp.t+=.016;if(rp.t>1.2)f.ripple=null}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const i=y*N+x,j=i*2;let v=a[i]*(1-m)+b[i]*m;
+  // 呼吸波
+  v*=0.82+0.18*Math.sin(T*1.6+x*.18+y*.11+f.phase);
+  // 手指排斥
+  let fx=0,fy=0;const dx=x-tx,dy=y-ty,d2=dx*dx+dy*dy;
+  if(d2<64){const d=Math.sqrt(d2)+.01,p=(8-d)/8;fx=dx/d*p*2.2;fy=dy/d*p*2.2}
+  if(rp){const d=Math.hypot(x-rp.x,y-rp.y),ring=rp.t*N*.9,k=Math.exp(-((d-ring)**2)/6)*(1.2-rp.t);fx+=(x-rp.x)/(d+.01)*k*1.5;fy+=(y-rp.y)/(d+.01)*k*1.5;v+=k*.4}
+  // 弹簧回位
+  vel[j]=(vel[j]+(fx-off[j])*.12)*.82;vel[j+1]=(vel[j+1]+(fy-off[j+1])*.12)*.82;off[j]+=vel[j];off[j+1]+=vel[j+1];
+  const sd=Math.abs(y-scan);const lit=sd<2.5?1-sd/2.5:0;
+  if(v<.06&&!lit)continue;
+  // 边缘渐隐，像从屏幕里浮出来
+  const ex=Math.min(x,N-1-x)/6,ey=Math.min(y,N-1-y)/6,edge=clamp(Math.min(ex,ey),0,1);
+  const rad=Math.max(v,lit*.35)*cs*.62*edge;if(rad<.25)continue;
+  ctx.globalAlpha=(.35+.65*v)*edge;
+  ctx.fillStyle=lit>.2&&v>.08?C.acc:C.ink;
+  ctx.beginPath();ctx.arc((x+.5+off[j])*cs,(y+.5+off[j+1])*cs,rad,0,6.283);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2,lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ================= 数码小鸟 ================= */
+const sky=$('#sky'),sx=sky.getContext('2d'),desk=$('#desk'),hit=$('#birdHit');
+let DW=0,DH=0;
+function sizeSky(){const r=desk.getBoundingClientRect();DW=r.width;DH=r.height;sky.width=DW*DPR;sky.height=DH*DPR;sizeFrames();buildPerches()}
+// 栖息点：每个框的顶边、装饰线上的若干点、对话卡片顶边、家（树枝）
+let P=[];
+function buildPerches(){P=[];const dr=desk.getBoundingClientRect();
+ FR.forEach((f,i)=>{const r=f.el.getBoundingClientRect();
+  if(i===HOME){P.push({x:r.left-dr.left+r.width*.58,y:r.top-dr.top+r.height*.36,home:1,kind:'branch'});return}
+  [.22,.5,.78].forEach(t=>P.push({x:r.left-dr.left+r.width*t,y:r.top-dr.top,kind:'frame',fi:i}))});
+ const n=$('.note').getBoundingClientRect();P.push({x:n.left-dr.left+n.width*.75,y:n.top-dr.top,kind:'card'});
+ const svg=$('#deco'),sxk=DW/390,syk=DH/844;
+ ['L1','L2','L3','L4'].forEach(id=>{const p=svg.getElementById(id);if(!p)return;const L=p.getTotalLength();
+  [.3,.55,.8].forEach(t=>{const a=p.getPointAtLength(L*t);P.push({x:a.x*sxk,y:a.y*syk,kind:'line',el:p})})});
+}
+const bird={x:0,y:0,state:'perch',at:null,t:0,wait:3,flap:0,face:1,from:null,to:null,ctl:null,dur:1,bob:0,blink:0,look:0,trail:[]};
+function home(){return P.find(p=>p.home)}
+function pick(){const c=P.filter(p=>p!==bird.at&&!p.home&&Math.hypot(p.x-bird.x,p.y-bird.y)>60);return c[Math.random()*c.length|0]}
+function flyTo(p){const d=Math.hypot(p.x-bird.x,p.y-bird.y);bird.from={x:bird.x,y:bird.y};bird.to=p;
+ bird.ctl={x:(bird.x+p.x)/2+(Math.random()-.5)*80,y:Math.min(bird.y,p.y)-40-d*.25};bird.dur=clamp(d/230,.9,2.6);bird.t=0;bird.state='fly';bird.at=null;
+ if(bird.atFrame!=null)nudgeFrame(bird.atFrame,-1);bird.atFrame=null}
+function nestTag(away){const e=document.querySelectorAll('.app .no em')[HOME];e.textContent=away?'○ AWAY':'● NEST'}
+function land(p){bird.state='perch';nestTag(!p.home);bird.at=p;bird.x=p.x;bird.y=p.y;bird.t=0;
+ bird.wait=p.home?6+Math.random()*8:3+Math.random()*6;
+ pings.push({x:p.x,y:p.y,t:0});
+ if(p.kind==='frame'){bird.atFrame=p.fi;nudgeFrame(p.fi,1)}
+ if(p.kind==='line')wobble(p.el)}
+// 落在框上，框会被轻轻压一下
+function nudgeFrame(i,s){const el=FR[i].el;el.animate([{transform:'translateY(0)'},{transform:`translateY(${s>0?2.5:-1.5}px)`},{transform:'translateY(0)'}],{duration:500,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function wobble(el){el.animate([{strokeWidth:.7,opacity:1},{strokeWidth:1.6,opacity:1},{strokeWidth:.7,opacity:1}],{duration:600})}
+const pings=[];
+// 点小鸟：它会被吓飞
+hit.addEventListener('pointerdown',e=>{e.stopPropagation();if(bird.state==='perch'){flyTo(pick()||home());bird.startle=1}});
+
+function drawBird(T,dt){
+ const b=bird;
+ if(b.state==='fly'){
+  b.t+=dt/b.dur;const t=ease(clamp(b.t,0,1)),u=1-t;
+  const nx=u*u*b.from.x+2*u*t*b.ctl.x+t*t*b.to.x,ny=u*u*b.from.y+2*u*t*b.ctl.y+t*t*b.to.y;
+  if(Math.abs(nx-b.x)>.2)b.face=nx>b.x?1:-1;b.x=nx;b.y=ny;
+  b.flap+=dt*(b.t>.78?10:(Math.sin(T*.9)>.6?2:22)); // 快到时减速，空中偶尔滑翔
+  if(Math.random()<.8)b.trail.push({x:b.x-b.face*6,y:b.y+2,a:1,s:Math.random()*1.6+.6});
+  if(b.t>=1)land(b.to);
+ }else{
+  b.t+=dt;b.flap=lerp(b.flap,0,.15);
+  if(b.t>b.wait){flyTo(b.at&&!b.at.home&&Math.random()<.45?home():(pick()||home()))}
+  if(Math.random()<.004)b.blink=.15;if(Math.random()<.006)b.look=(Math.random()-.5)*.5;if(Math.random()<.003)b.face*=-1;
+ }
+ b.blink=Math.max(0,b.blink-dt);
+ hit.style.left=b.x+'px';hit.style.top=(b.y-8)+'px';
+
+ // 拖尾粒子
+ sx.fillStyle=C.acc;
+ b.trail=b.trail.filter(p=>(p.a-=dt*1.6)>0);
+ b.trail.forEach(p=>{p.y+=dt*6;sx.globalAlpha=p.a*.7;sx.fillRect(p.x,p.y,p.s,p.s)});sx.globalAlpha=1;
+ // 落地涟漪
+ for(let i=pings.length-1;i>=0;i--){const p=pings[i];p.t+=dt;if(p.t>.8){pings.splice(i,1);continue}
+  sx.strokeStyle=C.acc;sx.globalAlpha=(1-p.t/.8)*.8;sx.lineWidth=1;sx.beginPath();sx.ellipse(p.x,p.y,4+p.t*26,1.5+p.t*6,0,0,6.283);sx.stroke()}
+ sx.globalAlpha=1;
+
+ // —— 画鸟：低多边形线框 + 发光节点 ——
+ const fly=b.state==='fly',sc=1.35;
+ const bob=fly?Math.sin(b.flap*.5)*1.5:Math.sin(T*3)*.6+(Math.sin(T*.7)>.95?-1.5:0);
+ sx.save();sx.translate(b.x,b.y-15+bob);sx.scale(b.face*sc,sc);
+ const head=fly?0:b.look+Math.sin(T*1.3)*.08;
+ // 身体：圆滚滚的低多边形小鸟（朝右）
+ const hx=head*3;
+ const body=[[-16,-5],[-8,-3],[-3,-7],[3+hx,-9],[8+hx,-7],[11+hx,-5],[15+hx,-4],[11+hx,-3],[9+hx,0],[5,5],[-2,6],[-7,3],[-16,-1]];
+ sx.lineJoin='round';sx.lineWidth=1/sc;sx.strokeStyle=C.ink;
+ sx.fillStyle=C.bg;sx.beginPath();body.forEach((p,i)=>i?sx.lineTo(...p):sx.moveTo(...p));sx.closePath();sx.fill();sx.stroke();
+ // 面片线
+ sx.globalAlpha=.35;sx.beginPath();[[[3+hx,-9],[5,5]],[[-3,-7],[-2,6]],[[9+hx,0],[3+hx,-9]],[[-8,-3],[-7,3]]].forEach(([p,q])=>{sx.moveTo(...p);sx.lineTo(...q)});sx.stroke();sx.globalAlpha=1;
+ // 胸口一抹电光
+ const g=sx.createLinearGradient(9,0,-2,6);g.addColorStop(0,C.acc);g.addColorStop(1,'transparent');
+ sx.globalAlpha=.35;sx.fillStyle=g;sx.beginPath();sx.moveTo(9+hx,0);sx.lineTo(5,5);sx.lineTo(-2,6);sx.lineTo(3+hx,-2);sx.closePath();sx.fill();sx.globalAlpha=1;
+ // 翅膀：停着时收拢，飞行时以肩为轴扇动
+ let wing=[];
+ if(fly){const f=Math.sin(b.flap);wing=[[4,-3],[-6,-3],[-9,-3-f*15],[-1,-4-f*11]]}
+ else{const r=Math.sin(T*2)*.4;wing=[[3,-3],[-6,-3+r],[-12,1],[-1,3]]}
+ sx.fillStyle=C.bg;sx.beginPath();wing.forEach((p,i)=>i?sx.lineTo(...p):sx.moveTo(...p));sx.closePath();sx.fill();sx.stroke();
+ sx.globalAlpha=.4;sx.beginPath();sx.moveTo(...wing[0]);sx.lineTo(...wing[2]);sx.stroke();sx.globalAlpha=1;
+ const pts={tail:[-16,-5],back:[-3,-7],chest:[5,5],head:[7+hx,-5]};
+ const wx=wing[2][0],wy=wing[2][1]+4;
+ // 腿
+ if(!fly){sx.beginPath();sx.moveTo(-1,6);sx.lineTo(-2,12-bob);sx.moveTo(2,5.5);sx.lineTo(2.5,12-bob);sx.stroke()}
+ // 发光节点
+ sx.fillStyle=C.ink;[pts.tail,pts.back,pts.chest,[wx,wy-4]].forEach(p=>{sx.beginPath();sx.arc(p[0],p[1],1.1,0,6.283);sx.fill()});
+ // 眼睛：电光色，会眨
+ sx.shadowColor=C.acc;sx.shadowBlur=8;sx.fillStyle=C.acc;
+ sx.beginPath();sx.ellipse(pts.head[0],pts.head[1],1.5,b.blink>0?.25:1.5,0,0,6.283);sx.fill();
+ sx.shadowBlur=0;sx.restore();
+}
+
+/* ---------- 主循环 ---------- */
+let T=0,lt=performance.now();
+function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;T+=dt;
+ FR.forEach(f=>drawFrame(f,T));
+ sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,DW,DH);drawBird(T,dt);
+ requestAnimationFrame(loop)}
+addEventListener('resize',()=>{sizeSky();const h=home();if(bird.state==='perch'&&bird.at&&bird.at.home){bird.x=h.x;bird.y=h.y;bird.at=h}});
+setTimeout(()=>{sizeSky();const h=home();bird.x=h.x;bird.y=h.y;bird.at=h;bird.wait=3.5;
+ if(RM){FR.forEach(f=>drawFrame(f,0));drawBird(0,0)}else requestAnimationFrame(loop)},1900); // 等入场动画结束再量位置
+</script>
+</body></html>
