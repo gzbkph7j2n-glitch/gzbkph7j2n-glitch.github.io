@@ -5548,7 +5548,6 @@ function createCanopyScene(canvas, night = false) {
   </script>
 
 <!-- ===== 郁闭层 · 应用美化 v1 ===== -->
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" />
 <style id="axsStyle">
 /* 应用美化 v1：论坛 / 档案 / 商城 / 应用 / 查手机 / 世界书 / 设置 / 美化 —— 纸面 · 铜版枝条 · 毛玻璃 · 苔绿缝线。只在 .axs 容器内生效，聊天页（.ccx-chat）不受影响 */
 #phoneViewport .axs{
@@ -5994,6 +5993,468 @@ function createCanopyScene(canvas, night = false) {
 .axq-add{top:8px;right:8px;bottom:auto;border:1px solid var(--ax-glass)}
 
 @media (prefers-reduced-motion:reduce){.axs-play *,.axs-bg.axs-grow *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* ===== v4：照真实 App 的样子，朴素不装饰。系统字体，白/浅灰底，黑字灰字，绿色只做强调 ===== */
+#phoneViewport #moduleApp.axs,#phoneViewport #iosSettingsApp.axs{
+  --r-f:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --r-bg:#f2f2f7;--r-bg2:#f5f5f5;--r-s:#fff;--r-s2:#f2f2f7;--r-t:#000;--r-t2:rgba(60,60,67,.6);--r-t3:rgba(60,60,67,.3);--r-sep:rgba(60,60,67,.18);
+  --r-fill:rgba(118,118,128,.12);--r-a:#2f6233;--r-a2:#5d8a60;--r-at:#fff;--r-tint:rgba(47,98,51,.1);--r-red:#ff3b30;--r-av:linear-gradient(180deg,#a6abb5,#868b95);
+  --r-c0:#eef0ec;--r-c1:#f1ede6;--r-c2:#e9eef2;--r-c3:#f2ecec;--r-c4:#e8efe8;
+  --r-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 22'%3E%3Cpath d='M11 2L2 11l9 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");font-family:var(--r-f);color:var(--r-t);background:var(--r-bg)!important}
+#phoneViewport.night-mode #moduleApp.axs,#phoneViewport.night-mode #iosSettingsApp.axs{
+  --r-bg:#000;--r-bg2:#000;--r-s:#1c1c1e;--r-s2:#2c2c2e;--r-t:#fff;--r-t2:rgba(235,235,245,.6);--r-t3:rgba(235,235,245,.3);--r-sep:rgba(84,84,88,.6);
+  --r-fill:rgba(118,118,128,.24);--r-a:#7db087;--r-a2:#4f7c57;--r-at:#0b1a0e;--r-tint:rgba(125,176,135,.16);--r-red:#ff453a;--r-av:linear-gradient(180deg,#6d717a,#4d5058);
+  --r-c0:#22262a;--r-c1:#29251f;--r-c2:#1f262b;--r-c3:#2a2222;--r-c4:#1e2a20}
+#phoneViewport #moduleApp.axs .axs-bg{display:none!important}
+#phoneViewport #moduleApp.axs input,#phoneViewport #moduleApp.axs textarea,#phoneViewport #moduleApp.axs button,#phoneViewport #moduleApp.axs select{font-family:var(--r-f)}
+/* 视图底色 */
+#phoneViewport #moduleApp.axs[data-axrv="forum-home"],#phoneViewport #moduleApp.axs[data-axrv="shop-home"],#phoneViewport #moduleApp.axs[data-axrv^="shop-"]{background:var(--r-bg2)!important}
+#phoneViewport #moduleApp.axs[data-axrv="forum-post"],#phoneViewport #moduleApp.axs[data-axrv="forum-compose"],#phoneViewport #moduleApp.axs[data-axrv="peek-memo"],#phoneViewport #moduleApp.axs[data-axrv="peek-thread"],#phoneViewport #moduleApp.axs[data-axrv="peek-photo"],
+#phoneViewport #moduleApp.axs[data-axrv="apps-todo"],#phoneViewport #moduleApp.axs[data-axrv="worldbook-edit"]{background:var(--r-s)!important}
+#phoneViewport #moduleApp.axs[data-axrv="apps-calc"]{background:#000!important}
+/* 顶栏：返回箭头 / 居中标题 / 右侧操作 */
+#phoneViewport #moduleApp.axs .ios-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;padding:0 8px;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:0!important;position:relative;z-index:2}
+#phoneViewport #moduleApp.axs .ios-back-btn{justify-self:start;width:36px;height:44px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--r-a);font-size:0;padding:0;display:flex;align-items:center;justify-content:flex-start}
+#phoneViewport #moduleApp.axs .ios-back-btn::before{content:"";width:13px;height:22px;margin-left:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 22'%3E%3Cpath d='M11 2L2 11l9 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 22'%3E%3Cpath d='M11 2L2 11l9 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#phoneViewport #moduleApp.axs-forum .ios-back-btn,#phoneViewport #moduleApp.axs-shop .ios-back-btn{color:var(--r-t)}
+#phoneViewport #moduleApp.axs[data-axrv="apps-calc"] .ios-back-btn{color:#fff}
+#phoneViewport #moduleApp.axs .ios-nav-title{font:600 17px/1.2 var(--r-f);letter-spacing:0;color:var(--r-t);max-width:230px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+#phoneViewport #moduleApp.axs #modActionSlot{justify-self:end;gap:2px;align-items:center;min-width:36px}
+.axr-nb{border:0;background:none;color:var(--r-a);font:400 16px/1 var(--r-f);padding:8px 6px;display:flex;align-items:center;gap:2px;cursor:pointer;position:relative;white-space:nowrap}
+.axr-nb.b{font-weight:600}
+.axr-nb .axr-i{width:23px;height:23px;stroke-width:1.8}
+#moduleApp.axs-forum .axr-nb,#moduleApp.axs-shop .axr-nb{color:var(--r-t)}
+.axr-nb em,.axr-tab em,.axr-kg em,.axr-ai em{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--r-red);color:#fff;font:600 10px/16px var(--r-f);font-style:normal;text-align:center}
+/* 通用 */
+#phoneViewport #moduleApp.axs .mod-body.axr-body{padding:4px 16px 34px;color:var(--r-t);font-family:var(--r-f)}
+.axr-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.axr-lt{display:block;font:700 32px/1.25 var(--r-f);letter-spacing:.2px;margin:2px 2px 10px;color:var(--r-t)}
+.axr-lts{font:600 15px/1.3 var(--r-f);color:var(--r-t2);margin:0 2px 12px}
+.axr-sf{display:flex;align-items:center;gap:6px;height:36px;padding:0 9px;margin:0 0 14px;border-radius:10px;background:var(--r-fill);color:var(--r-t2)}
+.axr-sf .axr-i{width:17px;height:17px;stroke-width:2}
+.axr-sf input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16px/1 var(--r-f);color:var(--r-t);-webkit-appearance:none;appearance:none}
+.axr-sf input::placeholder{color:var(--r-t2)}
+.axr-sf input::-webkit-search-cancel-button{display:none}
+.axr-group{background:var(--r-s);border-radius:10px;overflow:hidden;margin:0 0 18px}
+.axr-sh{font:400 13px/1.3 var(--r-f);color:var(--r-t2);margin:6px 16px 6px;text-transform:none}
+.axr-li{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:44px;position:relative;box-sizing:border-box}
+.axr-li.tap{cursor:pointer}.axr-li.tap:active,.axr-abr:active,.axr-mr:active{background:var(--r-fill)}
+.axr-li+.axr-li::before,.axr-row+.axr-row::before,.axr-fld+.axr-fld::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--r-sep)}
+.axr-li>div{flex:1;min-width:0}
+.axr-li b{display:block;font:600 16px/1.3 var(--r-f);color:var(--r-t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axr-li b.n{font-weight:400;font-size:16px}
+.axr-li p{margin:2px 0 0;font-size:14px;line-height:1.35;color:var(--r-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axr-li p span{color:var(--r-t);margin-right:8px}
+.axr-li p.q{white-space:normal;color:var(--r-t);font-size:15px}
+.axr-li input{width:100%;border:0;background:none;outline:none;font:400 16px/1.3 var(--r-f);color:var(--r-t);padding:0}
+.axr-li input::placeholder{color:var(--r-t3)}
+.axr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:44px;position:relative;font-size:16px}
+.axr-row i{font-style:normal;color:var(--r-t2);font-size:15px}
+.axr-cnt{font-style:normal;color:var(--r-t2);font-size:16px}
+.chev{color:var(--r-t3);font-size:20px;line-height:1;margin-left:2px}
+.axr-foot{font:400 13px/1.4 var(--r-f);color:var(--r-t2);margin:4px 16px 14px}
+.axr-foot.c{text-align:center;margin-top:12px}
+.axr-foot.c b{color:var(--r-t);font-weight:600}
+.axr-empty{text-align:center;padding:30px 12px;font-size:14px;color:var(--r-t2);line-height:1.7}
+.axr-empty.sm{padding:18px 0}
+.axr-empty.big{padding:80px 12px}.axr-empty.big .axr-i{width:44px;height:44px;stroke-width:1.2;opacity:.5}.axr-empty p{margin:8px 0 14px}
+.axr-ghost{border:1px solid var(--r-sep);background:var(--r-s);color:var(--r-t);border-radius:999px;padding:7px 22px;font-size:14px;cursor:pointer}
+.axr-x{border:0;background:none;color:var(--r-t3);padding:4px;cursor:pointer;display:grid;place-items:center;flex:none}.axr-x .axr-i{width:16px;height:16px}
+.axr-red{display:block;width:100%;border:0;background:none;color:var(--r-red);font:400 16px/1 var(--r-f);padding:14px 16px;text-align:left;cursor:pointer}
+.axr-wide{display:block;width:100%;border:0;border-radius:12px;background:var(--r-a);color:var(--r-at);font:600 16px/1 var(--r-f);padding:15px;cursor:pointer}
+.axr-av{width:36px;height:36px;border-radius:50%;flex:none;display:inline-grid;place-items:center;background:var(--r-c4);color:var(--r-t2);font:600 15px/1 var(--r-f);background-size:cover;background-position:center;overflow:hidden}
+.axr-av.g{background-color:transparent;background-image:var(--r-av);color:#fff}
+.axr-av.g[style*="url"]{background-color:#999}
+.axr-av.xs{width:20px;height:20px;font-size:10px}.axr-av.sm{width:32px;height:32px;font-size:13px}.axr-av.lg{width:46px;height:46px;font-size:19px}
+.axr-av.xl{width:66px;height:66px;font-size:26px}.axr-av.xl2{width:60px;height:60px;font-size:24px}.axr-av.xxl{width:100px;height:100px;font-size:40px}
+.axr-segs{display:flex;background:var(--r-fill);border-radius:9px;padding:2px;margin:0 0 16px;gap:0}
+.axr-segs button{flex:1;border:0;background:none;color:var(--r-t);font:500 13px/1 var(--r-f);padding:7px 0;border-radius:7px;cursor:pointer;white-space:nowrap}
+.axr-segs button.on{background:var(--r-s);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+#phoneViewport.night-mode .axr-segs button.on{background:#636366}
+.axr-segs.sm{width:190px;margin:0 auto 12px}.axr-segs.mini{margin:0;flex:none}.axr-segs.mini button{padding:6px 10px;flex:none}
+#phoneViewport #moduleApp.axs .ios-switch{background:var(--r-fill)}
+#phoneViewport #moduleApp.axs .ios-switch.on{background:var(--r-a)}
+/* ========== 论坛 ========== */
+.axr-tt{display:flex;gap:18px;justify-content:center}
+.axr-tt button{border:0;background:none;padding:6px 0;font:400 16px/1.2 var(--r-f);color:var(--r-t2);cursor:pointer;position:relative}
+.axr-tt button.on{color:var(--r-t);font-weight:600}
+.axr-tt button.on::after{content:"";position:absolute;left:50%;bottom:-2px;width:18px;height:2.5px;margin-left:-9px;border-radius:2px;background:var(--r-a)}
+#phoneViewport #moduleApp.axs[data-axrv="forum-home"] .axr-body{padding:0 5px 90px}
+#phoneViewport #moduleApp.axs[data-axrv="forum-home"] .axr-sf{margin:4px 7px 6px;border-radius:999px}
+.axr-chan{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;padding:8px 11px 10px;margin:0}
+.axr-chan::-webkit-scrollbar{display:none}
+.axr-chan button{flex:none;border:0;background:none;padding:0;font:400 15px/1.2 var(--r-f);color:var(--r-t2);cursor:pointer}
+.axr-chan button.on{color:var(--r-t);font-weight:600}
+.axr-fall{display:flex;gap:5px;align-items:flex-start}
+.axr-fall>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.axr-nc{background:var(--r-s);border-radius:6px;overflow:hidden;cursor:pointer}
+.axr-cv{display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:var(--r-c0)}
+.axr-cv.c1{background:var(--r-c1)}.axr-cv.c2{background:var(--r-c2)}.axr-cv.c3{background:var(--r-c3)}.axr-cv.c4{background:var(--r-c4)}
+.axr-cv p{margin:0;font:600 15px/1.55 var(--r-f);color:var(--r-t);text-align:center;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.axr-cv.big{margin:0 -16px;padding:40px 32px}.axr-cv.big p{font-size:20px;line-height:1.6;-webkit-line-clamp:9}
+.axr-nc h4{margin:8px 9px 0;font:500 14px/1.4 var(--r-f);color:var(--r-t);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.axr-nm{display:flex;align-items:center;gap:5px;padding:7px 9px 9px}
+.axr-nm .n{flex:1;min-width:0;font-size:11.5px;color:var(--r-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axr-lk{border:0;background:none;padding:0;display:flex;align-items:center;gap:2px;color:var(--r-t2);font:400 12px/1 var(--r-f);cursor:pointer}
+.axr-lk .axr-i{width:15px;height:15px}
+.axr-lk.on,.axr-nacts button.on{color:var(--r-a)}.axr-lk.on .axr-i,.axr-nacts button.on .axr-i{fill:currentColor}
+.axr-fab{position:absolute;right:18px;bottom:30px;width:54px;height:54px;border-radius:50%;border:0;background:var(--r-a);color:var(--r-at);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer;z-index:5}
+.axr-fab .axr-i{width:26px;height:26px;stroke-width:2.2}
+.axr-nu{display:inline-flex;align-items:center;gap:7px;max-width:220px}
+.axr-nu b{font:500 15px/1 var(--r-f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.axr-nu.col b{font-size:13px;color:var(--r-t2)}
+#phoneViewport #moduleApp.axs[data-axrv="forum-post"] .axr-body{padding-bottom:20px}
+.axr-nd{padding:14px 0 12px}
+.axr-nd h1{font:600 18px/1.45 var(--r-f);margin:0 0 8px}
+.axr-ntx{font:400 15.5px/1.7 var(--r-f);color:var(--r-t)}
+.axr-ntag{margin:10px 0 0;color:var(--r-a);font-size:15px}
+.axr-nmeta{margin:8px 0 0;color:var(--r-t3);font-size:12.5px}
+.axr-ncs{border-top:.5px solid var(--r-sep);padding-top:12px}
+.axr-nch{font-size:13.5px;color:var(--r-t2);margin-bottom:10px}
+.axr-ncm{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.axr-ncm>div{flex:1;min-width:0}
+.axr-ncm i{display:block;font-style:normal;font-size:13px;color:var(--r-t2);margin-bottom:3px}
+.axr-ncm p{margin:0;font-size:15px;line-height:1.5;color:var(--r-t)}
+.axr-ncm span{display:block;font-size:12px;color:var(--r-t3);margin-top:4px}
+.axr-nbar{display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:var(--r-s);border-top:.5px solid var(--r-sep)}
+.axr-say{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;background:var(--r-fill);color:var(--r-t2)}
+.axr-say .axr-i{width:15px;height:15px}
+.axr-say input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 14px/1 var(--r-f);color:var(--r-t)}
+.axr-say input::placeholder{color:var(--r-t2)}
+.axr-nacts{display:flex;gap:12px}
+.axr-nacts button{border:0;background:none;padding:0;display:flex;align-items:center;gap:3px;color:var(--r-t);font:400 13px/1 var(--r-f);cursor:pointer}
+.axr-nacts .axr-i{width:22px;height:22px}
+.axr-send{display:none;border:0;border-radius:999px;background:var(--r-a);color:var(--r-at);font:600 14px/1 var(--r-f);padding:9px 14px;cursor:pointer}
+.axr-nbar.typing .axr-nacts{display:none}.axr-nbar.typing .axr-send{display:block}
+.axr-cvp{width:100px;margin:6px 0 16px;position:relative}
+.axr-cvp .axr-cv{aspect-ratio:3/4!important;border-radius:6px;padding:8px}.axr-cvp .axr-cv p{font-size:10px;line-height:1.5}
+.axr-cvp i{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:2px 5px;border-radius:4px}
+.axr-cti{display:block;width:100%;box-sizing:border-box;border:0;border-bottom:.5px solid var(--r-sep);background:none;outline:none;font:600 17px/1.4 var(--r-f);color:var(--r-t);padding:10px 0 12px}
+.axr-cta{display:block;width:100%;box-sizing:border-box;min-height:180px;border:0;background:none;outline:none;resize:none;font:400 15.5px/1.7 var(--r-f);color:var(--r-t);padding:12px 0}
+.axr-cti::placeholder,.axr-cta::placeholder{color:var(--r-t3)}
+.axr-ctags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.axr-ctags button{border:0;border-radius:999px;background:var(--r-fill);color:var(--r-t2);font:400 13px/1 var(--r-f);padding:7px 11px;cursor:pointer}
+.axr-ctags button.on{background:var(--r-tint);color:var(--r-a);font-weight:600}
+#phoneViewport #moduleApp.axs[data-axrv="forum-compose"] .axr-group{background:var(--r-s2)}
+.axr-pubbar{padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--r-s)}
+.axr-pubbar button{width:100%;border:0;border-radius:999px;background:var(--r-a);color:var(--r-at);font:600 16px/1 var(--r-f);padding:13px;cursor:pointer}
+/* ========== 商城 ========== */
+#phoneViewport #moduleApp.axs[data-axrv^="shop-"] .axr-body{padding:4px 10px 24px}
+.axr-ts{display:flex;align-items:center;gap:6px;height:38px;padding:0 3px 0 12px;border:1.5px solid var(--r-a);border-radius:999px;background:var(--r-s);color:var(--r-t2);margin:0 0 10px}
+.axr-ts .axr-i{width:17px;height:17px}
+.axr-ts input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 14px/1 var(--r-f);color:var(--r-t);-webkit-appearance:none;appearance:none}
+.axr-ts input::placeholder{color:var(--r-t3)}
+.axr-ts input::-webkit-search-cancel-button{display:none}
+.axr-ts button{border:0;border-radius:999px;background:var(--r-a);color:var(--r-at);font:600 14px/1 var(--r-f);padding:8px 16px;cursor:pointer}
+.axr-pt{display:flex;align-items:center;gap:10px;background:var(--r-s);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.axr-pt i{font-style:normal;font-size:12px;color:var(--r-t2);margin-right:5px}
+.axr-pt b{font:700 18px/1 var(--r-f);color:var(--r-a)}
+.axr-pt .to{flex:1;font-size:12.5px;color:var(--r-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axr-pt button{border:1px solid var(--r-a);background:none;color:var(--r-a);border-radius:999px;font:500 12.5px/1 var(--r-f);padding:6px 11px;cursor:pointer;flex:none}
+.axr-pt button.done{border-color:var(--r-sep);color:var(--r-t3)}
+.axr-kg{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 0;background:var(--r-s);border-radius:10px;padding:14px 4px 12px;margin:0 0 12px}
+.axr-kg button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:0}
+.axr-kg span{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--r-tint);color:var(--r-a)}
+.axr-kg span .axr-i{width:21px;height:21px}
+.axr-kg em{top:-3px;right:-5px}
+.axr-kg i{font-style:normal;font-size:12px;color:var(--r-t)}
+.axr-kg button.on span{background:var(--r-a);color:var(--r-at)}
+.axr-kg button.on i{color:var(--r-a);font-weight:600}
+.axr-fh{font:600 15px/1 var(--r-f);margin:4px 4px 10px;color:var(--r-t)}
+.axr-pf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.axr-gd{background:var(--r-s);border-radius:9px;overflow:hidden;cursor:pointer}
+#phoneViewport #moduleApp.axs .axq-th{border:0!important;filter:grayscale(1);background-color:#e9e9e9}
+#phoneViewport.night-mode #moduleApp.axs .axq-th{background-color:#2c2c2e;filter:grayscale(1) brightness(.85)}
+#phoneViewport #moduleApp.axs .axq-th.art{background-color:#f3f3f1}
+#phoneViewport #moduleApp.axs .axq-th.sq{border-radius:0}
+.axr-gi{padding:8px 9px 9px}
+.axr-gi h4{margin:0;font:400 13.5px/1.4 var(--r-f);color:var(--r-t);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.axr-gt{display:inline-block;margin:6px 0 0;font-size:10.5px;line-height:1;color:var(--r-a);border:.5px solid var(--r-a);border-radius:3px;padding:2px 4px}
+.axr-gp{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.axr-gp i{flex:1;font-style:normal;font-size:11px;color:var(--r-t2);white-space:nowrap}
+.axr-pp{color:var(--r-a);white-space:nowrap}
+.axr-pp small{font-size:11px;font-weight:600;margin-right:1px}
+.axr-pp b{font:700 18px/1 var(--r-f)}
+.axr-pp.lg b{font-size:28px}.axr-pp.lg small{font-size:15px}
+.axr-ga{align-self:center;border:0;background:none;color:var(--r-t2);padding:2px;cursor:pointer;display:grid}
+.axr-ga .axr-i{width:18px;height:18px}
+.axr-tab{display:flex;background:var(--r-s);border-top:.5px solid var(--r-sep);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+.axr-tab button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--r-t2);cursor:pointer;padding:2px 0}
+.axr-tab span{position:relative;display:grid}
+.axr-tab em{top:-4px;right:-10px}
+.axr-tab .axr-i{width:23px;height:23px}
+.axr-tab i{font-style:normal;font-size:10.5px}
+.axr-tab button.on{color:var(--r-a)}
+#phoneViewport #moduleApp.axs[data-axrv="shop-item"] .axr-body{padding-top:0}
+#phoneViewport #moduleApp.axs .axq-th.big{aspect-ratio:1/1;margin:0 -10px 10px;border-radius:0}
+.axr-card{background:var(--r-s);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.axr-prr{display:flex;align-items:baseline;gap:4px}
+.axr-prr .u{font-style:normal;font-size:13px;color:var(--r-a)}
+.axr-ps{margin-left:auto;font-size:12px;color:var(--r-t2)}
+.axr-pr h2{margin:8px 0 4px;font:600 16.5px/1.4 var(--r-f)}
+.axr-pr p{margin:0;font-size:13.5px;line-height:1.6;color:var(--r-t2)}
+.axr-kvs{padding:2px 14px}
+.axr-kv{display:flex;align-items:center;gap:14px;min-height:42px;font-size:14px;position:relative}
+.axr-kv+.axr-kv{border-top:.5px solid var(--r-sep)}
+.axr-kv>span:first-child{color:var(--r-t2);width:34px;flex:none}
+.axr-kv b{font-weight:400;color:var(--r-t);flex:1}
+.axr-step{display:inline-flex;align-items:center;margin-left:auto;border:.5px solid var(--r-sep);border-radius:4px;overflow:hidden}
+.axr-step button{border:0;background:var(--r-s2);color:var(--r-t);width:26px;height:24px;display:grid;place-items:center;cursor:pointer;padding:0}
+.axr-step .axr-i{width:13px;height:13px;stroke-width:2}
+.axr-step b{min-width:30px;text-align:center;font:500 13px/24px var(--r-f);flex:none!important}
+.axr-bb{display:flex;align-items:center;gap:2px;background:var(--r-s);border-top:.5px solid var(--r-sep);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px)) 6px}
+.axr-bb>button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--r-t);width:44px;cursor:pointer;padding:0}
+.axr-bb>button span{font-size:10px;color:var(--r-t2)}
+.axr-bb>button .axr-i{width:21px;height:21px}
+.axr-bb>button.on{color:var(--r-a)}.axr-bb>button.on .axr-i{fill:currentColor}
+.axr-bp{flex:1;display:flex;margin-left:6px;border-radius:999px;overflow:hidden}
+.axr-bp button{flex:1;border:0;color:#fff;font:600 14px/1 var(--r-f);padding:12px 0;cursor:pointer}
+.axr-bp .axq-b2{background:var(--r-a2)}.axr-bp .axq-b1{background:var(--r-a)}
+#phoneViewport.night-mode .axr-bp .axq-b1{color:var(--r-at)}
+.axr-cg{padding:4px 12px}
+.axr-cgh{display:flex;align-items:center;gap:7px;padding:9px 0 6px}
+.axr-cgh b{font:600 14.5px/1 var(--r-f)}.axr-cgh .axr-i{width:17px;height:17px}
+.axr-ck{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--r-t3);background:none;display:grid;place-items:center;color:transparent;padding:0;flex:none;cursor:pointer}
+.axr-ck .axr-i{width:13px;height:13px;stroke-width:2.6}
+.axr-ck.on{background:var(--r-a);border-color:var(--r-a);color:var(--r-at)}
+.axr-ci{display:flex;align-items:center;gap:10px;padding:10px 0}
+#phoneViewport #moduleApp.axs .axr-ci .axq-th.sm,#phoneViewport #moduleApp.axs .axr-oi .axq-th.sm{width:84px;height:84px;border-radius:8px}
+.axr-cm{flex:1;min-width:0}
+.axr-cm>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 14px/1.4 var(--r-f)}
+.axr-cm .axr-gt{color:var(--r-t2);border:0;background:var(--r-s2);padding:3px 5px}
+.axr-cm>div{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.axr-pay{display:flex;align-items:center;gap:10px;background:var(--r-s);border-top:.5px solid var(--r-sep);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)) 12px}
+.axr-pay label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--r-t);cursor:pointer}
+.axr-sum{flex:1;text-align:right;font-size:13px;color:var(--r-t)}
+.axr-sum i{display:block;font-style:normal;font-size:11px;color:var(--r-t2);margin-top:2px}
+.axr-go{border:0;border-radius:999px;background:var(--r-a);color:var(--r-at);font:600 15px/1 var(--r-f);padding:12px 20px;cursor:pointer}
+.axr-go:disabled{opacity:.4}
+.axr-od{padding:12px 12px 10px}
+.axr-oh{display:flex;align-items:center;gap:6px}
+.axr-oh b{font:600 14.5px/1 var(--r-f)}.axr-oh .axr-i{width:17px;height:17px}
+.axr-oh em{margin-left:auto;font-style:normal;font-size:13px;color:var(--r-a)}
+.axr-oi{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.axr-oi>div{flex:1;min-width:0}
+.axr-oi>div>b{display:block;font:400 14px/1.4 var(--r-f)}
+.axr-oi>div>i,.axr-oi>span>i{font-style:normal;font-size:12px;color:var(--r-t2)}
+.axr-oi>span{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.axr-oi>span .axr-pp{color:var(--r-t)}.axr-oi>span .axr-pp b{font-size:14px;font-weight:500}
+.axr-of{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:12.5px;color:var(--r-t2)}
+.axr-of .axr-pp{color:var(--r-t)}.axr-of .axr-pp b{font-size:16px}
+/* ========== 查手机 ========== */
+#phoneViewport #moduleApp.axs .axr-pk-photos .axr-lt{margin-bottom:2px}
+.axr-pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px}
+.axr-pgrid button{border:0;padding:0;background:none;cursor:pointer;display:block}
+#phoneViewport #moduleApp.axs .axr-pgrid .axq-th{aspect-ratio:1/1;border-radius:0}
+.axr-ph{margin:0 -16px}
+#phoneViewport #moduleApp.axs .axr-ph .axq-th.big{margin:0;aspect-ratio:3/4}
+.axr-phc{padding:14px 2px}.axr-phc b{font:600 17px/1.4 var(--r-f)}.axr-phc p{margin:4px 0 0;font-size:13px;color:var(--r-t2)}
+.axr-notes .axr-li{padding:10px 16px}
+.axr-note{padding:6px 4px}
+.axr-note i{display:block;text-align:center;font-style:normal;font-size:13px;color:var(--r-t2);margin-bottom:12px}
+.axr-note h2{font:700 24px/1.3 var(--r-f);margin:0 0 10px}
+.axr-note div{font:400 16px/1.65 var(--r-f)}
+.axr-pins{display:flex;gap:18px;padding:2px 4px 14px;border-bottom:.5px solid var(--r-sep)}
+.axr-pins button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:0;width:84px}
+.axr-pins i{font-style:normal;font-size:12.5px;color:var(--r-t)}
+.axr-pins em{order:-1;font-style:normal;font-size:11px;color:var(--r-t2);background:var(--r-s2);border-radius:9px;padding:4px 7px;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phoneViewport #moduleApp.axs[data-axrv="peek-home"]{background:var(--r-s)!important}
+#phoneViewport #moduleApp.axs[data-axrv="peek-home"] .axr-group{background:var(--r-s2)}
+#phoneViewport.night-mode #moduleApp.axs[data-axrv="peek-home"] .axr-group{background:#1c1c1e}
+#phoneViewport.night-mode #moduleApp.axs[data-axrv="peek-home"]{background:#000!important}
+.axr-msgs{margin:0 -16px}
+.axr-mr{display:flex;gap:12px;align-items:center;padding:0 0 0 16px;cursor:pointer}
+.axr-mr>div{flex:1;min-width:0;padding:11px 16px 11px 0;border-bottom:.5px solid var(--r-sep)}
+.axr-mr .t{display:flex;justify-content:space-between;gap:8px}
+.axr-mr b{font:600 16px/1.3 var(--r-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axr-mr i{font-style:normal;font-size:14px;color:var(--r-t2);white-space:nowrap}
+.axr-mr p{margin:2px 0 0;font-size:14.5px;line-height:1.35;color:var(--r-t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.axr-calls{margin:0 -16px}
+.axr-cr{display:flex;align-items:center;gap:6px;padding:0 16px 0 10px;position:relative}
+.axr-cr .d{width:18px;display:grid;place-items:center;color:var(--r-t2);flex:none}.axr-cr .d .axr-i{width:13px;height:13px}
+.axr-cr>div{flex:1;min-width:0;padding:10px 0}
+.axr-cr::after{content:"";position:absolute;left:38px;right:0;bottom:0;height:.5px;background:var(--r-sep)}
+.axr-cr>i,.axr-cr .inf{display:flex;align-items:center}
+.axr-cr b{display:block;font:600 16.5px/1.3 var(--r-f)}.axr-cr b.miss{color:var(--r-red)}
+.axr-cr p{margin:2px 0 0;font-size:14px;color:var(--r-t2)}
+.axr-cr>i{font-style:normal;font-size:14.5px;color:var(--r-t2);padding-right:10px}
+.axr-cr .inf{color:var(--r-a)}.axr-cr .inf .axr-i{width:22px;height:22px}
+.axr-fav{width:30px;height:30px;border-radius:7px;background:var(--r-fill);display:grid;place-items:center;color:var(--r-t2);flex:none}.axr-fav .axr-i{width:17px;height:17px}
+.axr-tl .axr-tli{display:flex;gap:12px;padding:12px 16px 0;position:relative}
+.axr-tli .pin{width:30px;height:30px;border-radius:50%;background:var(--r-a);color:var(--r-at);display:grid;place-items:center;flex:none;position:relative;z-index:1}
+.axr-tli .pin .axr-i{width:16px;height:16px}
+.axr-tli:not(:last-child)::after{content:"";position:absolute;left:30.5px;top:42px;bottom:-12px;width:1px;background:var(--r-sep)}
+.axr-tli>div{flex:1;min-width:0;padding-bottom:12px;border-bottom:.5px solid var(--r-sep)}
+.axr-tli:last-child>div{border-bottom:0}
+.axr-tli .t{display:flex;justify-content:space-between;gap:8px}
+.axr-tli b{font:600 16px/1.3 var(--r-f)}
+.axr-tli i{font-style:normal;font-size:13px;color:var(--r-t2);white-space:nowrap}
+.axr-tli p{margin:3px 0 0;font-size:14px;line-height:1.45;color:var(--r-t2)}
+.axr-thread{display:flex;flex-direction:column;gap:3px;padding:8px 0}
+.axr-bub{max-width:74%;padding:8px 13px;border-radius:18px;font:400 16px/1.35 var(--r-f);word-break:break-word}
+.axr-bub.l{align-self:flex-start;background:#e9e9eb;color:#000}
+#phoneViewport.night-mode .axr-bub.l{background:#26252a;color:#fff}
+.axr-bub.r{align-self:flex-end;background:var(--r-a);color:var(--r-at)}
+.axr-bt{font-style:normal;font-size:11px;color:var(--r-t3);margin:0 6px 8px}.axr-bt.r{align-self:flex-end}.axr-bt.l{align-self:flex-start}
+.axr-nu.col{flex-direction:column;gap:3px}
+/* ========== 应用 ========== */
+.axr-lib{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;padding:2px 6px}
+.axr-fd{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.axr-fd>i{font-style:normal;font-size:12.5px;color:var(--r-t)}
+.axr-fdb{width:100%;aspect-ratio:1/1;background:var(--r-s);border-radius:22px;padding:14px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.axr-fdb>button{border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.axr-fdb .axr-ai{width:100%;height:auto;aspect-ratio:1/1;border-radius:22%}
+.axr-fdb .axr-ai .axr-i{width:52%;height:52%}
+.axr-fdb>button.mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px}
+.axr-fdb>button.mini .axr-ai{border-radius:24%}.axr-fdb>button.mini .axr-ai .axr-i{width:58%;height:58%;stroke-width:2.2}
+.axr-ai{position:relative;width:60px;height:60px;border-radius:14px;display:grid;place-items:center;background:var(--r-s2);color:var(--r-a);box-shadow:inset 0 0 0 .5px var(--r-sep)}
+.axr-ai .axr-i{width:30px;height:30px;stroke-width:1.8}
+.axr-ai.k-calc,.axr-ai.k-focus{background:#1c1c1e;color:#fff}
+.axr-ai.k-todo,.axr-ai.k-chat{background:var(--r-a);color:var(--r-at)}
+#phoneViewport.night-mode .axr-ai{background:#3a3a3c}
+#phoneViewport.night-mode .axr-ai.k-calc,#phoneViewport.night-mode .axr-ai.k-focus{background:#000;box-shadow:inset 0 0 0 .5px #48484a}
+#phoneViewport.night-mode .axr-ai.k-todo,#phoneViewport.night-mode .axr-ai.k-chat{background:var(--r-a)}
+.axr-ai em{top:-5px;right:-5px}
+.axr-wg{width:100%;aspect-ratio:1/1;border:0;border-radius:22px;background:var(--r-s);padding:14px;box-sizing:border-box;text-align:left;display:flex;flex-direction:column;cursor:pointer;color:var(--r-t)}
+.axr-wg b{font:600 13px/1 var(--r-f);color:var(--r-a)}
+.axr-wg p{flex:1;margin:8px 0 0;font:500 14px/1.45 var(--r-f);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.axr-wg span{font-size:11px;color:var(--r-t2)}
+.axr-alist .axr-ai{width:36px;height:36px;border-radius:9px}.axr-alist .axr-ai .axr-i{width:20px;height:20px}
+.axr-fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 0;background:var(--r-s);border-radius:24px;padding:20px 8px}
+.axr-fgrid button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:0}
+.axr-fgrid i{font-style:normal;font-size:12px;color:var(--r-t)}
+.axr-fort{padding:20px 18px;text-align:left}
+.axr-fort i{font-style:normal;font-size:13px;color:var(--r-t2)}
+.axr-fort p{margin:10px 0 0;font:600 20px/1.55 var(--r-f)}
+.axr-rh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}
+.axr-rh h1{margin:0;font:700 32px/1.2 var(--r-f);color:var(--r-a)}
+.axr-rh b{font:700 32px/1.2 var(--r-f);color:var(--r-a)}
+.axr-rem{margin:0 -16px}
+.axr-rr{display:flex;align-items:flex-start;gap:12px;padding:0 0 0 18px}
+.axr-rr>div{flex:1;min-width:0;padding:11px 16px 11px 0;border-bottom:.5px solid var(--r-sep)}
+.axr-rr>.axr-x{margin:8px 12px 0 -40px;position:relative;z-index:1}
+.axr-rr p{margin:0;font:400 16px/1.35 var(--r-f);padding-right:28px;word-break:break-word}
+.axr-rr.done p{color:var(--r-t2)}
+.axr-rc{width:22px;height:22px;margin-top:10px;border-radius:50%;border:1.5px solid var(--r-t3);background:none;padding:0;flex:none;cursor:pointer;position:relative}
+.axr-rc.on{border-color:var(--r-a)}
+.axr-rc.on::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--r-a)}
+.axr-rplus{width:22px;height:22px;margin-top:10px;border-radius:50%;background:var(--r-a);color:var(--r-at);display:grid;place-items:center;flex:none;cursor:pointer}
+.axr-li .axr-rplus{margin-top:0}
+.axr-rplus .axr-i{width:14px;height:14px;stroke-width:2.6}
+.axr-rr.add input{width:100%;border:0;background:none;outline:none;font:400 16px/1.35 var(--r-f);color:var(--r-t);padding:0}
+.axr-rr.add input::placeholder{color:var(--r-t3)}
+.axr-tm{display:flex;flex-direction:column;align-items:center}
+.axr-tm .ring{position:relative;width:260px;height:260px;margin:10px 0 24px}
+.axr-tm svg{width:100%;height:100%;transform:rotate(-90deg)}
+.axr-tm circle{fill:none;stroke:var(--r-fill);stroke-width:6}
+.axr-tm circle.p{stroke:var(--r-a);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.axr-tm .dg{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center;font:200 62px/1 var(--r-f);font-variant-numeric:tabular-nums;color:var(--r-t)}
+.axr-tm .ring>i{position:absolute;left:0;right:0;top:64%;text-align:center;font-style:normal;font-size:14px;color:var(--r-t2)}
+.axr-tbtn{display:flex;justify-content:space-between;width:100%;padding:0 6px;box-sizing:border-box;margin-bottom:26px}
+.axr-tbtn button{width:80px;height:80px;border-radius:50%;border:0;font:400 16px/1 var(--r-f);cursor:pointer;box-shadow:0 0 0 2px var(--r-bg),0 0 0 4px var(--r-fill)}
+.axr-tbtn .c{background:var(--r-fill);color:var(--r-t)}
+.axr-tbtn .g{background:var(--r-tint);color:var(--r-a);box-shadow:0 0 0 2px var(--r-bg),0 0 0 4px var(--r-tint)}
+.axr-tbtn .g.pause{background:var(--r-fill);color:var(--r-t)}
+.axr-tm .axr-group{width:100%}
+#phoneViewport #moduleApp.axs[data-axrv="apps-calc"] .ios-nav-title{color:#fff}
+#phoneViewport #moduleApp.axs[data-axrv="apps-calc"] .axr-body{display:flex;flex-direction:column;padding:0 16px 22px}
+.axr-calc{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.axr-calc output{display:block;text-align:right;color:#fff;font:300 84px/1.1 var(--r-f);padding:0 8px 10px;white-space:nowrap;overflow:hidden}
+.axr-calc output.s{font-size:58px}
+.axr-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.axr-keys button{aspect-ratio:1/1;border-radius:50%;border:0;background:#333;color:#fff;font:400 32px/1 var(--r-f);cursor:pointer}
+.axr-keys button.fn{background:#a5a5a5;color:#000;font-size:26px}
+.axr-keys button.op{background:var(--r-a);color:#fff;font-size:36px}
+#phoneViewport.night-mode .axr-keys button.op{color:#0b1a0e}
+.axr-keys button.op.on{background:#fff;color:var(--r-a)}
+.axr-keys button.z{grid-column:span 2;aspect-ratio:auto;border-radius:999px;text-align:left;padding-left:30px}
+.axr-keys button:active{filter:brightness(1.3)}
+.axr-lh{display:flex;align-items:flex-end;gap:18px;background:var(--r-a);color:var(--r-at);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.axr-lh>div{display:flex;flex-direction:column;gap:5px}
+.axr-lh>div:not(.m){flex:1}
+.axr-lh .m{padding-right:16px;border-right:.5px solid rgba(255,255,255,.35)}
+#phoneViewport.night-mode .axr-lh .m{border-right-color:rgba(0,0,0,.25)}
+.axr-lh i{font-style:normal;font-size:12px;opacity:.8}
+.axr-lh b{font:600 20px/1 var(--r-f);font-variant-numeric:tabular-nums}
+.axr-lh .m b{font-size:26px}.axr-lh small{font-size:13px;margin-left:2px;font-weight:500}
+.axr-lf{padding:12px}
+.axr-lin{display:flex;align-items:center;gap:8px;margin-top:10px}
+.axr-lin span{font:600 18px/1 var(--r-f)}
+.axr-lin input{min-width:0;border:0;border-bottom:.5px solid var(--r-sep);background:none;outline:none;font:400 15px/1.2 var(--r-f);color:var(--r-t);padding:7px 0}
+.axr-lin .amt{width:84px;font:600 18px/1.2 var(--r-f)}.axr-lin .nt{flex:1}
+.axr-lin button{border:0;border-radius:999px;background:var(--r-a);color:var(--r-at);font:600 13.5px/1 var(--r-f);padding:9px 13px;cursor:pointer;flex:none}
+.axr-lg{background:var(--r-s);border-radius:12px;margin:0 0 10px;overflow:hidden}
+.axr-lgh{display:flex;justify-content:space-between;font-size:12px;color:var(--r-t2);padding:10px 14px 6px;border-bottom:.5px solid var(--r-sep)}
+.axr-lr{display:flex;align-items:center;gap:11px;padding:10px 8px 10px 14px}
+.axr-lr+.axr-lr{border-top:.5px solid var(--r-sep)}
+.axr-lc{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--r-s2);color:var(--r-t);font:500 14px/1 var(--r-f);flex:none}
+.axr-lc.in{background:var(--r-tint);color:var(--r-a)}
+.axr-lr b{flex:1;min-width:0;font:400 15px/1.3 var(--r-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.axr-amt{font:500 15.5px/1 var(--r-f);font-variant-numeric:tabular-nums}.axr-amt.in{color:var(--r-a)}
+/* ========== 世界书 ========== */
+.axr-fi{color:var(--r-a);display:grid}.axr-fi .axr-i{width:24px;height:24px}
+.axr-wbf .axr-sh{font:700 20px/1.2 var(--r-f);color:var(--r-t);margin:4px 2px 8px}
+.axr-tb{display:flex;align-items:center;justify-content:space-between;padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--r-bg);border-top:.5px solid var(--r-sep)}
+.axr-tb span{width:28px}.axr-tb i{font-style:normal;font-size:12px;color:var(--r-t)}
+.axr-tb button{border:0;background:none;color:var(--r-a);padding:0;cursor:pointer;display:grid}.axr-tb .axr-i{width:26px;height:26px}
+.axr-notes .ios-switch{flex:none}
+.axr-ed{padding:4px 2px 10px}
+.axr-ed .dt{display:block;text-align:center;font-style:normal;font-size:13px;color:var(--r-t2);margin-bottom:10px}
+.axr-ed .axr-eti{display:block;width:100%;border:0;background:none;outline:none;font:700 24px/1.3 var(--r-f);color:var(--r-t);padding:0 0 6px}
+.axr-ekw{display:flex;align-items:center;gap:5px;color:var(--r-t2)}.axr-ekw .axr-i{width:15px;height:15px}
+.axr-ekw input{flex:1;border:0;background:none;outline:none;font:400 14px/1.4 var(--r-f);color:var(--r-t2);padding:4px 0}
+.axr-kwc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.axr-kwc span{font-size:13px;color:var(--r-a)}
+.axr-ed .axr-eta{display:block;width:100%;min-height:240px;border:0;background:none;outline:none;resize:none;font:400 16px/1.65 var(--r-f);color:var(--r-t);padding:4px 0}
+.axr-eti::placeholder,.axr-eta::placeholder,.axr-ekw input::placeholder{color:var(--r-t3)}
+#phoneViewport #moduleApp.axs[data-axrv="worldbook-edit"] .axr-group{background:var(--r-s2)}
+#phoneViewport.night-mode #moduleApp.axs[data-axrv="worldbook-edit"] .axr-group{background:#1c1c1e}
+/* ========== 档案 ========== */
+#phoneViewport #moduleApp.axs[data-axrv="archive-home"]{background:var(--r-s)!important}
+#phoneViewport.night-mode #moduleApp.axs[data-axrv="archive-home"]{background:#000!important}
+#phoneViewport #moduleApp.axs[data-axrv="archive-home"] .axr-body{padding-right:34px}
+.axr-me{display:flex;align-items:center;gap:14px;padding:4px 0 14px;border-bottom:.5px solid var(--r-sep);cursor:pointer}
+.axr-me b{display:block;font:600 20px/1.25 var(--r-f)}.axr-me p{margin:3px 0 0;font-size:13.5px;color:var(--r-t2)}
+.axr-abh{font:600 14px/1 var(--r-f);color:var(--r-t2);padding:16px 0 6px;border-bottom:.5px solid var(--r-sep)}
+.axr-abr{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:.5px solid var(--r-sep);cursor:pointer}
+.axr-abr .n{font:400 17px/1.2 var(--r-f)}
+.axr-abr i{font-style:normal;font-size:12.5px;color:var(--r-t2)}
+.axr-idx{position:absolute;right:0;top:50%;transform:translateY(-38%);display:flex;flex-direction:column;z-index:3}
+.axr-idx button{border:0;background:none;color:var(--r-a);font:600 10.5px/1 var(--r-f);padding:1.5px 5px;cursor:pointer}
+.axr-cc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 18px}
+.axr-cc.sm{padding:6px 0 18px}
+.axr-cc h2{margin:12px 0 2px;font:600 26px/1.25 var(--r-f)}
+.axr-cc>p{margin:0;font-size:14px;color:var(--r-t2)}
+.axr-qa{display:flex;gap:8px;width:100%;margin-top:16px}
+.axr-qa button{flex:1;border:0;background:var(--r-s);border-radius:10px;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--r-a);cursor:pointer}
+.axr-qa button span{font-size:11.5px}
+.axr-qa .axr-i{width:22px;height:22px}
+.axr-qa button:disabled{color:var(--r-t3);cursor:default}
+.axr-fld{padding:10px 16px 11px;position:relative}
+.axr-fld>i{display:block;font-style:normal;font-size:13px;color:var(--r-t);margin-bottom:3px}
+.axr-fld p{margin:0;font-size:16px;line-height:1.5;color:var(--r-t2);word-break:break-all}
+.axr-fld .bv{display:flex;align-items:center;gap:12px}.axr-fld .bv b{font:500 17px/1 var(--r-f);color:var(--r-a);min-width:28px}
+.axr-bar{flex:1;height:4px;border-radius:2px;background:var(--r-fill);overflow:hidden}.axr-bar s{display:block;height:100%;background:var(--r-a);text-decoration:none}
+.axr-form .axr-in{display:block;width:100%;box-sizing:border-box;border:0;background:none;outline:none;font:400 17px/1.3 var(--r-f);color:var(--r-t);padding:12px 16px}
+.axr-form .axr-in+.axr-in{border-top:.5px solid var(--r-sep)}
+.axr-form .axr-in.ta{resize:none;font-size:16px;line-height:1.55}
+.axr-form .axr-in::placeholder{color:var(--r-t3)}
+/* ========== 设置：标准 iOS 大标题，系统字体 ========== */
+#phoneViewport #iosSettingsApp.axs{font-family:var(--r-f)}
+#phoneViewport #iosSettingsApp.axs .ios-nav-title{font:600 17px/1.2 var(--r-f);letter-spacing:0}
+#phoneViewport #iosSettingsApp.axs .ios-large-title{display:block!important;font:700 32px/1.2 var(--r-f)!important;letter-spacing:0!important;color:var(--r-t)!important;margin:2px 4px 14px!important;padding-left:0!important}
+#phoneViewport #iosSettingsApp.axs .ios-group-title{font:400 13px/1.3 var(--r-f)!important;letter-spacing:0!important;text-transform:none!important;color:var(--r-t2)!important;margin:0 16px 6px!important}
+#phoneViewport #iosSettingsApp.axs .ios-row-val{font-family:var(--r-f)!important;font-size:15px!important;color:var(--r-t2)}
+#phoneViewport #iosSettingsApp.axs .ios-group{background:var(--r-s)!important;border:0!important;border-radius:10px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#phoneViewport #iosSettingsApp.axs .ios-row-label{font-family:var(--r-f)}
+#phoneViewport #iosSettingsApp.axs .ios-nav{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:0!important}
+#phoneViewport #iosSettingsApp.axs .ios-back-btn{width:36px;height:44px;border-radius:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--r-a)!important;font-size:0;justify-content:flex-start;padding:0}
+#phoneViewport #iosSettingsApp.axs .ios-back-btn::before{content:"";width:13px;height:22px;margin-left:2px;background:currentColor;-webkit-mask:var(--r-chev) center/contain no-repeat;mask:var(--r-chev) center/contain no-repeat}
+.axs-hero,.axs-foot{display:none!important}
+html.sc-adaptive #phoneViewport #moduleApp.axs .axr-ed .axr-eti{font-size:24px}
+html.sc-adaptive #phoneViewport #moduleApp.axs .axr-cti{font-size:17px}
+html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
+#phoneViewport #moduleApp.axs .axq-th.art .axs-art{background:var(--r-t);opacity:.82}
+#phoneViewport.night-mode #moduleApp.axs .axq-th.art{background-color:#2c2c2e;filter:none}
+#phoneViewport.night-mode #moduleApp.axs .axq-th.art .axs-art{opacity:.7}
 </style>
 <script>
 /* 应用美化 v1：不改原有渲染逻辑，只在各应用渲染后补版头、背景与入场动画 */
@@ -6037,13 +6498,8 @@ function createCanopyScene(canvas, night = false) {
   /* —— 各应用版头 —— */
   const HD={forum:['02','Signal','论坛','Anonymous notes · kept by a thread'],archive:['03','Dossier','档案','Resonance record'],shop:['04','Curio','商城','Small gifts, kept for someone'],
     apps:['05','Modules','应用','Small tools for today'],peek:['06','Inspection','查手机','Left unlocked · read only'],worldbook:['08','Codex','世界书','Entries wake when spoken']};
-  function hero(id){const h=HD[id];if(!h)return '';const c=ch(),nm=E((c.name||'').split('·')[0].trim());
-    const sub=id==='peek'?`${h[3]} · ${nm||'—'} · ${hhmm()}`:h[3];
-    return `<section class="axs-hero axs-min axs-h-${id}"><div class="axs-num">[ ${h[0]}* ]</div><h2 class="axs-t"><i>${h[1]}</i><b>${h[2]}</b></h2><p class="axs-s">${sub}</p></section>`}
-  function foot(id){
-    if(id==='worldbook'||id==='archive')return `<footer class="axs-foot">— Archive 7 · ${id==='archive'?'Dossier':'Codex'} —</footer>`;
-    if(id==='forum')return `<footer class="axs-foot">— end of signal —</footer>`;
-    return ''}
+  function hero(id){return ''}
+  function foot(id){return ''}
   let last=null,timer=0;
   function decorate(){
     const id=cur(),on=SK.includes(id)&&!!box.querySelector('.mod-body');
@@ -6067,7 +6523,7 @@ function createCanopyScene(canvas, night = false) {
   let setOpen=false;
   function decoSet(){if(!setApp||!setBox)return;setApp.classList.add('axs');bgLayer(setApp);
     const lt=setBox.querySelector('.ios-large-title');if(!lt||setBox.querySelector('.axs-h-set'))return;
-    lt.insertAdjacentHTML('beforebegin',`<section class="axs-hero axs-min axs-h-set"><div class="axs-num">[ 09* ]</div><h2 class="axs-t"><i>System</i><b>设置</b></h2></section>`);
+
     if(setApp._axsPlay){setApp._axsPlay=0;setTimeout(()=>{const h=setBox.querySelector('.axs-h-set');h&&h.classList.remove('axs-play')},1800)}}
   if(setApp&&setBox){
     new MutationObserver(decoSet).observe(setBox,{childList:true});
@@ -6076,14 +6532,14 @@ function createCanopyScene(canvas, night = false) {
   }
   /* —— 美化 —— */
   if(bty){bty.classList.add('axs');bgLayer(bty);const sb=bty.querySelector('.beautify-scroll-body');
-    if(sb&&!sb.querySelector('.axs-h-bty'))sb.insertAdjacentHTML('afterbegin',`<section class="axs-hero axs-min axs-h-bty"><div class="axs-num">[ 07* ]</div></section>`);}
+}
 })();
 </script>
 <script>
-/* 应用美化 v1 · 功能页：论坛/商城/查手机/应用/世界书/档案 仿真实 App。原有数据原样保留，新数据存在 partitionsData 的新键（axsShop / axsPeek / axsTools）里 */
+/* 应用美化 v1 · 功能页 v4：照真实 App 的版式做（论坛＝笔记瀑布流，商城＝购物 App，查手机/应用/世界书/档案＝iOS 自带 App），图标与名字都是自己的，强调色只用绿色。数据键不变：forumPosts / axsShop / axsPeek / axsTools / worldbookEntries / archiveProfiles */
 (function(){
   if(typeof renderModuleView!=='function'||typeof openModuleApp!=='function'||typeof appData==='undefined')return;
-  const box=document.getElementById('modContainer'),titleEl=document.getElementById('modTitle'),slot=document.getElementById('modActionSlot'),back=document.getElementById('modBackBtn');
+  const appEl=document.getElementById('moduleApp'),box=document.getElementById('modContainer'),titleEl=document.getElementById('modTitle'),slot=document.getElementById('modActionSlot'),back=document.getElementById('modBackBtn');
   const PD=()=>appData.partitionsData;
   const save=()=>{try{savePersistent()}catch(e){}};
   const toast=t=>{try{showToast(t)}catch(e){}};
@@ -6096,23 +6552,33 @@ function createCanopyScene(canvas, night = false) {
   const fmt=ts=>{const d=new Date(ts);return `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`};
   const rel=ts=>{const s=(Date.now()-ts)/1000;if(s<60)return '刚刚';if(s<3600)return Math.floor(s/60)+' 分钟前';if(s<86400)return Math.floor(s/3600)+' 小时前';if(s<86400*7)return Math.floor(s/86400)+' 天前';return fmt(ts)};
   const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+  const WK='日一二三四五六';
   const I={
     heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    cmt:'<path d="M4 5h16v11H9l-5 4z"/>',sig:'<path d="M5 11a7 7 0 0 1 14 0M8.5 11a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="11" r="1.1"/><path d="M12 12.5V20M9 20h6"/>',star:'<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
-    search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',cart:'<path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
-    home:'<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-    msg:'<path d="M4 5h16v11H9l-5 4z"/>',phone:'<path d="M6 3h4l1.5 5-2.5 1.5a11 11 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+    cmt:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4A8 8 0 1 1 20 12z"/>',star:'<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
+    search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',cart:'<path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+    home:'<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/>',
+    msg:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4A8 8 0 1 1 20 12z"/>',phone:'<path d="M6 3h4l1.5 5-2.5 1.5a11 11 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
     gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',pin:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
-    plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',check:'<path d="M6 12.5l4 4L18 8"/>',
     sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
-    todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',timer:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M9 3h6"/>',
+    todo:'<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/>',timer:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/>',
     calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
-    coin:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+    coin:'<circle cx="12" cy="12" r="8"/><path d="M9 8.5l3 3.5 3-3.5M12 12v5M9.5 13.5h5"/>',
     photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
     clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',book:'<path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/>',
-    user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
-    edit:'<path d="M14 4l6 6-10 10H4v-6z"/>',trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>',in:'<path d="M17 7L7 17M7 9v8h8"/>',out:'<path d="M7 17L17 7M9 7h8v8"/>'};
-  const ic=(k,c='axq-i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k]||''}</svg>`;
+    user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',sig:'<path d="M5 11a7 7 0 0 1 14 0M8.5 11a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="11" r="1.1"/><path d="M12 12.5V20M9 20h6"/>',
+    edit:'<path d="M14 5l5 5-9 9H5v-5z"/>',trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>',in:'<path d="M17 7L7 17M7 9v8h8"/>',out:'<path d="M7 17L17 7M9 7h8v8"/>',
+    leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l8-8"/>',vase:'<path d="M9 3h6M10 3v3c-3 1.5-4 4-4 7 0 4 2.5 8 6 8s6-4 6-8c0-3-1-5.5-4-7V3"/>',
+    pen:'<path d="M4 20l1.5-5L16 4.5a2.1 2.1 0 0 1 3 3L8.5 18z"/><path d="M14 6.5l3 3"/>',cake:'<path d="M4 20h16v-7H4zM4 15.5c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0M12 13V9M12 6.5v.01"/>',
+    drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    store:'<path d="M4 9l1.5-5h13L20 9M4 9h16M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 2 3s2-1.3 2-3c0 1.7 1.3 3 3 3s3-1.3 3-3M5 12v8h14v-8M10 20v-4h4v4"/>',
+    headset:'<path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="4" y="13" width="4" height="6" rx="1.5"/><rect x="16" y="13" width="4" height="6" rx="1.5"/><path d="M18 19c0 1.5-2 2-5 2"/>',
+    info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.01"/>',folder:'<path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+    compose:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M17.5 3.5a2 2 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+    hash:'<path d="M9 4L7 20M17 4l-2 16M4.5 9h15M4 15h15"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
+  const ic=(k,c='axr-i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k]||''}</svg>`;
   const MINE=['forum','shop','peek','apps','worldbook','archive'];
   const V={};let leave=null;
   const cur=()=>{try{return currentModuleId}catch(e){return null}};
@@ -6123,65 +6589,76 @@ function createCanopyScene(canvas, night = false) {
   function go(state){const id=cur();const b=box.querySelector('.mod-body');if(V[id]&&b)V[id].scroll=b.scrollTop;if(leave){try{leave()}catch(e){}leave=null}V[id]={...state,prev:V[id]};rr();const nb=box.querySelector('.mod-body');if(nb)nb.scrollTop=0}
   function pop(){const id=cur();if(leave){try{leave()}catch(e){}leave=null}const p=V[id]&&V[id].prev;V[id]=p||{v:'home'};rr();const nb=box.querySelector('.mod-body');if(nb&&p&&p.scroll)nb.scrollTop=p.scroll}
   back&&back.addEventListener('click',e=>{const id=cur();if(MINE.includes(id)&&V[id]&&V[id].v!=='home'){e.stopImmediatePropagation();e.preventDefault();pop()}else if(leave){try{leave()}catch(err){}leave=null}},true);
-  function page(title,view,html,after){titleEl.textContent=title;slot.innerHTML='';box.innerHTML=`<div class="mod-body axq-body" data-view="${view}">${html}</div>${after||''}`;return box.querySelector('.mod-body')}
-  function chip(label,id){slot.innerHTML=`<button class="mini-chip active" id="${id}" type="button">${label}</button>`;return slot.querySelector('#'+id)}
+  function page(title,view,html,after){titleEl.textContent=title;slot.innerHTML='';appEl.dataset.axrv=cur()+'-'+view;box.innerHTML=`<div class="mod-body axq-body axr-body" data-view="${view}">${html}</div>${after||''}`;return box.querySelector('.mod-body')}
+  function nb(html,id,cls){slot.insertAdjacentHTML('beforeend',`<button type="button" class="axr-nb ${cls||''}" ${id?`id="${id}"`:''}>${html}</button>`);return slot.lastElementChild}
+  const hsh=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+  const sf=(ph,v,lab)=>`<div class="axr-sf">${ic('search')}<input type="search" placeholder="${ph}" value="${E(v||'')}" aria-label="${lab||ph}"></div>`;
   const R={};
-  /* ================= 论坛（微博 / 小红书式） ================= */
+  /* ================= 论坛（笔记瀑布流） ================= */
   const posts=()=>PD().forumPosts||(PD().forumPosts=[]);
   const pTime=p=>p.ts?rel(p.ts):(p.time||'');
   const isMine=p=>!!p.mine||p.author===me();
   const cmts=p=>(p.comments||[]).map(c=>typeof c==='string'?{who:'路过的旅人',text:c}:c);
   const TAGS=['日常','深夜电台','世界动态','树洞','求助','匿名信号'];
-  function postActs(p,i){return `<div class="axq-acts"><button type="button" class="axq-act ${p.liked?'on':''}" data-like="${i}">${ic('heart')}<span>${p.likes||0}</span></button><button type="button" class="axq-act" data-open="${i}">${ic('cmt')}<span>${(p.comments||[]).length}</span></button><button type="button" class="axq-act ${p.collected?'on':''}" data-col="${i}">${ic('star')}<span>${p.collected?'已收藏':'收藏'}</span></button></div>`}
+  const AR=[[3,4],[1,1],[4,5]];
+  const cover=(p,big)=>{const h=hsh(p.id||p.title||''),a=AR[h%3];const tx=String(p.body||p.title||'').replace(/\s+/g,' ').slice(0,big?96:36);
+    return `<div class="axr-cv c${h%5}${big?' big':''}" style="aspect-ratio:${big?'1/1':a[0]+'/'+a[1]}"><p>${E(tx)}${String(p.body||'').length>(big?96:36)?'…':''}</p></div>`};
   function bindActs(root,after){
     root.querySelectorAll('[data-like]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=posts()[+b.dataset.like];p.liked=!p.liked;p.likes=(p.likes||0)+(p.liked?1:-1);save();b.classList.toggle('on',p.liked);b.querySelector('span').textContent=p.likes});
-    root.querySelectorAll('[data-col]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=posts()[+b.dataset.col];p.collected=!p.collected;save();b.classList.toggle('on',p.collected);b.querySelector('span').textContent=p.collected?'已收藏':'收藏';toast(p.collected?'已收藏':'已取消收藏');after&&after()});
-    root.querySelectorAll('[data-open]').forEach(b=>b.onclick=e=>{e.stopPropagation();go({v:'post',i:+b.dataset.open,focus:1})});
+    root.querySelectorAll('[data-col]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=posts()[+b.dataset.col];p.collected=!p.collected;save();b.classList.toggle('on',p.collected);b.querySelector('span').textContent=p.collected?'1':'收藏';toast(p.collected?'已收藏':'已取消收藏');after&&after()});
   }
   R.forum=s=>{
     if(s.v==='post')return forumPost(s);if(s.v==='compose')return forumCompose(s);
-    const tab=s.tab||'rec';let list=posts().map((p,i)=>({p,i}));
+    const tab=s.tab||'rec',topic=s.topic||'全部';let list=posts().map((p,i)=>({p,i}));
     if(tab==='rec')list.sort((a,b)=>((b.p.likes||0)+(b.p.comments||[]).length*3)-((a.p.likes||0)+(a.p.comments||[]).length*3));
     if(tab==='col')list=list.filter(x=>x.p.collected);if(tab==='mine')list=list.filter(x=>isMine(x.p));
+    if(topic!=='全部')list=list.filter(x=>(x.p.tag||'日常')===topic);
     const T=[['rec','推荐'],['new','最新'],['col','收藏'],['mine','我的']];
-    const b=page('论坛','home',`<div class="axq-search">${ic('search')}<input type="search" placeholder="搜索帖子、话题" value="${E(s.q||'')}" aria-label="搜索帖子"></div>
-      <div class="seg-tabs axq-tabs">${T.map(t=>`<button class="seg-tab ${tab===t[0]?'active':''}" data-tab="${t[0]}" type="button">${t[1]}</button>`).join('')}</div>
-      <div class="axq-feed">${list.map(({p,i})=>`<article class="axq-post" data-i="${i}" data-s="${E((p.title+' '+p.body+' '+p.tag+' '+p.author).toLowerCase())}">
-        <header><span class="axq-av">${E((p.author||'匿')[0])}</span><span class="axq-who"><b>${E(p.author)}</b><i>${E(pTime(p))}</i></span><span class="ins-tag">${E(p.tag||'日常')}</span></header>
-        <h3>${E(p.title)}</h3><p>${E(p.body)}</p>${postActs(p,i)}</article>`).join('')||`<div class="axq-empty">${tab==='col'?'还没有收藏的帖子':tab==='mine'?'你还没发过帖子，点右上角「发帖」':'这里还很安静'}</div>`}</div>`);
-    chip('发帖','axqNewPost').onclick=()=>go({v:'compose'});
-    b.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{s.tab=t.dataset.tab;rr()});
-    const q=b.querySelector('.axq-search input');q.oninput=()=>{s.q=q.value;const k=q.value.trim().toLowerCase();b.querySelectorAll('.axq-post').forEach(a=>a.style.display=!k||a.dataset.s.includes(k)?'':'none')};if(s.q)q.oninput();
-    b.querySelectorAll('.axq-post').forEach(a=>a.onclick=()=>go({v:'post',i:+a.dataset.i}));
+    const cols=[[],[]],hg=[0,0];
+    list.forEach(x=>{const a=AR[hsh(x.p.id||x.p.title||'')%3],r=a[1]/a[0]+.36;const c=hg[0]<=hg[1]?0:1;cols[c].push(x);hg[c]+=r});
+    const card=({p,i})=>`<article class="axr-nc" data-i="${i}" data-s="${E((p.title+' '+p.body+' '+p.tag+' '+p.author).toLowerCase())}">${cover(p)}<h4>${E(p.title)}</h4><div class="axr-nm"><span class="axr-av xs">${E((p.author||'匿')[0])}</span><span class="n">${E(p.author)}</span><button type="button" class="axr-lk ${p.liked?'on':''}" data-like="${i}" aria-label="点赞">${ic('heart')}<span>${p.likes||0}</span></button></div></article>`;
+    const b=page('','home',`${s.sOpen||s.q?sf('搜索笔记、话题',s.q,'搜索帖子'):''}
+      <div class="axr-chan">${['全部',...TAGS].map(t=>`<button type="button" class="${t===topic?'on':''}" data-tp="${t}">${t}</button>`).join('')}</div>
+      ${list.length?`<div class="axr-fall">${cols.map(c=>`<div>${c.map(card).join('')}</div>`).join('')}</div>`:''}<div class="axr-empty" ${list.length?'hidden':''}>${tab==='col'?'还没有收藏的笔记':tab==='mine'?'你还没发过笔记，点右下角 + 发一篇':'这里还很安静'}</div>`,
+      `<button type="button" class="axr-fab" id="axqNewPost" aria-label="发布笔记">${ic('plus')}</button>`);
+    titleEl.innerHTML=`<div class="axr-tt">${T.map(t=>`<button type="button" class="${tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+    nb(ic('search'),'axrForumSearch').onclick=()=>{s.sOpen=!(s.sOpen||s.q);if(!s.sOpen)s.q='';rr();const q=box.querySelector('.axr-sf input');q&&q.focus()};
+    box.querySelector('#axqNewPost').onclick=()=>go({v:'compose'});
+    titleEl.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{s.tab=t.dataset.tab;rr()});
+    b.querySelectorAll('[data-tp]').forEach(t=>t.onclick=()=>{s.topic=t.dataset.tp;rr()});
+    const q=b.querySelector('.axr-sf input');if(q){q.oninput=()=>{s.q=q.value;const k=q.value.trim().toLowerCase();let n=0;b.querySelectorAll('.axr-nc').forEach(a=>{const ok=!k||a.dataset.s.includes(k);a.style.display=ok?'':'none';n+=ok});b.querySelector('.axr-empty').hidden=!!n||!list.length&&false};if(s.q)q.oninput()}
+    b.querySelectorAll('.axr-nc').forEach(a=>a.onclick=()=>go({v:'post',i:+a.dataset.i}));
     bindActs(b,()=>{if(tab==='col')rr()});
   };
   function forumPost(s){const p=posts()[s.i];if(!p){V.forum={v:'home'};return rr()}
     const cs=cmts(p);
-    const b=page('帖子','post',`<article class="axq-detail"><header><span class="axq-av lg">${E((p.author||'匿')[0])}</span><span class="axq-who"><b>${E(p.author)}</b><i>${E(pTime(p))} · ${E(p.tag||'日常')}</i></span></header>
-      <h2>${E(p.title)}</h2><div class="axq-text">${E(p.body).replace(/\n/g,'<br>')}</div>${postActs(p,s.i)}</article>
-      <div class="axq-sec">评论 ${cs.length}</div>
-      <div class="axq-cmts">${cs.map((c,k)=>`<div class="axq-cmt"><span class="axq-av sm">${E((c.who||'旅')[0])}</span><div><b>${E(c.who)}</b><p>${E(c.text)}</p>${c.ts?`<i>${rel(c.ts)}</i>`:''}</div>${c.mine?`<button type="button" class="axq-x" data-dc="${k}" aria-label="删除评论">${ic('x')}</button>`:''}</div>`).join('')||'<div class="axq-empty">还没有人说话，留下第一句吧</div>'}</div>
-      ${isMine(p)?'<button type="button" class="axq-danger" id="axqDelPost">删除这条帖子</button>':''}`,
-      `<div class="axq-compose-bar"><input type="text" placeholder="说点什么…" aria-label="写评论" maxlength="300"><button type="button">发送</button></div>`);
-    bindActs(b);b.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>box.querySelector('.axq-compose-bar input').focus());
-    const inp=box.querySelector('.axq-compose-bar input'),send=()=>{const t=inp.value.trim();if(!t)return;(p.comments=p.comments||[]).push({who:me(),text:t,ts:Date.now(),mine:true});save();rr();const nb=box.querySelector('.mod-body');nb.scrollTop=nb.scrollHeight};
-    box.querySelector('.axq-compose-bar button').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};if(s.focus){s.focus=0;setTimeout(()=>inp.focus(),60)}
+    const b=page('','post',`${cover(p,true)}<div class="axr-nd"><h1>${E(p.title)}</h1><div class="axr-ntx">${E(p.body).replace(/\n/g,'<br>')}</div><p class="axr-ntag">#${E(p.tag||'日常')}</p><p class="axr-nmeta">${E(pTime(p))}</p></div>
+      <div class="axr-ncs"><div class="axr-nch">共 ${cs.length} 条评论</div>${cs.map((c,k)=>`<div class="axr-ncm"><span class="axr-av sm">${E((c.who||'旅')[0])}</span><div><i>${E(c.who)}</i><p>${E(c.text)}</p>${c.ts?`<span>${rel(c.ts)}</span>`:''}</div>${c.mine?`<button type="button" class="axr-x" data-dc="${k}" aria-label="删除评论">${ic('x')}</button>`:''}</div>`).join('')||'<div class="axr-empty sm">还没有评论，来说第一句吧</div>'}</div>`,
+      `<div class="axr-nbar"><label class="axr-say">${ic('edit')}<input type="text" placeholder="说点什么…" aria-label="写评论" maxlength="300"></label><span class="axr-nacts"><button type="button" class="${p.liked?'on':''}" data-like="${s.i}" aria-label="点赞">${ic('heart')}<span>${p.likes||0}</span></button><button type="button" class="${p.collected?'on':''}" data-col="${s.i}" aria-label="收藏">${ic('star')}<span>${p.collected?'1':'收藏'}</span></button><button type="button" data-open="${s.i}" aria-label="评论">${ic('cmt')}<span>${cs.length||'评论'}</span></button></span><button type="button" class="axr-send">发送</button></div>`);
+    titleEl.innerHTML=`<span class="axr-nu"><span class="axr-av xs">${E((p.author||'匿')[0])}</span><b>${E(p.author)}</b></span>`;
+    bindActs(box);
+    const bar=box.querySelector('.axr-nbar'),inp=bar.querySelector('input');
+    box.querySelector('[data-open]').onclick=()=>inp.focus();
+    inp.onfocus=()=>bar.classList.add('typing');inp.onblur=()=>setTimeout(()=>{if(!inp.value.trim())bar.classList.remove('typing')},160);
+    const send=()=>{const t=inp.value.trim();if(!t)return;(p.comments=p.comments||[]).push({who:me(),text:t,ts:Date.now(),mine:true});save();rr();const nb2=box.querySelector('.mod-body');nb2.scrollTop=nb2.scrollHeight};
+    const sb=bar.querySelector('.axr-send');sb.onpointerdown=e=>e.preventDefault();sb.onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};if(s.focus){s.focus=0;setTimeout(()=>inp.focus(),60)}
     b.querySelectorAll('[data-dc]').forEach(x=>x.onclick=()=>{p.comments.splice(+x.dataset.dc,1);save();rr()});
-    const del=b.querySelector('#axqDelPost');del&&(del.onclick=()=>confirmDo('删除帖子','删除后无法恢复，确定吗？',()=>{posts().splice(s.i,1);save();V.forum={v:'home'};rr();toast('已删除')}));
+    if(isMine(p))nb(ic('trash'),'axqDelPost').onclick=()=>confirmDo('删除笔记','删除后无法恢复，确定吗？',()=>{posts().splice(s.i,1);save();V.forum={v:'home'};rr();toast('已删除')});
   }
   function forumCompose(s){const d=s.d||(s.d={title:'',body:'',tag:'日常',anon:false});
-    const b=page('发帖','compose',`<div class="axq-form"><input class="axq-ti" placeholder="填写标题，会有更多人看到" maxlength="40" value="${E(d.title)}"><textarea class="axq-ta" placeholder="写下此刻的信号或想法…" maxlength="2000">${E(d.body)}</textarea>
-      <div class="axq-sec">话题</div><div class="axq-chips">${TAGS.map(t=>`<button type="button" class="axq-chip ${d.tag===t?'on':''}" data-t="${t}">#${t}</button>`).join('')}</div>
-      <label class="axq-row"><span>匿名发布</span><button type="button" class="ios-switch ${d.anon?'on':''}" id="axqAnon"></button></label>
-      <div class="axq-hint">将以「${d.anon?'匿名信号':E(me())}」的身份发布</div></div>`);
-    const ti=b.querySelector('.axq-ti'),ta=b.querySelector('.axq-ta');ti.oninput=()=>d.title=ti.value;ta.oninput=()=>d.body=ta.value;
+    const b=page('写笔记','compose',`<div class="axr-cvp">${cover({id:'compose',body:d.body||'写点什么，这里会变成文字配图',title:''})}<i>文字配图</i></div>
+      <input class="axr-cti" placeholder="填写标题，会有更多人看到" maxlength="40" value="${E(d.title)}" aria-label="标题"><textarea class="axr-cta" placeholder="添加正文" maxlength="2000" aria-label="正文">${E(d.body)}</textarea>
+      <div class="axr-ctags">${TAGS.map(t=>`<button type="button" class="${d.tag===t?'on':''}" data-t="${t}"># ${t}</button>`).join('')}</div>
+      <div class="axr-group"><div class="axr-row"><span>匿名发布</span><button type="button" class="ios-switch ${d.anon?'on':''}" id="axqAnon" aria-label="匿名发布"></button></div></div>
+      <p class="axr-foot">将以「${d.anon?'匿名信号':E(me())}」的身份发布</p>`,`<div class="axr-pubbar"><button type="button" id="axqPub">发布笔记</button></div>`);
+    const ti=b.querySelector('.axr-cti'),ta=b.querySelector('.axr-cta'),pv=b.querySelector('.axr-cvp p');ti.oninput=()=>d.title=ti.value;ta.oninput=()=>{d.body=ta.value;pv.textContent=(d.body||'写点什么，这里会变成文字配图').replace(/\s+/g,' ').slice(0,36)};
     b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{d.tag=x.dataset.t;b.querySelectorAll('[data-t]').forEach(y=>y.classList.toggle('on',y===x))});
     b.querySelector('#axqAnon').onclick=()=>{d.anon=!d.anon;rr()};
-    chip('发布','axqPub').onclick=()=>{const t=d.title.trim(),bd=d.body.trim();if(!t||!bd)return toast('请填写标题和正文');
+    box.querySelector('#axqPub').onclick=()=>{const t=d.title.trim(),bd=d.body.trim();if(!t||!bd)return toast('请填写标题和正文');
       posts().unshift({id:'fp_'+Date.now(),author:d.anon?'匿名信号 #'+pad(Math.floor(Math.random()*90)+10):me(),time:'刚刚',ts:Date.now(),tag:d.tag,title:t,body:bd,likes:0,liked:false,comments:[],mine:true});
       save();V.forum={v:'home',tab:'new'};rr();toast('已发布至论坛')};
   }
-  /* ================= 商城（淘宝式） ================= */
+  /* ================= 商城（购物 App 式） ================= */
   const CATS=['全部','花草','器物','书写','甜点','香氛'];
   const CAT=[
     {id:'g1',name:'白百合风干书签',price:40,boost:4,cat:'书写',desc:'夹在世界书里的低饱和花瓣标本。',sales:126,t:'a1'},
@@ -6204,7 +6681,8 @@ function createCanopyScene(canvas, night = false) {
   const gById=id=>CAT.find(g=>g.id===id);
   const pts=()=>PD().shopPoints??320;
   const cartN=()=>shop().cart.reduce((a,c)=>a+c.qty,0);
-  function shopBar(active){return `<nav class="axq-tabbar">${[['home','首页','home'],['cart','购物车','cart'],['orders','订单','list']].map(t=>`<button type="button" data-nav="${t[0]}" class="${active===t[0]?'on':''}">${ic(t[2])}<span>${t[1]}</span>${t[0]==='cart'&&cartN()?`<em>${cartN()}</em>`:''}</button>`).join('')}</nav>`}
+  const price=(n,cls='')=>`<span class="axr-pp ${cls}"><small>✦</small><b>${n}</b></span>`;
+  function shopBar(active){return `<nav class="axr-tab">${[['home','首页','home'],['cart','购物车','cart'],['orders','订单','list']].map(t=>`<button type="button" data-nav="${t[0]}" class="${active===t[0]?'on':''}"><span>${ic(t[2])}${t[0]==='cart'&&cartN()?`<em>${cartN()}</em>`:''}</span><i>${t[1]}</i></button>`).join('')}</nav>`}
   function bindBar(){box.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const v=b.dataset.nav;if(v==='home'){V.shop={v:'home'};rr()}else go({v})})}
   function addCart(id,q){const s=shop(),c=s.cart.find(x=>x.id===id);if(c)c.qty+=q;else s.cart.push({id,qty:q});save()}
   function checkout(items){const total=items.reduce((a,x)=>a+gById(x.id).price*x.qty,0),c=ch();
@@ -6213,116 +6691,145 @@ function createCanopyScene(canvas, night = false) {
     items.forEach(x=>{const g=gById(x.id);c.affinity=(c.affinity||0)+g.boost*x.qty;c.memories=c.memories||[];c.memories.unshift(`收到你送的「${g.name}」${x.qty>1?' ×'+x.qty:''}`)});
     shop().orders.unshift({id:'od'+Date.now(),ts:Date.now(),to:c.name,items:items.map(x=>({id:x.id,name:gById(x.id).name,qty:x.qty,price:gById(x.id).price})),total});
     save();toast(`已送给 ${short(c.name)}，羁绊 +${items.reduce((a,x)=>a+gById(x.id).boost*x.qty,0)}`);return true}
+  const SI=[['花草','leaf'],['器物','vase'],['书写','pen'],['甜点','cake'],['香氛','drop'],['全部','grid'],['收藏','star'],['购物车','cart'],['订单','list'],['签到','gift']];
+  function cartBtn(){const b=nb(`${ic('cart')}${cartN()?`<em>${cartN()}</em>`:''}`,'','axq-cartbtn');b.setAttribute('aria-label','购物车');b.onclick=()=>go({v:'cart'});return b}
   R.shop=s=>{
     if(s.v==='item')return shopItem(s);if(s.v==='cart')return shopCart(s);if(s.v==='orders')return shopOrders(s);
     const cat=s.cat||'全部',c=ch(),sh=shop(),signed=sh.checkin===today();
-    const list=CAT.filter(g=>cat==='全部'||g.cat===cat);
-    const b=page('商城','home',`<div class="axq-search">${ic('search')}<input type="search" placeholder="搜索礼物，如 玫瑰 / 怀表" value="${E(s.q||'')}" aria-label="搜索商品"></div><div class="axs-slot"></div>
-      <div class="axq-points"><div><i>星尘值</i><b>${pts()}</b></div><span>赠礼对象 · ${E(short(c.name))}</span><button type="button" class="${signed?'done':''}" id="axqSign">${signed?'今日已签到':'签到 +20'}</button></div>
-      <div class="axq-chips axq-cats">${CATS.map(k=>`<button type="button" class="axq-chip ${k===cat?'on':''}" data-c="${k}">${k}</button>`).join('')}</div>
-      <div class="axq-grid">${list.map(g=>`<article class="axq-good" data-g="${g.id}" data-s="${E((g.name+g.desc+g.cat).toLowerCase())}">${thumb(g)}<div class="axq-gi"><h4>${E(g.name)}</h4><div class="axq-gm"><b>✦ ${g.price}</b><i>${g.sales} 人已送</i></div><span class="axq-gb">羁绊 +${g.boost}</span></div><button type="button" class="axq-add" data-add="${g.id}" aria-label="加入购物车">${ic('plus')}</button></article>`).join('')}</div>
-      <div class="axq-empty axq-noresult" hidden>没有找到相关礼物</div>`,shopBar('home'));
-    bindBar();
-    b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{s.cat=x.dataset.c;rr()});
-    b.querySelectorAll('.axq-good').forEach(a=>a.onclick=()=>go({v:'item',id:a.dataset.g}));
-    b.querySelectorAll('[data-add]').forEach(x=>x.onclick=e=>{e.stopPropagation();addCart(x.dataset.add,1);toast('已加入购物车');box.querySelector('.axq-tabbar').outerHTML=shopBar('home');bindBar()});
-    b.querySelector('#axqSign').onclick=()=>{if(shop().checkin===today())return toast('今天已经签过了');shop().checkin=today();PD().shopPoints=pts()+20;save();toast('签到成功，星尘 +20');rr()};
-    const q=b.querySelector('.axq-search input');q.oninput=()=>{s.q=q.value;const k=q.value.trim().toLowerCase();let n=0;b.querySelectorAll('.axq-good').forEach(a=>{const ok=!k||a.dataset.s.includes(k);a.style.display=ok?'':'none';n+=ok});b.querySelector('.axq-noresult').hidden=!!n};if(s.q)q.oninput();
+    const list=CAT.filter(g=>cat==='全部'||(cat==='收藏'?sh.favs.includes(g.id):g.cat===cat));
+    const b=page('商城','home',`<div class="axr-ts">${ic('search')}<input type="search" placeholder="搜索礼物，如 玫瑰 / 怀表" value="${E(s.q||'')}" aria-label="搜索商品"><button type="button">搜索</button></div>
+      <div class="axr-pt"><span><i>星尘值</i><b>${pts()}</b></span><span class="to">送给 ${E(short(c.name))}</span><button type="button" class="${signed?'done':''}" id="axqSign">${signed?'今日已签到':'签到 +20'}</button></div>
+      <div class="axr-kg">${SI.map(([k,g])=>`<button type="button" class="${k===cat?'on':''}" data-k="${k}"><span>${ic(g)}${k==='购物车'&&cartN()?`<em>${cartN()}</em>`:''}</span><i>${k}</i></button>`).join('')}</div>
+      <div class="axr-fh">${cat==='全部'?'猜你喜欢':cat==='收藏'?'我的收藏':cat}</div>
+      <div class="axr-pf">${list.map(g=>`<article class="axr-gd" data-g="${g.id}" data-s="${E((g.name+g.desc+g.cat).toLowerCase())}">${thumb(g,'sq')}<div class="axr-gi"><h4>${E(g.name)}</h4><span class="axr-gt">羁绊+${g.boost}</span><div class="axr-gp">${price(g.price)}<i>${g.sales}人已送</i><button type="button" class="axr-ga" data-add="${g.id}" aria-label="加入购物车">${ic('cart')}</button></div></div></article>`).join('')}</div>
+      <div class="axr-empty axq-noresult" ${list.length?'hidden':''}>${cat==='收藏'?'还没有收藏的礼物':'没有找到相关礼物'}</div>`,shopBar('home'));
+    bindBar();cartBtn();
+    const sign=()=>{if(shop().checkin===today())return toast('今天已经签过了');shop().checkin=today();PD().shopPoints=pts()+20;save();toast('签到成功，星尘 +20');rr()};
+    b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(k==='购物车')return go({v:'cart'});if(k==='订单')return go({v:'orders'});if(k==='签到')return sign();s.cat=k;rr()});
+    b.querySelectorAll('.axr-gd').forEach(a=>a.onclick=()=>go({v:'item',id:a.dataset.g}));
+    b.querySelectorAll('[data-add]').forEach(x=>x.onclick=e=>{e.stopPropagation();addCart(x.dataset.add,1);toast('已加入购物车');box.querySelector('.axr-tab').outerHTML=shopBar('home');bindBar();slot.innerHTML='';cartBtn()});
+    b.querySelector('#axqSign').onclick=sign;
+    const q=b.querySelector('.axr-ts input');q.oninput=()=>{s.q=q.value;const k=q.value.trim().toLowerCase();let n=0;b.querySelectorAll('.axr-gd').forEach(a=>{const ok=!k||a.dataset.s.includes(k);a.style.display=ok?'':'none';n+=ok});b.querySelector('.axq-noresult').hidden=!!n};
+    b.querySelector('.axr-ts button').onclick=()=>q.oninput();if(s.q)q.oninput();
   };
   function shopItem(s){const g=gById(s.id);if(!g){V.shop={v:'home'};return rr()}s.qty=s.qty||1;const c=ch(),fav=shop().favs.includes(g.id);
-    const b=page('商品详情','item',`${thumb(g,'big')}<div class="axq-pd"><div class="axq-price">✦ <b>${g.price}</b><i>星尘</i><span>${g.sales} 人已送</span></div>
-      <h2>${E(g.name)}</h2><p>${E(g.desc)}</p>
-      <div class="axq-kv"><span>分类</span><b>${g.cat}</b></div><div class="axq-kv"><span>送给</span><b>${E(c.name)}</b></div><div class="axq-kv"><span>心意</span><b>羁绊 +${g.boost} / 件</b></div>
-      <div class="axq-kv"><span>数量</span><span class="axq-step"><button type="button" data-q="-1">${ic('minus')}</button><b>${s.qty}</b><button type="button" data-q="1">${ic('plus')}</button></span></div></div>`,
-      `<div class="axq-buybar"><button type="button" class="axq-fav ${fav?'on':''}" aria-label="收藏">${ic('star')}<span>${fav?'已收藏':'收藏'}</span></button><button type="button" class="axq-cartbtn" data-nav="cart">${ic('cart')}${cartN()?`<em>${cartN()}</em>`:''}</button><button type="button" class="axq-b2">加入购物车</button><button type="button" class="axq-b1">立即兑换 · ${g.price*s.qty}</button></div>`);
+    const b=page('商品详情','item',`${thumb(g,'big')}<div class="axr-card axr-pr"><div class="axr-prr">${price(g.price,'lg')}<i class="u">星尘</i><span class="axr-ps">${g.sales}人已送</span></div><h2>${E(g.name)}</h2><p>${E(g.desc)}</p></div>
+      <div class="axr-card axr-kvs"><div class="axr-kv"><span>送给</span><b>${E(c.name)}</b></div><div class="axr-kv"><span>心意</span><b>羁绊 +${g.boost} / 件</b></div><div class="axr-kv"><span>分类</span><b>${g.cat}</b></div>
+      <div class="axr-kv"><span>数量</span><span class="axr-step"><button type="button" data-q="-1" aria-label="减少">${ic('minus')}</button><b>${s.qty}</b><button type="button" data-q="1" aria-label="增加">${ic('plus')}</button></span></div></div>`,
+      `<div class="axr-bb"><button type="button" data-bb="shop">${ic('store')}<span>店铺</span></button><button type="button" data-bb="cs">${ic('headset')}<span>客服</span></button><button type="button" data-bb="fav" class="axq-fav ${fav?'on':''}">${ic('star')}<span>${fav?'已收藏':'收藏'}</span></button><div class="axr-bp"><button type="button" class="axq-b2">加入购物车</button><button type="button" class="axq-b1">立即兑换</button></div></div>`);
+    cartBtn();
     b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{s.qty=Math.max(1,Math.min(99,s.qty+ +x.dataset.q));rr()});
-    box.querySelector('.axq-fav').onclick=()=>{const f=shop().favs,i=f.indexOf(g.id);i<0?f.push(g.id):f.splice(i,1);save();rr()};
-    box.querySelector('.axq-cartbtn').onclick=()=>go({v:'cart'});
+    box.querySelector('[data-bb=shop]').onclick=()=>{V.shop={v:'home'};rr()};
+    box.querySelector('[data-bb=cs]').onclick=()=>toast(`客服：兑换后会直接送到 ${short(c.name)} 手上`);
+    box.querySelector('.axq-fav').onclick=()=>{const f=shop().favs,i=f.indexOf(g.id);i<0?f.push(g.id):f.splice(i,1);save();toast(i<0?'已收藏':'已取消收藏');rr()};
     box.querySelector('.axq-b2').onclick=()=>{addCart(g.id,s.qty);toast(`已加入购物车 ×${s.qty}`);rr()};
     box.querySelector('.axq-b1').onclick=()=>confirmDo('兑换并赠送',`用 ${g.price*s.qty} 星尘把「${g.name}」×${s.qty} 送给 ${short(c.name)}？`,()=>{if(checkout([{id:g.id,qty:s.qty}])){V.shop={v:'orders',prev:{v:'home'}};rr()}});
   }
   function shopCart(s){const sh=shop();sh.cart=sh.cart.filter(x=>gById(x.id));const sel=s.sel||(s.sel=Object.fromEntries(sh.cart.map(x=>[x.id,true])));
-    const chosen=sh.cart.filter(x=>sel[x.id]!==false),total=chosen.reduce((a,x)=>a+gById(x.id).price*x.qty,0);
-    const b=page(`购物车（${cartN()}）`,'cart',sh.cart.length?`<div class="axq-cart">${sh.cart.map(x=>{const g=gById(x.id);return `<div class="axq-ci"><button type="button" class="axq-ck ${sel[x.id]!==false?'on':''}" data-ck="${x.id}" aria-label="选择">${ic('check')}</button>${thumb(g,'sm')}<div class="axq-cm"><b>${E(g.name)}</b><i>羁绊 +${g.boost}</i><div><span class="axq-cp">✦ ${g.price}</span><span class="axq-step"><button type="button" data-cq="${x.id}" data-d="-1">${ic('minus')}</button><b>${x.qty}</b><button type="button" data-cq="${x.id}" data-d="1">${ic('plus')}</button></span></div></div></div>`}).join('')}</div>`
-      :`<div class="axq-empty big">${ic('cart')}<br>购物车还是空的<br><button type="button" class="ios-btn ios-btn-secondary" data-nav="home">去逛逛</button></div>`,
-      sh.cart.length?`<div class="axq-paybar"><span>合计 <b>✦ ${total}</b><i>余额 ${pts()}</i></span><button type="button" ${chosen.length?'':'disabled'}>结算（${chosen.reduce((a,x)=>a+x.qty,0)}）</button></div>`:'');
+    const chosen=sh.cart.filter(x=>sel[x.id]!==false),total=chosen.reduce((a,x)=>a+gById(x.id).price*x.qty,0),all=sh.cart.length>0&&chosen.length===sh.cart.length;
+    const ck=(on,attr)=>`<button type="button" class="axr-ck ${on?'on':''}" ${attr} aria-label="选择">${ic('check')}</button>`;
+    const b=page(`购物车(${cartN()})`,'cart',sh.cart.length?`<div class="axr-card axr-cg"><div class="axr-cgh">${ck(all,'data-all')}${ic('store')}<b>星尘小铺</b><span class="chev">›</span></div>${sh.cart.map(x=>{const g=gById(x.id);return `<div class="axr-ci">${ck(sel[x.id]!==false,`data-ck="${x.id}"`)}${thumb(g,'sm')}<div class="axr-cm"><b>${E(g.name)}</b><span class="axr-gt">羁绊+${g.boost}</span><div>${price(g.price)}<span class="axr-step"><button type="button" data-cq="${x.id}" data-d="-1" aria-label="减少">${ic('minus')}</button><b>${x.qty}</b><button type="button" data-cq="${x.id}" data-d="1" aria-label="增加">${ic('plus')}</button></span></div></div></div>`}).join('')}</div>`
+      :`<div class="axr-empty big">${ic('cart')}<p>购物车竟然是空的</p><button type="button" class="axr-ghost" data-nav="home">去逛逛</button></div>`,
+      sh.cart.length?`<div class="axr-pay"><label data-all>${ck(all,'')}<span>全选</span></label><span class="axr-sum">合计: ${price(total)}<i>余额 ${pts()}</i></span><button type="button" class="axr-go" ${chosen.length?'':'disabled'}>结算(${chosen.reduce((a,x)=>a+x.qty,0)})</button></div>`:'');
     bindBar();
+    box.querySelectorAll('[data-all]').forEach(x=>x.onclick=e=>{e.preventDefault();sh.cart.forEach(y=>sel[y.id]=!all);rr()});
     b.querySelectorAll('[data-ck]').forEach(x=>x.onclick=()=>{sel[x.dataset.ck]=sel[x.dataset.ck]===false;rr()});
     b.querySelectorAll('[data-cq]').forEach(x=>x.onclick=()=>{const c=sh.cart.find(y=>y.id===x.dataset.cq);c.qty+=+x.dataset.d;if(c.qty<1)sh.cart.splice(sh.cart.indexOf(c),1);save();rr()});
-    const pay=box.querySelector('.axq-paybar button');pay&&(pay.onclick=()=>confirmDo('结算',`共 ✦ ${total} 星尘，送给 ${short(ch().name)}？`,()=>{if(checkout(chosen)){sh.cart=sh.cart.filter(x=>!chosen.includes(x));save();V.shop={v:'orders',prev:{v:'home'}};rr()}}));
+    const pay=box.querySelector('.axr-go');pay&&(pay.onclick=()=>confirmDo('结算',`共 ✦ ${total} 星尘，送给 ${short(ch().name)}？`,()=>{if(checkout(chosen)){sh.cart=sh.cart.filter(x=>!chosen.includes(x));save();V.shop={v:'orders',prev:{v:'home'}};rr()}}));
   }
   function shopOrders(){const o=shop().orders;
-    page('我的订单','orders',o.length?o.map(d=>`<div class="ins-card axq-order"><div class="axq-oh"><span>${fmt(d.ts)}</span><b>已送达</b></div>${d.items.map(it=>{const g=gById(it.id)||{t:'p1'};return `<div class="axq-oi">${thumb(g,'sm')}<div><b>${E(it.name)}</b><i>✦ ${it.price} × ${it.qty}</i></div></div>`}).join('')}<div class="axq-of"><span>送给 ${E(short(d.to))} · 对方已收下</span><b>共 ✦ ${d.total}</b></div></div>`).join(''):`<div class="axq-empty big">${ic('list')}<br>还没有订单</div>`,shopBar('orders'));bindBar()}
-  /* ================= 查手机 ================= */
+    page('我的订单','orders',o.length?o.map(d=>`<div class="axr-card axr-od"><div class="axr-oh">${ic('store')}<b>星尘小铺</b><span class="chev">›</span><em>交易成功</em></div>${d.items.map(it=>{const g=gById(it.id)||{t:'p1'};return `<div class="axr-oi">${thumb(g,'sm')}<div><b>${E(it.name)}</b><i>送给 ${E(short(d.to))}</i></div><span>${price(it.price)}<i>×${it.qty}</i></span></div>`}).join('')}<div class="axr-of"><span>${fmt(d.ts)}</span><span>实付 ${price(d.total)}</span></div></div>`).join(''):`<div class="axr-empty big">${ic('list')}<p>还没有订单</p></div>`,shopBar('orders'));bindBar()}
+  /* ================= 查手机（iOS 自带 App 式） ================= */
   function peekSeed(c){const all=PD().axsPeek||(PD().axsPeek={});if(all[c.id])return all[c.id];
     const others=(PD().archiveProfiles||[]).filter(x=>x.id!==c.id).map(x=>short(x.name));const now=Date.now(),H=3600e3;
     const d={photos:[{t:'p1',cap:'窗台上的花，忘了换水',ts:now-2*H},{t:'a2',cap:'旧书里夹着的玫瑰',ts:now-20*H},{t:'p3',cap:'路过的花店',ts:now-26*H},{t:'p2',cap:'雾散之前',ts:now-50*H},{t:'a1',cap:'图谱第 7 页',ts:now-74*H},{t:'p6',cap:'桌上的光',ts:now-98*H},{t:'p4',cap:'这张拍糊了',ts:now-150*H},{t:'a3',cap:'荆棘',ts:now-200*H},{t:'p7',cap:'凌晨两点',ts:now-260*H}],
       calls:[{who:'你',type:'out',ts:now-3*H,dur:'12:41'},{who:'你',type:'miss',ts:now-27*H,dur:''},{who:others[0]||'旧友',type:'in',ts:now-52*H,dur:'03:05'},{who:'你',type:'in',ts:now-75*H,dur:'48:10'},{who:'未知号码',type:'miss',ts:now-120*H,dur:''}],
       chats:[{who:others[0]||'旧友',last:'下次再一起去长廊吧。',ts:now-30*H},{who:'文件传输助手',last:'[图片]',ts:now-60*H},{who:'天文台值班群',last:'今晚云层太厚，观测取消。',ts:now-80*H}]};
     all[c.id]=d;save();return d}
+  const dayLbl=ts=>{const d=new Date(ts),n=new Date();const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate());const k=Math.round((a-b)/864e5);
+    if(k===0)return `${pad(d.getHours())}:${pad(d.getMinutes())}`;if(k===1)return '昨天';if(k<7)return '星期'+WK[d.getDay()];return `${d.getFullYear()%100}/${d.getMonth()+1}/${d.getDate()}`};
   R.peek=s=>{const c=ch(),nm=short(c.name),pd=PD().peekData||{memos:[],searches:[],footprints:[]},ex=peekSeed(c);
-    if(s.v==='photo'){const p=ex.photos[s.i];page('相册','photo',`${thumb(p,'big')}<div class="axq-pd"><h2>${E(p.cap)}</h2><p class="axq-meta">${fmt(p.ts)} · ${E(nm)} 的 iPhone</p></div>`);return}
-    if(s.v==='memo'){const m=pd.memos[s.i]||{};page('备忘录','memo',`<article class="axq-note"><i>${E(m.time)}</i><h2>${E(m.title)}</h2><div>${E(m.content).replace(/\n/g,'<br>')}</div></article>`);return}
+    if(s.v==='photo'){const p=ex.photos[s.i];const d=new Date(p.ts);page(`${d.getMonth()+1}月${d.getDate()}日`,'photo',`<div class="axr-ph">${thumb(p,'big')}</div><div class="axr-phc"><b>${E(p.cap)}</b><p>${fmt(p.ts)} · ${E(nm)} 的 iPhone</p></div>`);return}
+    if(s.v==='memo'){const m=pd.memos[s.i]||{};page('','memo',`<article class="axr-note"><i>${E(m.time)}</i><h2>${E(m.title)}</h2><div>${E(m.content).replace(/\n/g,'<br>')}</div></article>`);titleEl.textContent='备忘录';return}
     if(s.v==='thread'){const msgs=(PD().chatHistory||[]).filter(m=>!m.charId||m.charId===c.id);
-      page('你','thread',`<div class="axq-thread">${msgs.map(m=>`<div class="axq-bub ${m.role==='user'?'l':'r'}">${E(m.text)}<i>${E(m.ts||'')}</i></div>`).join('')||'<div class="axq-empty">还没有聊天记录</div>'}</div>`);return}
+      page('','thread',`<div class="axr-thread">${msgs.map(m=>`<div class="axr-bub ${m.role==='user'?'l':'r'}">${E(m.text)}</div>${m.ts?`<i class="axr-bt ${m.role==='user'?'l':'r'}">${E(m.ts)}</i>`:''}`).join('')||'<div class="axr-empty">还没有聊天记录</div>'}</div>`);
+      titleEl.innerHTML=`<span class="axr-nu col"><span class="axr-av xs g">你</span><b>你 ›</b></span>`;return}
     const tab=s.tab||'photos';
-    const T=[['photos','相册'],['memos','备忘录'],['chats','消息'],['calls','通话'],['searches','搜索'],['footprints','足迹']];
+    const T=[['photos','照片'],['memos','备忘录'],['chats','信息'],['calls','电话'],['searches','搜索'],['footprints','足迹']];
     const msgs=(PD().chatHistory||[]).filter(m=>!m.charId||m.charId===c.id),lastM=msgs[msgs.length-1];
     let html='';
-    if(tab==='photos')html=`<div class="axq-sec">最近项目 · ${ex.photos.length}</div><div class="axq-album">${ex.photos.map((p,i)=>`<button type="button" data-ph="${i}" aria-label="${E(p.cap)}">${thumb(p,'sq')}</button>`).join('')}</div>`;
-    if(tab==='memos')html=`<div class="ios-group axq-list">${pd.memos.map((m,i)=>`<div class="axq-li" data-memo="${i}"><div><b>${E(m.title)}</b><p><i>${E(m.time)}</i> ${E(m.content)}</p></div></div>`).join('')||'<div class="axq-empty">没有备忘录</div>'}</div>`;
-    if(tab==='chats')html=`<div class="ios-group axq-list">${[{who:'你',last:lastM?lastM.text:'',ts:null,me:1,tsS:lastM?lastM.ts:''},...ex.chats].map((x,i)=>`<div class="axq-li ${x.me?'tap':''}" ${x.me?'data-thread':''}><span class="axq-av">${E(x.who[0])}</span><div><b>${E(x.who)}${x.me?' <em>置顶</em>':''}</b><p>${E(x.last)}</p></div><i class="axq-tm">${x.ts?rel(x.ts):E(String(x.tsS||'').slice(5))}</i></div>`).join('')}</div>`;
-    if(tab==='calls')html=`<div class="ios-group axq-list">${ex.calls.map(x=>`<div class="axq-li"><span class="axq-ct ${x.type}">${ic(x.type==='out'?'out':'in')}</span><div><b class="${x.type==='miss'?'miss':''}">${E(x.who)}</b><p>${x.type==='out'?'呼出':x.type==='in'?'呼入':'未接来电'}${x.dur?' · '+x.dur:''}</p></div><i class="axq-tm">${rel(x.ts)}</i></div>`).join('')}</div>`;
-    if(tab==='searches')html=`<div class="axq-search ro">${ic('search')}<span>搜索</span></div><div class="axq-sec">搜索历史</div><div class="ios-group axq-list">${(pd.searches||[]).map(q=>`<div class="axq-li">${ic('clock','axq-i dim')}<div><p class="q">${E(q)}</p></div></div>`).join('')}</div>`;
-    if(tab==='footprints')html=`<div class="axq-tl">${(pd.footprints||[]).map(f=>`<div class="axq-tli"><i></i><div><b>${E(f.place)}</b><p>${E(f.note)}</p><span>${E(f.time)}</span></div></div>`).join('')}</div>`;
-    const b=page(`查手机 · ${nm}`,'home',`<div class="axq-apptabs">${T.map(t=>`<button type="button" class="${tab===t[0]?'on':''}" data-pt="${t[0]}">${t[1]}</button>`).join('')}</div>${html}`);
+    if(tab==='photos')html=`<h1 class="axr-lt">图库</h1><p class="axr-lts">最近项目</p><div class="axr-pgrid">${ex.photos.map((p,i)=>`<button type="button" data-ph="${i}" aria-label="${E(p.cap)}">${thumb(p,'sq')}</button>`).join('')}</div><p class="axr-foot c"><b>${ex.photos.length} 张照片</b></p>`;
+    if(tab==='memos'){const ms=pd.memos||[];html=`<h1 class="axr-lt">备忘录</h1>${sf('搜索','','搜索备忘录')}<div class="axr-group axr-notes">${ms.map((m,i)=>`<div class="axr-li tap" data-memo="${i}" data-s="${E((m.title+' '+m.content).toLowerCase())}"><div><b>${E(m.title)}</b><p><span>${E(m.time)}</span>${E(m.content)}</p></div></div>`).join('')||'<div class="axr-empty">没有备忘录</div>'}</div><p class="axr-foot c">${ms.length} 个备忘录</p>`}
+    if(tab==='chats')html=`<h1 class="axr-lt">信息</h1>${sf('搜索','','搜索信息')}<div class="axr-pins"><button type="button" data-thread><span class="axr-av xl g">你</span><i>你</i>${lastM?`<em>${E(String(lastM.text).slice(0,14))}</em>`:''}</button></div>
+      <div class="axr-msgs">${ex.chats.map(x=>`<div class="axr-mr" data-s="${E((x.who+x.last).toLowerCase())}"><span class="axr-av lg g">${E(x.who[0])}</span><div><div class="t"><b>${E(x.who)}</b><i>${dayLbl(x.ts)} ›</i></div><p>${E(x.last)}</p></div></div>`).join('')}</div>`;
+    if(tab==='calls'){const cf=s.cf||'all';const L=ex.calls.filter(x=>cf==='all'||x.type==='miss');
+      html=`<div class="axr-segs sm"><button type="button" class="${cf==='all'?'on':''}" data-cf="all">全部</button><button type="button" class="${cf==='miss'?'on':''}" data-cf="miss">未接来电</button></div><h1 class="axr-lt">最近通话</h1>
+      <div class="axr-calls">${L.map(x=>`<div class="axr-cr"><span class="d">${x.type==='out'?ic('phone'):''}</span><div><b class="${x.type==='miss'?'miss':''}">${E(x.who)}</b><p>${x.type==='out'?'呼出':x.type==='in'?'呼入':'未接来电'}${x.dur?' · '+x.dur:''}</p></div><i>${dayLbl(x.ts)}</i><span class="inf">${ic('info')}</span></div>`).join('')||'<div class="axr-empty">没有未接来电</div>'}</div>`}
+    if(tab==='searches')html=`<h1 class="axr-lt">历史记录</h1>${sf('搜索历史记录','','搜索历史记录')}<div class="axr-sh">最近</div><div class="axr-group">${(pd.searches||[]).map(q=>`<div class="axr-li" data-s="${E(String(q).toLowerCase())}"><span class="axr-fav">${ic('globe')}</span><div><b class="n">${E(q)}</b><p>搜索 · ${E(nm)} 的 iPhone</p></div></div>`).join('')||'<div class="axr-empty">没有历史记录</div>'}</div>`;
+    if(tab==='footprints')html=`<h1 class="axr-lt">足迹</h1><p class="axr-lts">重要地点 · ${(pd.footprints||[]).length}</p><div class="axr-group axr-tl">${(pd.footprints||[]).map(f=>`<div class="axr-tli"><span class="pin">${ic('pin')}</span><div><div class="t"><b>${E(f.place)}</b><i>${E(f.time)}</i></div><p>${E(f.note)}</p></div></div>`).join('')||'<div class="axr-empty">没有足迹</div>'}</div>`;
+    const b=page(`${nm} 的 iPhone`,'home',`<div class="axr-segs">${T.map(t=>`<button type="button" class="${tab===t[0]?'on':''}" data-pt="${t[0]}">${t[1]}</button>`).join('')}</div><div class="axr-pk axr-pk-${tab}">${html}</div>`);
     b.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>{s.tab=x.dataset.pt;try{if(['memos','searches','footprints'].includes(s.tab))peekTab=s.tab}catch(e){}rr()});
+    b.querySelectorAll('[data-cf]').forEach(x=>x.onclick=()=>{s.cf=x.dataset.cf;rr()});
     b.querySelectorAll('[data-ph]').forEach(x=>x.onclick=()=>go({v:'photo',i:+x.dataset.ph}));
     b.querySelectorAll('[data-memo]').forEach(x=>x.onclick=()=>go({v:'memo',i:+x.dataset.memo}));
     const th=b.querySelector('[data-thread]');th&&(th.onclick=()=>go({v:'thread'}));
+    const q=b.querySelector('.axr-sf input');q&&(q.oninput=()=>{const k=q.value.trim().toLowerCase();b.querySelectorAll('[data-s]').forEach(a=>a.style.display=!k||a.dataset.s.includes(k)?'':'none')});
   };
-  /* ================= 应用（App 资源库 + 小工具） ================= */
+  /* ================= 应用（App 资源库 + iOS 式小工具） ================= */
   const tools=()=>{const t=PD().axsTools||(PD().axsTools={todos:[],ledger:[],focus:{done:0,min:0,day:''}});t.todos=t.todos||[];t.ledger=t.ledger||[];t.focus=t.focus||{done:0,min:0,day:''};return t};
   const TOOLS=[['fortune','今日签','sun'],['todo','待办','todo'],['focus','专注','timer'],['calc','计算器','calc'],['ledger','记账','coin']];
   const LINKS=[['chat','聊天','msg'],['forum','论坛','sig'],['archive','档案','user'],['shop','商城','bag'],['peek','查手机','phone'],['worldbook','世界书','book']];
+  const FOLD={sug:['建议',LINKS.slice(0,4).map(l=>['link',...l])],tools:['小工具',TOOLS.map(l=>['tool',...l])],comp:['陪伴',LINKS.map(l=>['link',...l])]};
+  const appIc=(it,badge)=>`<span class="axr-ai k-${it[1]}">${ic(it[3])}${badge?`<em>${badge}</em>`:''}</span>`;
   let focusT=null;const F={left:25*60,len:25*60,run:false};
   R.apps=s=>{
-    if(s.v==='fortune')return toolFortune();if(s.v==='todo')return toolTodo();if(s.v==='focus')return toolFocus();if(s.v==='calc')return toolCalc(s);if(s.v==='ledger')return toolLedger(s);
-    const t=tools(),open=t.todos.filter(x=>!x.done).length;
-    const b=page('应用','home',`<div class="axq-sec">建议</div><div class="axq-icons">${LINKS.slice(0,4).map(l=>`<button type="button" data-link="${l[0]}"><span>${ic(l[2])}</span><i>${l[1]}</i></button>`).join('')}</div>
-      <div class="axq-folders"><div class="axq-folder"><div class="axq-ft">小工具 <i>${TOOLS.length}</i></div><div class="axq-icons in">${TOOLS.map(l=>`<button type="button" data-tool="${l[0]}"><span>${ic(l[2])}${l[0]==='todo'&&open?`<em>${open}</em>`:''}</span><i>${l[1]}</i></button>`).join('')}</div></div>
-      <div class="axq-folder"><div class="axq-ft">陪伴 <i>${LINKS.length}</i></div><div class="axq-icons in">${LINKS.map(l=>`<button type="button" data-link="${l[0]}"><span>${ic(l[2])}</span><i>${l[1]}</i></button>`).join('')}</div></div></div>
-      <div class="ins-card axq-today"><div class="ins-card-head"><strong>今日陪伴签</strong><span class="ins-tag pink">DAILY</span></div><div id="fortuneText">${E(typeof dailyFortuneText!=='undefined'?dailyFortuneText:'')}</div></div>`);
+    if(s.v==='fortune')return toolFortune();if(s.v==='todo')return toolTodo();if(s.v==='focus')return toolFocus();if(s.v==='calc')return toolCalc(s);if(s.v==='ledger')return toolLedger(s);if(s.v==='folder')return appsFolder(s);
+    const t=tools(),open=t.todos.filter(x=>!x.done).length;const bd=it=>it[1]==='todo'&&open?open:0;
+    const all=[...FOLD.tools[1],...FOLD.comp[1]];
+    const folder=k=>{const [nm,its]=FOLD[k];const big=its.length>4?its.slice(0,3):its.slice(0,4),rest=its.length>4?its.slice(3):[];
+      return `<div class="axr-fd"><div class="axr-fdb">${big.map(it=>`<button type="button" data-${it[0]}="${it[1]}" aria-label="${it[2]}">${appIc(it,bd(it))}</button>`).join('')}${rest.length?`<button type="button" class="mini" data-folder="${k}" aria-label="展开${nm}">${rest.slice(0,4).map(it=>appIc(it)).join('')}</button>`:''}</div><i>${nm}</i></div>`};
+    const b=page('App 资源库','home',`${sf('App 资源库',s.q,'搜索 App')}
+      <div class="axr-lib" ${s.q?'hidden':''}>${folder('sug')}${folder('tools')}${folder('comp')}<div class="axr-fd"><button type="button" class="axr-wg" id="axrFortune"><b>今日签</b><p id="fortuneText">${E(typeof dailyFortuneText!=='undefined'?dailyFortuneText:'')}</p><span>${today()}</span></button><i>小组件</i></div></div>
+      <div class="axr-group axr-alist" ${s.q?'':'hidden'}>${all.map(it=>`<div class="axr-li tap" data-${it[0]}="${it[1]}" data-s="${E(it[2])}">${appIc(it)}<div><b class="n">${E(it[2])}</b></div></div>`).join('')}</div>`);
     b.querySelectorAll('[data-tool]').forEach(x=>x.onclick=()=>go({v:x.dataset.tool}));
     b.querySelectorAll('[data-link]').forEach(x=>x.onclick=()=>openModuleApp(x.dataset.link));
-    b.querySelector('.axq-today').onclick=()=>go({v:'fortune'});
+    b.querySelectorAll('[data-folder]').forEach(x=>x.onclick=()=>go({v:'folder',k:x.dataset.folder}));
+    b.querySelector('#axrFortune').onclick=()=>go({v:'fortune'});
+    const q=b.querySelector('.axr-sf input');q.oninput=()=>{s.q=q.value;const k=q.value.trim();b.querySelector('.axr-lib').hidden=!!k;b.querySelector('.axr-alist').hidden=!k;b.querySelectorAll('.axr-alist [data-s]').forEach(a=>a.style.display=a.dataset.s.includes(k)?'':'none')};
   };
+  function appsFolder(s){const [nm,its]=FOLD[s.k]||FOLD.tools;const open=tools().todos.filter(x=>!x.done).length;
+    const b=page(nm,'folder',`<div class="axr-fgrid">${its.map(it=>`<button type="button" data-${it[0]}="${it[1]}">${appIc(it,it[1]==='todo'&&open?open:0)}<i>${it[2]}</i></button>`).join('')}</div>`);
+    b.querySelectorAll('[data-tool]').forEach(x=>x.onclick=()=>go({v:x.dataset.tool}));b.querySelectorAll('[data-link]').forEach(x=>x.onclick=()=>openModuleApp(x.dataset.link))}
   const FORT=['今日宜：在窗边听一首极简钢琴曲，和喜欢的人说声晚安。','今日宜：把未完成的心事写进世界书，剩下的交给时间。','今日宜：适合发呆与整理桌面，微光正朝你倾斜。','今日宜：早点睡，把没说完的话留到明天。','今日宜：给一个很久没联系的人发一句“最近好吗”。','今日宜：出门走二十分钟，什么都不用想。'];
-  function toolFortune(){const b=page('今日签','tool',`<div class="axq-fort"><svg class="axs-rings" viewBox="-125 -75 250 150" aria-hidden="true">${[16,31,46,61,76].map(r=>`<circle r="${r}" stroke-width="4"/>`).join('')}</svg><i>${today()}</i><p id="fortuneText">${E(dailyFortuneText)}</p><button type="button" class="ios-btn ios-btn-primary" id="drawFortuneBtn">抽取今日签文</button></div>`);
+  function toolFortune(){const d=new Date();const b=page('今日签','fortune',`<div class="axr-group axr-fort"><i>${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}</i><p id="fortuneText">${E(dailyFortuneText)}</p></div><button type="button" class="axr-wide" id="drawFortuneBtn">抽取今日签文</button>`);
     b.querySelector('#drawFortuneBtn').onclick=()=>{let n;do{n=FORT[Math.floor(Math.random()*FORT.length)]}while(n===dailyFortuneText&&FORT.length>1);dailyFortuneText=n;b.querySelector('#fortuneText').textContent=n}}
-  function toolTodo(){const t=tools(),L=t.todos;
-    const b=page('待办','tool',`<div class="axq-add-row"><input type="text" placeholder="添加一件小事…" maxlength="80" aria-label="新待办"><button type="button" aria-label="添加">${ic('plus')}</button></div>
-      <div class="ios-group axq-list">${L.map((x,i)=>`<div class="axq-li axq-todo ${x.done?'done':''}"><button type="button" class="axq-ck ${x.done?'on':''}" data-td="${i}" aria-label="完成">${ic('check')}</button><div><p>${E(x.text)}</p></div><button type="button" class="axq-x" data-tx="${i}" aria-label="删除">${ic('x')}</button></div>`).join('')||'<div class="axq-empty">今天没有待办，轻松一点</div>'}</div>
-      ${L.some(x=>x.done)?'<button type="button" class="axq-danger" id="axqClr">清除已完成</button>':''}`);
-    const inp=b.querySelector('.axq-add-row input'),add=()=>{const v=inp.value.trim();if(!v)return;L.unshift({id:Date.now(),text:v,done:false});save();rr();box.querySelector('.axq-add-row input').focus()};
-    b.querySelector('.axq-add-row button').onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')add()};
+  function toolTodo(){const t=tools(),L=t.todos,open=L.filter(x=>!x.done).length;
+    const b=page('','todo',`<div class="axr-rh"><h1>待办</h1><b>${open}</b></div>
+      <div class="axr-rem">${L.map((x,i)=>`<div class="axr-rr ${x.done?'done':''}"><button type="button" class="axr-rc ${x.done?'on':''}" data-td="${i}" aria-label="完成"></button><div><p>${E(x.text)}</p></div><button type="button" class="axr-x" data-tx="${i}" aria-label="删除">${ic('x')}</button></div>`).join('')}
+      <div class="axr-rr add"><span class="axr-rplus">${ic('plus')}</span><div><input type="text" placeholder="新提醒事项" maxlength="80" aria-label="新待办"></div></div></div>
+      ${L.length?'':'<p class="axr-foot c">没有提醒事项</p>'}`);
+    titleEl.textContent='提醒事项';
+    if(L.some(x=>x.done))nb('清除已完成','axqClr').onclick=()=>{t.todos=L.filter(x=>!x.done);save();rr()};
+    const inp=b.querySelector('.add input'),add=()=>{const v=inp.value.trim();if(!v)return;L.unshift({id:Date.now(),text:v,done:false});save();rr();box.querySelector('.add input').focus()};
+    inp.onkeydown=e=>{if(e.key==='Enter')add()};inp.onblur=()=>{if(inp.value.trim())add()};
     b.querySelectorAll('[data-td]').forEach(x=>x.onclick=()=>{L[+x.dataset.td].done=!L[+x.dataset.td].done;save();rr()});
-    b.querySelectorAll('[data-tx]').forEach(x=>x.onclick=()=>{L.splice(+x.dataset.tx,1);save();rr()});
-    const c=b.querySelector('#axqClr');c&&(c.onclick=()=>{t.todos=L.filter(x=>!x.done);save();rr()})}
+    b.querySelectorAll('[data-tx]').forEach(x=>x.onclick=()=>{L.splice(+x.dataset.tx,1);save();rr()})}
   function toolFocus(){const t=tools();if(t.focus.day!==today())t.focus={done:0,min:0,day:today()};
-    const draw=()=>{const b=box.querySelector('.axq-focus');if(!b)return;const m=Math.floor(F.left/60),sec=F.left%60;b.querySelector('b').textContent=`${pad(m)}:${pad(sec)}`;b.querySelector('circle.p').style.strokeDashoffset=(1-F.left/F.len)*603;b.querySelector('#axqGo').textContent=F.run?'暂停':(F.left<F.len?'继续':'开始')};
-    const b=page('专注','tool',`<div class="axq-focus"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96"/><circle class="p" cx="110" cy="110" r="96"/></svg><b>25:00</b><i>今天专注 ${t.focus.done} 次 · ${t.focus.min} 分钟</i>
-      <div class="axq-chips c">${[15,25,45].map(m=>`<button type="button" class="axq-chip ${F.len===m*60?'on':''}" data-m="${m}">${m} 分钟</button>`).join('')}</div>
-      <div class="ios-btn-row"><button type="button" class="ios-btn ios-btn-secondary" id="axqRst">重置</button><button type="button" class="ios-btn ios-btn-primary" id="axqGo">开始</button></div></div>`);
+    const C=2*Math.PI*124;
+    const draw=()=>{const b=box.querySelector('.axr-tm');if(!b)return;const m=Math.floor(F.left/60),sec=F.left%60;b.querySelector('.dg').textContent=`${pad(m)}:${pad(sec)}`;b.querySelector('circle.p').style.strokeDashoffset=(1-F.left/F.len)*C;
+      const g=b.querySelector('#axqGo');g.textContent=F.run?'暂停':(F.left<F.len?'继续':'开始');g.classList.toggle('pause',F.run)};
+    const b=page('专注','focus',`<div class="axr-tm"><div class="ring"><svg viewBox="0 0 260 260"><circle cx="130" cy="130" r="124"/><circle class="p" cx="130" cy="130" r="124" style="stroke-dasharray:${C}"/></svg><b class="dg">25:00</b><i>${F.len/60} 分钟</i></div>
+      <div class="axr-tbtn"><button type="button" class="c" id="axqRst">取消</button><button type="button" class="g" id="axqGo">开始</button></div>
+      <div class="axr-group"><div class="axr-row"><span>时长</span><span class="axr-segs mini">${[15,25,45].map(m=>`<button type="button" class="${F.len===m*60?'on':''}" data-m="${m}">${m} 分钟</button>`).join('')}</span></div><div class="axr-row"><span>今天</span><i>专注 ${t.focus.done} 次 · ${t.focus.min} 分钟</i></div></div></div>`);
     b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{if(F.run)return toast('先暂停再换时长');F.len=F.left=+x.dataset.m*60;rr()});
     b.querySelector('#axqRst').onclick=()=>{F.run=false;clearInterval(focusT);F.left=F.len;draw()};
     b.querySelector('#axqGo').onclick=()=>{F.run=!F.run;clearInterval(focusT);if(F.run)focusT=setInterval(()=>{F.left--;if(F.left<=0){clearInterval(focusT);F.run=false;const tt=tools();if(tt.focus.day!==today())tt.focus={done:0,min:0,day:today()};tt.focus.done++;tt.focus.min+=Math.round(F.len/60);F.left=F.len;save();toast('专注完成，休息一下吧');if(cur()==='apps'&&V.apps.v==='focus')rr()}draw()},1000);draw()};
     draw()}
   function toolCalc(s){const c=s.c||(s.c={v:'0',a:null,op:null,fresh:true});
     const K=[['AC','±','%','÷'],['7','8','9','×'],['4','5','6','−'],['1','2','3','+'],['0','.','=']];
-    const b=page('计算器','tool',`<div class="axq-calc"><output>${E(c.v)}</output><div class="axq-keys">${K.flat().map(k=>`<button type="button" data-k="${k}" class="${'÷×−+='.includes(k)?'op':['AC','±','%'].includes(k)?'fn':''} ${k==='0'?'z':''}">${k}</button>`).join('')}</div></div>`);
+    const b=page('','calc',`<div class="axr-calc"><output>${E(c.v)}</output><div class="axr-keys">${K.flat().map(k=>`<button type="button" data-k="${k}" class="${'÷×−+='.includes(k)?'op':['AC','±','%'].includes(k)?'fn':''} ${k==='0'?'z':''}">${k}</button>`).join('')}</div></div>`);
     const out=b.querySelector('output'),calc=(a,b2,o)=>o==='+'?a+b2:o==='−'?a-b2:o==='×'?a*b2:b2===0?NaN:a/b2;
-    const show=()=>{let v=c.v;if(v.length>11&&!isNaN(+v))v=String(+(+v).toPrecision(9));out.textContent=v==='NaN'?'错误':v};
+    const show=()=>{let v=c.v;if(v.length>11&&!isNaN(+v))v=String(+(+v).toPrecision(9));out.textContent=v==='NaN'?'错误':v;out.classList.toggle('s',out.textContent.length>7)};
     b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;
       if(/[0-9]/.test(k)){c.v=c.fresh||c.v==='0'?k:c.v+k;c.fresh=false}
       else if(k==='.'){if(c.fresh){c.v='0.';c.fresh=false}else if(!c.v.includes('.'))c.v+='.'}
@@ -6335,85 +6842,106 @@ function createCanopyScene(canvas, night = false) {
     const mon=L.filter(x=>{const e=new Date(x.ts);return `${e.getFullYear()}-${e.getMonth()}`===ym});
     const out=mon.filter(x=>x.type==='out').reduce((a,x)=>a+x.amt,0),inn=mon.filter(x=>x.type==='in').reduce((a,x)=>a+x.amt,0);
     s.type=s.type||'out';
-    const b=page('记账','tool',`<div class="axq-ledsum"><div><i>本月支出</i><b>¥ ${out.toFixed(2)}</b></div><div><i>本月收入</i><b>¥ ${inn.toFixed(2)}</b></div></div>
-      <div class="ins-card axq-ledform"><div class="axq-chips"><button type="button" class="axq-chip ${s.type==='out'?'on':''}" data-ty="out">支出</button><button type="button" class="axq-chip ${s.type==='in'?'on':''}" data-ty="in">收入</button></div>
-      <div class="axq-add-row"><input type="number" inputmode="decimal" placeholder="金额" class="amt" aria-label="金额"><input type="text" placeholder="备注（如 咖啡）" class="nt" maxlength="30" aria-label="备注"><button type="button" aria-label="记一笔">${ic('plus')}</button></div></div>
-      <div class="ios-group axq-list">${L.slice(0,60).map((x,i)=>`<div class="axq-li"><div><b>${E(x.note||(x.type==='out'?'支出':'收入'))}</b><p>${fmt(x.ts)}</p></div><span class="axq-amt ${x.type}">${x.type==='out'?'−':'+'}${x.amt.toFixed(2)}</span><button type="button" class="axq-x" data-lx="${i}" aria-label="删除">${ic('x')}</button></div>`).join('')||'<div class="axq-empty">还没有记录</div>'}</div>`);
+    const rows=L.slice(0,60).map((x,i)=>({x,i})),groups=[];rows.forEach(r=>{const e=new Date(r.x.ts),k=`${e.getMonth()+1}月${e.getDate()}日 星期${WK[e.getDay()]}`;let g=groups.find(z=>z.k===k);if(!g)groups.push(g={k,o:0,n:0,r:[]});g.r.push(r);r.x.type==='out'?g.o+=r.x.amt:g.n+=r.x.amt});
+    const b=page('记账','ledger',`<div class="axr-lh"><div class="m"><i>${d.getFullYear()}年</i><b>${d.getMonth()+1}<small>月</small></b></div><div><i>收入</i><b>${inn.toFixed(2)}</b></div><div><i>支出</i><b>${out.toFixed(2)}</b></div></div>
+      <div class="axr-group axr-lf"><div class="axr-segs mini"><button type="button" class="${s.type==='out'?'on':''}" data-ty="out">支出</button><button type="button" class="${s.type==='in'?'on':''}" data-ty="in">收入</button></div>
+      <div class="axr-lin"><span>¥</span><input type="number" inputmode="decimal" placeholder="0.00" class="amt" aria-label="金额"><input type="text" placeholder="备注（如 咖啡）" class="nt" maxlength="30" aria-label="备注"><button type="button" aria-label="记一笔">记一笔</button></div></div>
+      ${groups.map(g=>`<div class="axr-lg"><div class="axr-lgh"><span>${g.k}</span><span>${g.n?'收入 '+g.n.toFixed(2)+'　':''}${g.o?'支出 '+g.o.toFixed(2):''}</span></div>${g.r.map(({x,i})=>`<div class="axr-lr"><span class="axr-lc ${x.type}">${E((x.note||(x.type==='out'?'支':'收'))[0])}</span><b>${E(x.note||(x.type==='out'?'支出':'收入'))}</b><span class="axr-amt ${x.type}">${x.type==='out'?'-':'+'}${x.amt.toFixed(2)}</span><button type="button" class="axr-x" data-lx="${i}" aria-label="删除">${ic('x')}</button></div>`).join('')}</div>`).join('')||'<div class="axr-empty">还没有记录，记下第一笔吧</div>'}`);
     b.querySelectorAll('[data-ty]').forEach(x=>x.onclick=()=>{s.type=x.dataset.ty;b.querySelectorAll('[data-ty]').forEach(y=>y.classList.toggle('on',y===x))});
     const add=()=>{const a=parseFloat(b.querySelector('.amt').value);if(!(a>0))return toast('请输入金额');L.unshift({id:Date.now(),amt:Math.round(a*100)/100,note:b.querySelector('.nt').value.trim(),type:s.type,ts:Date.now()});save();rr()};
-    b.querySelector('.axq-add-row button').onclick=add;b.querySelector('.nt').onkeydown=e=>{if(e.key==='Enter')add()};
+    b.querySelector('.axr-lin button').onclick=add;b.querySelector('.nt').onkeydown=e=>{if(e.key==='Enter')add()};
     b.querySelectorAll('[data-lx]').forEach(x=>x.onclick=()=>{L.splice(+x.dataset.lx,1);save();rr()})}
-  /* ================= 世界书（备忘录式） ================= */
+  /* ================= 世界书（iOS 备忘录式：文件夹 / 列表 / 编辑） ================= */
   const wb=()=>PD().worldbookEntries||(PD().worldbookEntries=[]);
   const kws=w=>(w.keywords||'').split(/[,，]/).map(k=>k.trim()).filter(Boolean);
+  const wbFilter=(L,f)=>L.map((w,i)=>({w,i})).filter(({w})=>f==='全部'||(f==='已启用'?w.enabled!==false:f==='未启用'?w.enabled===false:kws(w).includes(f)));
+  const wbTool=n=>`<div class="axr-tb"><span></span><i>${n} 个词条</i><button type="button" id="addWbBtn" aria-label="新词条">${ic('compose')}</button></div>`;
   R.worldbook=s=>{
-    if(s.v==='edit')return wbEdit(s);
-    const L=wb(),f=s.f||'全部',tags=[...new Set(L.flatMap(kws))];
-    const show=L.map((w,i)=>({w,i})).filter(({w})=>f==='全部'||(f==='已启用'?w.enabled!==false:f==='未启用'?w.enabled===false:kws(w).includes(f)));
-    const b=page('世界书','home',`<div class="axq-search">${ic('search')}<input type="search" placeholder="搜索词条、关键词、正文" value="${E(s.q||'')}" aria-label="搜索词条"></div>
-      <div class="axq-chips axq-cats">${['全部','已启用','未启用',...tags].map(k=>`<button type="button" class="axq-chip ${k===f?'on':''}" data-f="${E(k)}">${E(k)}</button>`).join('')}</div>
-      <div class="axq-sec">${L.length} 条词条 · ${L.filter(w=>w.enabled!==false).length} 条启用中</div>
-      <div class="ios-group axq-list axq-notes">${show.map(({w,i})=>`<div class="axq-li tap" data-w="${i}" data-s="${E((w.title+' '+w.keywords+' '+w.content).toLowerCase())}"><div><b>${E(w.title)}</b><p><i>${E(kws(w).join(' · ')||'全局')}</i> ${E(w.content)}</p></div><button class="ios-switch ${w.enabled!==false?'on':''}" data-wb-toggle="${i}" type="button" aria-label="启用"></button></div>`).join('')||'<div class="axq-empty">没有符合的词条</div>'}</div>`);
-    chip('+ 词条','addWbBtn').onclick=()=>go({v:'edit',i:-1});
-    b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{s.f=x.dataset.f;rr()});
+    if(s.v==='edit')return wbEdit(s);if(s.v==='list')return wbList(s);
+    const L=wb(),tags=[...new Set(L.flatMap(kws))];
+    const row=(f,icn)=>`<div class="axr-li tap" data-f="${E(f)}"><span class="axr-fi">${ic(icn)}</span><div><b class="n">${E(f==='全部'?'全部词条':f)}</b></div><i class="axr-cnt">${wbFilter(L,f).length}</i><span class="chev">›</span></div>`;
+    const b=page('','home',`<h1 class="axr-lt">文件夹</h1>${sf('搜索','', '搜索词条')}
+      <div class="axr-wbf"><div class="axr-sh">世界书</div><div class="axr-group">${row('全部','folder')}${row('已启用','folder')}${row('未启用','folder')}</div>
+      ${tags.length?`<div class="axr-sh">标签</div><div class="axr-group">${tags.map(t=>row(t,'hash')).join('')}</div>`:''}</div>
+      <div class="axr-group axr-notes axr-wbs" hidden>${L.map((w,i)=>`<div class="axr-li tap" data-w="${i}" data-s="${E((w.title+' '+w.keywords+' '+w.content).toLowerCase())}"><div><b>${E(w.title)}</b><p><span>${E(kws(w).join(' · ')||'全局')}</span>${E(w.content)}</p></div></div>`).join('')}</div>`,wbTool(L.length));
+    titleEl.textContent='世界书';
+    box.querySelector('#addWbBtn').onclick=()=>go({v:'edit',i:-1});
+    b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>go({v:'list',f:x.dataset.f}));
     b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>go({v:'edit',i:+x.dataset.w}));
-    b.querySelectorAll('[data-wb-toggle]').forEach(x=>x.onclick=e=>{e.stopPropagation();const w=L[+x.dataset.wbToggle];w.enabled=w.enabled===false;save();x.classList.toggle('on',w.enabled!==false);b.querySelector('.axq-sec').textContent=`${L.length} 条词条 · ${L.filter(z=>z.enabled!==false).length} 条启用中`});
-    const q=b.querySelector('.axq-search input');q.oninput=()=>{s.q=q.value;const k=q.value.trim().toLowerCase();b.querySelectorAll('[data-w]').forEach(a=>a.style.display=!k||a.dataset.s.includes(k)?'':'none')};if(s.q)q.oninput();
+    const q=b.querySelector('.axr-sf input');q.oninput=()=>{const k=q.value.trim().toLowerCase();b.querySelector('.axr-wbf').hidden=!!k;b.querySelector('.axr-wbs').hidden=!k;b.querySelectorAll('[data-w]').forEach(a=>a.style.display=a.dataset.s.includes(k)?'':'none')};
   };
+  function wbList(s){const L=wb(),f=s.f||'全部',show=wbFilter(L,f);
+    const b=page(f==='全部'?'全部词条':f,'list',`${sf('搜索',s.q,'搜索词条')}<div class="axr-sh">${L.filter(w=>w.enabled!==false).length} 条启用中</div>
+      <div class="axr-group axr-notes">${show.map(({w,i})=>`<div class="axr-li tap" data-w="${i}" data-s="${E((w.title+' '+w.keywords+' '+w.content).toLowerCase())}"><div><b>${E(w.title)}</b><p><span>${E(kws(w).join(' · ')||'全局')}</span>${E(w.content)}</p></div><button class="ios-switch ${w.enabled!==false?'on':''}" data-wb-toggle="${i}" type="button" aria-label="启用"></button></div>`).join('')||'<div class="axr-empty">这个文件夹里没有词条</div>'}</div>`,wbTool(show.length));
+    box.querySelector('#addWbBtn').onclick=()=>go({v:'edit',i:-1});
+    b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>go({v:'edit',i:+x.dataset.w}));
+    b.querySelectorAll('[data-wb-toggle]').forEach(x=>x.onclick=e=>{e.stopPropagation();const w=L[+x.dataset.wbToggle];w.enabled=w.enabled===false;save();x.classList.toggle('on',w.enabled!==false);b.querySelector('.axr-sh').textContent=`${L.filter(z=>z.enabled!==false).length} 条启用中`});
+    const q=b.querySelector('.axr-sf input');q.oninput=()=>{s.q=q.value;const k=q.value.trim().toLowerCase();b.querySelectorAll('[data-w]').forEach(a=>a.style.display=!k||a.dataset.s.includes(k)?'':'none')};if(s.q)q.oninput();
+  }
   function wbEdit(s){const L=wb();const isNew=s.i<0||!L[s.i];const w=isNew?(s.d||(s.d={id:'wb_'+Date.now(),title:'',keywords:'',content:'',enabled:true})):L[s.i];
-    const b=page(isNew?'新词条':'编辑词条','edit',`<div class="axq-editor"><input class="axq-ti" placeholder="标题" maxlength="40" value="${E(w.title)}"><div class="axq-kw">${ic('search','axq-i dim')}<input placeholder="触发关键词，用逗号分隔" value="${E(w.keywords)}"></div>
-      <div class="axq-kwchips">${kws(w).map(k=>`<span>#${E(k)}</span>`).join('')}</div><textarea class="axq-ta big" placeholder="设定正文…">${E(w.content)}</textarea>
-      <label class="axq-row"><span>启用（聊天时按关键词注入）</span><button type="button" class="ios-switch ${w.enabled!==false?'on':''}" id="axqWbOn"></button></label>
-      <div class="axq-hint" id="axqCount">${(w.content||'').length} 字</div>${isNew?'':'<button type="button" class="axq-danger" id="axqWbDel">删除词条</button>'}</div>`);
-    const ti=b.querySelector('.axq-ti'),kw=b.querySelector('.axq-kw input'),ta=b.querySelector('.axq-ta');
+    const d=new Date();
+    const b=page('','edit',`<div class="axr-ed"><i class="dt">${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}</i><input class="axr-eti" placeholder="标题" maxlength="40" value="${E(w.title)}" aria-label="标题">
+      <div class="axr-ekw">${ic('hash')}<input placeholder="触发关键词，用逗号分隔" value="${E(w.keywords)}" aria-label="关键词"></div><div class="axr-kwc">${kws(w).map(k=>`<span>#${E(k)}</span>`).join('')}</div>
+      <textarea class="axr-eta" placeholder="设定正文…" aria-label="正文">${E(w.content)}</textarea></div>
+      <div class="axr-group"><div class="axr-row"><span>启用（聊天时按关键词注入）</span><button type="button" class="ios-switch ${w.enabled!==false?'on':''}" id="axqWbOn" aria-label="启用"></button></div></div>
+      <p class="axr-foot" id="axqCount">${(w.content||'').length} 字</p>${isNew?'':'<div class="axr-group"><button type="button" class="axr-red" id="axqWbDel">删除词条</button></div>'}`);
+    titleEl.textContent=isNew?'新词条':'';
+    const ti=b.querySelector('.axr-eti'),kw=b.querySelector('.axr-ekw input'),ta=b.querySelector('.axr-eta');
     const sync=()=>{w.title=ti.value;w.keywords=kw.value;w.content=ta.value;b.querySelector('#axqCount').textContent=w.content.length+' 字';if(!isNew)save()};
-    ti.oninput=sync;ta.oninput=sync;kw.oninput=()=>{sync();b.querySelector('.axq-kwchips').innerHTML=kws(w).map(k=>`<span>#${E(k)}</span>`).join('')};
+    ti.oninput=sync;ta.oninput=sync;kw.oninput=()=>{sync();b.querySelector('.axr-kwc').innerHTML=kws(w).map(k=>`<span>#${E(k)}</span>`).join('')};
     b.querySelector('#axqWbOn').onclick=e=>{w.enabled=w.enabled===false;e.currentTarget.classList.toggle('on',w.enabled!==false);if(!isNew)save()};
     const commit=()=>{if(isNew){if(!w.title.trim()&&!w.content.trim())return false;if(!w.title.trim())w.title=w.content.trim().slice(0,12);L.unshift(w);save();toast('世界书词条已添加')}return true};
     leave=()=>{commit()};
-    chip('完成','axqWbDone').onclick=()=>{if(isNew&&!w.title.trim()&&!w.content.trim())return toast('请填写标题或正文');leave=null;commit();pop()};
+    nb('完成','axqWbDone','b').onclick=()=>{if(isNew&&!w.title.trim()&&!w.content.trim())return toast('请填写标题或正文');leave=null;commit();pop()};
     const del=b.querySelector('#axqWbDel');del&&(del.onclick=()=>confirmDo('删除词条',`确定删除「${w.title}」吗？`,()=>{leave=null;L.splice(L.indexOf(w),1);save();V.worldbook={v:'home'};rr();toast('已删除')}));
   }
-  /* ================= 档案（通讯录 / 名片） ================= */
+  /* ================= 档案（iOS 通讯录式） ================= */
   const chars=()=>PD().archiveProfiles||(PD().archiveProfiles=[]);
-  const av=(c,cls='')=>c&&c.avatar?`<span class="axq-av ${cls}" style="background-image:url('${E(c.avatar)}')"></span>`:`<span class="axq-av ${cls}">${E((short(c.name)||'?')[0])}</span>`;
+  const av=(c,cls='')=>c&&c.avatar?`<span class="axr-av g ${cls}" style="background-image:url('${E(c.avatar)}')"></span>`:`<span class="axr-av g ${cls}">${E((short(c.name)||'?')[0])}</span>`;
+  const PYB='阿八嚓哒妸发旮哈讥咔垃妈拏噢妑七呥仨他屲夕丫帀'.split(''),PYL='ABCDEFGHJKLMNOPQRSTWXYZ'.split('');
+  let col=null;try{col=new Intl.Collator('zh-Hans-CN-u-co-pinyin')}catch(e){}
+  const ini=n=>{const c=(short(n)||'#')[0];if(/[a-z]/i.test(c))return c.toUpperCase();if(!col||!/[\u4e00-\u9fff]/.test(c))return '#';let r='#';for(let i=0;i<PYB.length;i++){if(col.compare(c,PYB[i])>=0)r=PYL[i];else break}return r};
   R.archive=s=>{
     if(s.v==='card')return arCard(s);if(s.v==='edit')return arEdit(s);
-    const L=chars(),act=ch();
-    const b=page('档案','home',`<div class="axq-sec">当前陪伴</div><div class="ins-card axq-me" data-c="${E(act.id)}">${av(act,'lg')}<div><b>${E(act.name)}</b><p>${E(act.tag||'')}</p><div class="axq-bar"><i style="width:${Math.min(100,act.affinity||0)}%"></i></div><span>羁绊 ${act.affinity||0}</span></div></div>
-      <div class="axq-search">${ic('search')}<input type="search" placeholder="搜索档案" aria-label="搜索档案"></div>
-      <div class="axq-sec">全部档案 · ${L.length}</div><div class="ios-group axq-list">${L.map(c=>`<div class="axq-li tap" data-c="${E(c.id)}" data-s="${E((c.name+c.tag+c.persona).toLowerCase())}">${av(c)}<div><b>${E(c.name)}${c.id===act.id?' <em>陪伴中</em>':''}</b><p>${E(c.tag||'档案')} · 羁绊 ${c.affinity||0}</p></div><span class="ios-chevron">›</span></div>`).join('')}</div>`);
-    chip('+ 角色','addCharBtn').onclick=()=>go({v:'edit',id:null});
+    const L=chars(),act=ch();const gs={};L.forEach(c=>{const k=ini(c.name);(gs[k]=gs[k]||[]).push(c)});
+    const keys=Object.keys(gs).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));keys.forEach(k=>gs[k].sort((a,b)=>col?col.compare(a.name,b.name):0));
+    const b=page('','home',`<h1 class="axr-lt">通讯录</h1>${sf('搜索','', '搜索档案')}
+      <div class="axr-me" data-c="${E(act.id)}">${av(act,'xl2')}<div><b>${E(act.name)}</b><p>当前陪伴 · 羁绊 ${act.affinity||0}</p></div></div>
+      <div class="axr-ab">${keys.map(k=>`<div class="axr-abh" id="axrAB_${k==='#'?'_':k}">${k}</div>${gs[k].map(c=>`<div class="axr-abr" data-c="${E(c.id)}" data-s="${E((c.name+(c.tag||'')+(c.persona||'')).toLowerCase())}"><span class="n">${E(c.name)}</span>${c.id===act.id?'<i>陪伴中</i>':''}</div>`).join('')}`).join('')}</div>
+      <p class="axr-foot c">${L.length} 位联系人</p>`,`<div class="axr-idx">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(k=>`<button type="button" data-ix="${k}">${k}</button>`).join('')}</div>`);
+    titleEl.textContent='档案';
+    nb(ic('plus'),'addCharBtn').setAttribute('aria-label','新建档案');slot.querySelector('#addCharBtn').onclick=()=>go({v:'edit',id:null});
     b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>go({v:'card',id:x.dataset.c}));
-    const q=b.querySelector('.axq-search input');q.oninput=()=>{const k=q.value.trim().toLowerCase();b.querySelectorAll('.axq-li[data-s]').forEach(a=>a.style.display=!k||a.dataset.s.includes(k)?'':'none')};
+    box.querySelectorAll('[data-ix]').forEach(x=>x.onclick=()=>{const k=x.dataset.ix;const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.indexOf(k);const t=keys.find(z=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.indexOf(z)>=i);const el=t&&b.querySelector('#axrAB_'+(t==='#'?'_':t));if(el)b.scrollTop=el.offsetTop-b.offsetTop-4});
+    const q=b.querySelector('.axr-sf input');q.oninput=()=>{const k=q.value.trim().toLowerCase();b.querySelectorAll('.axr-abr').forEach(a=>a.style.display=!k||a.dataset.s.includes(k)?'':'none');b.querySelectorAll('.axr-abh').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.classList.contains('axr-abr')){if(n.style.display!=='none')any=true;n=n.nextElementSibling}h.style.display=any?'':'none'})};
   };
   function arCard(s){const L=chars(),c=L.find(x=>x.id===s.id);if(!c){V.archive={v:'home'};return rr()}const isAct=c.id===PD().activeCharId||ch().id===c.id;
     const n=(PD().chatHistory||[]).filter(m=>m.charId===c.id).length;
-    const b=page(short(c.name),'card',`<div class="axq-card">${av(c,'xl')}<h2>${E(c.name)}</h2><p>${E(c.tag||'')}${isAct?' · 当前陪伴中':''}</p><div class="axq-bar"><i style="width:${Math.min(100,c.affinity||0)}%"></i></div><span>羁绊 ${c.affinity||0}</span>
-      <div class="axq-qa">${[['chat','发消息','msg'],['peek','查手机','phone'],['shop','送礼物','gift'],['act',isAct?'陪伴中':'设为陪伴','user']].map(a=>`<button type="button" data-qa="${a[0]}" ${a[0]==='act'&&isAct?'disabled':''}><span>${ic(a[2])}</span>${a[1]}</button>`).join('')}</div></div>
-      <div class="axq-sec">人设</div><div class="ins-card axq-txt">${E(c.persona||'还没有写人设')}</div>
-      <div class="axq-sec">记忆碎片 · ${(c.memories||[]).length}</div><div class="ios-group axq-list">${(c.memories||[]).map((m,i)=>`<div class="axq-li"><div><p class="q">${E(m)}</p></div><button type="button" class="axq-x" data-mx="${i}" aria-label="删除记忆">${ic('x')}</button></div>`).join('')}<div class="axq-add-row in"><input type="text" placeholder="添加一条记忆…" maxlength="60" aria-label="新记忆"><button type="button" aria-label="添加">${ic('plus')}</button></div></div>
-      <div class="axq-sec">资料</div><div class="ios-group axq-list"><div class="axq-li"><div><p>档案编号</p></div><i class="axq-tm">${E(c.id)}</i></div><div class="axq-li"><div><p>聊天记录</p></div><i class="axq-tm">${n} 条</i></div></div>
-      ${L.length>1?'<button type="button" class="axq-danger" id="axqDelC">删除档案</button>':''}`);
-    chip('编辑','axqEditC').onclick=()=>go({v:'edit',id:c.id});
+    const b=page('','card',`<div class="axr-cc">${av(c,'xxl')}<h2>${E(c.name)}</h2><p>${E(c.tag||'')}${isAct?' · 当前陪伴中':''}</p>
+      <div class="axr-qa">${[['chat','信息','msg'],['peek','查手机','phone'],['shop','送礼物','gift'],['act',isAct?'陪伴中':'设为陪伴','user']].map(a=>`<button type="button" data-qa="${a[0]}" ${a[0]==='act'&&isAct?'disabled':''}>${ic(a[2])}<span>${a[1]}</span></button>`).join('')}</div></div>
+      <div class="axr-group"><div class="axr-fld"><i>羁绊</i><div class="bv"><b>${c.affinity||0}</b><span class="axr-bar"><s style="width:${Math.min(100,c.affinity||0)}%"></s></span></div></div></div>
+      <div class="axr-group"><div class="axr-fld"><i>人设</i><p>${E(c.persona||'还没有写人设')}</p></div></div>
+      <div class="axr-sh">记忆碎片 · ${(c.memories||[]).length}</div><div class="axr-group">${(c.memories||[]).map((m,i)=>`<div class="axr-li"><div><p class="q">${E(m)}</p></div><button type="button" class="axr-x" data-mx="${i}" aria-label="删除记忆">${ic('x')}</button></div>`).join('')}<div class="axr-li add"><span class="axr-rplus">${ic('plus')}</span><div><input type="text" placeholder="添加一条记忆…" maxlength="60" aria-label="新记忆"></div></div></div>
+      <div class="axr-group"><div class="axr-fld"><i>档案编号</i><p>${E(c.id)}</p></div><div class="axr-fld"><i>聊天记录</i><p>${n} 条</p></div></div>
+      ${L.length>1?'<div class="axr-group"><button type="button" class="axr-red" id="axqDelC">删除档案</button></div>':''}`);
+    nb('编辑','axqEditC').onclick=()=>go({v:'edit',id:c.id});
     const setAct=()=>{PD().activeCharId=c.id;save()};
     b.querySelectorAll('[data-qa]').forEach(x=>x.onclick=()=>{const a=x.dataset.qa;if(a==='act'){setAct();toast('已切换当前陪伴角色');rr();return}setAct();openModuleApp(a)});
-    const mi=b.querySelector('.axq-add-row input'),addM=()=>{const v=mi.value.trim();if(!v)return;(c.memories=c.memories||[]).unshift(v);save();rr()};
-    b.querySelector('.axq-add-row button').onclick=addM;mi.onkeydown=e=>{if(e.key==='Enter')addM()};
+    const mi=b.querySelector('.add input'),addM=()=>{const v=mi.value.trim();if(!v)return;(c.memories=c.memories||[]).unshift(v);save();rr()};
+    mi.onkeydown=e=>{if(e.key==='Enter')addM()};b.querySelector('.add .axr-rplus').onclick=addM;
     b.querySelectorAll('[data-mx]').forEach(x=>x.onclick=()=>{c.memories.splice(+x.dataset.mx,1);save();rr()});
     const d=b.querySelector('#axqDelC');d&&(d.onclick=()=>confirmDo('删除档案',`确定删除「${c.name}」吗？聊天记录会保留。`,()=>{L.splice(L.indexOf(c),1);if(PD().activeCharId===c.id)PD().activeCharId=L[0].id;save();V.archive={v:'home'};rr();toast('已删除档案')}));
   }
   function arEdit(s){const L=chars(),c=s.id?L.find(x=>x.id===s.id):null,d=s.d||(s.d={name:c?c.name:'',tag:c?c.tag:'',persona:c?c.persona:''});
-    const b=page(c?'编辑档案':'新建档案','edit',`<div class="ios-group"><div class="ios-field"><label class="ios-field-label">名字</label><input class="ios-input" id="chNameIn" value="${E(d.name)}" placeholder="角色名字"></div>
-      <div class="ios-field"><label class="ios-field-label">身份标签</label><input class="ios-input" id="chTagIn" value="${E(d.tag)}" placeholder="如：守夜人"></div>
-      <div class="ios-field"><label class="ios-field-label">性格与背景</label><textarea class="ios-textarea" id="chPersonaIn" rows="6" placeholder="性格与背景设定…">${E(d.persona)}</textarea></div></div>`);
+    const b=page(c?'':'新建档案','edit',`<div class="axr-cc sm">${av(c||{name:d.name||'?'},'xxl')}</div><div class="axr-group axr-form"><input class="axr-in" id="chNameIn" value="${E(d.name)}" placeholder="名字" aria-label="名字"><input class="axr-in" id="chTagIn" value="${E(d.tag)}" placeholder="身份标签（如：守夜人）" aria-label="身份标签"></div>
+      <div class="axr-sh">性格与背景</div><div class="axr-group axr-form"><textarea class="axr-in ta" id="chPersonaIn" rows="7" placeholder="性格与背景设定…" aria-label="性格与背景">${E(d.persona)}</textarea></div>`);
     ['chNameIn','chTagIn','chPersonaIn'].forEach((id,k)=>{const el=b.querySelector('#'+id);el.oninput=()=>d[['name','tag','persona'][k]]=el.value});
-    chip('保存','axqSaveC').onclick=()=>{const name=d.name.trim();if(!name)return toast('请输入角色名字');
+    nb('完成','axqSaveC','b').onclick=()=>{const name=d.name.trim();if(!name)return toast('请输入角色名字');
       if(c){c.name=name;c.tag=d.tag.trim()||c.tag;c.persona=d.persona.trim()||c.persona;save();pop();toast('已保存')}
       else{const nc={id:'ar_'+Date.now(),name,tag:d.tag.trim()||'陪伴者',persona:d.persona.trim()||'温柔安静的陪伴者。',affinity:50,memories:[]};L.push(nc);save();V.archive={v:'card',id:nc.id,prev:{v:'home'}};rr();toast(`已创建角色「${name}」`)}};
   }
   /* 若此刻已有打开的应用，重画一次 */
-  const id0=cur();if(MINE.includes(id0)&&document.getElementById('moduleApp').classList.contains('open'))rr();
+  const id0=cur();if(MINE.includes(id0)&&appEl.classList.contains('open'))rr();
 })();
 </script>
 <!-- ===== /应用美化 v1 ===== -->
