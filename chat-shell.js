@@ -268,7 +268,7 @@ function closeSheet(sh){const w=sh&&sh._wrap;if(!w)return;w.classList.remove('on
 function closeAllSheets(){sheets.querySelectorAll('.ccs-sheetwrap').forEach(w=>{w.classList.remove('on');setTimeout(()=>w.remove(),300)})}
 function push(fn,arg){const el=document.createElement('section');el.className='ccs-sub';subs.appendChild(el);el._fn=fn;el._arg=arg;fn(el,arg);
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));return el}
-function pop(el){el=el||subs.lastElementChild;if(!el)return;el.classList.remove('on');setTimeout(()=>el.remove(),300);const prev=el.previousElementSibling;if(prev&&prev._fn)refreshSub(prev);else render()}
+function pop(el){el=el||subs.lastElementChild;if(!el)return;el.classList.remove('on');setTimeout(()=>el.remove(),300);if(el._ext){root.classList.remove('over');if(!el._ext.wasOpen){closeShell();return}}const prev=el.previousElementSibling;if(prev&&prev._fn)refreshSub(prev);else render()}
 function refreshSub(el){const sc=el.querySelector('.ccs-scroll');const t=sc?sc.scrollTop:0;el._fn(el,el._arg);const n=el.querySelector('.ccs-scroll');if(n)n.scrollTop=t}
 function subHead(t,latin,right){return `<header class="ccs-shd"><button type="button" class="ccs-circ" data-pop aria-label="返回">${I('back')}</button><div class="ccs-ttl c"><b>${t}</b>${latin?`<i>${latin}</i>`:''}</div>${right||'<span class="ccs-circ ghost"></span>'}</header>`}
 function bindPop(el){el.querySelectorAll('[data-pop]').forEach(b=>b.onclick=()=>pop(el))}
@@ -671,8 +671,10 @@ const api={open:t=>openShell(t),close:closeShell,isOpen:()=>S.open,data:D,save:(
   openConvo,addContact:id=>{const d=D();if(charById(id)&&!d.contacts.includes(id)){d.contacts.push(id);save('contacts');render()}},
   addFav:(text,from)=>{D().favs.unshift({id:uid('f'),text:String(text||''),from:from||'聊天',ts:Date.now()});save('favs')}};
 window.scShell=api;window.scChatShell=api;
-window.scWallet={balance:card=>{const w=wl();return cardBal(card&&w.cards[card]?card:w.active)},addTxn,list:card=>wl().txns.filter(t=>!card||t.card===card),active:()=>wl().active,open:()=>{if(!S.open)openShell('me');push(pWallet)}};
-window.scStickers={cats:()=>stCats(),list:cat=>stk().items.filter(i=>!cat||cat==='all'||(i.cat||'default')===cat).map(i=>({id:i.id,cat:i.cat||'default',src:i.src,name:i.name||''})),open:()=>{if(!S.open)openShell('me');push(pStickers)},
+/* 从对话页等外部打开钱包/表情包：外壳临时浮到 #moduleApp 之上，返回后回到原处 */
+function openExternal(fn){const wasOpen=S.open;const over=modApp&&modApp.classList.contains('open');if(over)root.classList.add('over');if(!wasOpen)openShell('me');const el=push(fn);if(over||!wasOpen)el._ext={wasOpen};return el}
+window.scWallet={balance:card=>{const w=wl();return cardBal(card&&w.cards[card]?card:w.active)},addTxn,list:card=>wl().txns.filter(t=>!card||t.card===card),active:()=>wl().active,open:()=>{openExternal(pWallet)}};
+window.scStickers={cats:()=>stCats(),list:cat=>stk().items.filter(i=>!cat||cat==='all'||(i.cat||'default')===cat).map(i=>({id:i.id,cat:i.cat||'default',src:i.src,name:i.name||''})),open:()=>{openExternal(pStickers)},
   add:(src,cat,nm)=>{if(!src)return null;const it={id:uid('s'),cat:cat||'default',src,name:nm||'表情',ts:Date.now()};stk().items.push(it);save('stickers');return it}};
 try{D();save('init')}catch(e){console.error('[ccs] init',e)}
 })();

@@ -7,6 +7,8 @@
   position:absolute;inset:0;z-index:43;background:var(--bg);color:var(--ink);font-family:var(--cn);overflow:hidden;
   opacity:0;transform:translateY(18px);transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1);-webkit-tap-highlight-color:transparent}
 #ccsShell.on{opacity:1;transform:none}
+#ccsShell.over{z-index:46;background:transparent}
+#ccsShell.over .ccs-main,#ccsShell.over .ccs-tabbar{visibility:hidden}
 #ccsShell[hidden]{display:none}
 #phoneViewport.night-mode #ccsShell{--bg:#0d0e0d;--card:#171817;--card2:#1f201f;--ink:#ebebe7;--ink2:#a6a6a1;--ink3:#686864;--line:rgba(255,255,255,.13);--hair:rgba(255,255,255,.07);
   --acc:#7db087;--red:#e0645d;--glass:rgba(23,24,23,.74);--lk:#f0597f;--rp:#7db087}
