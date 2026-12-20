@@ -6568,15 +6568,17 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
     hash:'<path d="M9 4L7 20M17 4l-2 16M4.5 9h15M4 15h15"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
   const ic=(k,c='axr-i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[k]||''}</svg>`;
   const MINE=['forum','shop','peek','apps','worldbook','archive'];
-  const V={};let leave=null;
+  const V={};let leave=null,pendTool=null;
   const cur=()=>{try{return currentModuleId}catch(e){return null}};
   const origRender=renderModuleView,origOpen=openModuleApp;
-  window.openModuleApp=function(id){if(MINE.includes(id))V[id]={v:'home'};leave=null;return origOpen.apply(this,arguments)};
+  window.openModuleApp=function(id){if(MINE.includes(id))V[id]=(id==='apps'&&pendTool)?{v:pendTool,direct:1}:{v:'home'};pendTool=null;leave=null;return origOpen.apply(this,arguments)};
+  /* 第二页直达小工具（待办/计算器/今日签…）：返回直接回桌面 */
+  window.axOpenTool=function(v){pendTool=v;return window.openModuleApp('apps')};window.axAppsView=()=>V.apps&&V.apps.v;
   window.renderModuleView=function(id){if(MINE.includes(id)&&R[id]){if(!V[id])V[id]={v:'home'};try{return R[id](V[id])}catch(e){console.error('[axq]',e)}}return origRender.apply(this,arguments)};
   const rr=()=>{const id=cur();if(id)window.renderModuleView(id)};
   function go(state){const id=cur();const b=box.querySelector('.mod-body');if(V[id]&&b)V[id].scroll=b.scrollTop;if(leave){try{leave()}catch(e){}leave=null}V[id]={...state,prev:V[id]};rr();const nb=box.querySelector('.mod-body');if(nb)nb.scrollTop=0}
   function pop(){const id=cur();if(leave){try{leave()}catch(e){}leave=null}const p=V[id]&&V[id].prev;V[id]=p||{v:'home'};rr();const nb=box.querySelector('.mod-body');if(nb&&p&&p.scroll)nb.scrollTop=p.scroll}
-  back&&back.addEventListener('click',e=>{const id=cur();if(MINE.includes(id)&&V[id]&&V[id].v!=='home'){e.stopImmediatePropagation();e.preventDefault();pop()}else if(leave){try{leave()}catch(err){}leave=null}},true);
+  back&&back.addEventListener('click',e=>{const id=cur();if(MINE.includes(id)&&V[id]&&V[id].v!=='home'&&!V[id].direct){e.stopImmediatePropagation();e.preventDefault();pop()}else if(leave){try{leave()}catch(err){}leave=null}},true);
   function page(title,view,html,after){titleEl.textContent=title;slot.innerHTML='';appEl.dataset.axrv=cur()+'-'+view;box.innerHTML=`<div class="mod-body axq-body axr-body" data-view="${view}">${html}</div>${after||''}`;return box.querySelector('.mod-body')}
   function nb(html,id,cls){slot.insertAdjacentHTML('beforeend',`<button type="button" class="axr-nb ${cls||''}" ${id?`id="${id}"`:''}>${html}</button>`);return slot.lastElementChild}
   const hsh=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
@@ -7351,7 +7353,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 <script src="desk-art.js?v=7"></script>
 <link rel="stylesheet" href="assets/canopy/canopy.css?v=birds3">
 <script src="assets/canopy/birds.js?v=birds3"></script>
-<script src="assets/canopy/canopy.js?v=tko1"></script>
+<script src="assets/canopy/canopy.js?v=tko1apx1"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7775,5 +7777,8 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <!-- ===== 档案 v3 · 唱片墙 ===== -->
 <link rel="stylesheet" href="archive.css?v=arc1">
 <script src="archive.js?v=arc1"></script>
+<!-- ===== 应用 v2 · 用户应用商店 ===== -->
+<link rel="stylesheet" href="apps.css?v=apx1">
+<script src="apps.js?v=apx1"></script>
 </body>
 </html>

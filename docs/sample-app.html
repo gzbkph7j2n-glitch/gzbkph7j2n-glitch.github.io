@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>掷骰子</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Stratum Clausum 应用清单：名字、作者、版本、简介、图标、权限 -->
+<script type="application/sc-manifest+json">
+{
+  "id": "sample.dice",
+  "name": "掷骰子",
+  "author": "示例 · SC",
+  "version": "1.0",
+  "description": "摇一摇两颗骰子，记录最近的点数。可以让通讯录里的角色替你掷，也可以（允许 AI 后）请 TA 说一句话。用来测试应用小桥 window.SC。",
+  "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMjAgMTIwJyB3aWR0aD0nMTIwJyBoZWlnaHQ9JzEyMCc+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSdnJyB4MT0nMCcgeTE9JzAnIHgyPScwJyB5Mj0nMSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLWNvbG9yPScjNGE0YTRlJy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjMTExMTEzJy8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9JzEyMCcgaGVpZ2h0PScxMjAnIGZpbGw9J3VybCgjZyknLz48cmVjdCB4PScyOCcgeT0nMjgnIHdpZHRoPSc2NCcgaGVpZ2h0PSc2NCcgcng9JzE0JyBmaWxsPScjZjRmNGY1Jy8+PGcgZmlsbD0nIzExMTExMyc+PGNpcmNsZSBjeD0nNDQnIGN5PSc0NCcgcj0nNicvPjxjaXJjbGUgY3g9Jzc2JyBjeT0nNDQnIHI9JzYnLz48Y2lyY2xlIGN4PSc2MCcgY3k9JzYwJyByPSc2Jy8+PGNpcmNsZSBjeD0nNDQnIGN5PSc3Nicgcj0nNicvPjxjaXJjbGUgY3g9Jzc2JyBjeT0nNzYnIHI9JzYnLz48L2c+PC9zdmc+",
+  "permissions": ["characters", "ai"]
+}
+</script>
+<style>
+  :root{--bg:#f2f2f7;--card:#fff;--ink:#111113;--ink2:#8e8e93;--fill:rgba(118,118,128,.12);--btn:#111113;--btnink:#fff}
+  :root[data-sc-theme="dark"]{--bg:#000;--card:#1c1c1e;--ink:#f2f2f4;--ink2:#8e8e93;--fill:rgba(118,118,128,.24);--btn:#f2f2f4;--btnink:#000}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC",sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 18px}
+  .dice{display:flex;gap:22px;margin:26px 0 12px}
+  .d{width:96px;height:96px;border-radius:22px;background:var(--card);box-shadow:0 2px 4px rgba(0,0,0,.05),0 12px 30px rgba(0,0,0,.1);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14px;transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
+  .d i{width:15px;height:15px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+  .d.roll{transform:rotate(360deg) scale(.9)}
+  .sum{font-size:56px;font-weight:700;letter-spacing:-.02em;margin:8px 0 0}
+  .who{font-size:14px;color:var(--ink2);min-height:20px}
+  button{font:inherit;border:0;cursor:pointer}
+  .go{margin-top:22px;width:100%;max-width:300px;height:52px;border-radius:26px;background:var(--btn);color:var(--btnink);font-size:17px;font-weight:600}
+  .row{display:flex;gap:10px;margin-top:12px;width:100%;max-width:300px}
+  .row button{flex:1;height:42px;border-radius:21px;background:var(--fill);color:var(--ink);font-size:15px}
+  .say{margin-top:14px;max-width:300px;font-size:15px;line-height:1.55;text-align:center;min-height:22px}
+  h4{width:100%;max-width:300px;margin:28px auto 8px;font-size:13px;color:var(--ink2);font-weight:400}
+  .hist{display:flex;gap:6px;flex-wrap:wrap;max-width:300px;align-self:center;justify-content:flex-start;width:100%}
+  .hist span{min-width:34px;height:28px;padding:0 8px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-size:13px}
+  select{font:inherit;font-size:15px;color:var(--ink);background:var(--fill);border:0;border-radius:21px;height:42px;padding:0 12px;flex:1}
+</style>
+</head>
+<body>
+  <div class="dice"><div class="d" id="d1"></div><div class="d" id="d2"></div></div>
+  <div class="sum" id="sum">–</div>
+  <div class="who" id="who"></div>
+  <button class="go" id="go">掷骰子</button>
+  <div class="row"><select id="cs" aria-label="谁来掷"><option value="">我自己掷</option></select><button id="ask">请 TA 说一句</button></div>
+  <div class="say" id="say"></div>
+  <h4>最近</h4>
+  <div class="hist" id="hist"></div>
+<script>
+  const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  const $=id=>document.getElementById(id);
+  [$('d1'),$('d2')].forEach(d=>{for(let i=0;i<9;i++)d.appendChild(document.createElement('i'))});
+  const show=(d,n)=>[...d.children].forEach((p,i)=>p.style.visibility=PIPS[n].includes(i)?'visible':'hidden');
+  let hist=[],chars=[],last=null;
+  const hasSC=typeof SC!=='undefined';
+  function drawHist(){$('hist').innerHTML=hist.slice(0,24).map(h=>`<span>${h}</span>`).join('')||'<span style="color:var(--ink2)">还没有</span>'}
+  async function init(){
+    show($('d1'),1);show($('d2'),1);
+    if(!hasSC){$('who').textContent='（不在 Stratum Clausum 里运行，桥不可用）';drawHist();return}
+    try{hist=(await SC.storage.get('hist'))||[]}catch(e){}
+    drawHist();
+    try{chars=await SC.listCharacters();$('cs').innerHTML+=chars.map(c=>`<option value="${c.id}">${c.name} 来掷</option>`).join('')}catch(e){}
+  }
+  $('go').onclick=async()=>{
+    const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+    [$('d1'),$('d2')].forEach(d=>{d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll')});
+    setTimeout(()=>{show($('d1'),a);show($('d2'),b);$('sum').textContent=a+b},180);
+    const c=chars.find(x=>x.id===$('cs').value);last={a,b,c};
+    $('who').textContent=c?`${c.name} 掷出了 ${a} 和 ${b}`:`你掷出了 ${a} 和 ${b}`;$('say').textContent='';
+    hist.unshift(a+b);hist=hist.slice(0,50);drawHist();
+    if(hasSC){await SC.storage.set('hist',hist);if(a===b)SC.toast('对子！'+a+' 和 '+b)}
+  };
+  $('ask').onclick=async()=>{
+    if(!hasSC)return;const c=chars.find(x=>x.id===$('cs').value);
+    if(!c){SC.toast('先选一个角色');return}
+    if(!last){SC.toast('先掷一次');return}
+    $('say').textContent='…';
+    try{
+      const r=await SC.callAI([{role:'system',content:`你是${c.name}${c.tag?'，'+c.tag:''}。用一句不超过30字的中文口语回应。`},{role:'user',content:`你刚替我掷骰子，掷出 ${last.a} 和 ${last.b}，一共 ${last.a+last.b} 点。说一句。`}],{temperature:1});
+      $('say').textContent=r?`「${r}」`:'（没有回应）';
+    }catch(e){$('say').textContent='';SC.toast(e.message)}
+  };
+  init();
+</script>
+</body>
+</html>
