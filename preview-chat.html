@@ -710,6 +710,41 @@ html:not(.day) .bb.tail.th::before{background:color-mix(in srgb,var(--th) 78%,tr
 .cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-height:150px;overflow:auto}
 .cl button{padding:7px 11px;border-radius:13px;background:var(--p2);font:300 12px/1 var(--sans);color:var(--t2)}
 .cl button.on{background:var(--t);color:var(--bg)}
+
+/* ================= 对话页 v6：纯底色、瘦气泡、轻引用/翻译 ================= */
+.im{--bg:#fff;--me:#3c3c3e;--met:#fff;--th:#ececee;--tht:#111;background:#fff!important}
+html:not(.day) .im{--bg:#000;--me:#2a2a2c;--met:#f2f2f2;--th:#48484c;--tht:#fff;background:#000!important}
+.im-nav,.im-dock{background:color-mix(in srgb,var(--bg) 72%,transparent)!important}
+.bb{max-width:66%!important;padding:5px 10px 6px!important;border-radius:16px!important;font:400 15px/1.3 var(--sys)!important;letter-spacing:0}
+.ln .col{max-width:68%!important}
+.bb.tail{border-radius:16px!important}
+html:not(.day) .bb.th{background:var(--th)!important;backdrop-filter:none!important}
+html:not(.day) .bb.tail.th::before{background:var(--th)!important}
+.bb.tail.me::before,.bb.tail.th::before{height:15px!important;width:15px!important}
+.bb.tail.me::after,.bb.tail.th::after{height:15px!important;width:8px!important}
+.bb.tail.me::after{right:-8px!important}.bb.tail.th::after{left:-8px!important}
+.card{width:196px!important;border-radius:15px!important}
+.cd-t{padding:10px 12px 9px!important;gap:9px!important}.cd-t i{width:30px!important;height:30px!important}.cd-t svg{width:15px!important;height:15px!important}
+.cd-t b{font-size:14.5px!important}.cd-t small{font-size:11px!important}
+.card p{padding:5px 12px 6px!important;font-size:10px!important}
+.card.loc canvas{height:92px!important}
+.tfc{display:none}
+/* 引用：气泡下方一行小字 */
+.q2{display:flex;align-items:center;gap:4px;max-width:100%;margin:-4px 3px 7px;font:400 11.5px/1.3 var(--sys);color:var(--t3)}
+.q2 svg{width:11px;height:11px;stroke-width:1.6;flex:none}
+.q2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln .bb:not(.tail)+.q2{margin-top:1px}
+.rq{display:none!important}
+.cq{display:flex;align-items:center;gap:6px;margin:6px 14px 0!important;padding:0!important;background:none!important;font:400 12px/1.3 var(--sys);color:var(--t3)}
+.cq svg{width:12px;height:12px;stroke-width:1.6;flex:none}
+.cq span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cq button{width:22px!important;height:22px!important}
+/* 翻译：气泡下方浅色小字 */
+.tr2{max-width:100%;margin:-3px 3px 7px;font:400 12.5px/1.35 var(--sys);color:var(--t2)}
+.ln.me .tr2{text-align:right}
+.bb:not(.tail)+.tr2{margin-top:1px}
+.trn{display:none}
+.xs{margin:-3px 0 7px 2px!important}.xs span{padding:2px 7px!important;font-size:10.5px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -1013,19 +1048,19 @@ const AVC=(c,me)=>{const f=cfg().frame;const inner=me?(S.me.avatar?`<div class="
 function imBody(id){const ch=S.chats[id],ms=ch.msgs,g=cfg(id),c=C(id);let h=`<div class="im-t">iMessage<br>今天 ${ms[0]&&/:/.test(ms[0][2])?ms[0][2]:''}</div>`;
  ms.forEach((m,i)=>{const nx=ms[i+1],x=m[5]||{},last=!nx||nx[0]!==m[0]||nx[3],tail=last?'tail':'';
   const showAv=g.show.avatar==='both'||(g.show.avatar==='single'&&m[0]==='th');
-  if(m[3]){const q=typeof m[3]==='string'?{text:m[3],side:m[0]==='me'?'th':'me'}:m[3];h+=`<div class="rq ${q.side} to-${m[0]} ${showAv?'wav':''}"><div class="rqb">${esc(q.text)}</div></div>`}
-  let inner;
+  const qq=m[3]?(typeof m[3]==='string'?{text:m[3]}:m[3]):null;const qline=qq?`<div class="q2"><svg class="i"><use href="#quote"/></svg><span>${qq.who?esc(qq.who)+'：':''}${esc(qq.text)}</span></div>`:'';
+  let inner,trl='';
   if(x.th){h+=`<div class="ivc" data-i="${i}"><p class="k">Invitation · ${esc(x.th.style)}</p><h4>${esc(x.th.t)}</h4><div class="ivb">${esc(x.th.b)}</div><small>小剧场 · 不计入记忆</small></div>`;return}
   if(x.tf)inner=`<div class="card ${m[0]} ${x.tf.st==='done'?'done':''}" data-i="${i}" onclick="tapTf(${i})"><div class="cd-t"><i><svg class="i"><use href="#tx"/></svg></i><div><b>${money(x.tf.amt)}</b><small>${x.tf.st==='done'?'已收款':esc(x.tf.note||'转账')}</small></div></div><p>转账</p></div>`;
   else if(x.gift)inner=`<div class="card ${m[0]}" data-i="${i}"><div class="cd-t"><i><svg class="i"><use href="#gift"/></svg></i><div><b>${esc(x.gift.n)}</b><small>${esc(x.gift.note||'送你一份礼物')}</small></div></div><p>礼物</p></div>`;
   else if(x.loc)inner=`<div class="card loc ${m[0]}" data-i="${i}"><canvas class="dm" data-dm="_map" data-o='{"lat":${x.loc.lat},"lon":${x.loc.lon}}'></canvas><div class="cd-l"><b>${esc(x.loc.n)}</b><small>${esc(x.loc.a)}</small></div></div>`;
   else if(x.file)inner=`<div class="card ${m[0]}" data-i="${i}"><div class="cd-t"><i><svg class="i"><use href="#doc"/></svg></i><div><b>${esc(x.file.n)}</b><small>${esc(x.file.s)}</small></div></div><p>文件</p></div>`;
   else if(x.img)inner=`<div class="bb pic ${m[0]}" data-i="${i}"><img src="${x.img}"></div>`;
-  else{const tr=x.tr&&(g.tr.mode==='auto'||x.trOpen)?`<div class="trn"><span>译</span>${esc(x.tr)}</div>`:'';
-   inner=`<div class="bb ${m[0]} ${tail} ${m[4]?'stk':''}" data-i="${i}">${m[4]?`<img class="stkm" src="${m[4]}">`:esc(m[1])}${tr}</div>`}
+  else{trl=x.tr&&(g.tr.mode==='auto'||x.trOpen)?`<div class="tr2">${esc(x.tr)}</div>`:'';
+   inner=`<div class="bb ${m[0]} ${tail} ${m[4]?'stk':''}" data-i="${i}">${m[4]?`<img class="stkm" src="${m[4]}">`:esc(m[1])}</div>`+trl}
   const xs=m[0]==='th'&&x.xs&&g.xs?`<button class="xs" onclick="this.classList.toggle('on')"><span>心声</span><em>${esc(x.xs)}</em></button>`:'';
   const tm=g.show.time&&last?`<div class="tm ${m[0]}">${esc(m[2])}</div>`:'';
-  h+=`<div class="ln ${m[0]} ${showAv?'wav':''}">${showAv?(last?AVC(c,m[0]==='me'):'<div class="mav sp"></div>'):''}<div class="col">${inner}${xs}${tm}</div></div>`});
+  h+=`<div class="ln ${m[0]} ${showAv?'wav':''}">${showAv?(last?AVC(c,m[0]==='me'):'<div class="mav sp"></div>'):''}<div class="col">${inner}${qline}${xs}${tm}</div></div>`});
  if(ch.typing)h+=`<div class="ln th ${g.show.avatar!=='none'?'wav':''}">${g.show.avatar!=='none'?AVC(c):''}<div class="col"><div class="bb th tail typing"><i></i><i></i><i></i></div></div></div>`;
  else if(ms.length&&ms[ms.length-1][0]==='me')h+=`<div class="im-st">${g.show.read?'已读 '+ms[ms.length-1][2]:'已送达'}</div>`;
  return h}
@@ -1046,7 +1081,7 @@ function pickFile(kind){const f=document.createElement('input');f.type='file';if
  f.onchange=()=>{const x=f.files[0];if(!x)return;if(kind==='img')readImg(x,d=>pushMe('',{img:d}));else pushMe('',{file:{n:x.name,s:(x.size>1048576?(x.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(x.size/1024))+' KB')}})};f.click()}
 function openChat(id){CUR=id;QUOTE=null;PANEL=null;VOICE=false;const c=C(id),ch=S.chats[id],g=cfg(id);ch.unread=0;ch.typing=0;save();renderList();const total=Object.values(S.chats).reduce((a,b)=>a+b.unread,0);
  const wall=(S.chatWall||{})[id];
- push('chatPage',`<div class="im-wall">${wall?`<div style="position:absolute;inset:0;background:url('${wall}') center/cover"></div>`:DM('tree',{cell:3,fit:'contain',pos:[.5,.62],gain:1,alpha:.16},'dm')}</div>
+ push('chatPage',`<div class="im-wall">${wall?`<div style="position:absolute;inset:0;background:url('${wall}') center/cover"></div>`:''}</div>
  <div class="im-nav"><button class="im-back" onclick="stopGen();pop('chatPage')"><svg class="i"><use href="#back"/></svg>${total?`<span>${total}</span>`:''}</button>
   <div class="im-who" onclick="openMore()">${av(c)}<b>${esc(nm(c))}<svg class="i"><use href="#chev"/></svg></b></div>
   <div class="im-r"><button onclick="openCall()" aria-label="视频通话"><svg class="i"><use href="#vid"/></svg></button><button onclick="openMore()" aria-label="更多设置"><svg class="i"><use href="#dots"/></svg></button></div></div>
@@ -1070,7 +1105,7 @@ function bubbleMenu(b){document.querySelectorAll('.bmenu').forEach(x=>x.remove()
  mn.innerHTML=`<button onclick="setQuote(${i})"><svg class="i"><use href="#quote"/></svg>引用</button>${txt?`<button onclick="trMsg(${i})"><svg class="i"><use href="#tr"/></svg>${x.tr&&(x.trOpen||cfg().tr.mode==='auto')?'收起':'翻译'}</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(S.chats[CUR].msgs[${i}][1]);toast('已复制');this.parentNode.remove()"><svg class="i"><use href="#copy"/></svg>复制</button>`:''}<button onclick="delMsg(${i})"><svg class="i"><use href="#x"/></svg>删除</button>`;
  (b.closest('.ln')||b).after(mn);setTimeout(()=>document.addEventListener('click',function f(e){if(!mn.contains(e.target)){mn.remove();document.removeEventListener('click',f)}}),10)}
 function setQuote(i){QUOTE=qOf(S.chats[CUR].msgs[i]);document.querySelectorAll('.bmenu').forEach(x=>x.remove());
- $('#imQ').innerHTML=`<div class="cq"><p>回复 ${esc(QUOTE.who)}</p><span class="rqb ${QUOTE.side}">${esc(QUOTE.text)}</span><button onclick="clearQuote()"><svg class="i"><use href="#x"/></svg></button></div>`;if(VOICE)togVoice();$('#imI').focus()}
+ $('#imQ').innerHTML=`<div class="cq"><svg class="i"><use href="#quote"/></svg><span>回复 ${esc(QUOTE.who)}：${esc(QUOTE.text)}</span><button onclick="clearQuote()"><svg class="i"><use href="#x"/></svg></button></div>`;if(VOICE)togVoice();$('#imI').focus()}
 function clearQuote(){QUOTE=null;const q=$('#imQ');if(q)q.innerHTML=''}
 const TR={'今天路过那棵白树，花又落了一地。':'Walked past the white tree today. Petals all over the ground again.','那你有没有替我捡一朵？':'Did you pick one up for me?','收到了，谢谢':'Got it, thank you.'};
 const mockTr=t=>TR[t]||(/[\u4e00-\u9fa5]/.test(t)?'(Translation will be generated by the API)':'（译文将由接口生成）');
@@ -1189,5 +1224,5 @@ if(sp){if(['contacts','moments','me'].includes(sp))tab(sp);
  if(sp==='swipe'){const rc=document.querySelectorAll('#listBody .rc')[2];rc.style.transform='translateX(-216px)';rc._open=true}
  if(sp==='add'){openAdd();$('#aq').value='沈';renderAdd()}if(sp==='post')openPost('p1');if(sp==='edit'){tab('me');openEdit()}
  if(sp==='wallet'){tab('me');openWallet()}if(sp==='wallet3'){tab('me');S.wallet.card=2;openWallet()}
- if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='chatq'){openChat('c1');setQuote(0);$('#imI').value='留着';$('#imS').classList.add('go')}if(sp==='chattf'){openChat('c1');openTf('tf');$('#tfA').value='1314';$('#tfN').value='请你喝咖啡'}if(sp==='chatexp'){openChat('c1');togPanel('exp')}if(sp==='chatrich'){const g=cfg('c1');g.xs=true;g.show.avatar='both';g.show.time=true;const ms=S.chats.c1.msgs;ms[0][5]={xs:'她今天好像有点累。'};ms.push(['th','',"23:40",null,null,{th:{style:'古风',t:'灯下',b:'他替你研墨，墨未浓，人先醉了。'},nomem:true}]);ms.push(['me','',"23:41",null,null,{loc:{n:'青秀区 · 新天地',a:'广西壮族自治区南宁市',lat:22.82,lon:108.41}}]);openChat('c1');document.querySelector('.xs').classList.add('on');setGen(true)}if(sp==='xs'){const g=cfg('c1');g.xs=true;g.show.avatar='single';S.chats.c1.msgs[0][5]={xs:'她今天好像有点累。'};openChat('c1');document.querySelector('.xs').classList.add('on');$('#imb').scrollTop=0}if(sp==='more1'){openChat('c1');const g=cfg();g.active.on=true;g.active.p='custom';g.theater.on=true;g.wb.on=true;openMore()}if(sp==='more2'){openChat('c1');const g=cfg();g.tz.on=true;g.tr.on=true;openMore();setTimeout(()=>$('#morePage').scrollTop=820,300)}if(sp==='map'){openChat('c1');cfg().tz.on=true;openMore();openMap('th')}if(sp==='voice'){openChat('c1');togVoice();togPanel('exp')}if(sp==='chatmore'){openChat('c1');openMore()}if(sp==='call'){openChat('c1');openCall()}if(sp==='search'){$('#q').value='白树';renderList()}}
+ if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='chatv6'){const g=cfg('c1');g.tr.mode='auto';openChat('c1')}if(sp==='chatq'){openChat('c1');setQuote(0);$('#imI').value='留着';$('#imS').classList.add('go')}if(sp==='chattf'){openChat('c1');openTf('tf');$('#tfA').value='1314';$('#tfN').value='请你喝咖啡'}if(sp==='chatexp'){openChat('c1');togPanel('exp')}if(sp==='chatrich'){const g=cfg('c1');g.xs=true;g.show.avatar='both';g.show.time=true;const ms=S.chats.c1.msgs;ms[0][5]={xs:'她今天好像有点累。'};ms.push(['th','',"23:40",null,null,{th:{style:'古风',t:'灯下',b:'他替你研墨，墨未浓，人先醉了。'},nomem:true}]);ms.push(['me','',"23:41",null,null,{loc:{n:'青秀区 · 新天地',a:'广西壮族自治区南宁市',lat:22.82,lon:108.41}}]);openChat('c1');document.querySelector('.xs').classList.add('on');setGen(true)}if(sp==='xs'){const g=cfg('c1');g.xs=true;g.show.avatar='single';S.chats.c1.msgs[0][5]={xs:'她今天好像有点累。'};openChat('c1');document.querySelector('.xs').classList.add('on');$('#imb').scrollTop=0}if(sp==='more1'){openChat('c1');const g=cfg();g.active.on=true;g.active.p='custom';g.theater.on=true;g.wb.on=true;openMore()}if(sp==='more2'){openChat('c1');const g=cfg();g.tz.on=true;g.tr.on=true;openMore();setTimeout(()=>$('#morePage').scrollTop=820,300)}if(sp==='map'){openChat('c1');cfg().tz.on=true;openMore();openMap('th')}if(sp==='voice'){openChat('c1');togVoice();togPanel('exp')}if(sp==='chatmore'){openChat('c1');openMore()}if(sp==='call'){openChat('c1');openCall()}if(sp==='search'){$('#q').value='白树';renderList()}}
 </script></body></html>
