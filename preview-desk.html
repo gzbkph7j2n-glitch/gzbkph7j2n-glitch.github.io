@@ -4,88 +4,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>桌面样稿</title>
 <style>
-:root{--bg:#efeeea;--ink:#1f1f1f;--t2:#6b6b68;--t3:#a3a29d;--sage:#a9b39a;--dot:#4a4c45;--card:#fff;--type:"American Typewriter","Courier New",Courier,monospace;--sys:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
-html.night{--bg:#0d0d0c;--ink:#e9e8e3;--t2:#9a9993;--t3:#5b5a55;--sage:#3b4234;--dot:#c9cbc2;--card:#1c1c1b}
+:root{--bg:#ebe3cf;--ink:#1d1d1b;--t2:#6f6e69;--card:#fbfaf7;--wall:url(assets/desk/tree-day.webp);--serif:"Didot","Bodoni 72","Times New Roman",serif;--sys:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+html.night{--bg:#111111;--ink:#ecebe6;--t2:#8e8d87;--card:#1b1b1a;--wall:url(assets/desk/tree-night.webp)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);overflow:hidden}
 body{font-family:var(--sys);color:var(--ink)}
-.desk{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto;overflow:hidden}
-#tex{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
-.sage{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(90deg,transparent,var(--sage) 70%);opacity:.55}
-#tree{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(transparent 12%,#000 34%);mask-image:linear-gradient(transparent 12%,#000 34%)}
-.clock{position:absolute;left:26px;top:calc(env(safe-area-inset-top) + 58px);font:300 54px/1 var(--sys);letter-spacing:-1px}
-.date{position:absolute;left:28px;top:calc(env(safe-area-inset-top) + 120px);font:400 12px/1.6 var(--type);color:var(--t2)}
-.note{position:absolute;font:400 11px/1.5 var(--type);color:var(--t2);white-space:nowrap}
-.dot{position:absolute;border-radius:50%;background:var(--dot)}
-.app{position:absolute;width:var(--w,76px);display:flex;flex-direction:column;align-items:center;gap:6px;transform:rotate(var(--r));transition:transform .35s cubic-bezier(.2,.9,.3,1.3);cursor:pointer}
-.app:active{transform:rotate(var(--r)) scale(.94)}
-.app .ph{width:100%;aspect-ratio:var(--ar,4/5);border-radius:10px;overflow:hidden;background:var(--card);padding:4px;box-shadow:0 14px 24px -14px #0000006b,0 0 0 .5px #00000014}
-.app .ph img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block;filter:grayscale(.35) contrast(1.02)}
-html.night .app .ph img{filter:grayscale(.5) brightness(.85)}
-.app b{font:400 11.5px/1 var(--type);color:var(--ink);letter-spacing:.5px}
-.app .tab{position:absolute;top:-7px;left:50%;width:22px;height:10px;margin-left:-11px;border-radius:2px;background:var(--sage);opacity:.85}
-.dock{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:28px;background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 0 0 .5px #0000001a,0 10px 26px -12px #00000045}
-.dock button{white-space:nowrap;height:40px;padding:0 16px;border:0;border-radius:20px;background:none;font:400 13px/1 var(--sys);color:var(--ink)}
-.dock button.on{background:var(--ink);color:var(--bg)}
-.sw{position:fixed;right:10px;top:10px;z-index:9;font:400 11px var(--sys);display:flex;gap:4px}
-.sw button{border:0;border-radius:12px;padding:5px 10px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink)}
+.desk{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto;overflow:hidden;background:var(--bg)}
+.stage{position:absolute;left:50%;bottom:0;height:100%;max-width:100%;aspect-ratio:704/1520;transform:translateX(-50%);background:var(--wall) center/100% 100% no-repeat}
+.desk::before{content:"";position:absolute;inset:0;background:var(--wall) center/cover;filter:blur(30px);opacity:.6}
+.top{position:absolute;z-index:2;left:0;right:0;top:calc(env(safe-area-inset-top) + 54px);text-align:center}
+.date{font:500 13px/1 var(--sys);color:var(--t2);letter-spacing:.5px}
+.clock{margin-top:6px;font:300 76px/1 var(--serif);letter-spacing:-1px}
+.unread{display:inline-flex;align-items:center;gap:6px;margin-top:14px;height:26px;padding:0 12px;border-radius:13px;font:400 12px/1 var(--sys);color:var(--ink);background:color-mix(in srgb,var(--card) 45%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.unread i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.app{position:absolute;width:66px;display:flex;flex-direction:column;align-items:center;gap:7px;transform:rotate(var(--r));transition:transform .3s cubic-bezier(.2,.9,.3,1.25);cursor:pointer}
+.app:active{transform:rotate(0) scale(.95)}
+.app .ph{position:relative;width:66px;height:80px;padding:4px 4px 12px;border-radius:4px;background:var(--card);box-shadow:0 12px 22px -12px #00000070,0 1px 2px #0000001f}
+.app .ph img{width:100%;height:100%;object-fit:cover;border-radius:2px;display:block}
+.app .ph::before{content:"";position:absolute;top:-6px;left:50%;width:24px;height:11px;margin-left:-12px;background:color-mix(in srgb,var(--card) 70%,#c9c6bc);opacity:.85;transform:rotate(-3deg)}
+.app b{font:500 11px/1 var(--sys);color:var(--ink);padding:3px 6px;border-radius:8px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.app em{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font:600 10px/17px var(--sys);font-style:normal;text-align:center}
+.search{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);height:30px;padding:0 16px;border-radius:15px;display:flex;align-items:center;gap:6px;font:400 12px/1 var(--sys);color:var(--ink);background:color-mix(in srgb,var(--card) 45%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.search svg{width:12px;height:12px}
+.sw{position:fixed;right:10px;top:10px;z-index:9}
+.sw button{border:0;border-radius:12px;padding:5px 10px;font:400 11px var(--sys);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink)}
 </style></head>
 <body>
-<div class="desk" id="desk">
- <canvas id="tex"></canvas>
- <div class="sage"></div>
- <svg id="tree" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice"></svg>
- <div class="clock" id="clk">10:32</div>
- <div class="date" id="dt"></div>
- <div id="apps"></div>
- <div class="dock"><button class="on">主屏</button><button>搜索</button><button>小组件</button></div>
+<div class="desk">
+ <div class="top"><div class="date" id="dt"></div><div class="clock" id="clk"></div></div>
+ <div class="stage" id="apps"></div>
+ <div class="search"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="5" cy="5" r="3.8"/><path d="M8 8l3 3"/></svg>搜索</div>
 </div>
-<div class="sw"><button onclick="document.documentElement.classList.toggle('night');draw()">白天 / 黑夜</button></div>
+<div class="sw"><button onclick="document.documentElement.classList.toggle('night')">白天 / 黑夜</button></div>
 <script>
-const $=s=>document.querySelector(s);
-const q=new URLSearchParams(location.search);
-if(q.get('theme')==='night'||(!q.get('theme')&&(new Date().getHours()<6||new Date().getHours()>=18)))document.documentElement.classList.add('night');
-function tick(){const d=new Date(),W='日一二三四五六';$('#clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
- $('#dt').innerHTML=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}<br>星期${W[d.getDay()]}`}
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),h=new Date().getHours();
+if(q.get('theme')==='night'||(!q.get('theme')&&(h<6||h>=18)))document.documentElement.classList.add('night');
+function tick(){const d=new Date();$('#clk').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');$('#dt').textContent=`${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`}
 tick();setInterval(tick,15000);
-
-/* 树：双层描边（先粗深色，再细底色）=空心线描树 */
-let tips=[];
-function makeTree(){let seed=41;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;const segs=[];tips=[];
- function br(x,y,len,ang,w,d){const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len,bend=(R()-.5)*len*.45;
-  const cx=(x+ex)/2+Math.cos(ang+1.57)*bend,cy=(y+ey)/2+Math.sin(ang+1.57)*bend;
-  segs.push({p:`M${x.toFixed(1)} ${y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,w});
-  if(d===3||d===4)tips.push({x:ex,y:ey,d});
-  if(d<=0)return;const n=d>4?2:(R()<.25?3:2);
-  for(let i=0;i<n;i++){const sp=.55+R()*.35;br(ex,ey,len*(.68+R()*.14),ang+(i-(n-1)/2)*sp*1.25+(R()-.5)*.2,w*(.56+R()*.1),d-1)}}
- br(222,844,165,-1.64,24,7);
- // 根
- const roots=[];[[-1,.18],[1,.12],[-1,.42],[1,.5]].forEach(([s,a],k)=>{const L=60+k*18;roots.push(`M205 838Q${205+s*L*.6} ${830-a*10} ${205+s*L} ${842-a*4}`)});
- return {segs,roots}}
-let TREE=makeTree();
-function draw(){const st=getComputedStyle(document.documentElement),ink=st.getPropertyValue('--ink').trim(),bg=st.getPropertyValue('--bg').trim();
- const o=[],{segs,roots}=TREE;
- segs.forEach(s=>o.push(`<path d="${s.p}" stroke="${ink}" stroke-width="${s.w>1.6?(s.w+1.5).toFixed(2):'.8'}" fill="none" stroke-linecap="round"/>`));
- segs.forEach(s=>s.w>1.6&&o.push(`<path d="${s.p}" stroke="${bg}" stroke-width="${s.w.toFixed(2)}" fill="none" stroke-linecap="round"/>`));
- roots.forEach(r=>o.push(`<path d="${r}" stroke="${ink}" stroke-width="1" fill="none" opacity=".7"/>`));
- $('#tree').innerHTML=o.join('');tex()}
-/* 底纹：淡淡的点阵字块 */
-function tex(){const c=$('#tex'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);
- const col=getComputedStyle(document.documentElement).getPropertyValue('--t3').trim();g.fillStyle=col;let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
- for(let y=14;y<H;y+=17){let x=8;while(x<W){const w=8+R()*46;if(R()<.62){for(let k=0;k<w;k+=3)for(let j=0;j<6;j+=3)if(R()<.55)g.fillRect(x+k,y+j,1.4,1.4)}x+=w+6+R()*10}}}
-
-/* 应用：挂在枝头的照片卡片 */
-const APPS=[
- ['消息','assets/sc-door/tree-day.webp',-5,'4/5',78],
- ['通讯录','assets/sc-leaf/eye.webp',4,'1/1',70],
- ['朋友圈','assets/sc-door/petal-day.webp',-3,'3/4',72],
- ['钱包','assets/sc-leaf/moss.webp',6,'4/5',66],
- ['美化','assets/sc-leaf/branch-ht.webp',-6,'1/1',64],
- ['设置','assets/sc-door/focus-day.webp',3,'4/5',62]];
-const SPOTS=[[64,250],[236,212],[150,330],[286,352],[34,420],[214,470]];
-function apps(){$('#apps').innerHTML=APPS.map((a,i)=>{const [x,y]=SPOTS[i];return `<div class="app" style="left:${x}px;top:${y}px;--r:${a[2]}deg;--ar:${a[3]};--w:${a[4]}px" onclick="this.animate([{transform:'rotate(${a[2]}deg) scale(1)'},{transform:'rotate(0) scale(1.06)'},{transform:'rotate(${a[2]}deg) scale(1)'}],{duration:350})">${i%2?'':'<i class="tab"></i>'}<div class="ph"><img src="${a[1]}"></div><b>${a[0]}</b></div>`}).join('')
- +`<i class="dot" style="left:186px;top:296px;width:18px;height:18px"></i><i class="dot" style="left:318px;top:300px;width:26px;height:26px"></i><i class="dot" style="left:124px;top:520px;width:10px;height:10px"></i>`
- +`<div class="note" style="left:212px;top:150px">晴 · 18°</div><div class="note" style="right:22px;top:560px;text-align:right">未读消息 3<br>今日步数 4,212</div>`}
-apps();draw();addEventListener('resize',tex);
+/* 5 个应用：朋友圈、通讯录都在「消息」里 */
+const APPS=[['消息','tear',-4,14,39,3],['表情包','flower',3,65,37],['钱包','fog',-2,40,48],['美化','rain',4,9,58],['设置','branch',-3,69,56]];
+$('#apps').innerHTML=APPS.map(([n,img,r,x,y,badge])=>`<div class="app" style="left:${x}%;top:${y}%;--r:${r}deg"><div class="ph"><img src="assets/desk/${img}.webp" alt=""></div>${badge?`<em>${badge}</em>`:''}<b>${n}</b></div>`).join('');
 </script>
 </body></html>
