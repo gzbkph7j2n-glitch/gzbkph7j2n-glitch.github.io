@@ -31,6 +31,7 @@ window.mountCanopy=function(pane,vp,actions){
  const pBack=$('.can-petals.back'),pFront=$('.can-petals.front'),orbit=$('.can-orbit'),fog=$('.can-fog')
  const rxEl=$('.can-read .rx'),ryEl=$('.can-read .ry')
  const links=[...pane.querySelectorAll('.can-link')]
+ const birds=window.CanopyBirds?window.CanopyBirds(scene,hud):null
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const night=()=>vp.classList.contains('night-mode')
  let W=0,H=0,dpr=1,active=false,raf=0,last=0,time=0,fade=1,opening=false
@@ -145,6 +146,7 @@ window.mountCanopy=function(pane,vp,actions){
    links.forEach((el,k)=>{const t=k/(n-1),y=top+(bot-top)*t,x=W*(.47+.12*Math.sin(Math.PI*t))
      el.style.left=x+'px';el.style.top=y+'px';targets.push([x-36,y-4])})
    drawHud()
+   if(birds)birds.resize(W,H,Math.min(devicePixelRatio||1,1.6))
    if(!PET.length&&active)seed()
  }
  function drawHud(){
@@ -176,7 +178,7 @@ window.mountCanopy=function(pane,vp,actions){
    if(e.type==='pointerup'&&Math.hypot(dx,dy)<8&&performance.now()-drag[2]<400){const r=scene.getBoundingClientRect();burst(e.clientX-r.left,e.clientY-r.top,3)}
    drag=null;wake()}
  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gyro=[Math.max(-1,Math.min(1,e.gamma/30)),Math.max(-1,Math.min(1,(e.beta-45)/30))]},{passive:true})
- function burst(x,y,n){pulse=[x/W,y/H,0];for(let i=0;i<n;i++)petal(true,x+(Math.random()-.5)*40,y-10-Math.random()*30);wake()}
+ function burst(x,y,n){pulse=[x/W,y/H,0];if(birds)birds.startle();for(let i=0;i<n;i++)petal(true,x+(Math.random()-.5)*40,y-10-Math.random()*30);wake()}
 
  let blockUntil=0,start
  pane.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY]})
@@ -210,6 +212,7 @@ window.mountCanopy=function(pane,vp,actions){
    rig.style.transform=`rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`
    if(frameN%5===0){const f=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1).padStart(4,'0')+'°';rxEl.textContent='RX '+f(rx);ryEl.textContent='RY '+f(ry)}
    if(!still)stepPetals(dt)
+   if(birds)birds.step(dt,time,night(),still)
    if(pulse[2]<3)pulse[2]+=dt
    if(ready===1){
      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)

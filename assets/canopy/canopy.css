@@ -83,3 +83,16 @@
 #scDesk .can-link.vacant i{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);opacity:.7}
 #scDesk .can-link.vacant i::before{width:4px;height:4px;background:currentColor;border:0;opacity:.6}
 #scDesk .can-link.vacant i::after{display:none}
+
+/* ---- 飞鸟 ---- */
+#scDesk .can-gl{opacity:.66}
+.night-mode #scDesk .can-gl{opacity:.5}
+#scDesk .can-birds{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scDesk .can-birds.near{z-index:2}
+#scDesk .can-birds.far{z-index:0;filter:blur(1.2px)}
+#scDesk .can-flight{position:absolute;inset:0;pointer-events:none;z-index:2;color:var(--forest)}
+#scDesk .can-grid{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:.4;opacity:.16}
+.night-mode #scDesk .can-grid{opacity:.12}
+#scDesk .can-motto{position:absolute;white-space:nowrap;font:500 9.5px/1 var(--face);letter-spacing:.48em;color:var(--forest);opacity:.55}
+#scDesk .can-motto span{display:block}
+#scDesk .can-motto .mir{transform:scaleY(-1);margin-top:1px;opacity:.28;mask-image:linear-gradient(transparent 25%,#000);-webkit-mask-image:linear-gradient(transparent 25%,#000);filter:blur(.4px)}
