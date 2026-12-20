@@ -7271,7 +7271,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 #scDesk .dk-sub{display:block;margin-top:10px;font:400 10.5px/1 var(--mono);color:var(--t2);letter-spacing:1px}
 #scDesk .dk-sub .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin-right:6px;animation:dkBlink 2.4s infinite}
 @keyframes dkBlink{50%{opacity:.25}}
-#scDesk .dk-pills{position:absolute;right:6%;top:16px;display:flex;gap:6px}
+#scDesk .dk-pills{display:none!important}
 #scDesk .dk-pills span{display:flex;align-items:center;gap:8px;height:24px;padding:0 9px 0 11px;border-radius:12px;font:400 11.5px/1 var(--serif);border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 70%,transparent);cursor:pointer}
 #scDesk .dk-pills span::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--ink)}
 #scDesk .dk-pills span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -7414,7 +7414,7 @@ const $=s=>D.querySelector(s);
  D.querySelectorAll('.dk-deco,.dk-app,.dk-en,.dk-vtxt').forEach(e=>p1.appendChild(e));D.insertBefore(tr,D.querySelector('.dk-sky').nextSibling);
  const IM='assets/apps-skin/';
  // 第二页：一池水，四片大小不一的点阵浮叶慢慢漂，鱼从底下游过；点一下荡开波纹再进去
- const PADS=[['论坛','AGORA','forum','moss',.50,.06,.02,0],['应用','OPERA','apps','branch',.38,.56,.10,1.7],['查手机','SPECULUM','peek','dand',.42,.10,.40,3.1],['商城','CURIO','shop','petalht',.34,.58,.47,4.4]];
+ const PADS=[['论坛','AGORA','forum','moss',.50,.06,.02,0],['应用','OPERA','apps','branch',.38,.56,.10,1.7],['查手机','SPECULUM','peek','petal',.42,.10,.40,3.1],['商城','CURIO','shop','petalht',.34,.58,.47,4.4]];
  const p2=document.createElement('div');p2.className='dk-pane p2';p2.innerHTML=`<div class="dk-p2h"><i>The still pond —</i><small>FOUR LEAVES ADRIFT</small></div><div class="dk-pond">${PADS.map(([n,en,id,k,sz,x,y,ph],q)=>`<div class="dk-pad" data-app="${id}" style="--sz:${sz};left:${x*100}%;top:${y*100}%;animation-delay:${-ph*2}s"><canvas></canvas><div class="dk-pl"><span>${n}</span><small>${en}</small></div></div>`).join('')}</div>`;tr.appendChild(p2);
  const padSt=[...p2.querySelectorAll('.dk-pad')].map((el,q)=>({el,cv:el.querySelector('canvas'),k:PADS[q][3],ph:PADS[q][7],rp:-1}));
  let padT=0,padLast=0;const padDraw=ts=>{requestAnimationFrame(padDraw);if(!pg||!window.__dkART)return;const dt=Math.min(.05,(ts-(padLast||ts))/1000);padLast=ts;padT+=dt;const nt=!!D.closest('.night-mode'),N2=window.__dkN;
@@ -7426,7 +7426,7 @@ const $=s=>D.querySelector(s);
     let e=Math.min(1,Math.max(0,(R0-dr)/.2));if(e<=0)continue;let ox=0,oy=0;
     if(P.rp>=0){const ring=P.rp*1.3,kk=Math.exp(-((dr-ring)**2)*40)*(1.3-P.rp);ox=dx/(dr*N2/2+.01)*kk*2;oy=dy/(dr*N2/2+.01)*kk*2;v+=kk*.4}
     const r=Math.min(1,v)*cs*.62*e;if(r<.25)continue;x.globalAlpha=(.35+.65*Math.min(1,v))*e;
-    x.fillStyle=nt?`rgb(${Math.min(255,A.c[i*3]*.6+110)|0},${Math.min(255,A.c[i*3+1]*.6+130)|0},${Math.min(255,A.c[i*3+2]*.6+115)|0})`:`rgb(${A.c[i*3]},${A.c[i*3+1]},${A.c[i*3+2]})`;
+    {const L=(A.c[i*3]*.3+A.c[i*3+1]*.59+A.c[i*3+2]*.11)/255,g=Math.min(1,Math.max(0,(A.c[i*3+1]-A.c[i*3])/60));x.fillStyle=nt?`rgb(${150+L*60|0},${190+L*40|0},${160+L*50|0})`:`rgb(${29+L*120*(1-g)+18*g|0},${43+L*110*(1-g)+55*g|0},${34+L*100*(1-g)+17*g|0})`}
     x.beginPath();x.arc((xx+.5+ox)*cs,(yy+.5+oy)*cs,r,0,6.283);x.fill()}
    x.fillStyle=nt?'#a9d1b2':'#2f6233';for(let k=0;k<3;k++){const p=((T*.15+k/3+P.ph*.1)%1),R=(.78+p*.24)*w/2,n=Math.floor(R*6.283/(cs*1.1));x.globalAlpha=(1-p)*.8;
     for(let q=0;q<n;q++){const t=q/n*6.283,rr=R*(1+Math.sin(t*2+P.ph*2.3)*.08+Math.sin(t*3-T*.35+k)*.05);if(h(q,k*31+P.ph)<.12)continue;const px=w/2+Math.cos(t)*rr,py=w/2+Math.sin(t)*rr*.92;if(px<0||py<0||px>w||py>w)continue;x.beginPath();x.arc(px,py,cs*.32*(1-p*.45),0,6.283);x.fill()}}
