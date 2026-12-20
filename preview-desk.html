@@ -48,9 +48,10 @@ body{font-family:var(--serif);color:var(--ink)}
 .fr.tap .win .l.base{animation:pulse .6s}
 .win .l[src*="petal"],.win .l[src*="branch"],.win .l[src*="tree-day"]{object-fit:contain;inset:4%;width:92%;height:92%}
 .win .l.base{filter:grayscale(1) sepia(.28) contrast(.92) brightness(1.04);mix-blend-mode:multiply}
-.win .l.top{filter:grayscale(.75) sepia(.35) contrast(.95)}
+.win .l.top{filter:none}
+.fr:has(.l[src*="sc-leaf/eye.webp"]) .l.base{filter:saturate(.75);mix-blend-mode:normal}
 html.night .win .l.base{filter:grayscale(1) brightness(.8);mix-blend-mode:normal}
-html.night .win .l.top{filter:grayscale(.85) brightness(.9)}
+html.night .win .l.top{filter:brightness(.9)}
 @keyframes pulse{50%{transform:scale(1.06)}}
 </style></head>
 <body>
