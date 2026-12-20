@@ -5545,9 +5545,8 @@ function createCanopyScene(canvas, night = false) {
     playSplashAnimation();
   </script>
 
-<!-- ===== 郁闭层 · 主屏桌面 v3（整屏 · 每框独立动画 · 剪影鹪鹩）===== -->
-<style id="sc-desk-v3">
-/* 修：注册页残留的一段表单跑进了主屏布局，占掉了底部一大块空白 */
+<!-- ===== 郁闭层 · 主屏桌面 v4（整屏 · 数码点阵框 · 钢琴键转场 · 燕子剪影）===== -->
+<style id="sc-desk-v4">
 #phoneViewport>.sc-folio-account,#phoneViewport>.sc-folio-last{display:none!important}
 #scDeskBg{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s ease;background:#eceee9;--dk-line:#2f623324}
 #scDeskBg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dk-line) .8px,transparent .8px);background-size:14px 14px;opacity:.55}
@@ -5556,7 +5555,6 @@ function createCanopyScene(canvas, night = false) {
 .phone-viewport.night-mode #scDeskBg i{background:radial-gradient(circle,#7db08722,transparent 65%)}
 .phone-viewport.sc-desk-on.sc-on-desk #scDeskBg{opacity:1}
 @keyframes dkDrift{0%{transform:translate(-18%,-10%) scale(1)}50%{transform:translate(14%,18%) scale(1.12)}100%{transform:translate(-4%,36%) scale(.92)}}
-/* 桌面那一页：整屏，收起搜索和底栏，只留分页点 */
 .phone-viewport.sc-desk-on.sc-on-desk .bottom-area .search-pill,
 .phone-viewport.sc-desk-on.sc-on-desk .bottom-area .dock{display:none}
 .phone-viewport.sc-desk-on.sc-on-desk .bottom-area{gap:0;padding-top:2px}
@@ -5597,103 +5595,60 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .dk-lb{display:flex;align-items:baseline;justify-content:space-between;margin-top:7px;font:400 12.5px/1 var(--serif)}
 #scDesk .dk-lb svg{width:9px;height:9px;margin-left:4px;vertical-align:1px}
 #scDesk .dk-lb small{font:400 9px/1 var(--mono);color:var(--t2);letter-spacing:.5px}
+#scDesk .dk-fr{position:relative;aspect-ratio:1;cursor:pointer;border-radius:6px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#scDesk .dk-fr::before{content:"";position:absolute;inset:0;border:1px solid var(--line);border-radius:6px;pointer-events:none}
+#scDesk .dk-fr .c{position:absolute;width:9px;height:9px;border-color:var(--ink);border-style:solid;opacity:.7;z-index:5}
+#scDesk .dk-fr .c.a{left:-1px;top:-1px;border-width:1px 0 0 1px}#scDesk .dk-fr .c.b{right:-1px;top:-1px;border-width:1px 1px 0 0}
+#scDesk .dk-fr .c.d{left:-1px;bottom:-1px;border-width:0 0 1px 1px}#scDesk .dk-fr .c.e{right:-1px;bottom:-1px;border-width:0 1px 1px 0}
+#scDesk .dk-fr canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}
+#scDesk .dk-fr.press{transform:scale(.96)}
 
-/* ---- 框 ---- */
-#scDesk .dk-fr{position:relative;aspect-ratio:1;cursor:pointer;perspective:500px}
-#scDesk .dk-fr .c{position:absolute;width:9px;height:9px;border-color:var(--ink);border-style:solid;opacity:.75;z-index:3}
-#scDesk .dk-fr .c.a{left:-3px;top:-3px;border-width:1px 0 0 1px}#scDesk .dk-fr .c.b{right:-3px;top:-3px;border-width:1px 1px 0 0}
-#scDesk .dk-fr .c.d{left:-3px;bottom:-3px;border-width:0 0 1px 1px}#scDesk .dk-fr .c.e{right:-3px;bottom:-3px;border-width:0 1px 1px 0}
-#scDesk .dk-win{position:absolute;inset:0;overflow:hidden;border-radius:3px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1);
-  box-shadow:0 14px 26px -20px #1d2b2280;background:#cfd8cf}
-.phone-viewport.night-mode #scDesk .dk-win{background:#1c2520;box-shadow:0 14px 26px -18px #000a}
-#scDesk .dk-win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;
-  filter:saturate(.62) contrast(.94) brightness(1.04)}
-.phone-viewport.night-mode #scDesk .dk-win img{filter:saturate(.5) brightness(.72) contrast(1.02)}
-/* 统一调成郁闭层的绿灰调 */
-#scDesk .dk-win::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:linear-gradient(160deg,#e6efe4 0%,#cfdccc 100%);opacity:.55;z-index:2}
-.phone-viewport.night-mode #scDesk .dk-win::after{mix-blend-mode:soft-light;background:linear-gradient(160deg,#2f6233,#0f1a13);opacity:.6}
-/* 手指按住：跟手倾斜 + 一束光 */
-#scDesk .dk-glare{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s;
-  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#ffffff66,transparent 45%)}
-#scDesk .dk-fr.touch .dk-glare{opacity:1}
-
-/* 01 聊天：泪滴顺着脸颊滑落，画面慢慢呼吸 */
-#scDesk .fx-tear img{animation:dkBreath 9s ease-in-out infinite alternate;transform-origin:42% 35%}
-@keyframes dkBreath{from{transform:scale(1.04)}to{transform:scale(1.13) translate(-2%,1%)}}
-#scDesk .fx-tear .drop{position:absolute;z-index:3;left:47%;top:48%;width:5px;height:7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
-  background:radial-gradient(circle at 35% 30%,#fff,#ffffffaa 30%,#cfe3d522 70%);box-shadow:0 0 6px #ffffff88;opacity:0;animation:dkTear 7s cubic-bezier(.5,0,.8,.6) infinite}
-#scDesk .fx-tear .drop.d2{left:58%;animation-delay:3.6s;animation-duration:8.5s}
-@keyframes dkTear{0%{opacity:0;transform:translate(0,0) scale(.6)}8%{opacity:1;transform:translate(0,0) scale(1)}30%{transform:translate(1px,6px)}
- 85%{opacity:.9;transform:translate(-4px,58px) scaleY(1.3)}100%{opacity:0;transform:translate(-5px,70px) scaleY(1.4)}}
-
-/* 02 档案：花枝被风吹得轻轻摇，花瓣飘落 */
-#scDesk .fx-flower img{transform-origin:50% 100%;animation:dkSway 6s ease-in-out infinite}
-@keyframes dkSway{0%,100%{transform:scale(1.08) skewX(0deg)}50%{transform:scale(1.08) skewX(-2.2deg) translateX(1.5%)}}
-#scDesk .fx-flower .pt{position:absolute;z-index:3;top:-10%;width:9px;opacity:0;animation:dkFall linear infinite;filter:drop-shadow(0 1px 1px #0003)}
-@keyframes dkFall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.95}
- 50%{transform:translate(-14px,60%) rotate(160deg)}90%{opacity:.8}100%{opacity:0;transform:translate(6px,1300%) rotate(340deg)}}
-
-/* 03 商城：玻璃上的雨珠往下淌 */
-#scDesk .fx-rain img{animation:dkPan 16s ease-in-out infinite alternate}
-@keyframes dkPan{from{transform:scale(1.12) translateX(-3%)}to{transform:scale(1.12) translateX(3%)}}
-#scDesk .fx-rain .rd{position:absolute;z-index:3;width:3px;border-radius:2px;background:linear-gradient(#ffffff00,#ffffffcc);opacity:0;animation:dkRun linear infinite}
-@keyframes dkRun{0%{opacity:0;transform:translateY(0) scaleY(.4)}10%{opacity:.85}70%{opacity:.7}100%{opacity:0;transform:translateY(260%) scaleY(1)}}
-
-/* 04 美化：云在走、枝在晃（小鸟的家） */
-#scDesk .fx-branch img{width:130%;left:-15%;animation:dkCloud 22s ease-in-out infinite alternate}
-@keyframes dkCloud{from{transform:translateX(-8%) rotate(-.6deg)}to{transform:translateX(8%) rotate(.6deg)}}
-
-/* 05 查手机：雾气在林间漫过去 */
-#scDesk .fx-fog .mist{position:absolute;inset:-10% -60%;z-index:3;background:url("assets/sc-door/fog-day.webp") center/50% 100% repeat-x;opacity:.55;mix-blend-mode:screen;animation:dkMist 26s linear infinite;pointer-events:none}
-#scDesk .fx-fog .mist.m2{opacity:.3;animation-duration:40s;animation-direction:reverse}
-@keyframes dkMist{from{transform:translateX(-25%)}to{transform:translateX(25%)}}
-
-
-#scDesk .dk-win img.pt{inset:auto;height:auto;top:-10%;object-fit:contain;filter:drop-shadow(0 1px 1px #0003)}
-#scDesk .fx-tear.alt .drop{display:none}
-/* 01 聊天：钢琴键转场（参考你发的剪辑） */
-#scDesk .pk{position:absolute;inset:0;z-index:4;perspective:520px;perspective-origin:50% 20%;pointer-events:none;visibility:hidden}
+/* ===== 钢琴键转场（参考剪辑：键盘从下方升起、黑键在上、琴键依次按下、下一张画面映在琴键上）===== */
+#scDesk .pk{position:absolute;inset:0;overflow:hidden;border-radius:6px;pointer-events:none;perspective:300px;perspective-origin:50% 10%;z-index:3;visibility:hidden}
 #scDesk .pk.on{visibility:visible}
-#scDesk .kb{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform-origin:50% 60%}
-#scDesk .key{position:absolute;top:0;bottom:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
-#scDesk .key>i{position:absolute;left:0;right:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat}
-#scDesk .key .f,#scDesk .key .b{top:0;bottom:0}
-#scDesk .key .b{transform:rotateX(180deg)}
-#scDesk .key .s{bottom:0;height:9px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(#f6f7f3,#c9d1c7)}
-#scDesk .key .f::after,#scDesk .key .b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 85%,#0000002a);box-shadow:inset 0 -2px 0 #ffffff55}
-#scDesk .bk{position:absolute;top:0;height:58%;width:9%;margin-left:-4.5%;border-radius:0 0 3px 3px;
-  background:linear-gradient(90deg,#0b0f0c,#2a322c 45%,#0b0f0c);box-shadow:0 6px 10px #0007,inset 0 -3px 0 #3a443c;opacity:0;transform:translateZ(0)}
-#scDesk .key.hit .f::before,#scDesk .key.hit .b::before{content:"";position:absolute;inset:0;background:linear-gradient(#a9d1b200,#a9d1b2aa);mix-blend-mode:screen;z-index:1}
+#scDesk .kb{position:absolute;left:5%;right:5%;bottom:4%;height:78%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transform-origin:50% 100%;transform:translateY(120%) rotateX(56deg)}
+#scDesk .wk{position:absolute;top:0;bottom:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform-origin:50% 0}
+#scDesk .wk .tp{position:absolute;inset:0;border-radius:0 0 2px 2px;background:linear-gradient(#ffffff,#eef1ec 70%,#dfe5dd);box-shadow:inset -1px 0 0 #b9c3b7,inset 0 -2px 0 #ffffff}
+#scDesk .wk .tx{position:absolute;inset:0;opacity:0;background-repeat:no-repeat;transition:opacity .5s;filter:saturate(.7)}
+#scDesk .pk.mapped .wk .tx{opacity:.92}
+#scDesk .wk .fr2{position:absolute;left:0;right:0;bottom:0;height:7px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(#e7ebe5,#aeb8ac)}
+#scDesk .wk .gl{position:absolute;inset:0;opacity:0;background:linear-gradient(#a9d1b200 20%,#7fd6c0cc);mix-blend-mode:screen;transition:opacity .25s}
+#scDesk .wk.down .gl{opacity:1}
+#scDesk .bkey{position:absolute;top:0;height:60%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:translateZ(7px)}
+#scDesk .bkey .tp{position:absolute;inset:0;border-radius:0 0 2px 2px;background:linear-gradient(90deg,#050806,#2b322d 40%,#0b0f0c);box-shadow:inset 0 -3px 0 #3b443d}
+#scDesk .bkey .fr2{position:absolute;left:0;right:0;bottom:0;height:7px;transform-origin:50% 100%;transform:rotateX(-90deg);background:#0d110e}
+#scDesk .pk-shade{position:absolute;inset:0;background:linear-gradient(#0000 40%,#1d2b2240);opacity:0;transition:opacity .6s}
+#scDesk .pk.on .pk-shade{opacity:1}
+
 #scDesk .dk-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
-#scDesk .dk-hit{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:7;border-radius:50%}
+#scDesk .dk-hit{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;z-index:7;border-radius:50%}
 @media (prefers-reduced-motion:reduce){#scDesk *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
+<script src="desk-art.js?v=4"></script>
 <script>
 (function(){
-const vp=document.getElementById('phoneViewport');if(!vp)return;
+const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
 const qs=new URLSearchParams(location.search);
 if(qs.get('desk')==='old')localStorage.setItem('scDeskV2','off');
 if(qs.get('desk')==='new')localStorage.setItem('scDeskV2','on');
 if(localStorage.getItem('scDeskV2')==='off')return;
 vp.classList.add('sc-desk-on','sc-on-desk');
 if(typeof renderHomeGrids==='function')renderHomeGrids();
-
 const bgL=document.createElement('div');bgL.id='scDeskBg';bgL.innerHTML='<i></i>';vp.querySelector('.wallpaper-layer').after(bgL);
 const page=document.getElementById('gridPage1').parentElement;page.classList.add('sc-desk-page');
 const D=document.createElement('div');D.id='scDesk';page.appendChild(D);
 
-// [名称, 英文, 应用id, 效果, 列(0左1右), 期望宽度占比]
-const APPS=[['聊天','WHISPER','chat','tear',1,.40],['档案','DOSSIER','archive','flower',0,.38],['商城','CURIO','shop','rain',1,.34],['美化','ATELIER','beautify','branch',0,.35],['查手机','INSPECT','peek','fog',1,.27]];
+// [名称, 英文, 应用id, 画面列表, 列(0左1右), 宽度占比, 小动作]
+const APPS=[
+ ['聊天','WHISPER','chat',['eye','eyeht','folio'],1,.40,'piano'],
+ ['档案','DOSSIER','archive',['petalht','petal'],0,.38,'fall'],
+ ['商城','CURIO','shop',['moss','mossd'],1,.34,'ripple'],
+ ['美化','ATELIER','beautify',['branch','tree'],0,.35,'sway'],
+ ['设置','SYSTEM','settings',['eyed','folio'],1,.27,'blink']];
 const HOME=3;
-const IMG={tear:'assets/desk/tear.webp',flower:'assets/desk/flower.webp',rain:'assets/desk/rain.webp',branch:'assets/desk/branch.webp',fog:'assets/desk/fog.webp'};
+const SRC={eye:'assets/sc-leaf/eye.webp',eyeht:'assets/sc-leaf/eye-halftone.webp',folio:'assets/sc-door/folio-eye.webp'};
 const ARW='<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8V6.5"/></svg>';
-function extra(fx){
- if(fx==='tear')return '<i class="drop"></i><i class="drop d2"></i><div class="pk"><div class="kb"></div></div>';
- if(fx==='flower')return [0,1,2,3].map(i=>`<img class="pt" src="assets/sc-door/petal-day.webp" style="left:${15+i*22}%;width:${7+i%2*4}px;animation-duration:${7+i*1.7}s;animation-delay:${i*1.9}s" alt="">`).join('');
- if(fx==='rain')return [0,1,2,3,4,5].map(i=>`<i class="rd" style="left:${8+i*15.5}%;top:${(i*37)%40}%;height:${10+(i*7)%12}px;animation-duration:${3.2+(i*1.3)%3}s;animation-delay:${i*.9}s"></i>`).join('');
- if(fx==='fog')return '<i class="mist"></i><i class="mist m2"></i>';
- return '';
-}
 D.innerHTML=`<svg class="dk-deco" viewBox="0 0 390 760" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width=".7" opacity=".32">
 <path class="ln" data-p="1" d="M36 300C66 170 210 125 330 160"/><circle class="ln" cx="118" cy="380" r="92" stroke-dasharray="3 4"/>
 <path class="ln" data-p="1" d="M290 420C392 465 382 630 300 668"/><path d="M195 108V748" stroke-dasharray="2 5"/>
@@ -5704,7 +5659,7 @@ D.innerHTML=`<svg class="dk-deco" viewBox="0 0 390 760" preserveAspectRatio="non
 <div class="dk-pills"><span class="on" data-go="chat">消息</span><span data-go="peek">相册</span><span data-go="archive">日记</span></div>
 <div class="dk-vtxt">TREE · TEAR · EYE · PETAL</div>
 <div class="dk-note"><span id="dkNote1">夜色很轻，我在听 · </span><span class="dk-typing" id="dkTyp"></span></div>
-${APPS.map(([n,en,id,fx],i)=>`<div class="dk-app" style="animation-delay:${.25+i*.1}s"><div class="dk-no"><span>[ 0${i+1} ]</span><em>${i===HOME?'● NEST':'LIVE'}</em></div><div class="dk-fr fx-${fx}" data-app="${id}"><div class="dk-win"><img src="${IMG[fx]}" alt="" decoding="async">${extra(fx)}<i class="dk-glare"></i></div><i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i></div><div class="dk-lb"><span>${n}${ARW}</span><small>${en}</small></div></div>`).join('')}
+${APPS.map(([n,en,id,k,c,w,fx],i)=>`<div class="dk-app" style="animation-delay:${.25+i*.1}s"><div class="dk-no"><span>[ 0${i+1} ]</span><em>${i===HOME?'● NEST':'LIVE'}</em></div><div class="dk-fr" data-app="${id}"><canvas></canvas>${fx==='piano'?'<div class="pk"><div class="kb"></div><i class="pk-shade"></i></div>':''}<i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i></div><div class="dk-lb"><span>${n}${ARW}</span><small>${en}</small></div></div>`).join('')}
 <canvas class="dk-sky"></canvas><div class="dk-hit"></div>`;
 const $=s=>D.querySelector(s);
 function openApp(id){const n=document.querySelector(`.app-item[data-app-id="${id}"]`);if(n)n.click()}
@@ -5718,55 +5673,107 @@ tick();setInterval(tick,5000);
 D.querySelectorAll('.dk-deco .ln').forEach((p,i)=>{p.style.setProperty('--len',p.getTotalLength());p.style.animationDelay=(.2+i*.15)+'s'});
 requestAnimationFrame(()=>D.classList.add('dk-in'));
 
-// 框的触摸：跟手倾斜 + 光斑，松手回弹；轻点打开应用
-D.querySelectorAll('.dk-fr').forEach(el=>{const win=el.querySelector('.dk-win');let sx0=0,sy0=0,down=false;
- const mv=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  win.style.transform=`rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*14}deg) scale(.97)`;el.style.setProperty('--gx',x*100+'%');el.style.setProperty('--gy',y*100+'%')};
- el.addEventListener('pointerdown',e=>{down=true;sx0=e.clientX;sy0=e.clientY;el.classList.add('touch');mv(e)});
- el.addEventListener('pointermove',e=>{if(down)mv(e)});
- const up=e=>{if(!down)return;down=false;el.classList.remove('touch');win.style.transform='';
-  if(e.type==='pointerup'&&Math.hypot(e.clientX-sx0,e.clientY-sy0)<12)setTimeout(()=>openApp(el.dataset.app),200)};
- ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,up))});
+let C={};const night=()=>vp.classList.contains('night-mode');
+function readColors(){const s=getComputedStyle(D);['--ink','--acc','--bg','--mint'].forEach(k=>C[k.slice(2)]=s.getPropertyValue(k).trim())}
+readColors();new MutationObserver(readColors).observe(vp,{attributes:true,attributeFilter:['class']});
 
+// ===== 点阵画面 =====
+const A=window.DESK_ART,N=A.N,ART={};
+for(const k in A.d){const s=atob(A.d[k]),a=new Float32Array(N*N),c=new Uint8Array(N*N*3);for(let i=0;i<N*N;i++){a[i]=s.charCodeAt(i*4)/255;c[i*3]=s.charCodeAt(i*4+1);c[i*3+1]=s.charCodeAt(i*4+2);c[i*3+2]=s.charCodeAt(i*4+3)}ART[k]={a,c}}
+const DPR=Math.min(devicePixelRatio||1,2);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+const FR=[...D.querySelectorAll('.dk-fr')].map((el,i)=>{const cv=el.querySelector('canvas');const L=APPS[i][3];
+ const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
+ let sx0=0,sy0=0;
+ el.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;el.classList.add('press');const r=el.getBoundingClientRect();o.ripple={x:(e.clientX-r.left)/r.width*N,y:(e.clientY-r.top)/r.height*N,t:0}});
+ el.addEventListener('pointerup',e=>{el.classList.remove('press');if(Math.hypot(e.clientX-sx0,e.clientY-sy0)<12)setTimeout(()=>openApp(el.dataset.app),180)});
+ ['pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>el.classList.remove('press')));
+ return o});
+function sizeFrames(){FR.forEach(f=>{const r=f.el.getBoundingClientRect();f.w=r.width;f.cv.width=r.width*DPR;f.cv.height=r.width*DPR})}
+let touch=null;
+D.addEventListener('pointermove',e=>touch={x:e.clientX,y:e.clientY});D.addEventListener('pointerdown',e=>touch={x:e.clientX,y:e.clientY});
+addEventListener('pointerup',()=>setTimeout(()=>touch=null,300));
+function col(f,i,m,nt){const A1=ART[f.list[f.cur]].c,B1=ART[f.list[f.nxt]].c,k=i*3;
+ const R0=A1[k]*(1-m)+B1[k]*m,G0=A1[k+1]*(1-m)+B1[k+1]*m,B0=A1[k+2]*(1-m)+B1[k+2]*m;
+ const sat=(R0+G0+B0)/3>200?0:1;let R=sat?R0*.8+6:47,G=sat?G0*.8+9:98,B=sat?B0*.8+7:51;
+ if(nt){R=255-(255-R)*.35;G=255-(255-G)*.3;B=255-(255-B)*.35}return `rgb(${R|0},${G|0},${B|0})`}
+function drawFrame(f,T,dt){
+ const {ctx,w,off,vel}=f;if(!w)return;const cs=w/N,nt=night();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,w);
+ const a=ART[f.list[f.cur]].a,b=ART[f.list[f.nxt]].a;
+ // 除了钢琴框，其它框每 ~10 秒在两张图之间慢慢变形
+ if(f.fx!=='piano'){const cyc=(T*0.1+f.phase*.1)%2;f.m=cyc<1?ease(clamp((cyc-.7)*3.3,0,1)):1-ease(clamp((cyc-1.7)*3.3,0,1))}
+ const m=f.m;
+ const r=f.el.getBoundingClientRect();let tx=-1e3,ty=-1e3;if(touch){tx=(touch.x-r.left)/cs;ty=(touch.y-r.top)/cs}
+ const rp=f.ripple;if(rp){rp.t+=dt;if(rp.t>1.2)f.ripple=null}
+ // 各框自己的小动作
+ let swayK=0,rip=null,blinkK=0;
+ if(f.fx==='sway')swayK=Math.sin(T*1.1+f.phase)*1.1+Math.sin(T*2.3)*.3;
+ if(f.fx==='ripple'){const p=(T*.22+f.phase)%1;rip={x:N*.5+Math.sin(f.phase)*8,y:N*.5,r:p*N*1.1,a:1-p}}
+ if(f.fx==='blink'){f.nextBlink-=dt;if(f.nextBlink<=0){f.blink=.32;f.nextBlink=4+Math.random()*5}if(f.blink>0){f.blink-=dt;blinkK=Math.sin(clamp(1-f.blink/.32,0,1)*Math.PI)}}
+ if(f.fx==='fall'&&Math.random()<.06){const i=(Math.random()*N*N)|0;const v=a[i]*(1-m)+b[i]*m;if(v>.35)f.parts.push({x:i%N,y:(i/N)|0,vy:0,vx:(Math.random()-.5)*.6,life:1,s:v,ci:i})}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const i=y*N+x,j=i*2;
+  // 换图时的“百叶”扫过（钢琴框）
+  let vA=a[i],vB=b[i],mm=m;
+  if(f.wipe>=0){const band=((y%5)/5)*.35+y/N*.65;mm=f.wipe>band?1:0}
+  let v=vA*(1-mm)+vB*mm;
+  v*=0.85+0.15*Math.sin(T*1.4+x*.16+y*.1+f.phase);
+  let fx=0,fy=0;const dx=x-tx,dy=y-ty,d2=dx*dx+dy*dy;
+  if(d2<64){const d=Math.sqrt(d2)+.01,p=(8-d)/8;fx=dx/d*p*2.2;fy=dy/d*p*2.2}
+  if(rp){const d=Math.hypot(x-rp.x,y-rp.y),ring=rp.t*N*.9,k=Math.exp(-((d-ring)**2)/6)*(1.2-rp.t);fx+=(x-rp.x)/(d+.01)*k*1.5;fy+=(y-rp.y)/(d+.01)*k*1.5;v+=k*.3}
+  if(rip){const d=Math.hypot(x-rip.x,y-rip.y),k=Math.exp(-((d-rip.r)**2)/10)*rip.a;fx+=(x-rip.x)/(d+.01)*k*.9;fy+=(y-rip.y)/(d+.01)*k*.9;v*=1+k*.35}
+  if(swayK)fx+=swayK*(1-y/N)**1.6;
+  if(blinkK){const cy=N*.42;fy+=(cy-y)*blinkK*.85}
+  vel[j]=(vel[j]+(fx-off[j])*.12)*.82;vel[j+1]=(vel[j+1]+(fy-off[j+1])*.12)*.82;off[j]+=vel[j];off[j+1]+=vel[j+1];
+  if(v<.06)continue;
+  const ex=Math.min(x,N-1-x)/6,ey=Math.min(y,N-1-y)/6,edge=clamp(Math.min(ex,ey),0,1);
+  const rad=v*cs*.62*edge;if(rad<.25)continue;
+  ctx.globalAlpha=(.35+.65*v)*edge;ctx.fillStyle=col(f,i,mm,nt);
+  ctx.beginPath();ctx.arc((x+.5+off[j])*cs,(y+.5+off[j+1])*cs,rad,0,6.283);ctx.fill();
+ }
+ // 档案框：点像花瓣一样脱落飘下
+ if(f.parts.length){f.parts=f.parts.filter(p=>(p.life-=dt*.45)>0);
+  f.parts.forEach(p=>{p.vy+=dt*3;p.y+=p.vy*dt*4;p.x+=Math.sin(T*2+p.ci)*dt*1.5+p.vx*dt;
+   ctx.globalAlpha=p.life*.9;ctx.fillStyle=col(f,p.ci,m,nt);ctx.beginPath();ctx.arc((p.x+.5)*cs,(p.y+.5)*cs,p.s*cs*.55,0,6.283);ctx.fill()})}
+ ctx.globalAlpha=1;
+}
 
-// ===== 钢琴键转场：聊天框里每隔一段时间换一张图 =====
+// ===== 钢琴键转场 =====
 (function(){
- const fr=D.querySelector('.fx-tear');if(!fr)return;const win=fr.querySelector('.dk-win'),base=win.querySelector('img'),pk=fr.querySelector('.pk'),kb=pk.querySelector('.kb');
- const PICS=['assets/desk/tear.webp','assets/sc-leaf/eye-duo.webp','assets/desk/flower.webp'];PICS.forEach(u=>{const im=new Image();im.src=u});
- const NK=7;let cur=0,busy=false;
- kb.innerHTML=Array.from({length:NK},(_,i)=>`<div class="key" style="left:calc(${i*100/NK}% + .75px);width:calc(${100/NK}% - 1.5px)"><i class="f"></i><i class="b"></i><i class="s"></i></div>`).join('')
-  +[1,2,4,5,6].map(i=>`<i class="bk" style="left:${i*100/NK}%"></i>`).join('');
- const keys=[...kb.querySelectorAll('.key')],bks=[...kb.querySelectorAll('.bk')];
- const filt=getComputedStyle(base).filter;
- function paint(face,url){keys.forEach((k,i)=>{const el=k.querySelector('.'+face);el.style.backgroundImage=`url("${url}")`;el.style.backgroundSize=`${NK*100}% 100%`;el.style.backgroundPosition=`${i/(NK-1)*100}% 50%`;el.style.filter=filt})}
+ const fi=APPS.findIndex(a=>a[6]==='piano');const f=FR[fi];const pk=f.el.querySelector('.pk'),kb=pk.querySelector('.kb');
+ const NW=8;
+ kb.innerHTML=Array.from({length:NW},(_,i)=>`<div class="wk" style="left:calc(${i*100/NW}% + .6px);width:calc(${100/NW}% - 1.2px)"><i class="tp"></i><i class="tx"></i><i class="gl"></i><i class="fr2"></i></div>`).join('')
+  +[1,2,4,5,6].map(i=>`<div class="bkey" style="left:calc(${i*100/NW}% - ${100/NW*.29}%);width:${100/NW*.58}%"><i class="tp"></i><i class="fr2"></i></div>`).join('');
+ const wks=[...kb.querySelectorAll('.wk')];
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- async function go(){if(busy||!vp.classList.contains('sc-on-desk')||document.hidden)return;busy=true;
-  const nxt=(cur+1)%PICS.length;paint('f',PICS[cur]);paint('b',PICS[nxt]);
-  keys.forEach(k=>{k.style.transform='';k.classList.remove('hit')});bks.forEach(b=>{b.style.opacity=0});
-  pk.classList.add('on');base.style.visibility='hidden';fr.classList.add('alt');
-  const E='cubic-bezier(.65,0,.35,1)';
-  // 1 键盘往后一仰，黑键升起
-  kb.animate([{transform:'none'},{transform:'translateY(6%) rotateX(38deg) scale(.86)'}],{duration:800,easing:E,fill:'forwards'});
-  bks.forEach((b,i)=>b.animate([{opacity:0,transform:'translateZ(0)'},{opacity:1,transform:'translateZ(10px)'}],{duration:500,delay:350+i*60,easing:E,fill:'forwards'}));
-  await wait(850);
-  // 2 琴键依次翻过去（像一串滑音），按到的键亮一下
-  keys.forEach((k,i)=>{const d=i*110;
-   k.animate([{transform:'rotateX(0) translateZ(0)'},{transform:'rotateX(-90deg) translateZ(-8px)',offset:.5},{transform:'rotateX(-180deg) translateZ(0)'}],{duration:620,delay:d,easing:E,fill:'forwards'});
-   setTimeout(()=>{k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),380)},d+250)});
-  await wait(NK*110+650);
-  // 3 黑键沉下去，键盘放平，变回一整张图
-  bks.forEach((b,i)=>b.animate([{opacity:1,transform:'translateZ(10px)'},{opacity:0,transform:'translateZ(0)'}],{duration:400,delay:i*40,easing:E,fill:'forwards'}));
-  kb.animate([{transform:'translateY(6%) rotateX(38deg) scale(.86)'},{transform:'none'}],{duration:850,delay:150,easing:E,fill:'forwards'});
-  await wait(1050);
-  base.src=PICS[nxt];cur=nxt;fr.classList.toggle('alt',nxt!==0);
-  await wait(60);base.style.visibility='';pk.classList.remove('on');
-  kb.getAnimations().forEach(a=>a.cancel());keys.forEach(k=>k.getAnimations().forEach(a=>a.cancel()));bks.forEach(b=>b.getAnimations().forEach(a=>a.cancel()));
-  busy=false}
- setTimeout(()=>{go();setInterval(go,9000)},3200);
- fr.addEventListener('dblclick',go);
+ const E='cubic-bezier(.6,0,.25,1)';
+ function mapTex(key){const url=SRC[key];wks.forEach((k,i)=>{const t=k.querySelector('.tx');t.style.backgroundImage=url?`url("${url}")`:'';t.style.backgroundSize=`${NW*100}% 140%`;t.style.backgroundPosition=`${i/(NW-1)*100}% 30%`})}
+ let busy=false;
+ async function go(){if(busy||!vp.classList.contains('sc-on-desk')||document.hidden||D.offsetParent===null)return;busy=true;
+  f.nxt=(f.cur+1)%f.list.length;f.m=0;mapTex(f.list[f.nxt]);
+  pk.classList.add('on');
+  // 1 键盘从画面下方升起（镜头略推近）
+  const rise=kb.animate([{transform:'translateY(120%) rotateX(70deg) scale(.9)'},{transform:'translateY(4%) rotateX(56deg) scale(1.12)'}],{duration:1200,easing:E,fill:'forwards'});
+  await wait(1150);
+  // 2 琴键一颗颗按下去（滑音），按下的键亮一下
+  for(let i=0;i<NW;i++){const k=wks[i];const d=i*95;
+   setTimeout(()=>{k.classList.add('down');k.animate([{transform:'rotateX(0) translateZ(0)'},{transform:'rotateX(5deg) translateZ(-3px)'},{transform:'rotateX(0) translateZ(0)'}],{duration:420,easing:'ease-out'});setTimeout(()=>k.classList.remove('down'),320)},d)}
+  await wait(NW*95+200);
+  // 3 画面换成下一张：百叶扫过，琴键上映出新画面
+  pk.classList.add('mapped');
+  const t0=performance.now();await new Promise(res=>{(function st(){const p=(performance.now()-t0)/700;f.wipe=clamp(p,0,1.01);if(p<1.05)requestAnimationFrame(st);else res()})()});
+  f.cur=f.nxt;f.nxt=(f.cur+1)%f.list.length;f.wipe=-1;f.m=0;
+  // 再按一个和弦
+  [2,4,6].forEach((i,n)=>setTimeout(()=>{wks[i].classList.add('down');setTimeout(()=>wks[i].classList.remove('down'),420)},n*60));
+  await wait(1300);
+  // 4 键盘沉回去
+  pk.classList.remove('mapped');
+  kb.animate([{transform:'translateY(4%) rotateX(56deg) scale(1.12)'},{transform:'translateY(120%) rotateX(70deg) scale(.9)'}],{duration:900,easing:E,fill:'forwards'});
+  await wait(950);pk.classList.remove('on');rise.cancel();kb.getAnimations().forEach(a=>a.cancel());busy=false}
+ setTimeout(()=>{go();setInterval(go,10000)},3500);
 })();
 
-// 按可用高度排两列
+// ===== 布局 =====
 function layoutApps(W,H){const nt=$('.dk-note'),top0=Math.max(104,nt.offsetTop+nt.offsetHeight+16),lab=31,gap=14,oL=Math.min(56,H*.07);
  const idx=c=>APPS.map((a,i)=>i).filter(i=>APPS[i][4]===c),L=idx(0),R=idx(1);
  const need=col=>col.reduce((s,i)=>s+APPS[i][5]*W,0),fixed=col=>col.length*lab+(col.length-1)*gap;
@@ -5776,98 +5783,84 @@ function layoutApps(W,H){const nt=$('.dk-note'),top0=Math.max(104,nt.offsetTop+n
   col.forEach(i=>{const w=APPS[i][5]*W*sc;els[i].style.left=x+'px';els[i].style.top=y+'px';els[i].style.width=w+'px';y+=w+lab+gap+spare})};
  place(R,W*.53,top0);place(L,W*.08,top0+oL)}
 
-// ================= 剪影小鸟（鹪鹩）=================
-// 停着：鹪鹩剪影图；飞行：同一只鸟的身体 + 连续扇动的翅膀（矢量），所以动作是顺滑的
-const BIRD=new Image();BIRD.src='bird-wren.png?v=3';
-const BW=240,BH=177,AX=119,AY=168,SHX=136,SHY=62; // 图里：脚的位置、肩膀位置
-const SIZE=38; // 屏幕上鸟身宽 px
+// ===== 燕子剪影 =====
+const Sw=(function(){
+ function perch(ctx,col,bg,t){const br=Math.sin(t*3)*.25;ctx.fillStyle=col;
+  ctx.beginPath();ctx.moveTo(-8,-8);ctx.quadraticCurveTo(-19,-5,-29,-1.5);ctx.quadraticCurveTo(-18,-5,-11,-6.2);
+  ctx.quadraticCurveTo(-18,-2.5,-27,2.5);ctx.quadraticCurveTo(-15,-3,-6,-6);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(15.5,-18.2);ctx.quadraticCurveTo(12.5,-19.6,10.5,-20.6);ctx.bezierCurveTo(8,-23.5,3.5,-22.6,2.5,-19.5-br);
+  ctx.bezierCurveTo(-2,-17,-7,-12,-10,-8);ctx.bezierCurveTo(-6,-5.5,-1,-4.5,3,-5.5);ctx.bezierCurveTo(8,-7,10.5,-11,11,-15.5);
+  ctx.quadraticCurveTo(12,-17.2,15.5,-18.2);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(5,-16.5);ctx.bezierCurveTo(-3,-15,-15,-9.5,-25,-5.4);ctx.bezierCurveTo(-14,-7,-4,-8.6,2.5,-11);ctx.closePath();ctx.fill();
+  ctx.save();ctx.lineWidth=.6;ctx.strokeStyle=bg;ctx.globalAlpha*=.55;ctx.beginPath();ctx.moveTo(4,-15.6);ctx.bezierCurveTo(-4,-13.8,-14,-9,-23,-5.6);ctx.stroke();ctx.restore();
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(1,-5.5);ctx.lineTo(.5,0);ctx.moveTo(3.2,-5.8);ctx.lineTo(3.4,0);ctx.stroke();
+  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(9.6,-19.3,.75,0,6.283);ctx.fill()}
+ function wing(ctx,v,s){const L=30*s,len=L*(.38+.62*Math.abs(Math.sin(v*1.25)))+L*.15*Math.cos(v*1.25);
+  const ty=Math.sign(v||-.01)*len*.95,tx=-7-len*.32;
+  ctx.beginPath();ctx.moveTo(6,-1);ctx.quadraticCurveTo(9,-1+ty*.62,tx,ty);ctx.quadraticCurveTo(tx*.3-3,ty*.5,-6,.5);ctx.closePath();ctx.fill()}
+ function fly(ctx,col,ph,open){const f=Math.sin(ph),a=(-0.2+f*.8)*open+(-1)*(1-open);ctx.fillStyle=col;
+  ctx.save();ctx.globalAlpha*=.6;ctx.translate(1.5,-1);wing(ctx,a*.95-.04,.82);ctx.restore();
+  ctx.beginPath();ctx.moveTo(-9,-1);ctx.quadraticCurveTo(-19,-2,-27,-6);ctx.quadraticCurveTo(-19,-.5,-13,.3);ctx.quadraticCurveTo(-19,2,-26,5);ctx.quadraticCurveTo(-17,2.6,-8,1.6);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(17,-.2);ctx.quadraticCurveTo(14,-1.6,12,-2.2);ctx.bezierCurveTo(9,-4.4,4,-3.2,0,-2.4);ctx.bezierCurveTo(-5,-1.8,-9,-1.4,-11,0);
+  ctx.bezierCurveTo(-7,2,0,2.8,6,2.2);ctx.bezierCurveTo(10,1.8,12.5,.9,13,.6);ctx.quadraticCurveTo(15,.4,17,-.2);ctx.closePath();ctx.fill();
+  wing(ctx,a,1)}
+ return {perch,fly}})();
 const sky=$('.dk-sky'),sx=sky.getContext('2d'),hit=$('.dk-hit');
-const DPR=Math.min(devicePixelRatio||1,2);
-let DW=0,DH=0,P=[],C={};
-const night=()=>vp.classList.contains('night-mode');
-function readColors(){const s=getComputedStyle(D);C.ink=s.getPropertyValue('--ink').trim();C.acc=s.getPropertyValue('--acc').trim()}
-readColors();new MutationObserver(readColors).observe(vp,{attributes:true,attributeFilter:['class']});
-// 把剪影染成当前墨色（白天墨绿黑、黑夜浅薄荷）
-let tint=null,tintFor='';
-function tinted(){const col=C.ink;if(tint&&tintFor===col)return tint;if(!BIRD.naturalWidth)return null;
- tint=document.createElement('canvas');tint.width=BW;tint.height=BH;const t=tint.getContext('2d');t.drawImage(BIRD,0,0,BW,BH);t.globalCompositeOperation='source-in';t.fillStyle=col;t.fillRect(0,0,BW,BH);tintFor=col;return tint}
-const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
-function layout(){const r=D.getBoundingClientRect();if(!r.width||!r.height)return false;DW=r.width;DH=r.height;layoutApps(DW,DH);sky.width=DW*DPR;sky.height=DH*DPR;buildPerches();return true}
+let DW=0,DH=0,P=[];
+function layout(){const r=D.getBoundingClientRect();if(!r.width||!r.height)return false;DW=r.width;DH=r.height;layoutApps(DW,DH);sizeFrames();sky.width=DW*DPR;sky.height=DH*DPR;buildPerches();return true}
 function buildPerches(){P=[];const dr=D.getBoundingClientRect();
- D.querySelectorAll('.dk-fr').forEach((f,i)=>{const r=f.getBoundingClientRect();
-  if(i===HOME){P.push({x:r.left-dr.left+r.width*.7,y:r.top-dr.top+r.height*.8,home:1});return}
-  [.25,.72].forEach(t=>P.push({x:r.left-dr.left+r.width*t,y:r.top-dr.top-3,kind:'frame',fi:i}))});
+ FR.forEach((f,i)=>{const r=f.el.getBoundingClientRect();
+  if(i===HOME){P.push({x:r.left-dr.left+r.width*.56,y:r.top-dr.top+r.height*.4,home:1});return}
+  [.25,.72].forEach(t=>P.push({x:r.left-dr.left+r.width*t,y:r.top-dr.top,kind:'frame',fi:i}))});
  D.querySelectorAll('.dk-pills span').forEach(el=>{const n=el.getBoundingClientRect();P.push({x:n.left-dr.left+n.width*.5,y:n.top-dr.top,kind:'pill'})});
  const sxk=DW/390,syk=DH/760;
  D.querySelectorAll('.dk-deco [data-p]').forEach(p=>{const L=p.getTotalLength();[.35,.7].forEach(t=>{const a=p.getPointAtLength(L*t);P.push({x:a.x*sxk,y:a.y*syk,kind:'line',el:p})})});
 }
-const bird={x:0,y:0,vx:0,vy:0,state:'perch',at:null,t:0,wait:3,ph:0,open:0,face:1,from:null,to:null,c1:null,c2:null,dur:1,hop:0,look:0,lookT:0,tilt:0,atFrame:null};
+const bird={x:0,y:0,vx:0,vy:0,state:'perch',at:null,t:0,wait:3,ph:0,open:0,face:1,from:null,to:null,c1:null,c2:null,dur:1,hop:0,look:0,lookT:0,tilt:0,atFrame:null,glide:0};
 const home=()=>P.find(p=>p.home);
 function pick(){const c=P.filter(p=>p!==bird.at&&!p.home&&Math.hypot(p.x-bird.x,p.y-bird.y)>70);return c[Math.random()*c.length|0]}
 function nestTag(away){D.querySelectorAll('.dk-no em')[HOME].textContent=away?'○ AWAY':'● NEST'}
-function nudge(i,s){D.querySelectorAll('.dk-fr')[i].animate([{transform:'translateY(0)'},{transform:`translateY(${s>0?3:-2}px)`},{transform:'translateY(0)'}],{duration:520,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function nudge(i,s){FR[i].el.animate([{transform:'translateY(0)'},{transform:`translateY(${s>0?2.5:-1.5}px)`},{transform:'translateY(0)'}],{duration:500,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+const bez=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
 function flyTo(p){if(!p)return;const b=bird,d=Math.hypot(p.x-b.x,p.y-b.y);b.from={x:b.x,y:b.y};b.to=p;
- const up=40+d*.22;b.c1={x:b.x+(p.x-b.x)*.25+(Math.random()-.5)*60,y:Math.min(b.y,p.y)-up};b.c2={x:b.x+(p.x-b.x)*.75+(Math.random()-.5)*40,y:Math.min(b.y,p.y)-up*.6};
- b.dur=clamp(d/210,1,2.8);b.t=0;b.state='fly';b.at=null;if(b.atFrame!=null)nudge(b.atFrame,-1);b.atFrame=null}
+ const up=36+d*.2;b.c1={x:b.x+(p.x-b.x)*.2+(Math.random()-.5)*70,y:Math.min(b.y,p.y)-up};b.c2={x:b.x+(p.x-b.x)*.8+(Math.random()-.5)*40,y:Math.min(b.y,p.y)-up*.5};
+ b.dur=clamp(d/230,.9,2.6);b.t=0;b.state='fly';b.at=null;b.ph=0;if(b.atFrame!=null)nudge(b.atFrame,-1);b.atFrame=null}
 function land(p){Object.assign(bird,{state:'perch',at:p,x:p.x,y:p.y,t:0,wait:p.home?7+Math.random()*8:3.5+Math.random()*6});nestTag(!p.home);
  if(p.kind==='frame'){bird.atFrame=p.fi;nudge(p.fi,1)}
  if(p.kind==='line')p.el.animate([{strokeWidth:.7},{strokeWidth:1.5},{strokeWidth:.7}],{duration:600})}
 hit.addEventListener('pointerdown',e=>{e.stopPropagation();if(bird.state==='perch')flyTo(pick()||home())});
-
-function bez(a,b,c,d,t){const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d}
-// 画一只翅膀：肩(0,0)出发，ang 为扇动角，open 为张开程度；k 透视缩放
-function wing(ang,open,k){const L=118*k*(.35+.65*open),bend=ang*.55;
- const ex=-Math.cos(bend)*L*.42*.9,ey=-Math.sin(bend)*L*.42;           // 肘
- const tx=ex-Math.cos(ang)*L*.62,ty=ey-Math.sin(ang)*L*.62;           // 翅尖
- sx.beginPath();sx.moveTo(14,2);
- sx.quadraticCurveTo(ex*.6+6,ey*.6-8,ex,ey);sx.quadraticCurveTo((ex+tx)/2,(ey+ty)/2-6*k,tx,ty);
- sx.quadraticCurveTo((ex+tx)/2-4,(ey+ty)/2+14*k,ex-10,ey+16*k);sx.quadraticCurveTo(-26,10,-30,14);sx.closePath();sx.fill()}
+const SC=.95; // 燕子大小
 function drawBird(T,dt){const b=bird;
  if(b.state==='fly'){b.t+=dt/b.dur;const t=ease(clamp(b.t,0,1));
   const nx=bez(b.from.x,b.c1.x,b.c2.x,b.to.x,t),ny=bez(b.from.y,b.c1.y,b.c2.y,b.to.y,t);
-  b.vx=(nx-b.x)/Math.max(dt,.001);b.vy=(ny-b.y)/Math.max(dt,.001);if(Math.abs(b.vx)>8)b.face=b.vx>0?1:-1;b.x=nx;b.y=ny;
-  const glide=b.t>.4&&b.t<.62&&b.dur>1.5;
-  b.ph+=dt*(glide?2:(b.t>.85?9:15));b.open=Math.min(1,b.open+dt*6);
-  b.tilt+=(clamp(b.vy*.0025,-.4,.35)*b.face-b.tilt)*.15;
+  b.vx=(nx-b.x)/Math.max(dt,.001);b.vy=(ny-b.y)/Math.max(dt,.001);if(Math.abs(b.vx)>10)b.face=b.vx>0?1:-1;b.x=nx;b.y=ny;
+  const gl=b.t>.38&&b.t<.62&&b.dur>1.4;b.glide+=((gl?1:0)-b.glide)*.08;
+  b.ph+=dt*(16-12*b.glide)*(b.t>.85?.75:1);b.open=Math.min(1,b.open+dt*7);
+  b.tilt+=(clamp(Math.atan2(b.vy,Math.abs(b.vx)+40)*.6,-.5,.5)-b.tilt)*.12;
   if(b.t>=1)land(b.to);
- }else{b.t+=dt;b.open=Math.max(0,b.open-dt*5);b.tilt*=.85;
+ }else{b.t+=dt;b.open=Math.max(0,b.open-dt*6);b.tilt*=.8;
   if(b.t>b.wait)flyTo(b.at&&!b.at.home&&Math.random()<.45?home():(pick()||home()));
-  if(b.hop>0){b.hop-=dt}else if(Math.random()<.004)b.hop=.32;
-  b.lookT-=dt;if(b.lookT<=0){b.lookT=.8+Math.random()*2.5;b.look=(Math.random()-.5)*.28;if(Math.random()<.25)b.face*=-1}}
- hit.style.left=b.x+'px';hit.style.top=(b.y-SIZE*.4)+'px';
- const img=tinted();if(!img)return;
- const k=SIZE/BW*1.25; // 图里鸟身大约占 80% 宽
- const hopY=b.hop>0?-Math.sin((1-b.hop/.32)*Math.PI)*7:0;
- sx.save();sx.translate(b.x,b.y+hopY);sx.scale(b.face,1);
- if(b.state==='perch'&&b.open<.05){
-  // 停着：整只剪影，偶尔歪头（绕脚轻转）+ 呼吸
-  sx.rotate(b.look*.5);sx.scale(1,1+Math.sin(T*3)*.015);
-  sx.drawImage(img,-AX*k,-AY*k,BW*k,BH*k);
- }else{
-  // 飞行：身体（收起脚）+ 两只翅膀
-  const flap=Math.sin(b.ph*2*Math.PI/2.2),ang=b.open<1?-1.1*(1-b.open)+flap*.95*b.open:flap*.95+ .15;
-  sx.rotate(b.tilt);
-  const shx=(SHX-AX)*k,shy=(SHY-AY)*k;
-  sx.fillStyle=C.ink;
-  sx.save();sx.translate(shx+4,shy+2);sx.globalAlpha=.55;wing(ang+.12,b.open,k*.85);sx.restore();  // 远侧翅膀
-  sx.save();sx.beginPath();sx.rect(-AX*k,-AY*k,BW*k,(118)*k);sx.clip();sx.drawImage(img,-AX*k,-AY*k+6*k,BW*k,BH*k);sx.restore(); // 身体(裁掉脚)
-  sx.save();sx.translate(shx,shy);sx.globalAlpha=1;wing(ang,b.open,k);sx.restore();                  // 近侧翅膀
- }
- sx.restore();
-}
+  if(b.hop>0)b.hop-=dt;else if(Math.random()<.003)b.hop=.3;
+  b.lookT-=dt;if(b.lookT<=0){b.lookT=.8+Math.random()*2.5;b.look=(Math.random()-.5)*.22;if(Math.random()<.22)b.face*=-1}}
+ hit.style.left=b.x+'px';hit.style.top=(b.y-14)+'px';
+ const hopY=b.hop>0?-Math.sin((1-b.hop/.3)*Math.PI)*6:0;
+ sx.save();sx.translate(b.x,b.y+hopY);sx.scale(b.face*SC,SC);
+ if(b.state==='perch'&&b.open<.05){sx.rotate(b.look*.4);Sw.perch(sx,C.ink,C.bg,T)}
+ else{sx.translate(0,-12);sx.rotate(b.tilt);const ph=b.glide>.5?Math.PI*.6:b.ph;Sw.fly(sx,C.ink,ph,b.open)}
+ sx.restore()}
 
 const visible=()=>vp.classList.contains('sc-on-desk')&&!document.hidden&&!document.querySelector('#moduleApp.open,.app-sheet.open')&&D.offsetParent!==null;
 let T=0,lt=performance.now(),ready=false,lw=0,lh=0;
 function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;
  if(visible()){const r=D.getBoundingClientRect();
   if(!ready||Math.abs(r.width-lw)>1||Math.abs(r.height-lh)>1){lw=r.width;lh=r.height;ready=layout();if(ready&&bird.state!=='fly'){const h=home();Object.assign(bird,{x:h.x,y:h.y,at:h,t:0,wait:3.5});nestTag(false)}}
-  if(ready){T+=dt;sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,DW,DH);drawBird(T,dt)}
+  if(ready){T+=dt;FR.forEach(f=>drawFrame(f,T,dt));sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,DW,DH);drawBird(T,dt)}
  }
  requestAnimationFrame(loop)}
 setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=false},2300);
 })();
 </script>
-<!-- ===== /桌面 v3 ===== -->
+<!-- ===== /桌面 v4 ===== -->
 
 </body>
 </html>
