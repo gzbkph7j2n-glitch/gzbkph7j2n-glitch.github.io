@@ -66,7 +66,7 @@ window.mountCanopy=function(pane,vp,actions){
   float pr=length((v-pulse.xy)*vec2(res.x/res.y,1.));float ring=exp(-pow((pr-pulse.z*.9)*9.,2.))*max(0.,1.-pulse.z*.8);
   if(night>.5){
    col=vec3(.79,.80,.82)*(.25+.85*lum)*dif+vec3(sp*.75)+vec3(.9)*sheen*.42*lum;
-   col=mix(col,vec3(.075,.082,.078),far*.55);
+   col=mix(col,vec3(.045,.045,.05),far*.55);
    col+=vec3(ring*.6);
    sc=vec3(.86,.87,.9);sa=glw*.11*(1.-a)+ring*glw*.25;
   }else{

@@ -7234,8 +7234,8 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 #scDeskBg{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s ease;background:#eceee9;--dk-line:#2f623324}
 #scDeskBg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dk-line) .8px,transparent .8px);background-size:14px 14px;opacity:.55}
 #scDeskBg i{position:absolute;width:80%;aspect-ratio:1;left:10%;top:22%;border-radius:50%;background:radial-gradient(circle,#2f62331a,transparent 65%);filter:blur(20px);animation:dkDrift 18s ease-in-out infinite alternate}
-.phone-viewport.night-mode #scDeskBg{background:#121413;--dk-line:#d6ddd81a}
-.phone-viewport.night-mode #scDeskBg i{background:radial-gradient(circle,#9fb5a614,transparent 65%)}
+.phone-viewport.night-mode #scDeskBg{background:#0b0b0c;--dk-line:#ffffff17}
+.phone-viewport.night-mode #scDeskBg i{background:radial-gradient(circle,#ffffff0d,transparent 65%)}
 .phone-viewport.sc-desk-on.sc-on-desk #scDeskBg{opacity:1}
 @keyframes dkDrift{0%{transform:translate(-18%,-10%) scale(1)}50%{transform:translate(14%,18%) scale(1.12)}100%{transform:translate(-4%,36%) scale(.92)}}
 .phone-viewport.sc-desk-on.sc-on-desk .bottom-area .search-pill,
@@ -7244,7 +7244,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 .phone-viewport.sc-desk-on #pagesViewport{bottom:0!important;height:auto!important;flex:1 1 auto}
 #scDesk .dk-dock{z-index:6;position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;justify-content:space-around;align-items:flex-start;padding:30px 10px 0;white-space:nowrap;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(236,238,233,.72));-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18'><path d='M0 9 C30 1 50 1 80 8 S130 17 160 9 S210 2 240 9 V18 H0Z' fill='black'/></svg>") 0 0/240px 18px repeat-x,linear-gradient(#000,#000) 0 17px/100% calc(100% - 17px) no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18'><path d='M0 9 C30 1 50 1 80 8 S130 17 160 9 S210 2 240 9 V18 H0Z' fill='black'/></svg>") 0 0/240px 18px repeat-x,linear-gradient(#000,#000) 0 17px/100% calc(100% - 17px) no-repeat;animation:dkTide 9s linear infinite}
 @keyframes dkTide{from{-webkit-mask-position:0 0,0 17px;mask-position:0 0,0 17px}to{-webkit-mask-position:240px 0,0 17px;mask-position:240px 0,0 17px}}
-.phone-viewport.night-mode #scDesk .dk-dock{background:linear-gradient(180deg,rgba(40,56,47,.55),rgba(22,30,26,.8))}
+.phone-viewport.night-mode #scDesk .dk-dock{background:linear-gradient(180deg,rgba(38,38,40,.5),rgba(14,14,15,.82))}
 #scDesk .dk-shore{position:absolute;left:0;right:0;bottom:66px;height:22px;z-index:7;pointer-events:none;overflow:hidden}
 #scDesk .dk-shore svg{position:absolute;left:0;top:0;width:calc(100% + 240px);height:22px;animation:dkShore 9s linear infinite}
 #scDesk .dk-shore path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:0 5.5;opacity:.55}
@@ -7262,7 +7262,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
   --bg:#eceee9;--ink:#1d2b22;--t2:#5a6d61;--line:#2f623326;--line2:#2f623359;--acc:#2f6233;--mint:#7fae88;
   --serif:"Georgia","Times New Roman","Songti SC",serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;
   font-family:var(--serif);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.phone-viewport.night-mode #scDesk{--bg:#121413;--ink:#e6ebe7;--t2:#a2aca5;--line:#d6ddd81c;--line2:#d6ddd840;--acc:#9fb5a6;--mint:#c3d1c7}
+.phone-viewport.night-mode #scDesk{--bg:#0b0b0c;--ink:#ececec;--t2:#a4a4a6;--line:#ffffff1a;--line2:#ffffff3d;--acc:#b9c2bc;--mint:#d4d8d5}
 #scDesk .dk-deco{z-index:0;opacity:.38;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--ink)}
 #scDesk .dk-deco .ln{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
 #scDesk.dk-in .dk-deco .ln{animation:dkDraw 1.6s cubic-bezier(.6,0,.2,1) forwards}
@@ -7362,7 +7362,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 @media (prefers-reduced-motion:reduce){#scDesk *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <script src="desk-art.js?v=7"></script>
-<link rel="stylesheet" href="assets/canopy/canopy.css?v=tree3d3">
+<link rel="stylesheet" href="assets/canopy/canopy.css?v=tree3d4">
 <script src="assets/canopy/canopy.js?v=tree3d3"></script>
 <script>
 (function(){
@@ -7511,7 +7511,7 @@ function col(f,i,m,nt,kA,kB){const A1=ART[kA||f.list[f.cur]].c,B1=ART[kB||f.list
  const sat=(R0+G0+B0)/3>200?0:1;let R=sat?R0*.8+6:47,G=sat?G0*.8+9:98,B=sat?B0*.8+7:51;
  if(nt){R=255-(255-R)*.35;G=255-(255-G)*.3;B=255-(255-B)*.35}return `rgb(${R|0},${G|0},${B|0})`}
 function hash(x,y){const q=Math.sin(x*127.1+y*311.7)*43758.5453;return q-Math.floor(q)}
-function growBorder(f,gT,cs,nt){if(f.water)return;const bt=gT/.5,fade=clamp((1.3-gT)/.3,0,1);if(fade<=0)return;const ctx=f.ctx;ctx.fillStyle=nt?'#a9d1b2':'#1d2b22';
+function growBorder(f,gT,cs,nt){if(f.water)return;const bt=gT/.5,fade=clamp((1.3-gT)/.3,0,1);if(fade<=0)return;const ctx=f.ctx;ctx.fillStyle=nt?'#d8dcd9':'#1d2b22';
  for(let k=0;k<4*(N-1);k++){let x,y;if(k<N-1){x=0;y=N-1-k}else if(k<2*(N-1)){x=k-(N-1);y=0}else if(k<3*(N-1)){x=N-1;y=k-2*(N-1)}else{x=N-1-(k-3*(N-1));y=N-1}
   const p=Math.min(k,4*(N-1)-k)/(2*(N-1));if(p>bt)continue;const fresh=clamp((bt-p)*6,0,1);ctx.globalAlpha=fade*(.35+.65*fresh);ctx.beginPath();ctx.arc((x+.5)*cs,(y+.5)*cs,cs*(.22+.2*(1-fresh)),0,6.283);ctx.fill()}ctx.globalAlpha=1}
 function drawFrame(f,T,dt){
@@ -7564,7 +7564,7 @@ function drawFrame(f,T,dt){
  if(f.parts.length){f.parts=f.parts.filter(p=>(p.life-=dt*.45)>0);
   f.parts.forEach(p=>{p.vy+=dt*3;p.y+=p.vy*dt*4;p.x+=Math.sin(T*2+p.ci)*dt*1.5+p.vx*dt;
    ctx.globalAlpha=p.life*.9;ctx.fillStyle=col(f,p.ci,m,nt);ctx.beginPath();ctx.arc((p.x+.5)*cs,(p.y+.5)*cs,p.s*cs*.55,0,6.283);ctx.fill()})}
- if(f.water&&!(gT>=0&&gT<.9)){ctx.fillStyle=nt?'#a9d1b2':'#2f6233';for(let k=0;k<4;k++){const p=((T*.16+k/4+f.phase*.05)%1),R=(.74+p*.26)*w/2;const n=Math.floor(R*2*Math.PI/(cs*1.05));
+ if(f.water&&!(gT>=0&&gT<.9)){ctx.fillStyle=nt?'#bfc7c1':'#2f6233';for(let k=0;k<4;k++){const p=((T*.16+k/4+f.phase*.05)%1),R=(.74+p*.26)*w/2;const n=Math.floor(R*2*Math.PI/(cs*1.05));
    ctx.globalAlpha=(1-p)*.85;for(let q=0;q<n;q++){const t=q/n*6.283,rr=R*(1+Math.sin(t*2+f.phase*2.3)*.07+Math.sin(t*3-T*.35+k)*.045+Math.sin(t*7+T*.6)*.02);if(hash(q,k*31+((T*.16+k/4)|0))<.12)continue;const px=w/2+Math.cos(t)*rr,py=w/2+Math.sin(t)*rr*.93;if(px<0||py<0||px>w||py>w)continue;ctx.beginPath();ctx.arc(px,py,cs*.34*(1-p*.45),0,6.283);ctx.fill()}}}
  if(gT>=0)growBorder(f,gT,cs,nt);
  ctx.globalAlpha=1;
