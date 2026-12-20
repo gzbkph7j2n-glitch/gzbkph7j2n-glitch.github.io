@@ -269,13 +269,13 @@ function focusMsg(row,m){if(!V.el)return;closeFx();const el=V.el,ar=el.getBoundi
   fm.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();closeFx();items[+b.dataset.i].fn()});
   if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}
 function copy(t){const ok=()=>toast('已拷贝');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t||'').then(ok,fb);else fb();function fb(){const ta=document.createElement('textarea');ta.value=t||'';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}}
-function drawSel(){const el=V.el;if(!el)return;el.querySelectorAll('.scv-selbar,.scv-selbot').forEach(e=>e.remove());if(!V.sel)return;
+function drawSel(){const el=V.el;if(!el)return;el.classList.toggle('sel',!!V.sel);el.querySelectorAll('.scv-selbar,.scv-selbot').forEach(e=>e.remove());if(!V.sel)return;
   const M=msgsOf(V.id).filter(m=>m.type!=='theater');const n=V.sel.size;
   el.insertAdjacentHTML('beforeend',`<div class="scv-selbar"><button type="button" data-a>${n&&n===M.length?'全不选':'全选'}</button><b>${n?`已选择 ${n} 条`:'选择消息'}</b><button type="button" data-d>完成</button></div>
    <div class="scv-selbot"><button class="scv-gb" type="button" data-s aria-label="导出所选" ${n?'':'disabled'}>${I('share')}</button><button class="scv-gb red" type="button" data-x ${n?'':'disabled'}>${I('trash')}删除${n?` ${n} 条`:''}</button></div>`);
   el.querySelector('[data-a]').onclick=()=>{if(V.sel.size===M.length)V.sel.clear();else M.forEach(m=>V.sel.add(m.id));draw()};
-  el.querySelector('[data-d]').onclick=()=>{V.sel=null;draw()};
-  el.querySelector('[data-x]').onclick=()=>{const k=V.sel.size;removeMsgs(V.sel);V.sel=null;draw();toast(`已删除 ${k} 条`)};
+  el.querySelector('[data-d]').onclick=()=>{V.sel=null;draw();drawSel()};
+  el.querySelector('[data-x]').onclick=()=>{const k=V.sel.size;removeMsgs(V.sel);V.sel=null;draw();drawSel();toast(`已删除 ${k} 条`)};
   el.querySelector('[data-s]').onclick=()=>{const pick=msgsOf(V.id).filter(m=>V.sel.has(m.id));const txt=pick.map(m=>`${m.role==='user'?myName():displayName(V.id)} ${hhmm(msgTime(m))}\n${preview(m)}`).join('\n\n');copy(txt)}}
 
 /* ---------- 输入栏 ---------- */
