@@ -10,8 +10,8 @@ html.night{--bg:#0e0e0e;--ink:#e8e8e3;--t2:#77776f;--line:#e8e8e33d}
 html,body{height:100%;background:var(--bg);overflow:hidden;touch-action:none}
 body{font-family:var(--serif);color:var(--ink)}
 .desk{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto}
-.head{position:absolute;left:8%;top:calc(env(safe-area-inset-top) + 40px)}
-.head .c{font:400 40px/1 var(--serif)}
+.y{position:absolute;left:8%;top:calc(env(safe-area-inset-top) + 40px)}
+.x{font:400 40px/1 var(--serif)}
 .head .d{margin-top:10px;font:400 11px/1 var(--serif);color:var(--t2);letter-spacing:1px}
 .app{position:absolute;width:36%}
 .app .no{font:400 12px/1 var(--serif);color:var(--t2);letter-spacing:1px;margin-bottom:8px}
@@ -23,10 +23,31 @@ body{font-family:var(--serif);color:var(--ink)}
 .app .lb span{color:var(--t2);margin-left:6px;font-size:11px}
 .sw{position:fixed;right:10px;bottom:10px;z-index:9}
 .sw button{border:0;border-radius:12px;padding:5px 10px;font:400 11px var(--sys);background:#8882;color:var(--ink)}
+
+.title{position:absolute;left:7%;top:calc(env(safe-area-inset-top) + 34px);font:400 13px/1 var(--serif);letter-spacing:1px}
+.title .big{display:block;font:400 34px/1.05 var(--serif);letter-spacing:.5px}
+.title .big b{font-weight:300;color:var(--t2)}
+.title .sub{display:block;margin-top:12px;font-size:11px;color:var(--t2);font-style:italic}
+.pills{position:absolute;right:6%;top:calc(env(safe-area-inset-top) + 40px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.pills span{display:flex;align-items:center;gap:14px;height:26px;padding:0 10px 0 14px;border-radius:13px;font:400 12px/1 var(--serif);border:1px solid var(--line)}
+.pills span::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.pills span.on{background:var(--ink);color:var(--bg)}.pills span.on::after{background:var(--bg)}
+.vtxt{position:absolute;left:2.5%;top:44%;writing-mode:vertical-rl;transform:rotate(180deg);font:italic 400 11px/1 var(--serif);color:var(--t2);letter-spacing:1px}
+.cap{position:absolute;font:italic 400 11px/1.45 var(--serif);color:var(--t2)}
+.cap b{font-style:normal;color:var(--ink);font-weight:400}
+.note{position:absolute;padding:10px 12px;font:400 11px/1.5 var(--serif);color:var(--ink)}
+.note::before{content:"";position:absolute;inset:0;border:1px dashed var(--line)}
+.note i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+#deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.app .lb small{display:block;margin-top:4px;font:italic 400 10.5px/1 var(--serif);color:var(--t2)}
 </style></head>
 <body>
 <div class="desk" id="desk">
- <div class="head"><div class="c" id="clk"></div><div class="d" id="dt"></div></div>
+ <svg id="deco" viewBox="0 0 390 844" preserveAspectRatio="none"></svg>
+ <div class="title"><span class="big"><span id="clk"></span> <b>—</b></span><span class="sub" id="dt"></span></div>
+ <div class="pills"><span class="on">消息</span><span>相册</span><span>日记</span></div>
+ <div class="vtxt">树 · 泪 · 眼睛 · 花</div>
+ <div class="note" style="left:7%;top:23%;width:40%">今天有 3 条新消息，<br>上次聊天在 2 小时前。<i></i></div>
 </div>
 <div class="sw"><button onclick="document.documentElement.classList.toggle('night')">白天 / 黑夜</button></div>
 <script>
@@ -37,8 +58,11 @@ tick();setInterval(tick,15000);
 
 /* 五个应用（朋友圈、通讯录在「消息」里）。框里是点阵画面：手指划过会散开再回来 */
 // [名称, 画面, left%, top%, 角标]
-const APPS=[['消息','eye',8,20,'3 条新消息'],['表情包','flower',56,33],['钱包','drop',8,49],['美化','tree',56,62],['设置','ring',8,78]];
-$('#desk').insertAdjacentHTML('beforeend',APPS.map(([n,k,x,y,b],i)=>`<div class="app" style="left:${x}%;top:${y}%"><div class="no">[ 0${i+1} ]</div><div class="fr"><canvas data-k="${k}"></canvas><i style="left:-2px;top:-2px"></i><i style="right:-2px;bottom:-2px"></i></div><div class="lb">${n}${b?`<span>${b}</span>`:''}</div></div>`).join(''));
+const APPS=[['消息','eye',54,24,'Messages',40],['表情包','flower',8,40,'Stickers',38],['钱包','drop',58,52,'Wallet',34],['美化','tree',8,66,'Theme',34],['设置','ring',56,77,'Settings',26]];
+$('#deco').innerHTML=`<g fill="none" stroke="currentColor" stroke-width=".7" opacity=".35"><path d="M40 330C70 200 210 150 330 190"/><circle cx="118" cy="420" r="95" stroke-dasharray="3 4"/><path d="M290 470C390 520 380 700 300 740"/><path d="M195 120V820" stroke-dasharray="2 5"/><path d="M150 400H230M190 600H262" stroke-dasharray="2 4"/></g><g fill="currentColor" opacity=".8"><circle cx="40" cy="330" r="2.5"/><circle cx="330" cy="190" r="2.5"/><circle cx="213" cy="420" r="2.5"/><circle cx="300" cy="740" r="2.5"/></g><text x="200" y="140" font-size="10" font-family="Georgia" fill="currentColor" opacity=".5">01 / 05</text>`;
+$('#deco').style.color='var(--ink)';
+$('#desk').insertAdjacentHTML('beforeend',`<div class="cap" style="left:8%;top:31%"><b>上一条</b><br>“晚点再说吧。”</div><div class="cap" style="left:8%;top:92.5%">余额 ¥ 1,280.00<br>本月表情 46 个</div>`);
+$('#desk').insertAdjacentHTML('beforeend',APPS.map(([n,k,x,y,b,w],i)=>`<div class="app" style="left:${x}%;top:${y}%;width:${w}%"><div class="no">[ 0${i+1} ]</div><div class="fr"><canvas data-k="${k}"></canvas><i style="left:-2px;top:-2px"></i><i style="right:-2px;bottom:-2px"></i></div><div class="lb">${n} ↗<small>${b}</small></div></div>`).join(''));
 
 /* 画形状 → 取点 */
 function shape(k,S){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#000';g.strokeStyle='#000';g.lineCap='round';const m=S/2;
