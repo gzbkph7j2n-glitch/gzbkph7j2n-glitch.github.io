@@ -7319,21 +7319,6 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 #scDesk .dk-dots{position:absolute;left:50%;bottom:94px;transform:translateX(-50%);display:flex;gap:7px;z-index:6}
 #scDesk .dk-dots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--ink);opacity:.45;transition:all .3s}
 #scDesk .dk-dots i.on{background:var(--ink);opacity:.9;width:16px;border-radius:4px}
-#scDesk .dk-p2h{position:absolute;left:8%;top:128px;z-index:2}
-#scDesk .dk-p2h i{display:block;font:italic 400 17px/1.2 var(--serif);color:var(--ink)}
-#scDesk .dk-p2h small{display:block;margin-top:5px;font:400 8px/1.4 var(--mono);color:var(--t2);letter-spacing:1.4px}
-#scDesk .dk-pond{position:absolute;left:4%;right:4%;top:178px;bottom:150px}
-#scDesk .dk-pad:nth-child(n+5) .dk-pl span{font-size:12.5px}
-#scDesk .dk-pad{position:absolute;width:calc(var(--sz) * 100%);aspect-ratio:1;cursor:pointer;animation:dkDrift 13s ease-in-out infinite;z-index:2}
-#scDesk .dk-pad:nth-child(2){animation-duration:15s}#scDesk .dk-pad:nth-child(3){animation-duration:17s}#scDesk .dk-pad:nth-child(4){animation-duration:11s}
-@keyframes dkDrift{0%,100%{translate:0 0;rotate:0deg}30%{translate:6px -5px;rotate:2deg}65%{translate:-5px 4px;rotate:-1.5deg}}
-#scDesk .dk-pad canvas{position:absolute;inset:0;width:100%;height:100%}
-#scDesk .dk-pad::after{content:'';position:absolute;left:14%;right:14%;bottom:-6%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(29,43,34,.22),transparent);filter:blur(4px);z-index:-1}
-#scDesk .dk-pad.tap{scale:.95;transition:scale .25s}
-#scDesk .dk-pl{position:absolute;left:58%;bottom:-4px;white-space:nowrap;pointer-events:none}
-#scDesk .dk-pl span{font:400 14px/1.2 var(--serif);color:var(--ink);letter-spacing:1px}
-#scDesk .dk-pl small{display:block;font:italic 400 9px/1.3 var(--serif);color:var(--t2);letter-spacing:.8px}
-
 /* ===== 钢琴键转场（参考剪辑：键盘从下方升起、黑键在上、琴键依次按下、下一张画面映在琴键上）===== */
 #scDesk .pk{position:absolute;inset:0;overflow:hidden;border-radius:6px;pointer-events:none;perspective:300px;perspective-origin:50% 10%;z-index:3;visibility:hidden}
 #scDesk .pk.on{visibility:visible}
@@ -7372,6 +7357,10 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 @media (prefers-reduced-motion:reduce){#scDesk *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <script src="desk-art.js?v=7"></script>
+<link rel="stylesheet" href="assets/canopy/canopy.css">
+<script src="assets/canopy/occlusion.js"></script>
+<script src="assets/canopy/renderer.js"></script>
+<script src="assets/canopy/canopy.js"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7414,32 +7403,32 @@ ${APPS.map(([n,en,id,k,c,w,fx],i)=>`<div class="dk-app" style="animation-delay:$
 const $=s=>D.querySelector(s);
 {const tr=document.createElement('div');tr.className='dk-track';const p1=document.createElement('div');p1.className='dk-pane p1';tr.appendChild(p1);
  D.querySelectorAll('.dk-deco,.dk-app,.dk-en,.dk-vtxt').forEach(e=>p1.appendChild(e));D.insertBefore(tr,D.querySelector('.dk-sky').nextSibling);
- const IM='assets/apps-skin/';
- // 第二页：一池水，四片大小不一的点阵浮叶慢慢漂，鱼从底下游过；点一下荡开波纹再进去
- const PADS=[['论坛','AGORA','forum','moss',.50,.06,.02,0],['应用','OPERA','apps','branch',.38,.56,.10,1.7],['查手机','SPECULUM','peek','petal',.42,.10,.40,3.1],['商城','CURIO','shop','petalht',.34,.58,.47,4.4],['消息','EPISTULA','chat','branch',.27,.03,.77,5.2],['相册','IMAGINES','peek','moss',.25,.37,.80,6.1],['日记','DIARIUM','archive','petal',.26,.70,.76,7.3]];
- const p2=document.createElement('div');p2.className='dk-pane p2';p2.innerHTML=`<div class="dk-p2h"><i>The still pond —</i><small>SEVEN LEAVES ADRIFT</small></div><div class="dk-pond">${PADS.map(([n,en,id,k,sz,x,y,ph],q)=>`<div class="dk-pad" data-app="${id}" style="--sz:${sz};left:${x*100}%;top:${y*100}%;animation-delay:${-ph*2}s"><canvas></canvas><div class="dk-pl"><span>${n}</span><small>${en}</small></div></div>`).join('')}</div>`;tr.appendChild(p2);
- const padSt=[...p2.querySelectorAll('.dk-pad')].map((el,q)=>({el,cv:el.querySelector('canvas'),k:PADS[q][3],ph:PADS[q][7],rp:-1}));
- let padT=0,padLast=0;const padDraw=ts=>{requestAnimationFrame(padDraw);if(!pg||!window.__dkART)return;const dt=Math.min(.05,(ts-(padLast||ts))/1000);padLast=ts;padT+=dt;const nt=!!D.closest('.night-mode'),N2=window.__dkN;
-  padSt.forEach(P=>{const c=P.cv,w=c.clientWidth;if(!w)return;const dpr=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*dpr)){c.width=c.height=Math.round(w*dpr)}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,w);
-   const A=window.__dkART[P.k];if(!A)return;const cs=w/N2,T=padT,h=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)};
-   if(P.rp>=0){P.rp+=dt;if(P.rp>1.2)P.rp=-1}
-   for(let yy=0;yy<N2;yy++)for(let xx=0;xx<N2;xx++){const i=yy*N2+xx;let v=A.a[i]*1.35*(.85+.15*Math.sin(T*1.3+xx*.17+yy*.1+P.ph));if(v<.06)continue;
-    const dx=xx-N2/2+.5,dy=yy-N2/2+.5,dr=Math.hypot(dx,dy)/(N2/2),an=Math.atan2(dy,dx),R0=.82+Math.sin(an*2+P.ph*2.3)*.08+Math.sin(an*3-T*.35+P.ph)*.05+Math.sin(an*6+T*.5)*.025+(h(xx,yy)-.5)*.06;
-    let e=Math.min(1,Math.max(0,(R0-dr)/.2));if(e<=0)continue;let ox=0,oy=0;
-    if(P.rp>=0){const ring=P.rp*1.3,kk=Math.exp(-((dr-ring)**2)*40)*(1.3-P.rp);ox=dx/(dr*N2/2+.01)*kk*2;oy=dy/(dr*N2/2+.01)*kk*2;v+=kk*.4}
-    const r=Math.min(1,v)*cs*.62*e;if(r<.25)continue;x.globalAlpha=(.35+.65*Math.min(1,v))*e;
-    {const L=(A.c[i*3]*.3+A.c[i*3+1]*.59+A.c[i*3+2]*.11)/255,g=Math.min(1,Math.max(0,(A.c[i*3+1]-A.c[i*3])/60));x.fillStyle=nt?`rgb(${150+L*60|0},${190+L*40|0},${160+L*50|0})`:`rgb(${29+L*120*(1-g)+18*g|0},${43+L*110*(1-g)+55*g|0},${34+L*100*(1-g)+17*g|0})`}
-    x.beginPath();x.arc((xx+.5+ox)*cs,(yy+.5+oy)*cs,r,0,6.283);x.fill()}
-   x.fillStyle=nt?'#a9d1b2':'#2f6233';for(let k=0;k<3;k++){const p=((T*.15+k/3+P.ph*.1)%1),R=(.78+p*.24)*w/2,n=Math.floor(R*6.283/(cs*1.1));x.globalAlpha=(1-p)*.8;
-    for(let q=0;q<n;q++){const t=q/n*6.283,rr=R*(1+Math.sin(t*2+P.ph*2.3)*.08+Math.sin(t*3-T*.35+k)*.05);if(h(q,k*31+P.ph)<.12)continue;const px=w/2+Math.cos(t)*rr,py=w/2+Math.sin(t)*rr*.92;if(px<0||py<0||px>w||py>w)continue;x.beginPath();x.arc(px,py,cs*.32*(1-p*.45),0,6.283);x.fill()}}
-   x.globalAlpha=1})};requestAnimationFrame(padDraw);
+ const p2=document.createElement('div');p2.className='dk-pane p2';tr.appendChild(p2);
+ const canopy=window.mountCanopy(p2,vp,{
+   launch(id,sub){
+     openApp(id);
+     if(sub) document.querySelector('#modContainer '+sub)?.click();
+   },
+   theme(){
+     appData.theme.nightMode=!appData.theme.nightMode;
+     savePersistent();applyThemeClasses();drawWallpaper();renderHomeGrids();
+   }
+ });
+ D.classList.add('dk-first');p2.inert=true;
  const dots=document.createElement('div');dots.className='dk-dots';dots.innerHTML='<i class="on"></i><i></i>';D.appendChild(dots);
- let pg=0;const setPg=k=>{pg=Math.max(0,Math.min(1,k));tr.style.transform=`translateX(${-pg*100}%)`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===pg))};D.scSetPg=setPg;
+ let pg=0;const setPg=k=>{const prev=pg;pg=Math.max(0,Math.min(1,k));
+ if(pg!==prev){
+   D.classList.toggle('dk-first',pg===0);D.classList.toggle('dk-second',pg===1);
+   p2.inert=pg===0;p1.inert=pg===1;canopy.active(pg===1);
+ }
+ tr.style.transform=`translateX(${-pg*100}%)`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===pg))};D.scSetPg=setPg;
  dots.querySelectorAll('i').forEach((d,k)=>d.addEventListener('click',()=>setPg(k)));
- let x0=null,y0=null;D.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ let x0=null,y0=null;D.addEventListener('touchstart',e=>{if(e.target.closest('.can-tree,.can-tabs')){x0=null;return}const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
  D.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){e.stopPropagation();setPg(pg+(dx<0?1:-1))}});
- let mx=null,my=null;D.addEventListener('mousedown',e=>{mx=e.clientX;my=e.clientY});D.addEventListener('mouseup',e=>{if(mx===null)return;const dx=e.clientX-mx,dy=e.clientY-my;mx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)setPg(pg+(dx<0?1:-1))});
- padSt.forEach(P=>{let sx=0,sy=0;P.el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});P.el.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>12)return;P.rp=0;P.el.classList.add('tap');setTimeout(()=>{P.el.classList.remove('tap');openApp(P.el.dataset.app)},520)})})}
+ let mx=null,my=null;D.addEventListener('mousedown',e=>{if(e.target.closest('.can-tree,.can-tabs')){mx=null;return}mx=e.clientX;my=e.clientY});D.addEventListener('mouseup',e=>{if(mx===null)return;const dx=e.clientX-mx,dy=e.clientY-my;mx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)setPg(pg+(dx<0?1:-1))});
+ dots.querySelectorAll('i').forEach((d,k)=>{d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',k?'第二页':'第一页');d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPg(k)}}});
+ p2.querySelector('.can-back').onclick=()=>setPg(0);
+}
 {const PIC={};D.querySelectorAll('.dk-fr').forEach(el=>{const k=PIC[el.dataset.app];if(!k)return;const d=document.createElement('div');d.className='dk-pic';d.innerHTML=`<i></i><i></i><i></i><img src="assets/apps-skin/${k}.webp" alt="">`;el.appendChild(d)})}
 function openApp(id){const n=document.querySelector(`.app-item[data-app-id="${id}"]`);if(n)n.click()}
 D.querySelectorAll('[data-go]').forEach(p=>p.addEventListener('click',()=>{D.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x===p));openApp(p.dataset.go)}));
@@ -7580,7 +7569,7 @@ function drawFrame(f,T,dt){
 
 // ===== 钢琴键转场（全用点阵：先化成一架真钢琴的点，再一个键一个键按下，按过的那一条变成下一张图）=====
 (function(){const fi=APPS.findIndex(a=>a[6]==='piano');const f=FR[fi];
- function go(){if(f.pk||FR.some(q=>q.iT>=0||q.hold)||!vp.classList.contains('sc-on-desk')||document.hidden||D.offsetParent===null)return;
+ function go(){if(D.classList.contains("dk-second")||f.pk||FR.some(q=>q.iT>=0||q.hold)||!vp.classList.contains('sc-on-desk')||document.hidden||D.offsetParent===null)return;
   const to=(f.cur+1)%f.list.length,K=7,ord=[3,0,5,2,6,1,4],st=[];ord.forEach((k,n)=>st[k]=1.6+n*.42);
   f.pk={t:0,from:f.list[f.cur],to:f.list[to],K,st,end:1.6+K*.42+.9,toIdx:to}}
  f.pkTick=dt=>{if(!f.pk)return;f.pk.t+=dt;{const P=f.pk,pr=[];for(let k=0;k<7;k++){const u=P.t-P.st[k];pr[k]=u>0&&u<.5?Math.sin(clamp(u/.42,0,1)*Math.PI):0}for(let n=0;n<5;n++){const u=P.t-P.st[[0,1,3,4,5][n]]-.12;pr[7+n]=u>0&&u<.4&&n%2===0?Math.sin(u/.4*Math.PI):0}renderPiano(pr)}if(f.pk.t>=f.pk.end){f.cur=f.pk.toIdx;f.nxt=(f.cur+1)%f.list.length;f.m=0;f.pk=null}};
@@ -7621,7 +7610,9 @@ const Sw=(function(){
  return {perch,fly}})();
 const sky=$('.dk-sky'),sx=sky.getContext('2d'),hit=$('.dk-hit');
 let DW=0,DH=0,P=[];
-function layout(){const r=D.getBoundingClientRect();if(!r.width||!r.height)return false;DW=r.width;DH=r.height;layoutApps(DW,DH);sizeFrames();sky.width=DW*DPR;sky.height=DH*DPR;buildPerches();return true}
+function layout(){const r=D.getBoundingClientRect();if(!r.width||!r.height)return false;
+ if(fishInit&&DW>0&&DH>0){for(const f of [lead,...fishes]){f.px*=r.width/DW;f.py*=r.height/DH}}
+ DW=r.width;DH=r.height;layoutApps(DW,DH);sizeFrames();sky.width=DW*DPR;sky.height=DH*DPR;buildPerches();return true}
 function buildPerches(){P=[];const dr=D.getBoundingClientRect();
  FR.forEach((f,i)=>{const r=f.el.getBoundingClientRect();
   if(i===HOME){P.push({x:r.left-dr.left+r.width*.56,y:r.top-dr.top+r.height*.4,home:1});return}
@@ -7675,40 +7666,81 @@ const FM=document.createElement('canvas');FM.width=56;FM.height=28;const fm=FM.g
  c.beginPath();c.moveTo(-6,4.2);c.quadraticCurveTo(-10,8,-13,7.5);c.quadraticCurveTo(-11,4.5,-10,2.8);c.fill()})();
 const FMD=fm.getImageData(0,0,56,28).data,FPX=[];for(let y=0;y<28;y++)for(let x=0;x<56;x++){const a=FMD[(y*56+x)*4+3]/255;if(a>.35)FPX.push([x-30,y-14,a])}
 const FPXs=[];for(let y=0;y<28;y+=2)for(let x=0;x<56;x+=2){let a=0;for(let yy=0;yy<2;yy++)for(let xx=0;xx<2;xx++)a+=FMD[((y+yy)*56+x+xx)*4+3]/255;a/=4;if(a>.4)FPXs.push([(x-30)/2,(y-14)/2,a])}
-const fishes=[];for(let k=0;k<9;k++)fishes.push({s:.55+Math.random()*.3,small:1,x:.3+Math.random()*.2,y:.4+Math.random()*.15,a:.4,v:18+Math.random()*6,ph:Math.random()*6,ox:(Math.random()-.5)*150,oy:(Math.random()-.5)*110});
-fishes.push({s:.85,x:.7,y:.72,a:3.3,v:13,ph:2,solo:1});
-const lead={x:.4,y:.45,a:.3,ta:.3};
+const fishes=[];for(let k=0;k<9;k++)fishes.push({s:.55+Math.random()*.3,small:1,x:.19+Math.random()*.38,y:.442+Math.random()*.103,a:.4,v:18+Math.random()*6,ph:Math.random()*6,ox:(Math.random()-.5)*150,oy:(Math.random()-.5)*110});
+fishes.push({s:.81,x:.59,y:.081,a:.32,v:13,ph:2,solo:1});
+const lead={x:.41,y:.502,a:.3,ta:.3};
+// Three depths. Draw each fish into a small low-pass buffer before compositing.
+const shoal=document.createElement('canvas'),water=shoal.getContext('2d');
+shoal.width=shoal.height=168;
+fishes.forEach((f,i)=>{f.depth=[.12,.43,.78,.48,.19,.85,.63,.32,.72,.28][i]});
 let fishInit=false;
+function fishClarity(x,y,reach){
+ let nearest=Infinity;
+ for(const r of fishZones){
+   const dx=Math.max(0,r[0]-x,x-r[2]),dy=Math.max(0,r[1]-y,y-r[3]);
+   nearest=Math.min(nearest,Math.hypot(dx,dy))
+ }
+ const k=clamp((nearest-reach*.19)/(reach*.73+8),0,1);
+ return .135+.865*k*k*(3-2*k)
+}
+let fishZones=[],lastFishPage='',lastFishSize='';
+function measureFishZones(){
+ const page=D.classList.contains('dk-second')?'tree':'grid',size=DW+'x'+DH;
+ if(page===lastFishPage&&size===lastFishSize)return;
+ lastFishPage=page;lastFishSize=size;
+ const zones=page==='tree'?'.can-title,.can-link,.can-tabs':'.dk-app,.dk-en,.dk-title,.dk-dock';
+ fishZones=[...D.querySelectorAll(zones)].map(el=>{
+   let x=0,y=0;for(let a=el;a&&a!==D;a=a.offsetParent){
+     if(a.classList.contains('dk-pane'))break;
+     x+=a.offsetLeft;y+=a.offsetTop
+   }
+   if(el.matches('.can-link'))y-=el.offsetHeight*.5;
+   return [x-4,y-6,x+el.offsetWidth+4,y+el.offsetHeight+6]
+ })
+}
+
 D.addEventListener('pointerdown',e=>{const r=D.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;fishes.forEach(f=>{const d=Math.hypot(f.px-px,f.py-py);if(d<100){f.fa=Math.atan2(f.py-py,f.px-px);f.a=f.fa;f.ta=f.fa;f.boost=1}})});
-function drawFish(T,dt){if(!fishInit){fishes.forEach((f,k)=>{f.px=f.x*DW;f.py=f.y*DH;f.a=.4;f.ta=.4});lead.px=lead.x*DW;lead.py=lead.y*DH;lead.a=.3;lead.ta=.3;fishInit=true}
+function drawFish(T,dt){measureFishZones();if(!fishInit){fishes.forEach((f,k)=>{f.px=f.x*DW;f.py=f.y*DH;f.ta=f.a});lead.px=lead.x*DW;lead.py=lead.y*DH;fishInit=true}
  const nt=night(),wrapA=a=>((a+Math.PI*3)%(Math.PI*2))-Math.PI;
  // 从上往下看：可以朝任何方向游，转弯时身体左右摆
  const steer=(o,sp)=>{if(Math.random()<.01)o.ta=o.a+(Math.random()-.5)*1.8;const m=60,cx=DW/2,cy=DH/2;
-  if(o.px<m||o.px>DW-m||o.py<120||o.py>DH-90)o.ta=Math.atan2(cy-o.py,cx-o.px)+(Math.random()-.5)*.6;
+  if(o.px<m||o.px>DW-m||o.py<(o.solo?42:120)||o.py>DH-90)o.ta=Math.atan2(cy-o.py,cx-o.px)+(Math.random()-.5)*.6;
   o.turn=wrapA(o.ta-o.a);o.a+=o.turn*Math.min(1,dt*.9);o.px+=Math.cos(o.a)*sp*dt;o.py+=Math.sin(o.a)*sp*dt};
- steer(lead,18);
+ steer(lead,14);
  fishes.forEach((f,k)=>{f.boost=Math.max(0,(f.boost||0)-dt*.8);
   if(f.solo)steer(f,f.v*(1+f.boost*3));
   else{const ca=Math.cos(lead.a),sa=Math.sin(lead.a);const bx=-Math.abs(f.ox)-18,by=f.oy;const gx=lead.px+bx*ca-by*sa+Math.sin(T*.7+k)*9,gy=lead.py+bx*sa+by*ca+Math.cos(T*.9+k*2)*7;
    let ta=Math.atan2(gy-f.py,gx-f.px);if(f.boost>.2)ta=f.fa;const d=Math.hypot(gx-f.px,gy-f.py);
    f.turn=wrapA(ta-f.a);f.a+=f.turn*Math.min(1,dt*2);const sp=clamp(d*.85,8,42)*(1+f.boost*2.5);f.px+=Math.cos(f.a)*sp*dt;f.py+=Math.sin(f.a)*sp*dt}
   f.ph+=dt*(6+f.boost*10);
-  const ca=Math.cos(f.a),sa=Math.sin(f.a),cell=f.small?2.5*f.s:2.4*f.s,PX=f.small?FPXs:FPX,sc=f.small?.5:1,bend=clamp(f.turn||0,-.8,.8);
+  const depth=clamp(f.depth+.105*Math.sin(T*.48+k*1.71)+.047*Math.sin(T*.83+k),0,1);
+  const clarity=fishClarity(f.px,f.py,f.small?22:52);
+  const scale=1-depth*.27,res=1.58/(1+depth*4.15),span=f.small?68:126;
+  const px=Math.round(span*res),half=px/2;
+  water.clearRect(0,0,168,168);
+  const ca=Math.cos(f.a),sa=Math.sin(f.a),cell=(f.small?2.5*f.s:2.4*f.s)*scale,PX=f.small?FPXs:FPX,sc=f.small?.5:1,bend=clamp(f.turn||0,-.8,.8);
   for(const [lx,ly,al] of PX){const t=clamp((8*sc-lx)/(32*sc),0,1);
    const side=Math.sin(f.ph-lx*(.22/sc))*(f.small?1.6:3.2)*t*t+bend*t*t*(f.small?5:10);
    const X=lx*cell,Y=(ly+side)*cell;const wx=f.px+X*ca-Y*sa,wy=f.py+X*sa+Y*ca;
    const spine=1-clamp(Math.abs(ly)/(6*sc),0,1),n=hash(lx+((T*3)|0),ly);
    const L=clamp(.2+spine*.6+(n-.5)*.3,0,1);let r,g,b;if(nt){r=60+L*120;g=85+L*120;b=70+L*110}else{r=208-L*178;g=216-L*170;b=208-L*172}
-   sx.globalAlpha=f.solo?.9:.78;sx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;const q=Math.max(1.2,cell*.84);sx.fillRect(wx-q/2,wy-q/2,q,q)}});
+   water.globalAlpha=al;water.fillStyle='rgb('+[r|0,g|0,b|0]+')';
+   const q=Math.max(.88,cell*.91*res);
+   water.fillRect(half+(wx-f.px)*res-q/2,half+(wy-f.py)*res-q/2,q,q)}
+  const glint=.9+.10*Math.sin(T*1.07+f.px*.031+f.py*.022);
+  sx.globalAlpha=clarity*glint*(.12+.42*(1-depth)**1.34)*(nt?1.08:1)*(lastFishPage==='tree'?.64:1);
+  sx.imageSmoothingEnabled=true;
+  sx.drawImage(shoal,0,0,px,px,f.px-span/2,f.py-span/2,span,span)
+ });
  sx.globalAlpha=1}
-const visible=()=>vp.classList.contains('sc-on-desk')&&!document.hidden&&!document.querySelector('#moduleApp.open,.app-sheet.open')&&D.offsetParent!==null;
+const visible=()=>vp.classList.contains('sc-on-desk')&&!document.hidden&&!document.querySelector('#moduleApp.open,.app-sheet.open,#ccsShell.on,.ios-settings-app.open,.beautify-app.open')&&D.offsetParent!==null;
 let T=0,lt=performance.now(),ready=false,lw=0,lh=0,firstGrow=true;
 regrow=()=>FR.forEach((f,i)=>{f.hold=true;f.el.classList.add('grow');setTimeout(()=>{f.hold=false;f.iT=0},80+i*110)});
 regrow();
 function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;
  if(visible()){const r=D.getBoundingClientRect();
   if(!ready||Math.abs(r.width-lw)>1||Math.abs(r.height-lh)>1){if(firstGrow&&ready){firstGrow=false}lw=r.width;lh=r.height;ready=layout();if(ready&&bird.state!=='fly'){const h=home();Object.assign(bird,{x:h.x,y:h.y,at:h,t:0,wait:3.5});nestTag(false)}}
-  if(ready){T+=dt;FR.forEach(f=>drawFrame(f,T,dt));sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,DW,DH);drawFish(T,dt)}
+  if(ready){T+=dt;if(!D.classList.contains("dk-second"))FR.forEach(f=>drawFrame(f,T,dt));sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,DW,DH);drawFish(T,dt)}
  }
  requestAnimationFrame(loop)}
 setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=false},2300);

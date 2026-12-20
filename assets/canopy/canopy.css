@@ -1,0 +1,79 @@
+@font-face{font-family:Arbor;src:url(cormorant-garamond-latin-500-normal.woff2) format('woff2');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:Arbor;src:url(cormorant-garamond-latin-500-italic.woff2) format('woff2');font-style:italic;font-weight:500;font-display:swap}
+#scDesk .dk-sky{z-index:0}
+#scDesk .dk-track{z-index:1}
+#scDesk .dk-title,#scDesk .dk-dock,#scDesk .dk-shore{transition:opacity .3s}
+#scDesk.dk-second :is(.dk-title,.dk-dock,.dk-shore,.dk-hit){opacity:0;pointer-events:none;visibility:hidden}
+#scDesk .dk-dots{transition:bottom .44s;cursor:pointer;gap:14px}
+#scDesk .dk-dots i{position:relative}
+#scDesk .dk-dots i::before{content:'';position:absolute;inset:-15px -7px}
+#scDesk.dk-second .dk-dots{bottom:calc(13px + var(--sc-bottom,0px))}
+#scDesk .dk-pane.p2{
+  overflow:hidden;isolation:isolate;container-type:size;
+  --face:Arbor,'Times New Roman',serif;
+  --forest:#213b2e;--muted:#496853;--gilt:#907445;
+  --ground:#eceee9;
+  color:var(--forest);touch-action:none;
+}
+#phoneViewport.night-mode #scDesk .dk-pane.p2{
+  --forest:#e2eadf;--muted:#adc1b2;--gilt:#cfc2a0;--ground:#101b16;
+}
+#scDesk .p2 button{color:inherit;appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;border:0;padding:0;box-shadow:none;outline-offset:4px;touch-action:none}
+#scDesk .p2 button:focus-visible{outline:1px dotted currentColor}
+#scDesk .can-page{position:absolute;inset:0 0 var(--sc-bottom,0px);margin:auto;max-width:min(650px,76cqh);container-type:size}
+#scDesk .can-header{position:absolute;left:7.2%;right:5%;top:2.8%;display:flex;align-items:center;justify-content:space-between;z-index:4;pointer-events:none}
+#scDesk .can-title{font:italic 500 min(13.6cqw,7.35cqh)/.96 var(--face);letter-spacing:-.047em;position:relative}
+#scDesk .can-title small{display:block;font:400 clamp(7px,2.03cqw,11px)/1.2 var(--mono);letter-spacing:.22em;margin:12px 0 0 3px;color:var(--muted)}
+#scDesk .can-actions{display:flex;align-self:flex-start;gap:1px;pointer-events:auto}
+#scDesk .can-actions button{width:44px;height:44px;display:grid;place-items:center;transition:transform .4s}
+#scDesk .can-actions button:active{transform:scale(.8)}
+#scDesk .can-actions svg{stroke:currentColor;fill:none;width:22px;stroke-width:1.12;stroke-linecap:round;stroke-linejoin:round}
+#scDesk .can-theme .day,.night-mode #scDesk .can-theme .night{display:none}
+.night-mode #scDesk .can-theme .day{display:block}
+#scDesk .can-scene{position:absolute;inset:8.2% 0 13.5%;isolation:isolate}
+#scDesk .can-tree{position:absolute;inset:0;cursor:grab;touch-action:none;outline:none}
+#scDesk .can-tree:active{cursor:grabbing}
+#scDesk .can-tree canvas,#scDesk .can-fallback{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 92%,transparent)}
+#scDesk .can-tree canvas{opacity:0;transition:opacity .45s}
+#scDesk .can-fallback{background:url(day.webp) center/100% 100% no-repeat;transition:opacity .42s}
+.night-mode #scDesk .can-fallback{background-image:url(night.webp)}
+#scDesk .can-tree.ready canvas{opacity:1}
+#scDesk .can-tree.ready .can-fallback{opacity:0}
+#scDesk .can-tree::before{content:'';position:absolute;inset:4% 1% -2% 3%;background:url(day.webp) center/100% 100%;filter:blur(11px) grayscale(1);opacity:.24;transform:translate(-5%,2%) scale(1.15);mask-image:linear-gradient(transparent,#000 18%,#000 75%,transparent)}
+.night-mode #scDesk .can-tree::before{opacity:.22;filter:blur(16px) saturate(.3) brightness(1.8)}
+#scDesk .can-orbit{position:absolute;inset:0;width:100%;height:100%;color:var(--muted);pointer-events:none;opacity:.36}
+#scDesk .can-link{position:absolute;translate:0 -50%;height:max(44px,8.6cqh);width:max-content;min-width:30%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;z-index:3;white-space:nowrap;text-align:left;text-shadow:0 0 8px var(--ground),0 0 5px var(--ground)}
+#scDesk .can-link strong{font:500 min(7.65cqw,4.2cqh)/1 var(--face);letter-spacing:-.03em}
+#scDesk .can-link small{font:400 clamp(10px,min(3.12cqw,1.75cqh),16px)/1.2 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.27em;margin:6px 0 0 2px;color:var(--muted)}
+#scDesk .can-link i{position:absolute;width:var(--stem);height:1px;top:38%;right:calc(100% + 2.5cqw);background:linear-gradient(90deg,currentColor,transparent);opacity:.84;transform-origin:left center}
+#scDesk .can-link i::before,#scDesk .can-link i::after{content:'';position:absolute;left:0;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:7px;height:7px;border:.8px solid currentColor;background:var(--ground)}
+#scDesk .can-link i::after{width:3px;height:3px;border:none;background:currentColor}
+#scDesk .can-link:active,#scDesk .can-link.chosen{color:var(--gilt)}
+#scDesk .can-link.chosen i::before{animation:can-ring .48s ease-out}
+@keyframes can-ring{to{transform:translate(-50%,-50%) scale(4);opacity:0}}
+#scDesk .can-link.chosen strong{transition:transform .32s;transform:translateX(5px)}
+#scDesk .can-tabs{position:absolute;display:flex;justify-content:space-between;align-items:center;left:7%;right:7%;bottom:5.8%;height:8%;z-index:3}
+#scDesk .can-tabs button{width:30%;font:500 min(7.15cqw,4cqh)/1 var(--face);opacity:.56;position:relative;height:max(44px,100%);transition:opacity .36s}
+#scDesk .can-tabs [aria-pressed=true]{font-style:italic;opacity:1}
+#scDesk .can-tabs svg{position:absolute;width:52%;bottom:0;left:24%;height:12px;opacity:0;scale:.3;transition:opacity .35s,scale .52s;color:var(--muted)}
+#scDesk .can-tabs [aria-pressed=true] svg{opacity:1;scale:1}
+#scDesk .can-status{position:absolute;right:7.8%;bottom:2.1%;font:400 clamp(7px,2.1cqw,11px)/1 var(--mono);letter-spacing:.14em;color:var(--muted)}
+#scDesk .can-folio{position:absolute;left:8%;bottom:2.1%;font:400 clamp(7px,2.1cqw,11px)/1 var(--mono);letter-spacing:.15em;color:var(--muted)}
+@container (height < 620px){
+ #scDesk .can-link small{margin-top:3px}
+ #scDesk .can-tabs{bottom:6.5%}
+ #scDesk .can-title small{margin-top:6px}
+ #scDesk .can-tabs svg{bottom:-3px}
+}
+@container (aspect-ratio > 1/1){
+ #scDesk .can-page{max-width:95cqh}
+ #scDesk .can-scene{inset:1% 0 15%}
+ #scDesk .can-link{height:13cqh;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+ #scDesk .can-link small{margin:0}
+ #scDesk .can-title small,#scDesk .can-tabs svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){#scDesk .dk-track,#scDesk .p2 *{transition:none!important}}
+/* Let the same water and paper continue under the status area. */
+#scDesk .dk-pane.p2::before{content:'';position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 17%);-webkit-mask-image:linear-gradient(transparent,#000 17%);background:radial-gradient(ellipse 86% 76% at 78% 43%,#fbfaf5a0,transparent),linear-gradient(138deg,#eceee940,#eef0e92e)}
+.night-mode #scDesk .dk-pane.p2::before{background:radial-gradient(ellipse 87% 70% at 20% 35%,#30483c59,transparent),linear-gradient(110deg,#0d18145c,#09110ec2)}
+#scDesk .can-scene::after{content:'';position:absolute;inset:33% 0 0 80%;pointer-events:auto}
