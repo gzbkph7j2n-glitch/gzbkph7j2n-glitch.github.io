@@ -7448,7 +7448,7 @@ const $=s=>D.querySelector(s);
  D.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){e.stopPropagation();setPg(pg+(dx<0?1:-1))}});
  let mx=null,my=null;D.addEventListener('mousedown',e=>{mx=e.clientX;my=e.clientY});D.addEventListener('mouseup',e=>{if(mx===null)return;const dx=e.clientX-mx,dy=e.clientY-my;mx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)setPg(pg+(dx<0?1:-1))});
  p2.querySelectorAll('.dk-t2').forEach(t=>{let sx=0;t.addEventListener('pointerdown',e=>sx=e.clientX);t.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)>12)return;if(t.dataset.app==='shop')jgGo(()=>openApp('shop'));else setTimeout(()=>openApp(t.dataset.app),150)})})}
-{const PIC={archive:'la-rose',shop:'bramble',settings:'rose-twig'};D.querySelectorAll('.dk-fr').forEach(el=>{const k=PIC[el.dataset.app];if(!k)return;const d=document.createElement('div');d.className='dk-pic';d.innerHTML=`<i></i><i></i><i></i><img src="assets/apps-skin/${k}.webp" alt="">`;el.appendChild(d)})}
+{const PIC={};D.querySelectorAll('.dk-fr').forEach(el=>{const k=PIC[el.dataset.app];if(!k)return;const d=document.createElement('div');d.className='dk-pic';d.innerHTML=`<i></i><i></i><i></i><img src="assets/apps-skin/${k}.webp" alt="">`;el.appendChild(d)})}
 function openApp(id){const n=document.querySelector(`.app-item[data-app-id="${id}"]`);if(n)n.click()}
 D.querySelectorAll('[data-go]').forEach(p=>p.addEventListener('click',()=>{D.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x===p));openApp(p.dataset.go)}));
 try{const pd=appData.partitionsData||{};const list=pd.archiveProfiles||[];const ch=list.find(c=>c.id===pd.activeCharId)||list[0];if(ch&&ch.name)$('#dkNote1').textContent=`${ch.name} 在线 · `}catch(e){}
@@ -7483,7 +7483,7 @@ for(const k in A.d){const s=atob(A.d[k]),a=new Float32Array(N*N),c=new Uint8Arra
 const DPR=Math.min(devicePixelRatio||1,2);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const FR=[...D.querySelectorAll('.dk-fr')].map((el,i)=>{const cv=el.querySelector('canvas');const L=APPS[i][3];
- const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['archive','shop','settings'].includes(APPS[i][2]),pic:['archive','shop','settings'].includes(APPS[i][2]),w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
+ const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['archive','shop','settings'].includes(APPS[i][2]),pic:false,w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
  if(o.water)el.classList.add('water');
  let sx0=0,sy0=0;
  el.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;el.classList.add('press');const r=el.getBoundingClientRect();o.ripple={x:(e.clientX-r.left)/r.width*N,y:(e.clientY-r.top)/r.height*N,t:0}});
