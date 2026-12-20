@@ -83,11 +83,22 @@ function listTime(m){const t=msgMs(m);if(!t)return '';const d=new Date(t),n=new 
   const y=new Date();y.setDate(y.getDate()-1);if(d.toDateString()===y.toDateString())return '昨天';
   if(n-d<6*86400e3)return '星期'+'日一二三四五六'[d.getDay()];return `${d.getMonth()+1}/${d.getDate()}`}
 function enLine(id,m){if(!m)return 'No letters yet — say hello.';
-  if(m.tr&&/[a-z]/i.test(m.tr))return m.tr;if(m.en)return m.en;const tx=String(m.text||'');
+  if(m.tr&&/[a-z]/i.test(m.tr)&&!/[\u4e00-\u9fff]/.test(m.tr))return m.tr;if(m.en)return m.en;const tx=String(m.text||'');
   if(/^[\x00-\x7F\s]+$/.test(tx)&&/[a-z]/i.test(tx))return tx;
-  const t=m.type||'text';const who=m.role==='user'?'You wrote':(enName(id)||'A letter')+' wrote';
+  const c=(D().en||{})[String(m.id)];if(c)return c;
+  const t=m.type||'text';const nm=enName(id)||'them';
   const kind={image:'a photograph',sticker:'a sticker',voice:'a voice note',transfer:'a transfer',location:'a place',gift:'a gift',file:'a file',theater:'a little play'}[t];
-  return kind?`${who.replace(' wrote',' sent')} ${kind}`:`${who} · ${tx.length} characters`}
+  if(kind)return m.role==='user'?`You sent ${kind}`:`${nm} sent ${kind}`;
+  if(tx)queueTr(m);return m.role==='user'?`Your letter to ${nm}`:`A letter from ${nm}`}
+/* 有 API 时把列表最后一条消息翻成英文，缓存在 chatShell.en（只译列表预览那一条） */
+const trQ=new Map();let trBusy=false,trFail=0;
+function queueTr(m){const api=appData.chatApi||{};if(!api.apiKey||!api.baseUrl||trFail>2)return;const k=String(m.id);if(trQ.has(k))return;trQ.set(k,String(m.text||'').slice(0,300));clearTimeout(queueTr.t);queueTr.t=setTimeout(runTr,400)}
+async function runTr(){if(trBusy||!trQ.size)return;trBusy=true;const api=appData.chatApi;const items=[...trQ.entries()].filter(([k])=>!(D().en||{})[k]).slice(0,12);
+  try{if(items.length){const r=await fetch(api.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+api.apiKey},
+    body:JSON.stringify({model:api.model||'gpt-4o-mini',temperature:0.2,messages:[{role:'system',content:'Translate each Chinese chat message into short, natural, literary English. Reply ONLY with a JSON object mapping each id to its translation.'},{role:'user',content:JSON.stringify(Object.fromEntries(items))}]})});
+    if(!r.ok)throw 0;const j=await r.json();let txt=(j.choices?.[0]?.message?.content||'').trim().replace(/^```(?:json)?|```$/g,'');const o=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+    const d=D();d.en=d.en||{};for(const [k] of items)if(o[k])d.en[k]=String(o[k]).slice(0,200);const ks=Object.keys(d.en);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete d.en[k]);save('en');if(S.open&&S.tab==='list'&&!S.q)listBody()}}
+  catch(e){trFail++}finally{items.forEach(([k])=>trQ.delete(k));trBusy=false}}
 
 /* ---------- 图标 ---------- */
 const P={
@@ -187,7 +198,7 @@ function listBody(){const d=D(),b=main.querySelector('#ccsListBody');if(!b)retur
   const ids=listIds().sort((a,b)=>(msgMs(lastMsg(b))||+(lastMsg(b)||{}).id||0)-(msgMs(lastMsg(a))||+(lastMsg(a)||{}).id||0));
   const pins=ids.filter(id=>d.pins.includes(id)),rest=ids.filter(id=>!d.pins.includes(id));
   b.innerHTML=(pins.length?`<div class="ccs-sec"><span>I · 置顶</span><em>Fixa</em></div><div class="ccs-box">${pins.map(rowHTML).join('')}</div>`:'')+
-    `<div class="ccs-sec"><span>${pins.length?'II':'I'} · 普通</span><em>Communia</em></div><div class="ccs-box">${rest.length?rest.map(rowHTML).join(''):`<p class="ccs-empty">${ids.length?'都在置顶里了':'还没有联系人 · 点右上角 ＋ 从档案添加'}</p>`}</div>`+
+    `<div class="ccs-sec"><span>${pins.length?'II':'I'} · 普通</span><em>Communia</em></div><div class="ccs-box">${rest.length?rest.map(rowHTML).join(''):`<p class="ccs-empty">${ids.length?'都在置顶里了':d.contacts.some(id=>charById(id))?'聊天都隐藏了 · 下面可以找回':'还没有联系人 · 点右上角 ＋ 从档案添加'}</p>`}</div>`+
     (d.hidden.length?`<button type="button" class="ccs-hidlink" id="ccsHidLink">${I('eyeoff')} 已隐藏 ${d.hidden.filter(id=>charById(id)).length} 个聊天</button>`:'');
   const hl=b.querySelector('#ccsHidLink');hl&&(hl.onclick=()=>push(pHidden));
   bindSwipe(b);}
