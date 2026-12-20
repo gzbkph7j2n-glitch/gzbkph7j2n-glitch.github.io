@@ -34,4 +34,4 @@ for i,(k,(p,m)) in enumerate(A.items()):
             r=raw[y*N+x]/255*2
             if r>.15: dr.ellipse((ox+x*4+2-r,oy+y*4+2-r,ox+x*4+2+r,oy+y*4+2+r),fill=30)
 prev.save('ht.png')
-open('../desk-art.js','w').write('window.DESK_ART={N:%d,d:%s};'%(N,json.dumps(D)))
+open('desk-art.js','w').write('window.DESK_ART={N:%d,d:%s};'%(N,json.dumps(D)))

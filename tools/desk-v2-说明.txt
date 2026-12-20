@@ -21,5 +21,5 @@
    · 想换它的家：改 const HOME=3（0 消息 1 表情包 2 钱包 3 美化 4 设置）
 
 4. 换素材
-   把新图放进 assets，在 make-art.py 的 A 字典里加一行，运行 python3 make-art.py 重新生成 desk-art.js。
+   把新图放进 assets，在 make-art.py 的 A 字典里加一行，在仓库根目录运行 python3 tools/make-art.py 重新生成 desk-art.js。
    照片用 'cover'，透明底线稿用 'contain'。
