@@ -120,6 +120,7 @@ function renderConvo(){
   const id=activeId();const c=charOf(id);const s=S(id);
   if(V.id!==id){V.quote=null;V.panel=null;V.voice=false;V.sel=null}
   V.id=id;V.lastCount=0;
+  try{if(c&&c.greeting&&String(c.greeting).trim()&&!msgsOf(id).length){newMsg(id,'peer',{type:'text',text:String(c.greeting).replace(/\{\{user\}\}|<USER>/gi,myName()).trim(),greeting:1});save()}}catch(e){}
   const titleEl=document.getElementById('modTitle');if(titleEl)titleEl.textContent=displayName(id);
   const slot=document.getElementById('modActionSlot');if(slot)slot.innerHTML='';
   app.classList.add('scv-on');app.classList.remove('ccx-chat','ccx-sel');
@@ -424,7 +425,8 @@ const TZ_CITIES=[
  ['布宜诺斯艾利斯','America/Argentina/Buenos_Aires',-58.38,-34.6],['圣地亚哥','America/Santiago',-70.67,-33.45],['悉尼','Australia/Sydney',151.21,-33.87],['墨尔本','Australia/Melbourne',144.96,-37.81],['珀斯','Australia/Perth',115.86,-31.95],['奥克兰','Pacific/Auckland',174.76,-36.85]];
 const myAutoTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Shanghai'}catch(e){return 'Asia/Shanghai'}};
 const meTz=s=>!s.tz.me||s.tz.me==='auto'?myAutoTz():s.tz.me;
-const themTz=s=>!s.tz.them||s.tz.them==='auto'?meTz(s):s.tz.them;
+const charTzOf=s=>{try{const cc=PD().chatConvo||{};const k=Object.keys(cc).find(x=>cc[x]===s);const c=k&&chars().find(x=>x.id===k);return c&&c.tz||''}catch(e){return ''}};
+const themTz=s=>!s.tz.them||s.tz.them==='auto'?(charTzOf(s)||meTz(s)):s.tz.them;
 function tzNow(tz,full){try{return new Intl.DateTimeFormat('zh-CN',full?{timeZone:tz,year:'numeric',month:'long',day:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit',hour12:false}:{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}catch(e){return ''}}
 function tzOffset(tz){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName');return (p&&p.value||'GMT').replace('GMT','UTC')}catch(e){return ''}}
 function tzOffNum(tz){const o=tzOffset(tz).match(/UTC([+-])(\d+)(?::(\d+))?/);if(!o)return 0;return (o[1]==='-'?-1:1)*(+o[2]+(+o[3]||0)/60)}
@@ -438,7 +440,7 @@ function wbFor(id,text){const s=S(id);if(!s.wb.on)return '';const all=PD().world
   return list.map(w=>`[${w.title}] ${w.content}`).join('\n')}
 function sysPrompt(id,mode){const c=charOf(id),s=S(id);const recentText=msgsOf(id).slice(-6).map(m=>m.text||'').join(' ');
   const stk=stickerList().slice(0,40).map(x=>x.name).filter(Boolean);
-  let p=`你是${baseName(c)}（${c.tag||''}）。性格设定：${c.persona||''}。${c.background?`\n背景：${c.background}`:''}${c.style?`\n说话风格（回复时照这个语气和习惯）：${c.style}`:''}${c.background||c.style?'\n':''}当前好感度：${c.affinity??60}。${(c.memories||[]).length?'你们共同的回忆：'+c.memories.join('；')+'。':''}
+  let p=`你是${baseName(c)}${c.tag?'（'+c.tag+'）':''}。性格设定：${c.persona||''}。${c.background?`\n背景：${c.background}`:''}${c.style?`\n说话风格（回复时照这个语气和习惯）：${c.style}`:''}${c.background||c.style?'\n':''}当前好感度：${c.affinity??60}。${(c.memories||[]).length?'你们共同的回忆：'+c.memories.join('；')+'。':''}${window.charImport&&charImport.promptLines?charImport.promptLines(c):''}
 你正在用手机聊天软件（像 iMessage）和用户（${myName()}）聊天。像真人发消息那样回复：拆成 1 到 4 条短消息，每条单独一行；不要旁白、不要动作描写、不要加引号或名字前缀。
 需要时可以单独一行使用这些格式：
 [图片:画面描述]  发一张照片（连续几行就是一次发几张）
@@ -613,10 +615,10 @@ const ACT={
 function showT(t){try{showToast(t)}catch(e){}}
 PAGES.card=(id)=>{const c=charOf(id);const html=`<div class="scv-hero">${avHTML(c.avatar||'',baseName(c)[0]||'·',S(id).frame)}<h3>${E(baseName(c))}</h3><small>${E(c.tag||'')}</small></div>
   <div class="scv-card2"><h6>Persona · 设定</h6>${E(c.persona||'（空）')}</div>
-  ${c.style?`<div class="scv-card2"><h6>Voice · 说话风格</h6>${E(c.style)}</div>`:''}${c.background?`<div class="scv-card2"><h6>Scene · 背景</h6>${E(c.background)}</div>`:''}${c.wxid||c.phone?`<div class="scv-card2"><h6>Contact · 联系方式</h6>${E([c.wxid?'微信号 '+c.wxid:'',c.phone?'电话 '+c.phone:''].filter(Boolean).join('\n'))}</div>`:''}
+  ${c.style?`<div class="scv-card2"><h6>Voice · 说话风格</h6>${E(c.style)}</div>`:''}${c.background?`<div class="scv-card2"><h6>Scene · 背景</h6>${E(c.background)}</div>`:''}${window.charImport&&charImport.chatCardHTML?charImport.chatCardHTML(c):''}${c.wxid||c.phone?`<div class="scv-card2"><h6>Contact · 联系方式</h6>${E([c.wxid?'微信号 '+c.wxid:'',c.phone?'电话 '+c.phone:''].filter(Boolean).join('\n'))}</div>`:''}
   <div class="scv-card2"><h6>Affinity · 好感</h6>${E(c.affinity??'—')}</div>
   <div class="scv-card2"><h6>Memoria · 回忆</h6>${(c.memories||[]).length?E(c.memories.map(x=>'· '+x).join('\n')):'（暂无）'}</div>
-  ${Object.keys(c).filter(k=>!['id','name','tag','persona','affinity','memories','avatar','style','background','wxid','phone','avatarAuto','wxname'].includes(k)&&typeof c[k]==='string'&&c[k]&&c[k].length<400&&!/^data:/.test(c[k])).map(k=>`<div class="scv-card2"><h6>${E(k)}</h6>${E(c[k])}</div>`).join('')}
+  ${Object.keys(c).filter(k=>!['id','name','tag','persona','affinity','memories','avatar','style','background','wxid','phone','avatarAuto','wxname'].includes(k)&&!(window.charImport&&(charImport.KEYS||[]).includes(k))&&typeof c[k]==='string'&&c[k]&&c[k].length<400&&!/^data:/.test(c[k])).map(k=>`<div class="scv-card2"><h6>${E(k)}</h6>${E(c[k])}</div>`).join('')}
   <div style="height:14px"></div><button class="scv-btn sec" type="button" data-edit>去档案里编辑</button>`;
   return {title:'角色卡',html,bind(set){set.querySelector('[data-edit]').onclick=()=>{try{openModuleApp('archive')}catch(e){}}}}};
 PAGES.pro=(id,s)=>{const pr=[[0.5,1],[1,2],[2,4],[6,12]];const cur=pr.findIndex(p=>p[0]==s.proactive.min&&p[1]==s.proactive.max);
@@ -723,7 +725,7 @@ function toast(t){const el=V.el;if(!el||!isOpen()){showT(t);return}el.querySelec
 window.scConvo={__v:1,
   open(id){if(id)PD().activeCharId=id;save();window.__ccsDirect=true;try{openModuleApp('chat')}finally{window.__ccsDirect=false}},
   close(){if(isOpen()){const b=document.getElementById('modBackBtn');b&&b.click()}},
-  isOpen,charId:()=>V.id,settings:S,messages:msgsOf,displayName,lastPreview:id=>preview(msgsOf(id).filter(m=>m.type!=='system').pop()),
+  isOpen,charId:()=>V.id,settings:S,remark:{get:getRemark,set:setRemark},messages:msgsOf,displayName,lastPreview:id=>preview(msgsOf(id).filter(m=>m.type!=='system').pop()),
   generate:id=>generate(id||V.id),stop:stopGen,theater:id=>theater(id||V.id,true),_parse:parseReply,_media:MEDIA,
   _redraw:()=>{if(isOpen()){applyLook();drawHead();drawBar();draw()}}};
 Object.assign(window.scConvo,{_sys:sysPrompt,_ctx:contextLines,_call:callAI});
