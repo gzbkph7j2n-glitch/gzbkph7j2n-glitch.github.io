@@ -29,7 +29,7 @@ A={'eye':('assets/sc-leaf/eye.webp','cover'),'eyeht':('assets/sc-leaf/eye-halfto
 'petalht':('assets/sc-leaf/petal-ht.webp','contain'),'petal':('assets/sc-door/petal-day.webp','contain'),
 'moss':('assets/sc-leaf/moss.webp','cover'),'mossd':('assets/sc-leaf/moss-duo.webp','cover'),
 'branch':('assets/sc-leaf/branch-ht.webp','contain'),'tree':('assets/sc-door/tree-day.webp','contain'),
-'folio':('assets/sc-door/folio-eye.webp','cover'),'pkbr':('assets/desk-pk/br.webp','cover'),'pkfl':('assets/desk-pk/fl.webp','cover'),'pktr':('assets/desk-pk/tr.webp','cover'),'dand':('assets/desk-pk/dand.webp','contain'),'eyed':('assets/sc-leaf/eye-duo.webp','cover')}
+'folio':('assets/sc-door/folio-eye.webp','cover'),'pkbr':('assets/desk-pk/br.webp','cover'),'pkfl':('assets/desk-pk/fl.webp','cover'),'pktr':('assets/desk-pk/tr.webp','cover'),'dand':('assets/desk-pk/dand.webp','contain'),'piano':('assets/desk-pk/piano.webp','cover'),'eyed':('assets/sc-leaf/eye-duo.webp','cover')}
 D={}
 prev=Image.new('L',(N*5*4,N*3*4),255)
 from PIL import ImageDraw
