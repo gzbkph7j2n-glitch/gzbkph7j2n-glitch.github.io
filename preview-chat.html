@@ -422,6 +422,7 @@ html.day .im-f{border-color:#c7c7cc}html.day .im-f input{color:#000}html.day .im
 .ctp .po{width:34px;height:34px;border:0;background:var(--p2);order:-1}
 .ctp .po canvas{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
 .ctp .no{display:none}
+.ctp .po.ini{display:grid;place-items:center;font:300 14px/1 var(--sans);color:var(--t2)}
 .ctp h5{margin:0;font-size:15px;font-weight:400}
 .ctp p{margin-top:3px;font-size:11px}
 .az{top:300px;gap:2px}
@@ -469,6 +470,87 @@ html:not(.day) .bank{background:#111}
 .wl-log .r em{font:300 14px/1 var(--sans);font-style:normal}.wl-log .r em.in{color:var(--t)}.wl-log .r em.out{color:var(--t2)}
 html.day .box.pin,html.day .box.pin .rc{background:#efefea;--rowbg:#efefea}
 html.day{--p2:#ecece7}
+
+/* ================= 对话页 v3：黑白灰 + 毛玻璃 ================= */
+.im{background:var(--bg)!important;position:absolute}
+.im-wall{position:absolute;inset:0;z-index:0;pointer-events:none}
+.im-wall canvas{position:absolute;inset:0}
+.im-nav{position:relative;z-index:5;grid-template-columns:80px 1fr 80px!important;background:color-mix(in srgb,var(--bg) 55%,transparent)!important;backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border-bottom:0!important}
+.im-back{color:var(--t)!important}.im-back span{background:var(--t)!important;color:var(--bg)!important}
+.im-who b{color:var(--t)!important}
+.im-who .av{background:var(--p2)!important;color:var(--t2)!important;font-weight:300!important}
+.im-r{justify-self:end;display:flex;gap:4px;padding-top:12px}
+.im-r button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--t)}
+.im-r svg{width:22px;height:22px;stroke-width:1.4}
+.im-body{position:relative;z-index:1}
+.im-t{color:var(--t3)!important;font-weight:400}
+.bb{font-weight:400}
+.bb.me{background:var(--t)!important;color:var(--bg)!important}
+.bb.tail.me::before{background:var(--t)!important}
+.bb.th{background:color-mix(in srgb,var(--p) 62%,transparent)!important;color:var(--t)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 0 0 .5px color-mix(in srgb,var(--t) 8%,transparent)}
+.bb.tail::before,.bb.tail::after{display:none}
+.bb.tail.me{border-bottom-right-radius:6px}.bb.tail.th{border-bottom-left-radius:6px}
+.bb .qt{margin:-1px -4px 6px;padding:5px 8px;border-radius:10px;font-size:12.5px;line-height:1.35;background:color-mix(in srgb,currentColor 12%,transparent);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb .stkm{display:block;max-width:120px;max-height:120px;border-radius:8px}
+.bb.typing{display:flex;gap:4px;padding:12px 14px}
+.bb.typing i{width:7px;height:7px;border-radius:50%;background:var(--t3);animation:tp 1.2s infinite}
+.bb.typing i:nth-child(2){animation-delay:.15s}.bb.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+.im-st{color:var(--t3)!important}
+.bmenu{align-self:flex-start;margin:4px 16px 8px;display:flex;gap:2px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--p) 70%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 6px 24px #00000022;position:relative;z-index:3}
+.bmenu.me{align-self:flex-end}
+.bmenu button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 12px;font:400 11px/1 var(--sys);color:var(--t)}
+.bmenu svg{width:17px;height:17px;stroke-width:1.5}
+.im-dock{position:relative;z-index:5;flex:none;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
+.im-q div{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:8px 10px 8px 12px;border-radius:14px;background:color-mix(in srgb,var(--p2) 80%,transparent);font:400 12.5px/1.2 var(--sys);color:var(--t2)}
+.im-q span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.im-q svg{width:14px;height:14px;stroke-width:1.6}
+.im-in{background:none!important;align-items:center!important;gap:6px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
+.im-dock.pn .im-in{padding-bottom:8px!important}
+.im-plus,.im-rp,.im-in .snd{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--p2) 85%,transparent)!important;color:var(--t)!important}
+.im-plus svg,.im-rp svg{width:18px;height:18px;stroke-width:1.6}
+.im-plus svg{transition:transform .25s}.im-plus.on svg{transform:rotate(45deg)}
+.im-in .snd svg{width:17px;height:17px;stroke-width:2}
+.im-in .snd.go{background:var(--t)!important;color:var(--bg)!important}
+.im-f{border:0!important;background:color-mix(in srgb,var(--p) 75%,transparent);padding:0 4px 0 14px!important;min-height:36px!important;border-radius:18px!important}
+.im-f{flex:1;min-width:0}.im-f input{color:var(--t)!important;min-width:0;width:100%}.im-f input::placeholder{color:var(--t3)!important}
+.im-f .ik{width:30px;height:30px;display:grid;place-items:center;color:var(--t2)}.im-f .ik.on{color:var(--t)}
+.im-f .ik svg{width:20px;height:20px;stroke-width:1.4}
+.im-pn{display:none;padding:6px 12px calc(14px + env(safe-area-inset-bottom))}
+.im-pn.on{display:block}
+.im-pn .pg{display:grid;grid-template-columns:repeat(4,1fr);row-gap:16px;padding:10px 0}
+.im-pn .pg button{display:flex;flex-direction:column;align-items:center;gap:7px;font:400 11px/1 var(--sys);color:var(--t2)}
+.im-pn .pg i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 75%,transparent);color:var(--t)}
+.im-pn .pg svg{width:22px;height:22px;stroke-width:1.3}
+.im-pn .sk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:190px;overflow:auto;padding-top:6px}
+.im-pn .sk button{aspect-ratio:1;border-radius:12px;background:var(--p) center/72% no-repeat}
+.im-pn .skc{display:flex;gap:6px;margin-top:10px}.im-pn .skc span{padding:6px 11px;border-radius:12px;background:color-mix(in srgb,var(--p2) 85%,transparent);font:400 11.5px/1 var(--sys);color:var(--t2)}
+.im-pn .skc span:last-child{margin-left:auto}
+/* 设置页 */
+.mo-h{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0 8px}
+.av.big{width:76px!important;height:76px!important;font-size:28px!important}
+.mo-h b{margin-top:6px;font:400 17px/1 var(--sans)}.mo-h small{font:300 11px/1 var(--mono);color:var(--t3)}
+.mo-g{margin:14px 16px 0;border-radius:20px;background:var(--p);padding:2px 0}
+.mo-g button,.mo-g label{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 18px;font:300 14px/1 var(--sans);text-align:left}
+.mo-g input{display:none}.mo-g em{font-style:normal;color:var(--t3)}
+.sw{width:42px;height:25px;border-radius:13px;background:var(--p2);position:relative;transition:.25s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.25s}
+.sw.on{background:var(--t)}.sw.on::after{left:19px}
+html:not(.day) .sw.on::after{background:#000}
+/* 视频通话 */
+.call{position:absolute;inset:0;z-index:60;background:#0b0b0b;color:#f2f2f2;display:flex;flex-direction:column;justify-content:space-between;animation:cin .35s ease}
+@keyframes cin{from{opacity:0;transform:scale(1.04)}}
+.call-bg{position:absolute;inset:0}
+.call-bg::after{content:"";position:absolute;inset:0;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);background:#0006}
+.call-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 90px)}
+.call-t .av{background:#ffffff1f!important;color:#fff!important}
+.call-t b{font:400 24px/1 var(--sys);margin-top:10px}.call-t small{font:400 14px/1 var(--sys);color:#ffffffa0}
+.call-b{position:relative;display:flex;justify-content:space-around;padding:0 30px calc(50px + env(safe-area-inset-bottom))}
+.call-b button{display:flex;flex-direction:column;align-items:center;gap:8px;font:400 12px/1 var(--sys);color:#fff}
+.call-b i{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#ffffff26;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.call-b button.on i{background:#fff;color:#000}
+.call-b .end i{background:#e5484d}.call-b .end svg{transform:rotate(135deg)}
+.call-b svg{width:26px;height:26px;stroke-width:1.5}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -505,28 +587,39 @@ html.day{--p2:#ecece7}
 <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3L6 13h5l-1 8 7-10h-5l1-8z"/></symbol>
 <symbol id="gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-2-4-6-3-5-1s5 1 5 1 4 1 5-1-3-3-5 1"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c.9 1.3 2 2 3.5 2s2.6-.7 3.5-2M9.2 9.8h.01M14.8 9.8h.01"/></symbol>
+<symbol id="replyb" viewBox="0 0 24 24"><path d="M12 3.5l1.6 4.6 4.9.2-3.9 3 1.4 4.7L12 13.2 8 16l1.4-4.7-3.9-3 4.9-.2z"/><path d="M5 20h14"/></symbol>
+<symbol id="quote" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></symbol>
+<symbol id="img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V20"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M6.5 4h3l1.5 4-2 1.3a10 10 0 0 0 5.7 5.7L16 13l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4z"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="flip" viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></symbol>
+<symbol id="micoff" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V20M4 4l16 16"/></symbol>
 </defs></svg>
 
 <div class="app" id="app">
  <section class="page tabpage on" id="tab-list">
   <canvas class="dm hd-art" id="artList"></canvas>
-  <div class="hd"><div><p class="k">Letters · 信</p><h1>Messages<span>消息</span></h1></div><button class="plus" onclick="openAdd()"><svg class="i"><use href="#plus"/></svg></button></div>
+  <div class="hd"><div><p class="k">Chats</p><h1>Messages<span>消息</span></h1></div><button class="plus" onclick="openAdd()"><svg class="i"><use href="#plus"/></svg></button></div>
   <label class="search"><svg class="i"><use href="#srch"/></svg><input id="q" placeholder="搜索聊天记录 / 联系人" oninput="renderList()"></label>
   <div id="listBody"></div>
  </section>
  <section class="page tabpage" id="tab-contacts">
   <canvas class="dm hd-art" id="artCt"></canvas>
-  <div class="hd"><div><p class="k">Atrium · 庭</p><h1>Contacts<span>通讯录</span></h1></div><button class="plus" onclick="openAdd()"><svg class="i"><use href="#plus"/></svg></button></div>
+  <div class="hd"><div><p class="k">Contacts</p><h1>Contacts<span>通讯录</span></h1></div><button class="plus" onclick="openAdd()"><svg class="i"><use href="#plus"/></svg></button></div>
   <div class="ct-links"><button onclick="toast('新的朋友')">新的朋友<i>02</i></button><button onclick="toast('群聊')">群聊<i>00</i></button><button onclick="toast('标签')">标签<i>03</i></button></div>
   <div id="ctBody"></div>
  </section>
  <section class="page tabpage" id="tab-moments"><div class="x" id="xBody"></div></section>
  <section class="page tabpage" id="tab-me"><div id="meBody"></div></section>
  <nav class="tabs" id="tabs">
-  <button data-t="list" class="on"><b>Letters</b><span>消息</span></button>
-  <button data-t="contacts"><b>Atrium</b><span>通讯录</span></button>
+  <button data-t="list" class="on"><b>Chats</b><span>消息</span></button>
+  <button data-t="contacts"><b>Contacts</b><span>通讯录</span></button>
   <button data-t="moments"><b>Moments</b><span>朋友圈</span></button>
-  <button data-t="me"><b>Self</b><span>我的</span></button>
+  <button data-t="me"><b>Me</b><span>我的</span></button>
  </nav>
  <div class="mask" id="mask" onclick="closeSheet()"></div>
  <div class="sheet" id="sheet"></div>
@@ -536,13 +629,13 @@ html.day{--p2:#ecece7}
 <script>
 /* ================= 点阵渲染 ================= */
 const IMG={};function loadImg(src){return IMG[src]||(IMG[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}))}
-async function dm(cv,src,o={}){if(!cv)return;const {cell=4,fit='cover',pos=[.5,.5],zoom=1,gain=1,inv=false,glyph=null,alpha=.82,minr=.22}=o;
+async function dm(cv,src,o={}){if(!cv)return;const {cell=4,fit='cover',pos=[.5,.5],zoom=1,gain=1,inv=false,glyph=null,alpha=.82,minr=.22,col=null}=o;
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=Math.min(3,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;
  const cols=Math.ceil(w/cell),rows=Math.ceil(h/cell),off=document.createElement('canvas');off.width=cols;off.height=rows;const g=off.getContext('2d');
  g.fillStyle='#000';g.fillRect(0,0,cols,rows);
  if(glyph){g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`300 ${rows*.62}px "PingFang SC","Songti SC",serif`;g.fillText(glyph,cols/2,rows*.56)}
  else{const im=await loadImg(src);if(!im)return;let s=(fit==='cover'?Math.max(cols/im.width,rows/im.height):Math.min(cols/im.width,rows/im.height))*zoom;const iw=im.width*s,ih=im.height*s;g.drawImage(im,(cols-iw)*pos[0],(rows-ih)*pos[1],iw,ih)}
- const d=g.getImageData(0,0,cols,rows).data,c=cv.getContext('2d');c.scale(dpr,dpr);c.fillStyle=document.documentElement.classList.contains('day')?`rgba(22,22,22,${alpha})`:`rgba(237,237,237,${alpha})`;
+ const d=g.getImageData(0,0,cols,rows).data,c=cv.getContext('2d');c.scale(dpr,dpr);c.fillStyle=col?`rgba(${col},${alpha})`:document.documentElement.classList.contains('day')?`rgba(22,22,22,${alpha})`:`rgba(237,237,237,${alpha})`;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const k=(y*cols+x)*4;let L=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)/255;if(inv)L=1-L;L=Math.min(1,Math.pow(L,1.1)*gain);if(L<minr)continue;
   const r=cell*.5*L;c.beginPath();c.arc(x*cell+cell/2,y*cell+cell/2,Math.max(.45,r*.92),0,6.283);c.fill()}}
 const A={tree:'assets/sc-door/tree-day.webp',eye:'assets/sc-leaf/eye-halftone.webp',eye2:'assets/sc-leaf/eye.webp',flower:'assets/sc-night/34.webp',flower2:'assets/sc-night/33.webp',lily:'assets/sc-night/21.webp',fog:'assets/sc-door/fog-day.webp',root:'assets/sc-night/15.webp',tear:'assets/sc-night/22.webp',branch:'assets/sc-leaf/branch-ht.webp'};
@@ -559,7 +652,7 @@ const ARCHIVE=[
  {id:'c5',name:'夏以昼',wx:'xiayizhou_sky',sign:'晚点回家。',en:'Xia Yizhou'},
  {id:'c6',name:'Aurelia',wx:'aurelia_rome',sign:'Veni, vidi.',en:'Aurelia'}];
 const DEF={
- me:{name:'ming',wx:'yubiceng_ming',sign:'树是垂直的河流。',bio:'郁闭层 · 白树下的人\n眼泪落下的地方会长出花。',avatar:'',cover:'',loc:'Nanning',joined:'2026年12月'},
+ me:{name:'ming',wx:'yubiceng_ming',sign:'',bio:'',avatar:'',cover:'',loc:'Nanning',joined:'2026年12月'},
  contacts:['c1','c2','c3','c4'],
  chats:{c1:{pin:true,unread:2,msgs:[['th','今天路过那棵白树，花又落了一地。','23:31'],['me','那你有没有替我捡一朵？','23:33'],['th','……捡了。等你回来给你看。','23:34']]},
   c2:{pin:true,unread:0,msgs:[['th','明天降温，外套记得带。','21:02']]},
@@ -578,7 +671,8 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(DEF)}catch(e)
 applyTheme();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('存储已满，部分内容未保存')}};
 const C=id=>ARCHIVE.find(c=>c.id===id);const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const av=(c,cls='av')=>c.avatar?`<div class="${cls} img" style="background-image:url('${c.avatar}')"></div>`:`<div class="${cls}">${esc(c.name[0])}</div>`;
+const AV=c=>(S.avatars||{})[c.id]||c.avatar||'';
+const av=(c,cls='av')=>AV(c)?`<div class="${cls} img" style="background-image:url('${AV(c)}')"></div>`:false||c.avatar?`<div class="${cls} img" style="background-image:url('${c.avatar}')"></div>`:`<div class="${cls}">${esc(c.name[0])}</div>`;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('on',p.id==='tab-'+t));requestAnimationFrame(()=>paintAll())}
@@ -595,7 +689,7 @@ function renderList(){const q=$('#q').value.trim();
  if(q){const cs=S.contacts.filter(id=>!S.chats[id]&&(C(id).name.includes(q)||C(id).wx.includes(q)));
   if(cs.length)h+=sec('Contacts','联系人',cs.length,`<div class="box">${cs.map(id=>`<div class="row"><div class="rc" onclick="startChat('${id}')">${av(C(id))}<div class="mid"><div class="n"><b>${esc(C(id).name)}</b></div><div class="m"><p>${esc(C(id).wx)}</p></div></div></div></div>`).join('')}</div>`)}
  if(pin.length)h+=sec('Pinned','置顶',pin.length,`<div class="box pin x4">${pin.map(row).join('')}</div>`);
- if(nor.length||!q)h+=sec('All','全部',nor.length,nor.length?`<div class="box">${nor.map(row).join('')}</div>`:`<div class="box"><p class="empty">尚无来信</p></div>`);
+ if(nor.length||!q)h+=sec('All','全部',nor.length,nor.length?`<div class="box">${nor.map(row).join('')}</div>`:`<div class="box"><p class="empty">暂无消息</p></div>`);
  if(!h)h=`<p class="empty" style="margin-top:30px">没有找到“${esc(q)}”</p>`;
  if(S.hidden.length&&!q)h+=`<p class="empty" onclick="S.hidden=[];save();renderList()">已隐藏 ${S.hidden.length} 个对话 · 轻点恢复</p>`;
  $('#listBody').innerHTML=h;bindSwipe()}
@@ -612,7 +706,7 @@ function bindSwipe(){const W=216;let open=null;
 /* ================= 添加 ================= */
 function openSheet(h){$('#sheet').innerHTML=h;$('#mask').classList.add('on');$('#sheet').classList.add('on')}
 function closeSheet(){$('#mask').classList.remove('on');$('#sheet').classList.remove('on')}
-function openAdd(){openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">From Archive · 档案</p><h3>添加联系人<span> / Add</span></h3></div><button onclick="closeSheet()">完成</button></div>
+function openAdd(){openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">From Archive</p><h3>添加联系人<span> / Add</span></h3></div><button onclick="closeSheet()">完成</button></div>
  <label class="search" style="margin:20px 0 0"><svg class="i"><use href="#srch"/></svg><input id="aq" placeholder="微信号 / 角色名字" oninput="renderAdd()" autocomplete="off"></label><div class="res" id="ares"></div>`);renderAdd()}
 function renderAdd(){const q=($('#aq')||{}).value?.trim()||'';const list=ARCHIVE.filter(c=>!q||c.name.includes(q)||c.wx.toLowerCase().includes(q.toLowerCase()));
  $('#ares').innerHTML=list.length?list.map(c=>{const has=S.contacts.includes(c.id);return `<div class="card-u">${av(c)}<div class="mid"><b>${esc(c.name)}</b><small>wxid · ${esc(c.wx)}</small><small>${esc(c.sign)}</small></div>${has?'<button class="btn off">已添加</button>':`<button class="btn" onclick="addC('${c.id}')">添加</button>`}</div>`}).join(''):'<p class="empty">档案中没有这个角色</p>'}
@@ -621,7 +715,7 @@ function addC(id){S.contacts.push(id);save();renderAdd();renderCt();renderList()
 /* ================= 通讯录 ================= */
 function renderCt(){const ids=[...S.contacts].sort((a,b)=>C(a).en.localeCompare(C(b).en));const g={};ids.forEach(id=>{const k=C(id).en[0].toUpperCase();(g[k]=g[k]||[]).push(id)});let n=0;
  $('#ctBody').innerHTML=`<div class="ctl">${Object.keys(g).map(k=>`<div class="ctg"><b>${k}</b><div>${g[k].map(id=>{const c=C(id);n++;
-  return `<div class="ctp" onclick="startChat('${id}')"><div class="tx"><span class="no">N°${String(n).padStart(2,'0')}</span><h5>${esc(c.name)}<small>${esc(c.en)}</small></h5><p><em>${esc(c.wx)}</em>${esc(c.sign)}</p></div><div class="po">${DM(null,{glyph:c.name[0],cell:1.7,gain:1.3},'dm')}</div></div>`}).join('')}</div></div>`).join('')}</div>
+  return `<div class="ctp" onclick="startChat('${id}')"><div class="tx"><span class="no">N°${String(n).padStart(2,'0')}</span><h5>${esc(c.name)}<small>${esc(c.en)}</small></h5><p><em>${esc(c.wx)}</em>${esc(c.sign)}</p></div>${AV(c)?`<div class="po" style="background:url('${AV(c)}') center/cover"></div>`:`<div class="po ini">${esc(c.name[0])}</div>`}</div>`}).join('')}</div></div>`).join('')}</div>
  <div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>g[l]?`<b>${l}</b>`:l).join('<br>').split('<br>').map(x=>`<span>${x}</span>`).join('')}</div>
  <p class="ct-end">${String(ids.length).padStart(2,'0')} · CONTACTS</p><div style="height:20px"></div>`;
  document.querySelectorAll('#ctBody canvas').forEach(cv=>{cv.dataset.dm='_g'})}
@@ -669,12 +763,12 @@ function renderMe(){const m=S.me,stk=Object.values(S.stickers).flat().length;
  <div class="ig-btns"><button onclick="openEdit()">编辑主页</button><button onclick="toast('已复制主页链接')">分享主页</button><button class="sq"><svg class="i"><use href="#ppl"/></svg></button></div>
  <div class="ig-hl"><div><i>${DM('tree',{cell:2.4,gain:1.3},'dm')}</i>树</div><div><i>${DM('tear',{cell:2.2,fit:'contain',gain:1.3},'dm')}</i>泪</div><div><i>${DM('eye',{cell:2.2,gain:1.2},'dm')}</i>眼</div><div><i>${DM('flower',{cell:2.2,fit:'contain',gain:1.3},'dm')}</i>花</div><div><i class="n"><svg class="i"><use href="#plus"/></svg></i>新建</div></div>
  <div class="ig-sep"><button class="on"><svg class="i"><use href="#grid"/></svg></button><button><svg class="i"><use href="#bm"/></svg></button><button><svg class="i"><use href="#ppl"/></svg></button></div></div>
- <div class="cats"><p class="k">Collection · 我的</p><div class="cg">
-  <button class="cat wide" onclick="openWallet()">${DM('tree',{cell:2.4,pos:[.5,.15],gain:1,alpha:.75})}<div class="tag"><span>储蓄</span><span>信用</span><span>亲属</span></div><p class="k">Aerarium · 钱包</p><h4>钱包</h4><p>银行卡 · 信用卡 · 亲属卡</p></button>
-  <button class="cat" onclick="openStk()">${DM('flower',{cell:3,fit:'contain',gain:1.3})}<p class="k">Imagines</p><h4>表情包</h4><p>${stk} 张 · 支持批量导入</p></button>
-  <button class="cat" onclick="openBeauty()">${DM('eye',{cell:3,gain:1.2})}<p class="k">Ornatus</p><h4>美化</h4><p>四个页面 · 附教程</p></button>
-  <button class="cat" onclick="toast('收藏')">${DM('tear',{cell:3,fit:'contain',gain:1.3})}<p class="k">Thesaurus</p><h4>收藏</h4><p>聊天中收藏的内容</p></button>
-  <button class="cat" onclick="toast('设置')">${DM('root',{cell:3,fit:'contain',gain:1.3})}<p class="k">Ratio</p><h4>设置</h4><p>通知 · 隐私 · 存储</p></button>
+ <div class="cats"><p class="k">More</p><div class="cg">
+  <button class="cat wide" onclick="openWallet()">${DM('tree',{cell:2.4,pos:[.5,.15],gain:1,alpha:.75})}<div class="tag"><span>储蓄</span><span>信用</span><span>亲属</span></div><p class="k">Wallet</p><h4>钱包</h4><p>银行卡 · 信用卡 · 亲属卡</p></button>
+  <button class="cat" onclick="openStk()">${DM('flower',{cell:3,fit:'contain',gain:1.3})}<p class="k">Stickers</p><h4>表情包</h4><p>${stk} 张 · 支持批量导入</p></button>
+  <button class="cat" onclick="openBeauty()">${DM('eye',{cell:3,gain:1.2})}<p class="k">Theme</p><h4>美化</h4><p>四个页面 · 附教程</p></button>
+  <button class="cat" onclick="toast('收藏')">${DM('tear',{cell:3,fit:'contain',gain:1.3})}<p class="k">Saved</p><h4>收藏</h4><p>聊天中收藏的内容</p></button>
+  <button class="cat" onclick="toast('设置')">${DM('root',{cell:3,fit:'contain',gain:1.3})}<p class="k">Settings</p><h4>设置</h4><p>通知 · 隐私 · 存储</p></button>
  </div></div><div style="height:20px"></div>`;paintAll($('#meBody'))}
 function readImg(file,cb,max=900){const r=new FileReader();r.onload=()=>{if(!file.type.startsWith('image/')||file.type==='image/gif')return cb(r.result);const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(file)}
 function openEdit(){const m=S.me;
@@ -716,7 +810,7 @@ function selCard(j,fromScroll){S.wallet.card=j;save();const y=$('#walletPage').s
 /* ---------- 表情包 ---------- */
 let stkCat='默认';
 function openStk(){const cats=Object.keys(S.stickers),list=S.stickers[stkCat]||[];
- push('stkPage',`${navb('stkPage','表情包','Imagines')}<div class="chips">${cats.map(c=>`<button class="${c===stkCat?'on':''}" onclick="stkCat='${c}';openStk()">${c} ${S.stickers[c].length}</button>`).join('')}<button onclick="newCat()">＋ 分类</button></div>
+ push('stkPage',`${navb('stkPage','表情包','Stickers')}<div class="chips">${cats.map(c=>`<button class="${c===stkCat?'on':''}" onclick="stkCat='${c}';openStk()">${c} ${S.stickers[c].length}</button>`).join('')}<button onclick="newCat()">＋ 分类</button></div>
  <div class="stk"><div class="add" onclick="openImport()">+</div>${list.map(s=>/\.(mp4|webm|mov)(\?|$)/i.test(s)||s.startsWith('data:video')?`<div><video src="${s}" autoplay muted loop playsinline></video></div>`:`<div style="background-image:url('${s}')"></div>`).join('')}${'<div></div>'.repeat((4-((list.length+1)%4))%4)}</div>
  ${list.length?'':'<p class="empty">这个分类还没有表情<br>轻点 ＋ 导入文件，或粘贴链接</p>'}`)}
 function newCat(){const n=prompt('新分类名称');if(n&&!S.stickers[n]){S.stickers[n]=[];save();stkCat=n;openStk()}}
@@ -731,8 +825,8 @@ function impFiles(fs){const cat=impCat();let n=0;[...fs].forEach(f=>{const r=new
 function impUrls(){const cat=impCat();const urls=($('#impUrls').value.match(/https?:\/\/[^\s,，"'<>]+/g)||[]);if(!urls.length)return toast('没有识别到链接');S.stickers[cat].push(...urls);save();closeSheet();stkCat=cat;openStk();renderMe();toast(`已识别 ${urls.length} 条链接`)}
 
 /* ---------- 美化 ---------- */
-const BT=[['list','列表美化','Letters','tree'],['moments','朋友圈美化','Moments','eye'],['contacts','通讯录美化','Atrium','flower'],['me','我的美化','Self','tear']];
-function openBeauty(){push('btPage',`${navb('btPage','美化','Ornatus')}<p class="k" style="margin:18px 20px 0">Lux · 显示模式</p><div class="mode">${[['auto','Auto','跟随时间'],['day','Dies','白天'],['night','Nox','黑夜']].map(m=>`<button class="${(S.theme||'auto')===m[0]?'on':''}" onclick="setTheme('${m[0]}')"><small>${m[1]}</small>${m[2]}</button>`).join('')}</div>${BT.map((b,n)=>`<div class="bt"><div class="bt-h"><div class="art">${DM(b[3],{cell:2.6,fit:'contain',gain:1.3},'dm" style="position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)')}</div><div><p class="k">0${n+1} · ${b[2]}</p><h4>${b[1]}</h4></div></div>
+const BT=[['list','列表美化','Chats','tree'],['moments','朋友圈美化','Moments','eye'],['contacts','通讯录美化','Contacts','flower'],['me','我的美化','Self','tear']];
+function openBeauty(){push('btPage',`${navb('btPage','美化','Theme')}<p class="k" style="margin:18px 20px 0">显示模式</p><div class="mode">${[['auto','Auto','跟随时间'],['day','Light','白天'],['night','Dark','黑夜']].map(m=>`<button class="${(S.theme||'auto')===m[0]?'on':''}" onclick="setTheme('${m[0]}')"><small>${m[1]}</small>${m[2]}</button>`).join('')}</div>${BT.map((b,n)=>`<div class="bt"><div class="bt-h"><div class="art">${DM(b[3],{cell:2.6,fit:'contain',gain:1.3},'dm" style="position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)')}</div><div><p class="k">0${n+1} · ${b[2]}</p><h4>${b[1]}</h4></div></div>
  <ol><li><span>在下方填入 CSS，选择器以 <code>#tab-${b[0]}</code> 开头，只影响这一页。</span></li><li><span>图片可用网络链接，例如 <code>background:url(链接)</code>。</span></li><li><span>「预览」立即生效，满意后「保存」；「恢复」回到默认。</span></li></ol>
  <textarea id="css-${b[0]}" placeholder="#tab-${b[0]} .box{ border-radius:14px; }">${esc((S.css||{})[b[0]]||'')}</textarea>
  <div class="ops"><button onclick="applyCss('${b[0]}',true)">预览</button><button class="on" onclick="applyCss('${b[0]}')">保存</button><button onclick="$('#css-${b[0]}').value='';applyCss('${b[0]}')">恢复</button></div></div>`).join('')}`)}
@@ -741,14 +835,65 @@ Object.entries(S.css||{}).forEach(([k,v])=>{const st=document.createElement('sty
 
 /* ================= 对话 iOS ================= */
 function startChat(id){if(!S.chats[id])S.chats[id]={pin:false,unread:0,msgs:[]};S.hidden=S.hidden.filter(x=>x!==id);save();renderList();openChat(id)}
-function openChat(id){const c=C(id),ch=S.chats[id];ch.unread=0;save();renderList();const total=Object.values(S.chats).reduce((a,b)=>a+b.unread,0),ms=ch.msgs;
- let body=`<div class="im-t"><b>iMessage</b><br>今天 ${ms[0]&&/:/.test(ms[0][2])?ms[0][2]:''}</div>`;
- ms.forEach((m,i)=>{const nx=ms[i+1];body+=`<div class="bb ${m[0]} ${!nx||nx[0]!==m[0]?'tail':''}">${esc(m[1])}</div>`});
- if(ms.length&&ms[ms.length-1][0]==='me')body+='<div class="im-st">已送达</div>';
- push('chatPage',`<div class="im-nav"><button class="im-back" onclick="pop('chatPage')"><svg class="i"><use href="#back"/></svg>${total?`<span>${total}</span>`:''}</button><div class="im-who">${av(c)}<b>${esc(c.name)}<svg class="i"><use href="#chev"/></svg></b></div><button class="im-vid"><svg class="i"><use href="#vid"/></svg></button></div>
- <div class="im-body" id="imb">${body}</div><div class="im-in"><button class="im-plus"><svg class="i"><use href="#plus"/></svg></button><div class="im-f"><input id="imI" placeholder="iMessage" oninput="$('#imS').classList.toggle('go',!!this.value)" onkeydown="if(event.key==='Enter')sendIm('${id}')"><button class="snd" id="imS" onclick="sendIm('${id}')"><svg class="i"><use href="#up"/></svg></button></div></div>`,'im');
- setTimeout(()=>{const b=$('#imb');b.scrollTop=b.scrollHeight},50)}
-function sendIm(id){const v=$('#imI').value.trim();if(!v)return;const d=new Date();S.chats[id].msgs.push(['me',v,`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`]);save();openChat(id)}
+const REPLIES=['嗯，我在。','刚忙完，你呢？','好，听你的。','那今晚早点睡。','我看到了。','等我一下。'];
+let CUR=null,QUOTE=null,PANEL=null;
+const hm=()=>{const d=new Date();return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+function imBody(id){const ch=S.chats[id],ms=ch.msgs;let h=`<div class="im-t">iMessage<br>今天 ${ms[0]&&/:/.test(ms[0][2])?ms[0][2]:''}</div>`;
+ ms.forEach((m,i)=>{const nx=ms[i+1];const q=m[3]?`<div class="qt">${esc(m[3])}</div>`:'';
+  h+=`<div class="bb ${m[0]} ${!nx||nx[0]!==m[0]?'tail':''}" data-i="${i}">${q}${m[4]?`<img class="stkm" src="${m[4]}">`:esc(m[1])}</div>`});
+ if(ch.typing)h+='<div class="bb th tail typing"><i></i><i></i><i></i></div>';
+ else if(ms.length&&ms[ms.length-1][0]==='me')h+='<div class="im-st">已送达</div>';
+ return h}
+function openChat(id){CUR=id;QUOTE=null;PANEL=null;const c=C(id),ch=S.chats[id];ch.unread=0;save();renderList();const total=Object.values(S.chats).reduce((a,b)=>a+b.unread,0);
+ const wall=(S.chatWall||{})[id];
+ push('chatPage',`<div class="im-wall">${wall?`<div style="position:absolute;inset:0;background:url('${wall}') center/cover"></div>`:DM('tree',{cell:3,fit:'contain',pos:[.5,.62],gain:1,alpha:.18},'dm')}</div>
+ <div class="im-nav"><button class="im-back" onclick="pop('chatPage')"><svg class="i"><use href="#back"/></svg>${total?`<span>${total}</span>`:''}</button>
+  <div class="im-who" onclick="openMore()">${av(c)}<b>${esc(c.name)}<svg class="i"><use href="#chev"/></svg></b></div>
+  <div class="im-r"><button onclick="openCall()" aria-label="视频通话"><svg class="i"><use href="#vid"/></svg></button><button onclick="openMore()" aria-label="更多设置"><svg class="i"><use href="#dots"/></svg></button></div></div>
+ <div class="im-body" id="imb">${imBody(id)}</div>
+ <div class="im-dock"><div class="im-q" id="imQ"></div>
+ <div class="im-in"><button class="im-plus" id="kExp" onclick="togPanel('exp')" aria-label="展开"><svg class="i"><use href="#plus"/></svg></button>
+  <div class="im-f"><input id="imI" placeholder="iMessage" oninput="$('#imS').classList.toggle('go',!!this.value.trim())" onfocus="togPanel(null)" onkeydown="if(event.key==='Enter')sendIm()"><button class="ik" id="kStk" onclick="togPanel('stk')" aria-label="表情包"><svg class="i"><use href="#smile"/></svg></button></div>
+  <button class="im-rp" onclick="askReply()" aria-label="回复"><svg class="i"><use href="#reply"/></svg></button>
+  <button class="snd" id="imS" onclick="sendIm()" aria-label="发送"><svg class="i"><use href="#up"/></svg></button></div>
+ <div class="im-pn" id="imP"></div></div>`,'im');
+ bindBubbles();setTimeout(scrollIm,50)}
+function scrollIm(){const b=$('#imb');if(b)b.scrollTop=b.scrollHeight}
+function refreshIm(){$('#imb').innerHTML=imBody(CUR);bindBubbles();scrollIm()}
+function bindBubbles(){document.querySelectorAll('#imb .bb[data-i]').forEach(b=>{let t;const go=()=>bubbleMenu(b);
+ b.addEventListener('touchstart',()=>{t=setTimeout(go,420)},{passive:true});b.addEventListener('touchend',()=>clearTimeout(t));b.addEventListener('touchmove',()=>clearTimeout(t),{passive:true});
+ b.addEventListener('contextmenu',e=>{e.preventDefault();go()});b.addEventListener('dblclick',go)})}
+function bubbleMenu(b){document.querySelectorAll('.bmenu').forEach(x=>x.remove());const i=+b.dataset.i,m=S.chats[CUR].msgs[i];
+ const mn=document.createElement('div');mn.className='bmenu '+m[0];mn.innerHTML=`<button onclick="setQuote(${i})"><svg class="i"><use href="#quote"/></svg>引用</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(m[1]).replace(/"/g,'&quot;')});toast('已复制');this.parentNode.remove()"><svg class="i"><use href="#copy"/></svg>复制</button><button onclick="delMsg(${i})"><svg class="i"><use href="#x"/></svg>删除</button>`;
+ b.after(mn);setTimeout(()=>document.addEventListener('click',function f(e){if(!mn.contains(e.target)){mn.remove();document.removeEventListener('click',f)}}),10)}
+function setQuote(i){const m=S.chats[CUR].msgs[i];QUOTE=(m[0]==='me'?'我':C(CUR).name)+'：'+(m[4]?'[表情]':m[1]);document.querySelectorAll('.bmenu').forEach(x=>x.remove());
+ $('#imQ').innerHTML=`<div><svg class="i"><use href="#quote"/></svg><span>${esc(QUOTE)}</span><button onclick="QUOTE=null;$('#imQ').innerHTML=''"><svg class="i"><use href="#x"/></svg></button></div>`;$('#imI').focus()}
+function delMsg(i){S.chats[CUR].msgs.splice(i,1);save();refreshIm()}
+function togPanel(k){PANEL=PANEL===k?null:k;const P=$('#imP');if(!P)return;$('#kExp').classList.toggle('on',PANEL==='exp');$('#kStk').classList.toggle('on',PANEL==='stk');
+ if(!PANEL){P.innerHTML='';P.classList.remove('on');return}
+ if(PANEL==='exp')P.innerHTML=`<div class="pg">${[['img','照片'],['cam','拍摄'],['phone','语音通话'],['vid','视频通话'],['loc','位置'],['tx','转账'],['mic','语音'],['bm','收藏']].map(x=>`<button onclick="${x[0]==='vid'?'openCall()':`toast('${x[1]}')`}"><i><svg class="i"><use href="#${x[0]}"/></svg></i>${x[1]}</button>`).join('')}</div>`;
+ else{const cats=Object.keys(S.stickers),all=cats.flatMap(c=>S.stickers[c]);P.innerHTML=`<div class="sk">${all.length?all.map(u=>`<button onclick="sendStk('${u}')" style="background-image:url('${u}')"></button>`).join(''):`<p class="empty">还没有表情包，去「我的 → 表情包」导入</p>`}</div><div class="skc">${cats.map(c=>`<span>${c}</span>`).join('')}<span onclick="openStk()">管理</span></div>`}
+ P.classList.add('on');setTimeout(scrollIm,30)}
+function sendStk(u){S.chats[CUR].msgs.push(['me','[表情]',hm(),QUOTE,u]);QUOTE=null;save();togPanel(null);$('#imQ').innerHTML='';refreshIm()}
+function sendIm(){const v=$('#imI').value.trim();if(!v)return;S.chats[CUR].msgs.push(['me',v,hm(),QUOTE]);QUOTE=null;$('#imQ').innerHTML='';$('#imI').value='';$('#imS').classList.remove('go');save();refreshIm()}
+function askReply(){const v=$('#imI').value.trim();if(v)sendIm();const id=CUR,ch=S.chats[id];if(ch.typing)return;ch.typing=1;refreshIm();
+ setTimeout(()=>{ch.typing=0;ch.msgs.push(['th',REPLIES[(ch.msgs.length)%REPLIES.length],hm()]);save();if(CUR===id&&$('#imb'))refreshIm()},1400)}
+function openMore(){const c=C(CUR),ch=S.chats[CUR];
+ push('morePage',`${navb('morePage','聊天设置','Settings')}
+ <div class="mo-h">${av(c,'av big')}<b>${esc(c.name)}</b><small>${esc(c.wx)}</small></div>
+ <div class="mo-g"><label><span>更换对方头像</span><input type="file" accept="image/*" onchange="readImg(this.files[0],d=>{S.avatars=S.avatars||{};S.avatars['${CUR}']=d;save();renderList();renderCt();openMore();openChat('${CUR}');openMore()},400)"><em>›</em></label>
+ <label><span>聊天背景</span><input type="file" accept="image/*" onchange="readImg(this.files[0],d=>{S.chatWall=S.chatWall||{};S.chatWall['${CUR}']=d;save();toast('已设置')})"><em>›</em></label>
+ <button onclick="toast('角色设定')"><span>角色设定</span><em>›</em></button><button onclick="toast('记忆')"><span>记忆</span><em>›</em></button></div>
+ <div class="mo-g"><button onclick="S.chats['${CUR}'].pin=!S.chats['${CUR}'].pin;save();renderList();openMore()"><span>置顶聊天</span><i class="sw ${ch.pin?'on':''}"></i></button>
+ <button onclick="S.chats['${CUR}'].mute=!S.chats['${CUR}'].mute;save();openMore()"><span>消息免打扰</span><i class="sw ${ch.mute?'on':''}"></i></button>
+ <button onclick="S.chats['${CUR}'].auto=!S.chats['${CUR}'].auto;save();openMore()"><span>发送后自动回复</span><i class="sw ${ch.auto?'on':''}"></i></button></div>
+ <div class="mo-g"><button onclick="if(confirm('清空与 ${esc(c.name)} 的聊天记录？')){S.chats['${CUR}'].msgs=[];save();renderList();pop('morePage');refreshIm()}"><span style="color:#d0453b">清空聊天记录</span></button></div>`)}
+function openCall(){const c=C(CUR);let p=document.getElementById('callPage');if(p)p.remove();p=document.createElement('section');p.id='callPage';p.className='call';
+ p.innerHTML=`<div class="call-bg">${AV(c)?`<div style="position:absolute;inset:0;background:url('${AV(c)}') center/cover"></div>`:DM('eye',{cell:3,gain:1,alpha:.5,col:'237,237,237'},'dm')}</div>
+ <div class="call-t">${av(c,'av big')}<b>${esc(c.name)}</b><small id="callS">正在等待对方接受邀请…</small></div>
+ <div class="call-b"><button onclick="this.classList.toggle('on')"><i><svg class="i"><use href="#micoff"/></svg></i>静音</button><button class="end" onclick="document.getElementById('callPage').remove()"><i><svg class="i"><use href="#phone"/></svg></i>挂断</button><button onclick="toast('已切换摄像头')"><i><svg class="i"><use href="#flip"/></svg></i>翻转</button></div>`;
+ $('#app').appendChild(p);paintAll(p);setTimeout(()=>{const s=document.getElementById('callS');if(s)s.textContent='00:01'},2200)}
+
 
 /* 字形点阵（通讯录头像）*/
 const _paint=paintAll;paintAll=function(root=document){root.querySelectorAll('canvas[data-dm="_g"]').forEach(cv=>{if(cv._done||!cv.clientWidth)return;cv._done=1;dm(cv,null,JSON.parse(cv.dataset.o))});_paint(root)};
@@ -759,5 +904,5 @@ if(sp){if(['contacts','moments','me'].includes(sp))tab(sp);
  if(sp==='swipe'){const rc=document.querySelectorAll('#listBody .rc')[2];rc.style.transform='translateX(-216px)';rc._open=true}
  if(sp==='add'){openAdd();$('#aq').value='沈';renderAdd()}if(sp==='post')openPost('p1');if(sp==='edit'){tab('me');openEdit()}
  if(sp==='wallet'){tab('me');openWallet()}if(sp==='wallet3'){tab('me');S.wallet.card=2;openWallet()}
- if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='search'){$('#q').value='白树';renderList()}}
+ if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='chatq'){openChat('c1');setQuote(0);$('#imI').value='嗯，留着';$('#imS').classList.add('go');askReply()}if(sp==='chatexp'){openChat('c1');togPanel('exp')}if(sp==='chatmore'){openChat('c1');openMore()}if(sp==='call'){openChat('c1');openCall()}if(sp==='search'){$('#q').value='白树';renderList()}}
 </script></body></html>
