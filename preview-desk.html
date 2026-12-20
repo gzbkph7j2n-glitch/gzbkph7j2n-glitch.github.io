@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>桌面样稿</title>
 <style>
-:root{--bg:#efefed;--ink:#232322;--t2:#8a8a84;--line:#2323224d;--serif:"Georgia","Times New Roman","Songti SC",serif;--sys:-apple-system,"PingFang SC",sans-serif}
+:root{--bg:#f2efe8;--ink:#232322;--t2:#8a8a84;--line:#2323224d;--serif:"Georgia","Times New Roman","Songti SC",serif;--sys:-apple-system,"PingFang SC",sans-serif}
 html.night{--bg:#0e0e0e;--ink:#e8e8e3;--t2:#77776f;--line:#e8e8e33d}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);overflow:hidden;touch-action:none}
@@ -47,6 +47,10 @@ body{font-family:var(--serif);color:var(--ink)}
 .win .ring{display:block;position:absolute;left:var(--mx,50%);top:var(--my,50%);width:calc(var(--lr,26%)*2.3);aspect-ratio:1;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .fr.tap .win .l.base{animation:pulse .6s}
 .win .l[src*="petal"],.win .l[src*="branch"],.win .l[src*="tree-day"]{object-fit:contain;inset:4%;width:92%;height:92%}
+.win .l.base{filter:grayscale(1) sepia(.28) contrast(.92) brightness(1.04);mix-blend-mode:multiply}
+.win .l.top{filter:grayscale(.75) sepia(.35) contrast(.95)}
+html.night .win .l.base{filter:grayscale(1) brightness(.8);mix-blend-mode:normal}
+html.night .win .l.top{filter:grayscale(.85) brightness(.9)}
 @keyframes pulse{50%{transform:scale(1.06)}}
 </style></head>
 <body>
