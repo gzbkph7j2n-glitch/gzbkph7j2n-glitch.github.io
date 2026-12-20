@@ -148,7 +148,7 @@ function applySkin(){const k=D().skin;let css='';
   const bgRule=(sel,s)=>{let r='';if(s.bgColor)r+=`background-color:${s.bgColor}!important;`;if(s.bg)r+=`background-image:url("${String(s.bg).replace(/"/g,'%22')}")!important;background-size:cover!important;background-position:center!important;`;return r?`${sel}{${r}}`:''};
   css+=bgRule('#ccsShell .ccs-page[data-p="list"]',k.list);css+=bgRule('#ccsShell .ccs-page[data-p="contacts"]',k.contacts);css+=bgRule('#ccsShell .ccs-page[data-p="moments"] .ccs-x-body',k.moments);css+=bgRule('#ccsShell .ccs-page[data-p="me"]',k.me);
   if(k.list.alpha!=null)css+=`#ccsShell .ccs-page[data-p="list"]{--box-a:${k.list.alpha}}`;
-  if(k.moments.accent)css+=`#phoneViewport #ccsShell{--xa:${k.moments.accent}}`;
+  if(k.moments.accent==='#2f6233')k.moments.accent='#48484a';if(k.moments.accent)css+=`#phoneViewport #ccsShell{--xa:${k.moments.accent}}`;
   for(const t of ['list','contacts','moments','me'])if(k[t].css)css+='\n'+String(k[t].css).replace(/<\/?style/gi,'');
   skinStyle.textContent=css;
   root.dataset.avl=k.list.avatar||'circle';root.dataset.en=k.list.en===false?'0':'1';root.dataset.ct=k.contacts.layout||'grid';root.dataset.cs=k.contacts.shape||'arch';root.dataset.cc=k.contacts.cols||3;
@@ -222,7 +222,7 @@ function swAct(a,id){const d=D();closeSw();
   else if(a==='clear'){confirmDo('清除聊天',`确定清除与「${name(id)}」的全部聊天记录吗？此操作不可恢复。`,()=>{const act=PD().activeCharId;PD().chatHistory=(PD().chatHistory||[]).filter(m=>(m.charId||act)!==id);d.seen[id]=0;save('clear');
     try{window.dispatchEvent(new CustomEvent('sc-convo-change',{detail:{charId:id}}))}catch(e){}listBody();updBadge();toast('聊天记录已清除')})}
   else if(a==='skin')openRowSkin(id);}
-function openRowSkin(id){const d=D(),sk=d.rowSkin[id]||{};const cols=['','#ecebe6','#e3e6e1','#dcdcd8','#efe9df','#2b2b2b','#1d2b22'];
+function openRowSkin(id){const d=D(),sk=d.rowSkin[id]||{};const cols=['','#ecebe6','#e3e6e1','#dcdcd8','#efe9df','#2b2b2b','#1c1c1e'];
   sheet(`<div class="ccs-sh-h"><b>美化这一行</b><i>Ornamentum</i></div><p class="ccs-sh-p">给「${E(name(id))}」这一行换底色或底图，只影响列表里的这一行。</p>
    <div class="ccs-swatches">${cols.map(c=>`<button type="button" data-c="${c}" class="${(sk.color||'')===c?'on':''}" style="${c?`background:${c}`:''}">${c?'':'无'}</button>`).join('')}</div>
    <div class="ccs-field"><span>底图链接</span><input id="rsUrl" placeholder="https://… 或点下方上传" value="${E(sk.bg&&!String(sk.bg).startsWith('data:')?sk.bg:'')}"></div>
@@ -595,9 +595,9 @@ function pBeautify(el){const t=S.bTab,k=D().skin[t];
   const ch=(key,cur,opts,label)=>`<div class="ccs-brow"><span>${label}</span><div class="ccs-seg">${opts.map(([v,n])=>`<button type="button" data-ch="${key}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${n}</button>`).join('')}</div></div>`;
   let opts='';
   const bgRow=`<div class="ccs-brow"><span>${t==='moments'?'帖子区背景':'背景图片'}</span><div class="ccs-frow-r"><button type="button" class="ccs-mini" data-bg>${k.bg?'更换':'选择'}</button><button type="button" class="ccs-mini" data-bgu>链接</button>${k.bg?'<button type="button" class="ccs-mini red" data-bgx>移除</button>':''}</div></div>
-    <div class="ccs-brow"><span>背景颜色</span><div class="ccs-swatches sm">${['','#f3f3f0','#ebe8e1','#e4e7e2','#dedede','#121212','#16201b'].map(c=>`<button type="button" data-col="${c}" class="${(k.bgColor||'')===c?'on':''}" style="${c?`background:${c}`:''}">${c?'':'无'}</button>`).join('')}</div></div>`;
+    <div class="ccs-brow"><span>背景颜色</span><div class="ccs-swatches sm">${['','#f3f3f0','#ebe8e1','#e4e7e2','#dedede','#121212','#1c1c1c'].map(c=>`<button type="button" data-col="${c}" class="${(k.bgColor||'')===c?'on':''}" style="${c?`background:${c}`:''}">${c?'':'无'}</button>`).join('')}</div></div>`;
   if(t==='list')opts=bgRow+`<div class="ccs-brow"><span>框的透明度</span><input type="range" min="0.2" max="1" step="0.05" value="${k.alpha??0.86}" data-rg="alpha"></div>`+ch('avatar',k.avatar||'circle',[['circle','圆形'],['arch','拱门'],['square','方形']],'头像形状')+sw('en',k.en!==false,'显示英文副行')+sw('script',k.script!==false,'花体英文标题');
-  if(t==='moments')opts=`<div class="ccs-brow"><span>主页横幅</span><div class="ccs-frow-r"><button type="button" class="ccs-mini" data-ban>${me().banner?'更换':'选择'}</button>${me().banner?'<button type="button" class="ccs-mini red" data-banx>移除</button>':''}</div></div>`+ch('accent',k.accent||'',[['','黑白'],['#2f6233','苔绿'],['#8a2b2b','赭红'],['#1d9bf0','X 蓝']],'强调色')+sw('views',k.views!==false,'显示查看数')+bgRow;
+  if(t==='moments')opts=`<div class="ccs-brow"><span>主页横幅</span><div class="ccs-frow-r"><button type="button" class="ccs-mini" data-ban>${me().banner?'更换':'选择'}</button>${me().banner?'<button type="button" class="ccs-mini red" data-banx>移除</button>':''}</div></div>`+ch('accent',k.accent||'',[['','黑白'],['#48484a','深灰'],['#8a2b2b','赭红'],['#1d9bf0','X 蓝']],'强调色')+sw('views',k.views!==false,'显示查看数')+bgRow;
   if(t==='contacts')opts=ch('layout',k.layout||'grid',[['grid','画廊'],['list','列表']],'排列')+ch('shape',k.shape||'arch',[['arch','拱门'],['circle','圆形'],['square','方形']],'头像形状')+ch('cols',k.cols||3,[[2,'2'],[3,'3'],[4,'4']],'每行人数')+bgRow;
   if(t==='me')opts=ch('ring',k.ring||'grey',[['grey','灰'],['green','绿'],['none','无']],'头像描边')+bgRow;
   el.innerHTML=`${subHead('美化','Ornamentum')}<div class="ccs-scroll ccs-bea"><div class="ccs-btabs">${Object.entries(BT).map(([x,n])=>`<button type="button" data-bt="${x}" class="${x===t?'on':''}">${n}</button>`).join('')}</div>

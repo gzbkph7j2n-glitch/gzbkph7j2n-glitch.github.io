@@ -10,12 +10,12 @@
 #scDesk .dk-pane.p2{
   overflow:hidden;isolation:isolate;container-type:size;
   --face:Arbor,'Times New Roman',serif;
-  --forest:#213b2e;--muted:#496853;--gilt:#907445;
-  --ground:#eceee9;
+  --forest:#161617;--muted:#6b6b6e;--gilt:#000;
+  --ground:#ebebe9;
   color:var(--forest);touch-action:none;
 }
 #phoneViewport.night-mode #scDesk .dk-pane.p2{
-  --forest:#e2eadf;--muted:#adc1b2;--gilt:#cfc2a0;--ground:#101b16;
+  --forest:#e9e9eb;--muted:#9a9a9f;--gilt:#fff;--ground:#0a0a0b;
 }
 #scDesk .p2 button{color:inherit;appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;border:0;padding:0;box-shadow:none;outline-offset:4px;touch-action:none}
 #scDesk .p2 button:focus-visible{outline:1px dotted currentColor}
@@ -30,14 +30,12 @@
 #scDesk .can-theme .day,.night-mode #scDesk .can-theme .night{display:none}
 .night-mode #scDesk .can-theme .day{display:block}
 #scDesk .can-scene{position:absolute;top:15.5%;bottom:112px;left:0;right:0;isolation:isolate}
-#scDesk .can-tree{position:absolute;inset:-4% 0 0;cursor:pointer;touch-action:none;outline:none}
-#scDesk .can-tree canvas{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 90%,transparent)}
 #scDesk .can-link{position:absolute;translate:0 -50%;height:44px;width:max-content;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;z-index:3;white-space:nowrap;text-align:left;text-shadow:0 0 8px var(--ground),0 0 4px var(--ground)}
 #scDesk .can-link strong{font:500 clamp(21px,6.4cqw,30px)/1 var(--face);letter-spacing:-.02em}
 #scDesk .can-link small{font:italic 400 clamp(9px,2.6cqw,12px)/1.2 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.3em;margin:4px 0 0 2px;color:var(--muted)}
 #scDesk .can-link i{position:absolute;width:var(--stem);height:1px;top:38%;right:calc(100% + min(2.5cqw,10px));background:linear-gradient(90deg,currentColor,transparent 92%);opacity:.6;transform-origin:left center}
-#scDesk .can-link i::before,#scDesk .can-link i::after{content:'';position:absolute;left:0;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:7px;height:7px;border:.8px solid currentColor;background:var(--ground)}
-#scDesk .can-link i::after{width:3px;height:3px;border:none;background:currentColor}
+#scDesk .can-link i::before,#scDesk .can-link i::after{content:'';position:absolute;left:0;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border:.7px solid currentColor;background:transparent}
+#scDesk .can-link i::after{width:2px;height:2px;border:none;background:currentColor}
 #scDesk .can-link:active,#scDesk .can-link.chosen{color:var(--gilt)}
 #scDesk .can-link.chosen i::before{animation:can-ring .48s ease-out}
 @keyframes can-ring{to{transform:translate(-50%,-50%) scale(4);opacity:0}}
@@ -45,7 +43,43 @@
 @container (height < 620px){#scDesk .can-title small{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){#scDesk .dk-track,#scDesk .p2 *{transition:none!important}}
 /* Let the same water and paper continue under the status area. */
-#scDesk .dk-pane.p2::before{content:'';position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 17%);-webkit-mask-image:linear-gradient(transparent,#000 17%);background:radial-gradient(ellipse 86% 76% at 78% 43%,#fbfaf5a0,transparent),linear-gradient(138deg,#eceee940,#eef0e92e)}
-.night-mode #scDesk .dk-pane.p2::before{background:radial-gradient(ellipse 87% 70% at 20% 35%,#30483c59,transparent),linear-gradient(110deg,#0d18145c,#09110ec2)}
+#scDesk .dk-pane.p2::before{content:'';position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 17%);-webkit-mask-image:linear-gradient(transparent,#000 17%);background:radial-gradient(ellipse 80% 60% at 22% 45%,#ffffffb0,transparent 70%),linear-gradient(180deg,#ebebe9 0%,#e3e3e1 100%)}
+.night-mode #scDesk .dk-pane.p2::before{background:radial-gradient(ellipse 70% 55% at 20% 42%,#2a2a2e8c,transparent 72%),linear-gradient(180deg,#0b0b0c,#050506)}
 
 #scDesk .can-swipe{position:absolute;top:0;bottom:0;right:0;width:40%;z-index:2}
+
+/* ---- 立体白树 ---- */
+#scDesk .can-stage{position:absolute;inset:0;perspective:900px;perspective-origin:30% 50%;pointer-events:none;z-index:1}
+#scDesk .can-rig{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+#scDesk .can-gl,#scDesk .can-flat{position:absolute;inset:0;width:100%;height:100%}
+#scDesk .can-flat{height:auto;filter:invert(.8)}
+.night-mode #scDesk .can-flat{filter:none}
+#scDesk .can-petals{position:absolute;inset:0;transform-style:preserve-3d}
+#scDesk .can-pt{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}
+#scDesk .can-pt>i{position:absolute;inset:0;background:url(../sc-door/petal-day.webp) center/contain no-repeat;backface-visibility:visible}
+#phoneViewport:not(.night-mode) #scDesk .can-pt>i{filter:brightness(.45) contrast(1.3) drop-shadow(0 6px 5px rgba(0,0,0,.18))}
+#scDesk .can-lock{position:absolute;inset:-9px;border:0;pointer-events:none;color:var(--forest)}
+#scDesk .can-lock b{position:absolute;inset:0;background:
+ linear-gradient(currentColor,currentColor) 0 0/6px .7px,linear-gradient(currentColor,currentColor) 0 0/.7px 6px,
+ linear-gradient(currentColor,currentColor) 100% 0/6px .7px,linear-gradient(currentColor,currentColor) 100% 0/.7px 6px,
+ linear-gradient(currentColor,currentColor) 0 100%/6px .7px,linear-gradient(currentColor,currentColor) 0 100%/.7px 6px,
+ linear-gradient(currentColor,currentColor) 100% 100%/6px .7px,linear-gradient(currentColor,currentColor) 100% 100%/.7px 6px;background-repeat:no-repeat;opacity:.75}
+#scDesk .can-lock span{position:absolute;left:calc(100% + 5px);top:-2px;font:400 6px/1.35 var(--mono);letter-spacing:.08em;white-space:nowrap;opacity:.7}
+#scDesk .can-orbit{position:absolute;border-radius:50%;border:.7px dashed currentColor;opacity:.28;transform:rotateX(76deg) translateZ(0);transform-style:preserve-3d;animation:can-orb 26s linear infinite}
+#scDesk .can-orbit i{position:absolute;left:50%;top:-3px;width:5px;height:5px;background:currentColor;margin-left:-2.5px}
+@keyframes can-orb{to{transform:rotateX(76deg) rotateZ(360deg)}}
+#scDesk .can-fog{position:absolute;left:-10%;right:0;background:url(../sc-door/fog-day.webp) 0 0/140% auto;opacity:.5;mask-image:linear-gradient(transparent,#000 40%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 40%,transparent);transform:translateZ(60px);animation:can-fog 40s linear infinite alternate;pointer-events:none}
+.night-mode #scDesk .can-fog{opacity:.06;mix-blend-mode:screen}
+@keyframes can-fog{to{background-position:-120px 30px}}
+#scDesk .can-hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible;color:var(--forest)}
+#scDesk .can-read{position:absolute;left:7%;bottom:9%;z-index:2;display:flex;flex-direction:column;gap:2px;font:400 7px/1.3 var(--mono);letter-spacing:.12em;color:var(--muted);pointer-events:none}
+#scDesk .can-read b{font-weight:400;color:var(--forest);opacity:.8;margin-bottom:2px}
+#scDesk .can-tree{position:absolute;inset:0 40% 0 0;touch-action:none;outline:none;z-index:2;cursor:grab}
+#scDesk .can-link em{position:absolute;right:calc(100% + min(2.5cqw,10px) + var(--stem) + 6px);top:38%;translate:0 -50%;font:normal 400 7px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
+#scDesk .can-link{--stem:26px}
+#scDesk .can-link.vacant{pointer-events:none;color:var(--muted);opacity:.5}
+#scDesk .can-link.vacant strong{font-style:italic;font-size:clamp(17px,5cqw,23px)}
+#scDesk .can-link.vacant small{font-style:normal;font-family:var(--mono);font-size:7px;letter-spacing:.2em}
+#scDesk .can-link.vacant i{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);opacity:.7}
+#scDesk .can-link.vacant i::before{width:4px;height:4px;background:currentColor;border:0;opacity:.6}
+#scDesk .can-link.vacant i::after{display:none}

@@ -5552,17 +5552,17 @@ function createCanopyScene(canvas, night = false) {
 <style id="axsStyle">
 /* 应用美化 v1：论坛 / 档案 / 商城 / 应用 / 查手机 / 世界书 / 设置 / 美化 —— 纸面 · 铜版枝条 · 毛玻璃 · 苔绿缝线。只在 .axs 容器内生效，聊天页（.ccx-chat）不受影响 */
 #phoneViewport .axs{
-  --ax-paper:#eceee9;--ax-ink:#1d2b22;--ax-moss:#2f6233;--ax-dim:rgba(29,43,34,.6);--ax-faint:rgba(29,43,34,.34);
-  --ax-glass:#f7f8f5;--ax-glass2:rgba(236,238,233,.82);--ax-line:rgba(29,43,34,.28);--ax-art:#1d2b22;--ax-art-op:.86;--ax-ring:rgba(29,43,34,.12);
-  --ax-slip:#f7f8f5;--ax-sh:0 6px 16px -10px rgba(29,43,34,.35);--ax-hair:rgba(29,43,34,.14);--ax-btn:#2f6233;--ax-btn-t:#f7f8f5;
+  --ax-paper:#f2f2f7;--ax-ink:#1c1c1e;--ax-moss:#1c1c1e;--ax-dim:rgba(60,60,67,.6);--ax-faint:rgba(60,60,67,.34);
+  --ax-glass:#ffffff;--ax-glass2:rgba(242,242,247,.82);--ax-line:rgba(60,60,67,.28);--ax-art:#1c1c1e;--ax-art-op:.86;--ax-ring:rgba(60,60,67,.12);
+  --ax-slip:#ffffff;--ax-sh:0 6px 16px -10px rgba(60,60,67,.35);--ax-hair:rgba(60,60,67,.14);--ax-btn:#1c1c1e;--ax-btn-t:#ffffff;
   --ax-serif:"Cormorant Garamond","Noto Serif SC","Songti SC",Georgia,serif;--ax-cn:"Noto Serif SC","Songti SC","STSong",serif;
   --ax-mono:ui-monospace,"SF Mono",Menlo,monospace;--ax-type:"Courier Prime","Courier New",Courier,"Noto Serif SC",monospace;
   --ink-main:var(--ax-ink);--ink-dim:var(--ax-dim);--ink-faint:var(--ax-faint);--ios-card:var(--ax-glass);--ios-sep:var(--ax-line);--ios-bg:rgba(255,255,255,.38);
   background:var(--ax-paper)!important;color:var(--ax-ink)}
 #phoneViewport.night-mode .axs{
-  --ax-paper:#161e1a;--ax-ink:#cfe3d4;--ax-moss:#7db087;--ax-dim:rgba(207,227,212,.62);--ax-faint:rgba(207,227,212,.34);
-  --ax-glass:#1f2924;--ax-glass2:rgba(22,30,26,.82);--ax-line:rgba(207,227,212,.22);--ax-sh:0 6px 16px -10px rgba(0,0,0,.6);--ax-hair:rgba(207,227,212,.1);--ax-art:#b9c9bc;--ax-art-op:.42;--ax-ring:rgba(185,201,188,.1);
-  --ax-slip:#1f2924;--ax-btn:#7db087;--ax-btn-t:#122016;--ios-bg:rgba(0,0,0,.18)}
+  --ax-paper:#1c1c1e;--ax-ink:#f2f2f7;--ax-moss:#e5e5ea;--ax-dim:rgba(235,235,245,.62);--ax-faint:rgba(235,235,245,.34);
+  --ax-glass:#2c2c2e;--ax-glass2:rgba(28,28,30,.82);--ax-line:rgba(235,235,245,.22);--ax-sh:0 6px 16px -10px rgba(0,0,0,.6);--ax-hair:rgba(235,235,245,.1);--ax-art:#aeaeb2;--ax-art-op:.42;--ax-ring:rgba(174,174,178,.1);
+  --ax-slip:#2c2c2e;--ax-btn:#e5e5ea;--ax-btn-t:#111111;--ios-bg:rgba(0,0,0,.18)}
 /* 背景层：纸纹 + 枝条 + 涟漪 */
 #phoneViewport .axs-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
 #phoneViewport .axs .axs-bg{display:block}
@@ -5585,7 +5585,7 @@ function createCanopyScene(canvas, night = false) {
 #phoneViewport .axs .mini-chip{background:var(--ax-glass);border:.5px solid var(--ax-line);color:var(--ax-ink);font:500 10.5px/1 var(--ax-mono);letter-spacing:.08em;padding:7px 11px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #phoneViewport .axs .mini-chip.active{background:var(--ax-btn);color:var(--ax-btn-t);border-color:transparent}
 /* 通用：毛玻璃卡、标签、按钮 */
-#phoneViewport .axs .ins-card,#phoneViewport .axs .ios-group{background:var(--ax-glass);border:.5px solid var(--ax-line);border-radius:14px;box-shadow:0 14px 30px -22px rgba(20,32,25,.45);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
+#phoneViewport .axs .ins-card,#phoneViewport .axs .ios-group{background:var(--ax-glass);border:.5px solid var(--ax-line);border-radius:14px;box-shadow:0 14px 30px -22px rgba(28,28,28,.45);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25)}
 #phoneViewport .axs .ios-row{background:transparent}
 #phoneViewport .axs .ins-tag{background:transparent;border:.5px solid var(--ax-line);color:var(--ax-dim);font:500 9.5px/1.5 var(--ax-mono);letter-spacing:.06em;padding:1px 7px;border-radius:3px}
 #phoneViewport .axs .ins-tag.pink{color:var(--ax-ink);border-color:var(--ax-faint)}
@@ -5616,7 +5616,7 @@ function createCanopyScene(canvas, night = false) {
 .axs-foot{text-shadow:0 0 6px var(--ax-paper),0 0 2px var(--ax-paper);text-align:center;font:400 10.5px/1.7 var(--ax-type);color:var(--ax-dim);margin:22px 0 6px;position:relative}
 /* —— 论坛：两张撕开的相纸被缝在一起 —— */
 .axs-col{position:relative;width:300px;height:236px;margin:2px auto 6px}
-.axs-col img{position:absolute;display:block;filter:drop-shadow(0 12px 14px rgba(15,25,20,.22)) drop-shadow(0 1px 1px rgba(15,25,20,.18))}
+.axs-col img{position:absolute;display:block;filter:drop-shadow(0 12px 14px rgba(21,21,21,.22)) drop-shadow(0 1px 1px rgba(21,21,21,.18))}
 .axs-pb{left:134px;top:4px;width:150px;transform:rotate(1.2deg)}
 .axs-pa{left:28px;top:42px;width:112px;transform:rotate(-1.6deg);z-index:2}
 #phoneViewport.night-mode .axs-col img{filter:brightness(.82) drop-shadow(0 12px 16px rgba(0,0,0,.5))}
@@ -5631,7 +5631,7 @@ function createCanopyScene(canvas, night = false) {
 @keyframes axsInR{from{opacity:0;transform:translate(64px,-10px) rotate(8deg)}to{opacity:1;transform:rotate(1.2deg)}}
 @keyframes axsDraw{to{stroke-dashoffset:0}}
 #moduleApp.axs-forum .mod-body > .ins-card:not(#postFormCard){background:var(--ax-slip);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:2px;border:0;position:relative;padding:15px 15px 13px;margin:0 2px 16px;
-  box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 22px -16px rgba(15,25,20,.5)}
+  box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 22px -16px rgba(21,21,21,.5)}
 #moduleApp.axs-forum .mod-body > .ins-card:nth-of-type(odd){transform:rotate(-.35deg)}
 #moduleApp.axs-forum .mod-body > .ins-card:nth-of-type(even){transform:rotate(.3deg)}
 #moduleApp.axs-forum .mod-body > .ins-card:not(#postFormCard)::before{content:"";position:absolute;top:0;left:15px;right:15px;height:1.4px;background:repeating-linear-gradient(90deg,var(--ax-moss) 0 7px,transparent 7px 12px);opacity:.75}
@@ -5651,13 +5651,13 @@ function createCanopyScene(canvas, night = false) {
 @keyframes axsRing{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
 /* —— 商城：拼图 —— */
 .axs-h-shop{margin:0 0 14px;padding:22px 16px 20px;border-radius:18px;background:#191d1a;color:#e9ece6;overflow:hidden;box-shadow:0 18px 34px -24px rgba(0,0,0,.6)}
-#phoneViewport.night-mode .axs-h-shop{background:#0e1310;box-shadow:inset 0 0 0 .5px rgba(125,176,135,.16)}
+#phoneViewport.night-mode .axs-h-shop{background:#0e1310;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
 .axs-h-shop::before{content:"";position:absolute;inset:0;background:url(assets/apps-skin/grain.webp) 0 0/220px repeat;filter:invert(1);opacity:.16;mix-blend-mode:screen;pointer-events:none}
 .axs-h-shop .axs-folio{color:rgba(233,236,230,.55)}
 .axs-h-shop .axs-folio i{background:rgba(233,236,230,.16)}
 .axs-jig{position:relative;width:200px;height:200px;margin:4px auto 0}
 .axs-pc{position:absolute;width:74px;height:74px;background-image:url(assets/apps-skin/curio.webp);background-size:200px 200px;background-repeat:no-repeat;will-change:transform}
-.axs-seams{position:absolute;inset:0;width:200px;height:200px;overflow:visible;pointer-events:none;opacity:.9}.axs-seams path{fill:none;stroke:rgba(236,240,232,.22);stroke-width:.7}.axs-play .axs-seams{animation:axsFade .4s 1.15s both}@keyframes axsFade{from{opacity:0}to{opacity:.9}}
+.axs-seams{position:absolute;inset:0;width:200px;height:200px;overflow:visible;pointer-events:none;opacity:.9}.axs-seams path{fill:none;stroke:rgba(238,238,238,.22);stroke-width:.7}.axs-play .axs-seams{animation:axsFade .4s 1.15s both}@keyframes axsFade{from{opacity:0}to{opacity:.9}}
 .axs-jt{margin:18px 0 0;font:400 24px/1 var(--ax-serif);letter-spacing:.34em;padding-left:.34em;color:#eef0ea}
 .axs-js{margin:9px auto 0;max-width:270px;font:500 8.5px/1.75 var(--ax-mono);letter-spacing:.17em;color:rgba(233,236,230,.6);text-transform:uppercase}
 #moduleApp.axs-shop .axs-no{display:block;font:500 9px/1 var(--ax-mono);letter-spacing:.2em;color:var(--ax-dim);margin-bottom:7px}
@@ -5699,7 +5699,7 @@ function createCanopyScene(canvas, night = false) {
 #iosSettingsApp.axs .ios-badge{background:transparent;border:.5px solid var(--ax-line);color:var(--ax-ink)}
 #iosSettingsApp.axs .ios-badge.tint-green{color:var(--ax-moss)}
 #iosSettingsApp.axs .ios-badge.tint-pink{color:var(--ax-ink)}
-#iosSettingsApp.axs .ios-avatar,#iosSettingsApp.axs .account-avatar-lg{background:linear-gradient(135deg,#a9b8ad,#56695c)}
+#iosSettingsApp.axs .ios-avatar,#iosSettingsApp.axs .account-avatar-lg{background:linear-gradient(135deg,#b2b2b2,#626262)}
 #iosSettingsApp.axs .ios-row-val{font-family:var(--ax-mono);font-size:11.5px}
 .axs-h-set{text-align:left;margin:0 -16px 4px;padding:0 16px}
 .axs-h-set .axs-t{justify-content:flex-start;margin:2px 0 6px}
@@ -5707,7 +5707,7 @@ function createCanopyScene(canvas, night = false) {
 .axs-h-set .axs-sprig{right:-40px;top:-136px;width:80px;height:136px}
 /* 美化 */
 #beautifyApp.axs .ios-nav-title{font:400 15px/1 var(--ax-cn);letter-spacing:.16em}
-#beautifyApp.axs .scale-stage{background:var(--ax-glass);border:.5px solid var(--ax-line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 16px 30px -24px rgba(20,32,25,.5)}
+#beautifyApp.axs .scale-stage{background:var(--ax-glass);border:.5px solid var(--ax-line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 16px 30px -24px rgba(28,28,28,.5)}
 #beautifyApp.axs .scale-header-row{font-family:var(--ax-mono);letter-spacing:.08em}
 #beautifyApp.axs .beautify-tabs{gap:18px;border-bottom:.5px solid var(--ax-line);margin-left:18px;margin-right:18px;padding-left:0;padding-right:0}
 #beautifyApp.axs .beautify-tab{background:none!important;border-radius:0;padding:8px 0 9px;color:var(--ax-dim);font:400 12.5px/1 var(--ax-cn);letter-spacing:.1em;position:relative;box-shadow:none}
@@ -5759,7 +5759,7 @@ function createCanopyScene(canvas, night = false) {
 .axq-add-row button{width:38px;height:38px;border-radius:50%;border:0;background:var(--ax-btn);color:var(--ax-btn-t);display:grid;place-items:center;flex:none;cursor:pointer}
 /* 论坛 */
 .axq-tabs{margin-bottom:12px!important}
-.axq-post{background:var(--ax-slip);border-radius:3px;padding:14px 15px 6px;margin:0 2px 14px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 22px -16px rgba(15,25,20,.5);position:relative;cursor:pointer}
+.axq-post{background:var(--ax-slip);border-radius:3px;padding:14px 15px 6px;margin:0 2px 14px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 22px -16px rgba(21,21,21,.5);position:relative;cursor:pointer}
 .axq-post::before{content:"";position:absolute;top:0;left:15px;right:15px;height:1.4px;background:repeating-linear-gradient(90deg,var(--ax-moss) 0 7px,transparent 7px 12px);opacity:.7}
 .axq-post:nth-child(odd){transform:rotate(-.3deg)}.axq-post:nth-child(even){transform:rotate(.25deg)}
 .axq-post header,.axq-detail header{display:flex;align-items:center;gap:9px}
@@ -5771,7 +5771,7 @@ function createCanopyScene(canvas, night = false) {
 .axq-acts{display:flex;gap:4px;margin-top:8px;border-top:.5px solid var(--ax-line);padding-top:2px}
 .axq-act{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;padding:8px 0;color:var(--ax-dim);font:400 11.5px/1 var(--ax-mono);cursor:pointer}
 .axq-act .axq-i{width:16px;height:16px}.axq-act.on{color:var(--ax-moss)}.axq-act.on .axq-i{fill:currentColor}
-.axq-detail{background:var(--ax-slip);padding:16px 16px 4px;border-radius:3px;box-shadow:0 12px 22px -16px rgba(15,25,20,.5)}
+.axq-detail{background:var(--ax-slip);padding:16px 16px 4px;border-radius:3px;box-shadow:0 12px 22px -16px rgba(21,21,21,.5)}
 .axq-detail h2{margin:14px 0 8px;font:600 18px/1.45 var(--ax-cn);color:var(--ax-ink)}
 .axq-text{font-size:14px;line-height:1.85;color:var(--ax-ink);opacity:.88;margin-bottom:10px;user-select:text}
 .axq-cmt{display:flex;gap:10px;padding:11px 2px;border-bottom:.5px solid var(--ax-line);align-items:flex-start}
@@ -5794,10 +5794,10 @@ function createCanopyScene(canvas, night = false) {
 .axq-points button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--ax-btn);color:var(--ax-btn-t);font-size:11.5px;cursor:pointer}
 .axq-points button.done{background:transparent;color:var(--ax-dim);border:.5px solid var(--ax-line)}
 .axq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.axq-good{position:relative;border-radius:14px;overflow:hidden;background:var(--ax-glass);border:.5px solid var(--ax-line);box-shadow:0 14px 26px -22px rgba(20,32,25,.5);cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.axq-good{position:relative;border-radius:14px;overflow:hidden;background:var(--ax-glass);border:.5px solid var(--ax-line);box-shadow:0 14px 26px -22px rgba(28,28,28,.5);cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .axq-th{aspect-ratio:1/1;background:#1d211e no-repeat;position:relative;overflow:hidden;filter:grayscale(1)}
 .axq-th.art{background:color-mix(in srgb,var(--ax-paper) 70%,#fff)}
-#phoneViewport.night-mode .axq-th.art{background:#1d2722}
+#phoneViewport.night-mode .axq-th.art{background:#232323}
 .axq-th.art .axs-art{inset:8%;width:auto;height:auto;transform:rotate(var(--r))}
 .axq-th.big{aspect-ratio:4/3;margin:0 -16px;border-radius:0}
 .axq-th.sm{width:58px;height:58px;aspect-ratio:auto;border-radius:9px;flex:none}
@@ -5862,7 +5862,7 @@ function createCanopyScene(canvas, night = false) {
 /* 应用 */
 .axq-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
 .axq-icons button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;color:var(--ax-ink)}
-.axq-icons span{position:relative;width:56px;height:56px;border-radius:15px;display:grid;place-items:center;background:var(--ax-glass);border:.5px solid var(--ax-line);box-shadow:0 10px 20px -16px rgba(20,32,25,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.axq-icons span{position:relative;width:56px;height:56px;border-radius:15px;display:grid;place-items:center;background:var(--ax-glass);border:.5px solid var(--ax-line);box-shadow:0 10px 20px -16px rgba(28,28,28,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .axq-icons span .axq-i{width:24px;height:24px;stroke-width:1.4}
 .axq-icons i{font:400 11px/1 var(--app-font);font-style:normal;color:var(--ax-ink)}
 .axq-icons em{left:auto;right:-5px;top:-5px}
@@ -5956,7 +5956,7 @@ function createCanopyScene(canvas, night = false) {
 #moduleApp.axs-archive .ins-card > div[style*="background"]{border-left:1px solid var(--ax-line)}
 .axq-bub{background:var(--ax-glass);border:1px solid var(--ax-line)}
 .axq-bub.r{background:var(--ax-ink);color:var(--ax-paper)}
-#phoneViewport.night-mode .axq-bub.r{background:#cfe3d4;color:#161e1a}
+#phoneViewport.night-mode .axq-bub.r{background:#e5e5ea;color:#1c1c1e}
 /* 按钮：主按钮绿，次按钮描边 */
 .axq-b2,#phoneViewport .axs .ios-btn-secondary,.axq-points button.done{border:1px solid var(--ax-line);background:var(--ax-glass);color:var(--ax-ink)}
 #phoneViewport .axs .ios-btn-accent{background:var(--ax-glass);color:var(--ax-ink);border:1px solid var(--ax-line)}
@@ -5974,7 +5974,7 @@ function createCanopyScene(canvas, night = false) {
 .axq-album{gap:4px;margin:0}
 .axq-album button,.axq-album img,.axq-album .axq-th{filter:grayscale(1) contrast(1.05)}
 .axq-th.art{background:var(--ax-glass)}
-#phoneViewport.night-mode .axq-th.art{background:#1f2924}
+#phoneViewport.night-mode .axq-th.art{background:#2c2c2e}
 /* 版头：[ 0N* ] + 斜体衬线 + 小号等宽大写，左对齐，下有细线 */
 #phoneViewport .axs .axs-hero.axs-min{text-align:left;margin:4px 0 16px;padding:2px 2px 12px;border-bottom:1px solid var(--ax-line);min-height:0;text-shadow:none;background:none;box-shadow:none;border-radius:0;overflow:visible;color:var(--ax-ink)}
 .axs-min::before{display:none!important}
@@ -5998,13 +5998,13 @@ function createCanopyScene(canvas, night = false) {
 #phoneViewport #moduleApp.axs,#phoneViewport #iosSettingsApp.axs{
   --r-f:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
   --r-bg:#f2f2f7;--r-bg2:#f5f5f5;--r-s:#fff;--r-s2:#f2f2f7;--r-t:#000;--r-t2:rgba(60,60,67,.6);--r-t3:rgba(60,60,67,.3);--r-sep:rgba(60,60,67,.18);
-  --r-fill:rgba(118,118,128,.12);--r-a:#2f6233;--r-a2:#5d8a60;--r-at:#fff;--r-tint:rgba(47,98,51,.1);--r-red:#ff3b30;--r-av:linear-gradient(180deg,#a6abb5,#868b95);
-  --r-c0:#eef0ec;--r-c1:#f1ede6;--r-c2:#e9eef2;--r-c3:#f2ecec;--r-c4:#e8efe8;
+  --r-fill:rgba(118,118,128,.12);--r-a:#1c1c1e;--r-a2:#636366;--r-at:#fff;--r-tint:rgba(0,0,0,.06);--r-red:#ff3b30;--r-av:linear-gradient(180deg,#a6abb5,#868b95);
+  --r-c0:#efeff1;--r-c1:#ececee;--r-c2:#e8e8eb;--r-c3:#f1f1f3;--r-c4:#e5e5ea;
   --r-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 22'%3E%3Cpath d='M11 2L2 11l9 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");font-family:var(--r-f);color:var(--r-t);background:var(--r-bg)!important}
 #phoneViewport.night-mode #moduleApp.axs,#phoneViewport.night-mode #iosSettingsApp.axs{
   --r-bg:#000;--r-bg2:#000;--r-s:#1c1c1e;--r-s2:#2c2c2e;--r-t:#fff;--r-t2:rgba(235,235,245,.6);--r-t3:rgba(235,235,245,.3);--r-sep:rgba(84,84,88,.6);
-  --r-fill:rgba(118,118,128,.24);--r-a:#7db087;--r-a2:#4f7c57;--r-at:#0b1a0e;--r-tint:rgba(125,176,135,.16);--r-red:#ff453a;--r-av:linear-gradient(180deg,#6d717a,#4d5058);
-  --r-c0:#22262a;--r-c1:#29251f;--r-c2:#1f262b;--r-c3:#2a2222;--r-c4:#1e2a20}
+  --r-fill:rgba(118,118,128,.24);--r-a:#e5e5ea;--r-a2:#8e8e93;--r-at:#111111;--r-tint:rgba(255,255,255,.12);--r-red:#ff453a;--r-av:linear-gradient(180deg,#6d717a,#4d5058);
+  --r-c0:#242426;--r-c1:#262628;--r-c2:#222224;--r-c3:#28282a;--r-c4:#252525}
 #phoneViewport #moduleApp.axs .axs-bg{display:none!important}
 #phoneViewport #moduleApp.axs input,#phoneViewport #moduleApp.axs textarea,#phoneViewport #moduleApp.axs button,#phoneViewport #moduleApp.axs select{font-family:var(--r-f)}
 /* 视图底色 */
@@ -6365,7 +6365,7 @@ function createCanopyScene(canvas, night = false) {
 .axr-keys button{aspect-ratio:1/1;border-radius:50%;border:0;background:#333;color:#fff;font:400 32px/1 var(--r-f);cursor:pointer}
 .axr-keys button.fn{background:#a5a5a5;color:#000;font-size:26px}
 .axr-keys button.op{background:var(--r-a);color:#fff;font-size:36px}
-#phoneViewport.night-mode .axr-keys button.op{color:#0b1a0e}
+#phoneViewport.night-mode .axr-keys button.op{color:#111111}
 .axr-keys button.op.on{background:#fff;color:var(--r-a)}
 .axr-keys button.z{grid-column:span 2;aspect-ratio:auto;border-radius:999px;text-align:left;padding-left:30px}
 .axr-keys button:active{filter:brightness(1.3)}
@@ -6945,6 +6945,11 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
   const id0=cur();if(MINE.includes(id0)&&appEl.classList.contains('open'))rr();
 })();
 </script>
+<style id="axMonoPx">
+/* 应用美化 · 黑白灰：数码格子点缀（只在标题旁 / 空状态，少量） */
+#phoneViewport #moduleApp.axs .axr-lt::after,#phoneViewport #iosSettingsApp.axs .axr-lt::after{content:"";display:inline-block;width:22px;height:13px;margin:0 0 0 9px;vertical-align:.18em;color:var(--r-t3);background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#phoneViewport .axs .axr-empty::before,#phoneViewport .axs .axq-empty::before{content:"";display:block;width:30px;height:18px;margin:0 auto 10px;color:var(--r-t3,rgba(60,60,67,.3));opacity:.9;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+</style>
 <!-- ===== /应用美化 v1 ===== -->
 <!-- ===== 郁闭层 · 聊天美化 v1 ===== -->
 <style id="ccxStyle">
@@ -7357,8 +7362,8 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 @media (prefers-reduced-motion:reduce){#scDesk *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <script src="desk-art.js?v=7"></script>
-<link rel="stylesheet" href="assets/canopy/canopy.css?v=dots1">
-<script src="assets/canopy/canopy.js?v=dots1"></script>
+<link rel="stylesheet" href="assets/canopy/canopy.css?v=tree3d">
+<script src="assets/canopy/canopy.js?v=tree3d2"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7748,13 +7753,13 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <!-- ===== /桌面 v7 ===== -->
 
 <!-- ===== 郁闭层 · 聊天外壳 v1 ===== -->
-<link rel="stylesheet" href="chat-shell.css?v=3">
-<script src="chat-shell.js?v=3"></script>
+<link rel="stylesheet" href="chat-shell.css?v=mono1">
+<script src="chat-shell.js?v=mono1"></script>
 <!-- ===== /聊天外壳 v1 ===== -->
 <!-- ===== 郁闭层 · 对话页 v1 ===== -->
-<link rel="stylesheet" href="chat-convo.css?v=1">
+<link rel="stylesheet" href="chat-convo.css?v=mono1">
 <script src="chat-convo-map.js?v=1"></script>
-<script src="chat-convo.js?v=1"></script>
+<script src="chat-convo.js?v=mono1"></script>
 <!-- ===== /对话页 v1 ===== -->
 </body>
 </html>

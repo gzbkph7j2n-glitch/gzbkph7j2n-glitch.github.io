@@ -1,10 +1,11 @@
-/* 郁闭层 · 第二页：点阵羽翼。单一主体，二维画布绘制，触摸排斥、回弹、轻点涟漪。 */
+/* 郁闭层 · 第二页：开屏的白树做成立体主体。WebGL 深度视差 + 光泽 + 三维倾斜回弹，花瓣在前后景飘落，少量数码标注。 */
 window.mountCanopy=function(pane,vp,actions){
  const items=[
-   ['Letters','消息','chat'],['Phone','查手机','peek'],['Album','相册','peek','[data-pt="photos"]'],
-   ['Diary','日记','archive'],['Forum','论坛','forum'],['Curio','商城','shop'],['Apps','应用','apps']
+   ['Vacant','空位'],['Album','相册','peek','[data-pt="photos"]'],
+   ['Diary','日记','archive'],['Vacant','空位'],['Vacant','空位'],['Vacant','空位']
  ]
- pane.innerHTML=`<section class="can-page" aria-label="郁闭层 · 羽翼">
+ const BASE='assets/'
+ pane.innerHTML=`<section class="can-page" aria-label="郁闭层 · 白树">
  <div class="can-header">
   <div class="can-title">Canopy<small>STRATUM CLAUSUM</small></div>
   <div class="can-actions"><button type="button" class="can-back" aria-label="返回第一页"><svg viewBox="0 0 24 24"><path d="M20 12H3m7-7-7 7 7 7"/></svg></button>
@@ -12,116 +13,170 @@ window.mountCanopy=function(pane,vp,actions){
   <svg class="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2 2m11.6 11.6 2 2m0-15.6-2 2M6.2 17.8l-2 2"/></svg></button></div>
  </div>
  <div class="can-scene">
- <div class="can-tree" role="img" aria-label="点阵羽翼。触摸拨开光点，松开回弹"><canvas></canvas></div><div class="can-swipe"></div>
- ${items.map(([n,l])=>`<button type="button" class="can-link" aria-label="${l}"><i></i><strong>${n}</strong><small>${l}</small></button>`).join('')}
+  <div class="can-stage"><div class="can-rig">
+   <div class="can-petals back"></div>
+   <canvas class="can-gl"></canvas>
+   <div class="can-orbit"><i></i></div>
+   <div class="can-fog"></div>
+   <div class="can-petals front"></div>
+  </div></div>
+  <svg class="can-hud" aria-hidden="true"></svg>
+  <div class="can-read" aria-hidden="true"><b>[ ARBOR · 3D ]</b><span class="rx">RX +00.0°</span><span class="ry">RY +00.0°</span></div>
+  <div class="can-tree" role="img" aria-label="白树。拖动可三维倾斜，松开回弹"></div><div class="can-swipe"></div>
+  ${items.map(([n,l,id],k)=>id?`<button type="button" class="can-link" aria-label="${l}"><i></i><em>0${k+1}</em><strong>${n}</strong><small>${l}</small></button>`:`<div class="can-link vacant" aria-hidden="true"><i></i><em>0${k+1}</em><strong>${n}</strong><small>${l} · RESERVED</small></div>`).join('')}
  </div>
  </section>`
  const $=s=>pane.querySelector(s)
- const canvas=$('canvas'),tree=$('.can-tree'),scene=$('.can-scene'),ctx=canvas.getContext('2d')
+ const scene=$('.can-scene'),stage=$('.can-stage'),rig=$('.can-rig'),canvas=$('.can-gl'),hit=$('.can-tree'),hud=$('.can-hud')
+ const pBack=$('.can-petals.back'),pFront=$('.can-petals.front'),orbit=$('.can-orbit'),fog=$('.can-fog')
+ const rxEl=$('.can-read .rx'),ryEl=$('.can-read .ry')
  const links=[...pane.querySelectorAll('.can-link')]
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const night=()=>vp.classList.contains('night-mode')
- let W=0,H=0,dpr=1,N=0,HX,HY,OX,OY,VX,VY,RS,TN,PH,active=false,raf=0,last=0,time=0,enter=1,opening=false
- let s5=1.5,touch=null,ripples=[],targets=[]
+ let W=0,H=0,dpr=1,active=false,raf=0,last=0,time=0,fade=1,opening=false
+ let TR={x:0,y:0,w:0,h:0},targets=[],pulse=[0,0,9]
 
- /* ---- 羽翼密度图：在离屏画布上画羽毛，再按方格采样成点 ---- */
- function feather(g,bx,by,ang,len,wid,bend,val,shade){
-   const P=[],Q=[],S=24
-   for(let k=0;k<=S;k++){
-     const t=k/S,a=ang+bend*t*t,px=bx+Math.cos(ang)*len*t*.35+Math.cos(a)*len*t*.65,py=by+Math.sin(ang)*len*t*.35+Math.sin(a)*len*t*.65
-     const hw=wid*Math.sin(Math.min(1,t*2.4)*Math.PI/2)*Math.sqrt(Math.max(0,1-Math.pow(t,6)))
-     const nx=-Math.sin(a),ny=Math.cos(a)
-     P.push([px+nx*hw,py+ny*hw]);Q.push([px-nx*hw*.82,py-ny*hw*.82])
-   }
-   const path=()=>{g.beginPath();g.moveTo(P[0][0],P[0][1]);P.forEach(p=>g.lineTo(p[0],p[1]));for(let k=Q.length-1;k>=0;k--)g.lineTo(Q[k][0],Q[k][1]);g.closePath()}
-   path();g.lineWidth=shade;g.strokeStyle='#000';g.stroke()
-   path();const gr=g.createLinearGradient(bx,by,bx+Math.cos(ang)*len,by+Math.sin(ang)*len)
-   gr.addColorStop(0,`rgba(255,255,255,${val*.55})`);gr.addColorStop(.55,`rgba(255,255,255,${val})`);gr.addColorStop(1,`rgba(255,255,255,${val*.92})`)
-   g.fillStyle=gr;g.fill()
-   // 羽轴
-   g.beginPath();for(let k=0;k<=S*.9;k++){const t=k/S,a=ang+bend*t*t;g.lineTo(bx+Math.cos(ang)*len*t*.35+Math.cos(a)*len*t*.65,by+Math.sin(ang)*len*t*.35+Math.sin(a)*len*t*.65)}
-   g.lineWidth=Math.max(1,wid*.12);g.strokeStyle=`rgba(0,0,0,.32)`;g.stroke()
- }
- function buildWing(){
-   const o=document.createElement('canvas');o.width=W;o.height=H
-   const g=o.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.lineJoin='round'
-   const u=Math.min(W*.94,H*.66),R0=[-W*.16,H*.47]
-   const rows=[ // [数量, 角度起, 角度止, 长度起, 长度止, 根部外移, 宽, 亮度, 弯]
-     [16,-.62,1.30,1.18,.66,.00,.044,1,-.24],
-     [14,-.58,1.34,.76,.44,.10,.052,.86,-.18],
-     [12,-.54,1.38,.46,.28,.17,.056,.72,-.12],
-     [11,-.50,1.42,.26,.16,.22,.05,.58,-.08]
-   ]
-   rows.forEach(([n,a0,a1,l0,l1,off,w,v,bend],r)=>{
-     for(let i=n-1;i>=0;i--){
-       const t=i/(n-1),a=a0+(a1-a0)*t,len=u*(l0+(l1-l0)*Math.pow(t,.7))
-       const bx=R0[0]+Math.cos(a)*u*off,by=R0[1]+Math.sin(a)*u*off
-       feather(g,bx,by,a,len,u*w*(1-.25*t),bend,v*(.9+.1*Math.sin(i*2.3+r)),u*.010)
-     }
-   })
-   const img=g.getImageData(0,0,W,H).data
-   let lit=0;for(let i=0;i<img.length;i+=64)lit+=img[i]>26;lit*=16
-   let s=Math.max(3.4,Math.sqrt(lit/3800))
-   const pts=[]
-   for(let y=s/2;y<H;y+=s)for(let x=s/2;x<W;x+=s){
-     let sum=0,c=0
-     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=Math.round(x+dx*s*.3),yy=Math.round(y+dy*s*.3);if(xx<0||yy<0||xx>=W||yy>=H)continue;sum+=img[(yy*W+xx)*4];c++}
-     const v=c?sum/c/255:0
-     if(v>.1)pts.push([x,y,v])
-   }
-   N=pts.length;HX=new Float32Array(N);HY=new Float32Array(N);OX=new Float32Array(N);OY=new Float32Array(N);VX=new Float32Array(N);VY=new Float32Array(N);RS=new Float32Array(N);TN=new Uint8Array(N);PH=new Float32Array(N)
-   pts.forEach(([x,y,v],i)=>{
-     HX[i]=x;HY[i]=y;RS[i]=s*.5*(.22+.78*Math.pow(v,1.1));PH[i]=Math.random()*6.283
-     const h=Math.sin(x*12.9898+y*78.233)*43758.5453%1
-     TN[i]=Math.abs(h)<.07?1:0
-   })
-   s5=s*.3;layoutLinks(s)
-   scatter()
- }
- /* ---- 菜单沿羽翼外缘的弧线排列，引线指向羽翼 ---- */
- function layoutLinks(s){
-   const n=links.length,top=H*.04,bot=H*.95
-   targets=[]
-   links.forEach((el,k)=>{
-     const t=k/(n-1),y=top+(bot-top)*t,x=W*(.62-.26*Math.pow(t,1.15))
-     el.style.left=x+'px';el.style.top=y+'px'
-     const ly=y-22+44*.38,gap=Math.min(W*.025,10)
-     let m=-1e9;for(let i=0;i<N;i++)if(Math.abs(HY[i]-ly)<s*1.2&&HX[i]<x-gap-26&&HX[i]>m&&RS[i]>s*.25)m=HX[i]
-     const stem=m<0?24:Math.max(18,x-gap-Math.max(10,m-s*1.5))
-     el.style.setProperty('--stem',stem+'px')
-     targets.push([x-gap-stem,ly])
-     // 文字下方的光点让位，保证可读
-     const hw=((el.offsetWidth||90)+20)/2,cx=x+hw-8
-     for(let i=0;i<N;i++){const dx=(HX[i]-cx)/(hw+18),dy=(HY[i]-y)/40,d=Math.sqrt(dx*dx+dy*dy);if(d<1.15){const q=Math.max(0,Math.min(1,(d-.62)/.53));RS[i]*=q*q*(3-2*q)}}
-   })
- }
- function scatter(){
-   if(reduced.matches){OX.fill(0);OY.fill(0);VX.fill(0);VY.fill(0);enter=1;return}
-   for(let i=0;i<N;i++){const a=Math.random()*6.283,d=40+Math.random()*160;OX[i]=Math.cos(a)*d;OY[i]=Math.sin(a)*d;VX[i]=VY[i]=0}
-   enter=0
- }
- function size(){
-   const r=tree.getBoundingClientRect();if(!r.width||!r.height)return
-   const w=Math.round(r.width),h=Math.round(r.height)
-   dpr=Math.min(devicePixelRatio||1,2)
-   if(w===W&&h===H&&canvas.width===Math.round(w*dpr))return
-   W=w;H=h;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);buildWing();wake()
- }
- new ResizeObserver(size).observe(tree)
+ /* ---------- WebGL ---------- */
+ const gl=canvas.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false})
+ let prog,U={},texT,texA,ready=0,TPX=[1/1266,1/1080]
+ const VS=`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`
+ const FS=`precision mediump float;varying vec2 v;
+ uniform sampler2D T,A;uniform vec4 R;uniform vec2 tilt,px;uniform float time,night,fade;uniform vec3 pulse;uniform vec2 res;
+ float hg(vec2 q){vec4 s=texture2D(T,q);return s.a*dot(s.rgb,vec3(.3,.59,.11));}
+ void main(){
+  vec2 uv=(v-R.xy)/R.zw;
+  float d=texture2D(A,clamp(uv,0.,1.)).r;
+  vec2 tuv=uv+vec2(-tilt.x,tilt.y)*(d-.45)*.05;
+  float inb=step(0.,tuv.x)*step(tuv.x,1.)*step(0.,tuv.y)*step(tuv.y,1.);
+  vec4 s=texture2D(T,tuv);float a=s.a*inb;
+  float lum=dot(s.rgb,vec3(.3,.59,.11));
+  float hx=hg(tuv+vec2(px.x*1.6,0.))-hg(tuv-vec2(px.x*1.6,0.));
+  float hy=hg(tuv+vec2(0.,px.y*1.6))-hg(tuv-vec2(0.,px.y*1.6));
+  vec3 n=normalize(vec3(-hx*2.4,-hy*2.4,1.));
+  vec3 L=normalize(vec3(-.55+.35*sin(time*.23)-tilt.x*.7,-.6+tilt.y*.5,.62));
+  float dif=.58+.42*max(dot(n,L),0.);
+  float sp=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),22.);
+  float band=(uv.x*.75+uv.y*.55)-(fract(time*.055)*2.6-.6)-tilt.x*.25;
+  float sheen=exp(-band*band*55.);
+  vec2 su=uv-vec2(-tilt.x,tilt.y)*.022+vec2(.016,.026);
+  float sh=texture2D(A,clamp(su,0.,1.)).g*step(0.,su.x)*step(su.x,1.)*step(0.,su.y)*step(su.y,1.);
+  float glw=texture2D(A,clamp(uv,0.,1.)).b*step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
+  float far=1.-d;
+  vec3 col;float sa;vec3 sc;
+  float pr=length((v-pulse.xy)*vec2(res.x/res.y,1.));float ring=exp(-pow((pr-pulse.z*.9)*9.,2.))*max(0.,1.-pulse.z*.8);
+  if(night>.5){
+   col=vec3(.79,.80,.82)*(.25+.85*lum)*dif+vec3(sp*.75)+vec3(.9)*sheen*.42*lum;
+   col=mix(col,vec3(.07,.07,.08),far*.55);
+   col+=vec3(ring*.6);
+   sc=vec3(.86,.87,.9);sa=glw*.11*(1.-a)+ring*glw*.25;
+  }else{
+   col=mix(vec3(.10,.10,.11),vec3(.50,.50,.52),lum)*dif+vec3(sp*.85)+vec3(1.)*sheen*.38*lum;
+   col=mix(col,vec3(.90,.90,.89),far*.5);
+   col+=vec3(ring*.55);
+   sc=vec3(0.);sa=sh*.2*(1.-a)*(.5+.5*d);
+  }
+  float edge=mix(.32,1.,smoothstep(.88,.5,v.x))*smoothstep(0.,.07,v.y)*smoothstep(1.,.9,v.y);
+  float ue=smoothstep(1.,.84,uv.x)*smoothstep(0.,.06,uv.y)*smoothstep(1.,.9,uv.y);edge*=ue;
+  a*=edge*fade;sa*=edge*fade;
+  gl_FragColor=vec4(col*a+sc*sa*(1.-a),a+sa*(1.-a));
+ }`
+ function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s}
+ function tex(img,unit){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t)
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);return t}
+ function load(src){return new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+ if(gl){try{
+   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog)
+   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW)
+   const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0)
+   ;['T','A','R','tilt','px','time','night','fade','pulse','res'].forEach(k=>U[k]=gl.getUniformLocation(prog,k))
+   gl.uniform1i(U.T,0);gl.uniform1i(U.A,1)
+   Promise.all([load(BASE+'sc-door/tree-day.webp'),load(BASE+'canopy/tree-aux.webp')]).then(([a,b])=>{
+     texT=tex(a,0);texA=tex(b,1);TPX=[1/a.naturalWidth,1/a.naturalHeight];ready=1;wake()
+   }).catch(()=>fallback())
+ }catch(e){console.warn('canopy gl',e);fallback()}}else fallback()
+ function fallback(){if(ready===2)return;ready=2;const i=new Image();i.src=BASE+'sc-door/tree-day.webp';i.className='can-flat';rig.insertBefore(i,canvas);canvas.remove();place()}
 
- function ripple(x,y,power){ripples.push({x,y,t:0,p:power});wake()}
- function point(e){const r=tree.getBoundingClientRect();return [(e.clientX-r.left),(e.clientY-r.top)]}
- let downAt=null
- tree.onpointerdown=e=>{
-   if(!e.isPrimary||opening)return
-   tree.setPointerCapture(e.pointerId);touch=point(e);downAt=[...touch,performance.now()];wake()
+ /* ---------- 花瓣（三维纵深） ---------- */
+ const PET=[]
+ function petal(burst,x,y){
+   const z=burst?40+Math.random()*120:(Math.random()<.5?-1:1)*(40+Math.random()*190)
+   const el=document.createElement('div');el.className='can-pt';const im=document.createElement('i');el.appendChild(im)
+   const sz=(z>0?16:11)+Math.random()*(z>0?14:8)
+   el.style.width=el.style.height=sz+'px'
+   const bl=Math.abs(z)>150?(Math.abs(z)-150)/28:0
+   im.style.filter=bl>.2?`blur(${bl.toFixed(1)}px)`:''
+   el.style.opacity=z<0?(.45+.3*Math.random()).toFixed(2):'.95'
+   ;(z<0?pBack:pFront).appendChild(el)
+   const p={el,im,z,sz,burst,x:burst?x:Math.random()*W*.75,y:burst?y:-30-Math.random()*H,vy:burst?60+Math.random()*50:16+Math.random()*16,ph:Math.random()*6.28,sp:.6+Math.random()*.8,life:0,rx:Math.random()*360,ry:Math.random()*360}
+   PET.push(p);return p
  }
- tree.onpointermove=e=>{if(touch&&e.isPrimary)touch=point(e)}
- tree.onlostpointercapture=tree.onpointercancel=tree.onpointerup=e=>{
-   if(!touch)return
-   if(e.type==='pointerup'&&downAt&&Math.hypot(touch[0]-downAt[0],touch[1]-downAt[1])<8&&performance.now()-downAt[2]<400)ripple(touch[0],touch[1],.7)
-   touch=null;downAt=null;wake()
+ let focusP=null
+ function seed(){PET.splice(0).forEach(p=>p.el.remove());if(!W)return;for(let i=0;i<8;i++){const p=petal(false);p.y=Math.random()*H}
+   focusP=PET.find(p=>p.z>0)||PET[0]
+   const lk=document.createElement('div');lk.className='can-lock';lk.innerHTML='<b></b><span>PETAL_03<br>Z+000</span>';focusP.el.appendChild(lk);focusP.lock=lk.querySelector('span')}
+ function stepPetals(dt){
+   for(let i=PET.length-1;i>=0;i--){const p=PET[i];p.life+=dt
+     p.y+=p.vy*dt;p.x+=Math.sin(time*p.sp+p.ph)*14*dt+(p.burst?-8*dt:6*dt)
+     p.rx+=40*p.sp*dt;p.ry+=55*p.sp*dt
+     if(p.y>H+40){if(p.burst){p.el.remove();PET.splice(i,1);continue}p.y=-30;p.x=Math.random()*W*.75}
+     p.el.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,${p.z.toFixed(0)}px)`
+     p.im.style.transform=`rotateX(${p.rx.toFixed(0)}deg) rotateY(${p.ry.toFixed(0)}deg)`
+     if(p.lock&&(frameN%8===0))p.lock.innerHTML=`PETAL_03<br>Z+${String(Math.round(p.z)).padStart(3,'0')} · ${String(Math.round(p.y)).padStart(3,'0')}`
+   }
  }
+
+ /* ---------- 布局 ---------- */
+ function place(){
+   const r=scene.getBoundingClientRect();if(!r.width)return
+   W=Math.round(r.width);H=Math.round(r.height)
+   const tw=Math.max(W*1.6,H*1.02),th=tw*1080/1266
+   TR={x:-tw*.5,y:H*.5-th*.5-H*.02,w:tw,h:th}
+   const trunkX=TR.x+tw*.62,trunkY=TR.y+th*.9
+   rig.style.transformOrigin=`${trunkX}px ${TR.y+th*.55}px`
+   orbit.style.cssText=`left:${trunkX-tw*.33}px;top:${TR.y+th*.42-tw*.33}px;width:${tw*.66}px;height:${tw*.66}px`
+   fog.style.cssText=`top:${H*.48}px;height:${H*.6}px`
+   const fl=rig.querySelector('.can-flat');if(fl)fl.style.cssText=`left:${TR.x}px;top:${TR.y}px;width:${tw}px`
+   if(gl&&canvas.isConnected){dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);gl.viewport(0,0,canvas.width,canvas.height)}
+   // 应用沿右侧弧线
+   const n=links.length,top=H*.08,bot=H*.9;targets=[]
+   links.forEach((el,k)=>{const t=k/(n-1),y=top+(bot-top)*t,x=W*(.47+.12*Math.sin(Math.PI*t))
+     el.style.left=x+'px';el.style.top=y+'px';targets.push([x-36,y-4])})
+   drawHud()
+   if(!PET.length&&active)seed()
+ }
+ function drawHud(){
+   const sq=(x,y,s,o)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" opacity="${o}"/>`
+   let px='';const pat=[[1,0,1],[0,1,1],[1,1,0]]
+   pat.forEach((row,j)=>row.forEach((v,i)=>{if(v)px+=sq(W*.83+i*5,H*.035+j*5,3.2,.25+.25*((i+j)%2))}))
+   ;[[0,0,.6],[1,1,.35],[2,0,.2],[0,2,.4]].forEach(([i,j,o])=>px+=sq(W*.07+i*4,H*.955+j*4,2.6,o))
+   const bx=W*.62,by=H*.958
+   hud.setAttribute('viewBox',`0 0 ${W} ${H}`)
+   hud.innerHTML=`<g fill="none" stroke="currentColor" stroke-width=".6">
+    <path d="M${W*.04} ${H*.5}h10M${W*.04+5} ${H*.5-5}v10" opacity=".55"/>
+    <path d="M${W*.93} ${H*.12}V${H*.86}" stroke-dasharray="1 5" opacity=".35"/>
+    <path d="M${bx} ${by-6}v-4h4M${bx+64} ${by-6}v-4h-4M${bx} ${by+4}v4h4M${bx+64} ${by+4}v4h-4" opacity=".6"/>
+   </g><g fill="currentColor">${px}</g>
+   <g font-family="ui-monospace,Menlo,monospace" font-size="6.5" fill="currentColor" letter-spacing=".08em">
+    <text x="${W*.04+16}" y="${H*.5+2.5}" opacity=".5">X 0.62 · Y 0.55</text>
+    <text x="${bx+7}" y="${by+1.5}" opacity=".6">N°029 / 06</text>
+    <text x="${W*.93+4}" y="${H*.12+6}" opacity=".4">Z</text>
+    <text x="${W*.93+4}" y="${H*.86}" opacity=".4">0</text></g>`
+ }
+ new ResizeObserver(place).observe(scene)
+
+ /* ---------- 倾斜：拖动 + 回弹 + 陀螺仪 ---------- */
+ let rx=0,ry=0,vx=0,vy=0,drag=null,dx=0,dy=0,gyro=null,frameN=0
+ hit.onpointerdown=e=>{if(!e.isPrimary||opening)return;hit.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,performance.now()];dx=dy=0;wake()}
+ hit.onpointermove=e=>{if(drag&&e.isPrimary){dx=e.clientX-drag[0];dy=e.clientY-drag[1]}}
+ hit.onlostpointercapture=hit.onpointercancel=hit.onpointerup=e=>{
+   if(!drag)return
+   if(e.type==='pointerup'&&Math.hypot(dx,dy)<8&&performance.now()-drag[2]<400){const r=scene.getBoundingClientRect();burst(e.clientX-r.left,e.clientY-r.top,3)}
+   drag=null;wake()}
+ addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gyro=[Math.max(-1,Math.min(1,e.gamma/30)),Math.max(-1,Math.min(1,(e.beta-45)/30))]},{passive:true})
+ function burst(x,y,n){pulse=[x/W,y/H,0];for(let i=0;i<n;i++)petal(true,x+(Math.random()-.5)*40,y-10-Math.random()*30);wake()}
+
  let blockUntil=0,start
  pane.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY]})
  pane.addEventListener('pointerup',e=>{if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>11)blockUntil=performance.now()+270;start=null})
@@ -129,64 +184,48 @@ window.mountCanopy=function(pane,vp,actions){
  links.forEach((b,i)=>b.onclick=()=>{
    if(!active||opening)return
    const [,,id,sub]=items[i]
+   if(!id)return
    opening=true;b.classList.add('chosen')
-   if(targets[i])ripple(targets[i][0],targets[i][1],1)
-   setTimeout(()=>{
-     if(active)actions.launch(id,sub)
-     b.classList.remove('chosen');opening=false
-   },reduced.matches?0:420)
+   if(targets[i])burst(Math.max(20,targets[i][0]-W*.12),targets[i][1],5)
+   setTimeout(()=>{if(active)actions.launch(id,sub);b.classList.remove('chosen');opening=false},reduced.matches?0:520)
  })
  $('.can-theme').onclick=()=>{actions.theme();wake()}
 
  function wake(){if(active&&!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
  function frame(now){
    raf=0
-   if(!active||document.hidden||!N)return
+   if(!active||document.hidden)return
    if(vp.querySelector('#moduleApp.open,.beautify-app.open,.ios-settings-app.open,.app-sheet.open,#ccsShell.on')||!vp.classList.contains('sc-on-desk')){last=0;return}
-   const dt=last?Math.min(.05,(now-last)*.001):.016;last=now
+   const dt=last?Math.min(.05,(now-last)*.001):.016;last=now;frameN++
    const still=reduced.matches
-   time+=dt;if(enter<1)enter=Math.min(1,enter+dt/.9)
-   const k=enter<1?40+80*enter:120,damp=Math.exp(-dt*(enter<1?7:11))
-   const flap=still?0:Math.sin(time*.55)*.012,cf=Math.cos(flap),sf=Math.sin(flap),rx=-W*.16,ry=H*.47
-   for(const r of ripples)r.t+=dt
-   ripples=ripples.filter(r=>r.t<1.3)
-   const R=Math.min(W,H)*.17,R2=R*R,day=!night()
-   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H)
-   const base=day?'29,43,34':'226,236,226',acc=day?'47,98,51':'169,209,178'
-   const paths=[new Path2D(),new Path2D(),new Path2D(),new Path2D()]
-   for(let i=0;i<N;i++){
-     const hx=rx+(HX[i]-rx)*cf-(HY[i]-ry)*sf,hy=ry+(HX[i]-rx)*sf+(HY[i]-ry)*cf
-     let ax=-OX[i]*k,ay=-OY[i]*k,boost=0
-     if(touch){
-       const dx=hx+OX[i]-touch[0],dy=hy+OY[i]-touch[1],d2=dx*dx+dy*dy
-       if(d2<R2&&d2>.01){const d=Math.sqrt(d2),f=(1-d/R);ax+=dx/d*f*f*5200;ay+=dy/d*f*f*5200;boost+=f*.5}
-     }
-     for(const r of ripples){
-       const rad=r.t*Math.max(W,H)*.95,dx=hx-r.x,dy=hy-r.y,d=Math.sqrt(dx*dx+dy*dy)+.01,band=Math.abs(d-rad)
-       if(band<26){const f=(1-band/26)*(1-r.t/1.3)*r.p;ax+=dx/d*f*2600;ay+=dy/d*f*2600;boost+=f*.9}
-     }
-     VX[i]=(VX[i]+ax*dt)*damp;VY[i]=(VY[i]+ay*dt)*damp;OX[i]+=VX[i]*dt;OY[i]+=VY[i]*dt
-     const breath=still?1:1+.16*Math.sin(time*1.25-(HX[i]*.011+HY[i]*.007)*3+PH[i]*.15)
-     const r=RS[i]*breath*(1+boost*.6)
-     const x=hx+OX[i],y=hy+OY[i]
-     const sel=(TN[i]||boost>.25?2:0)+(RS[i]>s5?0:1)
-     paths[sel].moveTo(x+r,y);paths[sel].arc(x,y,r,0,6.2832)
+   time+=dt;if(fade<1)fade=Math.min(1,fade+dt/1.1)
+   // 目标角度
+   let ty,tx
+   if(drag){ty=Math.max(-16,Math.min(16,dx*.1));tx=Math.max(-12,Math.min(12,-dy*.08))}
+   else if(still){ty=tx=0}
+   else{ty=9*Math.sin(time*.38)+(gyro?gyro[0]*8:0);tx=3.5*Math.sin(time*.29+1)-(gyro?gyro[1]*6:0)}
+   const k=drag?140:38,c=drag?22:5.2
+   vy+=((ty-ry)*k-vy*c)*dt;vx+=((tx-rx)*k-vx*c)*dt;ry+=vy*dt;rx+=vx*dt
+   rig.style.transform=`rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`
+   if(frameN%5===0){const f=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1).padStart(4,'0')+'°';rxEl.textContent='RX '+f(rx);ryEl.textContent='RY '+f(ry)}
+   if(!still)stepPetals(dt)
+   if(pulse[2]<3)pulse[2]+=dt
+   if(ready===1){
+     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+     gl.uniform4f(U.R,TR.x/W,TR.y/H,TR.w/W,TR.h/H);gl.uniform2f(U.tilt,ry/12,rx/12);gl.uniform2f(U.px,TPX[0],TPX[1])
+     gl.uniform1f(U.time,still?8:time);gl.uniform1f(U.night,night()?1:0);gl.uniform1f(U.fade,fade);gl.uniform3f(U.pulse,pulse[0],pulse[1],pulse[2]);gl.uniform2f(U.res,W,H)
+     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
    }
-   const al=enter<1?enter:1
-   ctx.fillStyle=`rgba(${base},${.92*al})`;ctx.fill(paths[0])
-   ctx.fillStyle=`rgba(${base},${.5*al})`;ctx.fill(paths[1])
-   ctx.fillStyle=`rgba(${acc},${.95*al})`;ctx.fill(paths[2])
-   ctx.fillStyle=`rgba(${acc},${.6*al})`;ctx.fill(paths[3])
-   if(!still||enter<1||ripples.length||touch)wake()
+   if(!still||fade<1||drag||Math.abs(vy)+Math.abs(vx)>.05||pulse[2]<3)wake()
  }
  document.addEventListener('visibilitychange',wake)
  new MutationObserver(wake).observe(vp,{attributes:true,attributeFilter:['class']})
  const observe=new MutationObserver(wake)
  vp.querySelectorAll('#moduleApp,.beautify-app,.ios-settings-app,.app-sheet,#ccsShell').forEach(el=>observe.observe(el,{attributes:true,attributeFilter:['class','hidden']}))
  return {active(on){
-   active=on;last=0;touch=null;ripples=[]
-   if(on){size();scatter();wake()
-     if(!reduced.matches)links.forEach((b,i)=>{b.getAnimations().forEach(a=>a.cancel());b.animate([{opacity:0,transform:'translateX(-14px)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:520,delay:120+i*55,easing:'cubic-bezier(.2,.74,.26,1)',fill:'backwards'})})
+   active=on;last=0;drag=null
+   if(on){place();if(!PET.length)seed();fade=reduced.matches?1:0;wake()
+     if(!reduced.matches)links.forEach((b,i)=>{b.getAnimations().forEach(a=>a.cancel());b.animate([{opacity:0,transform:'translateX(-14px)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:520,delay:160+i*60,easing:'cubic-bezier(.2,.74,.26,1)',fill:'backwards'})})
    }else{cancelAnimationFrame(raf);raf=0}
  }}
 }
