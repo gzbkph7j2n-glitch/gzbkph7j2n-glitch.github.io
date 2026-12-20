@@ -292,3 +292,155 @@
 .pp-wg-memo p{margin:0;font:400 12px/1.4 -apple-system,"PingFang SC",sans-serif;color:#8e8e93;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .pp-wg-sr p{margin:0 0 7px;font:500 12px/1.3 -apple-system,"PingFang SC",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:7px;border-bottom:.5px solid rgba(120,120,128,.25)}
 .pp-wg-sr p:last-child{border:0}
+
+/* ---------- v2：默认空 + 按人设生成 ---------- */
+.pp-capr{display:flex;align-items:center;gap:10px}
+.pp-genb{display:inline-flex;align-items:center;gap:5px;border:0;cursor:pointer;height:28px;padding:0 12px 0 10px;border-radius:999px;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#1c1c1e;font:600 12px/1 -apple-system,"PingFang SC",sans-serif;box-shadow:0 4px 14px -6px rgba(0,0,0,.28)}
+.pp-genb .pp-g{width:14px;height:14px}
+.pp-genb:disabled{opacity:.5}
+#phoneViewport.night-mode .pp-genb{background:rgba(44,44,46,.78);color:#f2f2f7;box-shadow:0 4px 16px -6px rgba(0,0,0,.8)}
+/* 照片的文字卡（没有生图 API 时） */
+.pp-th.txt{background:linear-gradient(var(--ang,160deg),var(--a,#d6d6da),var(--b,#9c9ca2));display:flex;align-items:flex-end;filter:none}
+.pp-th.txt::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 30% 20%,rgba(255,255,255,.35),transparent 60%);pointer-events:none}
+.pp-th.txt span{position:relative;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding:7px;font:500 9px/1.35 -apple-system,"PingFang SC",sans-serif;color:rgba(28,28,30,.82);text-align:left}
+.pp-screen.dark .pp-th.txt{--a:#3a3a3d!important;--b:#1c1c1e!important}
+.pp-screen.dark .pp-th.txt span{color:rgba(235,235,245,.78)}
+.pp-th.txt.big{align-items:center;justify-content:center}
+.pp-th.txt.big span{-webkit-line-clamp:12;padding:28px;font:400 16px/1.6 "Songti SC","Noto Serif SC",serif;text-align:center}
+.pp-th.txt.fill span{font-size:11px;padding:12px 12px 30px;-webkit-line-clamp:5}
+/* 主屏空组件 */
+.pp-wg-ph.nil{background:rgba(255,255,255,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:14px;display:flex;flex-direction:column}
+.pp-wg-ph.nil em{font:600 11px/1 -apple-system,"PingFang SC",sans-serif;font-style:normal;color:#6e6e73;letter-spacing:.02em}
+.pp-wg-ph.nil p{margin:auto 0 0;font:500 13px/1.3 -apple-system,"PingFang SC",sans-serif;color:#3a3a3c}
+.pp-screen.dark .pp-wg-ph.nil{background:rgba(28,28,30,.6)}
+.pp-screen.dark .pp-wg-ph.nil p{color:#d1d1d6}
+.pp-wg-sr p.nil{border:0;color:#8e8e93;font-weight:400}
+/* App 空状态（iOS 式） */
+.pp-none{display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 28px 40px;color:var(--fg2)}
+.pp-none .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(118,118,128,.12);margin-bottom:14px}
+.pp-none .ic svg{width:30px;height:30px;fill:none;stroke:var(--fg2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pp-none b{font:600 19px/1.2 -apple-system,"SF Pro Display","PingFang SC",sans-serif;color:var(--fg);letter-spacing:-.01em}
+.pp-none p{margin:8px 0 18px;font:400 13px/1.5 -apple-system,"PingFang SC",sans-serif}
+.pp-none button{border:0;cursor:pointer;height:34px;padding:0 16px;border-radius:999px;background:var(--acc);color:var(--bg);font:600 13px/1 -apple-system,"PingFang SC",sans-serif;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
+.pp-a-map .pp-none{padding:22px 24px 30px}
+.pp-a-map .pp-none .ic{width:48px;height:48px;margin-bottom:10px}
+.pp-shr{display:flex;align-items:center;padding-right:10px}.pp-shr .pp-sf{flex:1;margin-right:6px}
+/* 锁屏墙纸情绪 */
+.pp-lk-wall{position:absolute;left:0;right:0;bottom:74px;z-index:3;text-align:center;color:rgba(255,255,255,.7);font:500 10px/1.5 -apple-system,"PingFang SC",sans-serif;letter-spacing:.06em;padding:0 40px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.pp-lk-wall span{font-weight:400;letter-spacing:0;opacity:.85}
+/* 加载 */
+.pp-busy{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(242,242,247,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:ppFade .2s ease}
+.pp-screen.dark .pp-busy{background:rgba(0,0,0,.55)}
+.pp-busy>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 26px;border-radius:20px;background:rgba(255,255,255,.75);box-shadow:0 12px 30px -12px rgba(0,0,0,.3);max-width:76%}
+.pp-screen.dark .pp-busy>div{background:rgba(44,44,46,.8)}
+.pp-busy b{font:600 14px/1.3 -apple-system,"PingFang SC",sans-serif;text-align:center}
+.pp-busy p{margin:0;font:400 11px/1 -apple-system,"PingFang SC",sans-serif;color:var(--fg2)}
+.pp-busy .spin{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(118,118,128,.25);border-top-color:var(--fg);animation:ppSpin .8s linear infinite}
+@keyframes ppSpin{to{transform:rotate(360deg)}}
+@keyframes ppFade{from{opacity:0}}
+/* iOS 提示框 */
+.pp-alert-wrap{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,0);transition:background .18s}
+.pp-alert-wrap.on{background:rgba(0,0,0,.28)}
+.pp-alert{width:270px;border-radius:14px;overflow:hidden;background:rgba(242,242,245,.86);backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4);box-shadow:0 20px 50px -15px rgba(0,0,0,.45);
+  transform:scale(1.08);opacity:0;transition:transform .18s,opacity .18s;font-family:-apple-system,"PingFang SC",sans-serif;color:#000}
+.pp-alert-wrap.on .pp-alert{transform:none;opacity:1}
+.pp-alert .bd{padding:19px 16px 15px;text-align:center}
+.pp-alert .bd b{display:block;font:600 16px/1.3 -apple-system,"PingFang SC",sans-serif}
+.pp-alert .bd p{margin:6px 0 0;font:400 12.5px/1.45 -apple-system,"PingFang SC",sans-serif;color:#3a3a3c}
+.pp-alert .bd p.warn{margin-top:10px;display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(118,118,128,.14);font-weight:600;color:#1c1c1e}
+.pp-alert .ck{display:flex;align-items:flex-start;gap:7px;margin-top:12px;text-align:left;font:400 12px/1.4 -apple-system,"PingFang SC",sans-serif;color:#3a3a3c;cursor:pointer}
+.pp-alert .ck input{accent-color:#3a3a3c;margin:1px 0 0}
+.pp-alert .bt{display:flex;flex-direction:column;border-top:.5px solid rgba(60,60,67,.29)}
+.pp-alert .bt.two{flex-direction:row}
+.pp-alert .bt button{flex:1;height:44px;border:0;background:none;cursor:pointer;font:400 16px/1 -apple-system,"PingFang SC",sans-serif;color:#1c1c1e}
+.pp-alert .bt.two button+button{border-left:.5px solid rgba(60,60,67,.29)}
+.pp-alert .bt button.pri{font-weight:600}
+.pp-alert .bt button:active{background:rgba(0,0,0,.06)}
+#phoneViewport.night-mode .pp-alert{background:rgba(37,37,39,.86);color:#fff}
+#phoneViewport.night-mode .pp-alert .bd p,#phoneViewport.night-mode .pp-alert .ck{color:#c7c7cc}
+#phoneViewport.night-mode .pp-alert .bd p.warn{color:#f2f2f7;background:rgba(118,118,128,.24)}
+#phoneViewport.night-mode .pp-alert .bt,#phoneViewport.night-mode .pp-alert .bt.two button+button{border-color:rgba(84,84,88,.6)}
+#phoneViewport.night-mode .pp-alert .bt button{color:#f2f2f7}
+
+/* ---------- 退出：每个 App 左上「‹ 主屏幕」 ---------- */
+.pp-nb.pp-hm{gap:0;padding:4px 8px 4px 2px;border-radius:999px;font-size:14.5px;min-height:32px;-webkit-tap-highlight-color:transparent}
+.pp-nb.pp-hm:active,.pp-nb[data-sub-back]:active{background:rgba(118,118,128,.16)}
+.pp-nb.pp-hm .pp-g{width:20px;height:20px}
+.pp-mapx{position:absolute;left:10px;top:50px;z-index:5;display:inline-flex;align-items:center;height:32px;padding:0 12px 0 6px;border:0;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#1c1c1e;font:500 14px/1 -apple-system,"PingFang SC",sans-serif;box-shadow:0 4px 14px -6px rgba(0,0,0,.3)}
+.pp-mapx .pp-g{width:19px;height:19px;stroke-width:2.1}
+.pp-screen.dark .pp-mapx{background:rgba(44,44,46,.8);color:#f2f2f7}
+.pp-appwin .pp-hb{cursor:pointer}
+.pp-appwin .pp-hb::before{content:"";position:absolute;left:-40px;right:-40px;top:-14px;bottom:-8px}
+
+/* ---------- 美化效果 ---------- */
+.pp-wall.img{filter:brightness(.9)}.pp-screen.dark .pp-wall.img{filter:brightness(.62)}
+.pp-wall.grad{filter:none}
+.pp-wall.art{background-color:#e9e9ec;filter:grayscale(1) brightness(.9)}
+.pp-sq-cu{background:#d1d1d6 center/cover no-repeat}
+.pp-screen.ic-mono .pp-sq:not(.pp-sq-cu){background:#1c1c1e}
+.pp-screen.ic-mono .pp-sq:not(.pp-sq-cu) svg{filter:brightness(0) invert(1)}
+.pp-screen.ic-glass .pp-sq:not(.pp-sq-cu){background:rgba(255,255,255,.2);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.55),0 6px 16px -6px rgba(0,0,0,.35)}
+.pp-screen.ic-glass .pp-sq:not(.pp-sq-cu) svg{filter:brightness(0) invert(1);opacity:.92}
+.pp-lk-time.ck-thin,.pp-cks .ck-thin{font-weight:200!important;letter-spacing:-.01em}
+.pp-lk-time.ck-rounded,.pp-cks .ck-rounded{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",-apple-system,sans-serif!important;font-weight:600!important}
+.pp-lk-time.ck-serif,.pp-cks .ck-serif{font-family:"New York","Songti SC","Noto Serif SC",Georgia,serif!important;font-weight:400!important;letter-spacing:0}
+.pp-lk-time.ck-stack{display:flex;flex-direction:column;align-items:center;line-height:.86;font-weight:700;font-size:92px}
+.pp-cks .ck-stack{display:flex;flex-direction:column;line-height:.86;font-weight:700}
+
+/* ---------- 美化面板 ---------- */
+.pp-deco-wrap{position:absolute;inset:0;z-index:55;display:flex;align-items:flex-end;background:rgba(0,0,0,0);transition:background .2s}
+.pp-deco-wrap.on{background:rgba(0,0,0,.18)}
+.pp-deco{width:100%;max-height:74%;display:flex;flex-direction:column;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);
+  background:rgba(246,246,248,.86);backdrop-filter:blur(30px) saturate(1.3);-webkit-backdrop-filter:blur(30px) saturate(1.3);box-shadow:0 -10px 40px -12px rgba(0,0,0,.3);
+  font-family:-apple-system,"PingFang SC",sans-serif;color:#1c1c1e;--fg:#1c1c1e;--fg2:#8a8a8e;--grp:rgba(255,255,255,.8);--sep:rgba(60,60,67,.14)}
+.pp-deco-wrap.on .pp-deco{transform:none}
+#phoneViewport.night-mode .pp-deco{background:rgba(28,28,30,.88);color:#f2f2f7;--fg:#f2f2f7;--fg2:#8d8d93;--grp:rgba(44,44,46,.8);--sep:rgba(84,84,88,.5)}
+.pp-dk-hd{position:relative;display:flex;align-items:center;justify-content:center;padding:16px 16px 8px}
+.pp-dk-hd .grab{position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(118,118,128,.35)}
+.pp-dk-hd b{font:600 15px/1.2 -apple-system,"PingFang SC",sans-serif}
+.pp-dk-hd button{position:absolute;right:12px;top:12px;border:0;background:none;color:inherit;font:600 15px/1 -apple-system,"PingFang SC",sans-serif;padding:6px;cursor:pointer}
+.pp-dk-bd{overflow-y:auto;padding:0 16px 24px;scrollbar-width:none}
+.pp-dk-bd::-webkit-scrollbar{display:none}
+.pp-dk-bd h6{margin:16px 4px 7px;font:400 12px/1 -apple-system,"PingFang SC",sans-serif;color:var(--fg2);letter-spacing:.02em}
+.pp-seg{display:flex;padding:2px;border-radius:9px;background:rgba(118,118,128,.14)}
+.pp-seg button{flex:1;height:30px;border:0;border-radius:7px;background:none;color:inherit;font:500 13px/1 -apple-system,"PingFang SC",sans-serif;cursor:pointer}
+.pp-seg button.on{background:#fff;box-shadow:0 2px 8px -2px rgba(0,0,0,.18);font-weight:600}
+#phoneViewport.night-mode .pp-seg button.on{background:#636366}
+.pp-sws{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.pp-sws::-webkit-scrollbar{display:none}
+.pp-sw{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;color:inherit;cursor:pointer}
+.pp-sw span{width:52px;height:92px;border-radius:10px;background-color:#c7c7cc;background-repeat:no-repeat;filter:grayscale(1);box-shadow:0 3px 10px -4px rgba(0,0,0,.35);display:grid;place-items:center;font:300 26px/1 -apple-system,sans-serif;color:var(--fg2)}
+.pp-sw.art span{background-color:#ececef}
+.pp-sw.up span{background-color:rgba(118,118,128,.14);filter:none;box-shadow:inset 0 0 0 1px rgba(118,118,128,.25)}
+.pp-sw.on span{box-shadow:0 0 0 2px var(--fg),0 3px 10px -4px rgba(0,0,0,.35)}
+.pp-sw i,.pp-cks i,.pp-frs i{font:400 10.5px/1 -apple-system,"PingFang SC",sans-serif;font-style:normal;color:var(--fg2)}
+.pp-sw.on i,.pp-cks .on i,.pp-frs .on i{color:var(--fg);font-weight:600}
+.pp-cks{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.pp-cks button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;height:76px;padding:10px 0 8px;border:0;border-radius:12px;background:var(--grp);color:inherit;cursor:pointer;box-shadow:0 2px 8px -4px rgba(0,0,0,.15)}
+.pp-cks button>span{font:600 17px/1 -apple-system,"SF Pro Display",sans-serif}
+.pp-cks button>span.ck-stack{font-size:15px}
+.pp-cks button.on{box-shadow:0 0 0 2px var(--fg)}
+.pp-frs{display:flex;gap:14px;flex-wrap:wrap}
+.pp-frs button,.pp-frs label{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;color:inherit;cursor:pointer}
+.pp-frs span{position:relative;width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 3px 8px -3px rgba(0,0,0,.35);overflow:hidden}
+.pp-frs .on span{box-shadow:0 0 0 2px var(--grp),0 0 0 4px var(--fg)}
+.pp-frs input[type=color]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+.pp-deco .pp-grp{margin:0;border-radius:12px;background:var(--grp);overflow:hidden}
+.pp-deco .pp-li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:.5px solid var(--sep)}
+.pp-deco .pp-li:last-child{border:0}
+.pp-deco .pp-li>div{flex:1;min-width:0}
+.pp-deco .pp-li b.n{font:400 14px/1.2 -apple-system,"PingFang SC",sans-serif}
+.pp-dk-ic .pp-app{pointer-events:none}
+.pp-dk-ic .pp-sq{width:32px;height:32px;border-radius:8px;box-shadow:0 2px 6px -3px rgba(0,0,0,.4)}
+.pp-mini{border:0;cursor:pointer;height:28px;min-width:28px;padding:0 11px;border-radius:999px;background:var(--fg);color:var(--grp);font:600 12px/1 -apple-system,"PingFang SC",sans-serif}
+#phoneViewport.night-mode .pp-mini{color:#1c1c1e}
+.pp-mini.g{background:rgba(118,118,128,.14);color:var(--fg);padding:0 9px}
+.pp-mini:disabled{opacity:.3}
+.pp-tg{position:relative;width:46px;height:28px;flex:none;border:0;border-radius:999px;background:rgba(120,120,128,.24);cursor:pointer;transition:background .2s}
+.pp-tg i{position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
+.pp-tg.on{background:#3a3a3c}.pp-tg.on i{transform:translateX(18px)}
+#phoneViewport.night-mode .pp-tg.on{background:#aeaeb2}
+.pp-dk-reset{display:block;width:100%;margin-top:18px;height:42px;border:0;border-radius:12px;background:var(--grp);color:var(--fg);font:500 14px/1 -apple-system,"PingFang SC",sans-serif;cursor:pointer}
+.pp-alert .bt button:focus{outline:none}.pp-alert .bt button:focus-visible{background:rgba(118,118,128,.14)}

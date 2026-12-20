@@ -41,7 +41,11 @@ const charName=id=>{const c=chars().find(x=>x.id===id);return c?short(c.name):'�
 function ensure(){const pd=PD();let ch=false;
   if(!Array.isArray(pd.worldbookEntries)){pd.worldbookEntries=[];ch=true}
   if(!Array.isArray(pd.worldbooks)){pd.worldbooks=[];ch=true}
-  const B=pd.worldbooks;const ids=new Set(B.map(b=>b&&b.id));
+  const B=pd.worldbooks;/* 旧版自带的两条示例：原样未改才移除；「未分类」因此变空就一并去掉 */
+  {const SP={wb_1:['灰白都市设定','常年微雾的近未来寂静街区，路灯泛着低饱和银白微光。'],wb_2:['时轮与星象','古老传说中太阳曾被困于希腊星象时轮之内，唯有一滴泪落入静水方可重启昼夜。']};
+   const E0=pd.worldbookEntries;let rm=0;for(let i=E0.length-1;i>=0;i--){const e=E0[i];if(e&&SP[e.id]&&e.title===SP[e.id][0]&&e.content===SP[e.id][1]){E0.splice(i,1);rm++}}
+   if(rm){ch=true;const bi=B.findIndex(b=>b&&b.id===DEF_ID);if(bi>=0&&!E0.some(e=>e&&e.book===DEF_ID))B.splice(bi,1)}}
+  const ids=new Set(B.map(b=>b&&b.id));
   pd.worldbookEntries.forEach(e=>{if(!e||typeof e!=='object')return;
     if(!e.id){e.id=uid('wb_');ch=true}
     if(typeof e.keywords!=='string'){e.keywords=Array.isArray(e.keywords)?e.keywords.join(','):String(e.keywords||'');ch=true}

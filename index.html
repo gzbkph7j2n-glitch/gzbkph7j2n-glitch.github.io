@@ -3420,10 +3420,7 @@ function createCanopyScene(canvas, night = false) {
         chatHistory: [
           { id: 1, charId: 'ar_1', role: 'peer', text: '今晚的风很轻，星轨刚好穿过窗沿。你忙完了吗？', ts: '2026-12-09 18:02' }
         ],
-        worldbookEntries: [
-          { id: 'wb_1', title: '灰白都市设定', keywords: '都市,雨夜,街区', content: '常年微雾的近未来寂静街区，路灯泛着低饱和银白微光。', enabled: true },
-          { id: 'wb_2', title: '时轮与星象', keywords: '太阳,时轮,星象,神明', content: '古老传说中太阳曾被困于希腊星象时轮之内，唯有一滴泪落入静水方可重启昼夜。', enabled: true }
-        ],
+        worldbookEntries: [],
         archiveProfiles: [
           { id: 'ar_1', name: '星野 · Hoshino', tag: '守夜观测者', persona: '温柔克制、说话带着诗意与微光感，习惯在深夜陪用户聊天、记录细碎情绪。', affinity: 68, memories: ['第一次在雨夜听见对方的心跳声', '一起看过希腊星象仪投影'] },
           { id: 'ar_2', name: '塞勒涅 · Selene', tag: '静水祭司', persona: '清冷淡然却极其护短，说话简短精准，偶尔流露出微弱的偏爱。', affinity: 45, memories: ['在神殿长阶拾到一枚银杏叶'] }
@@ -3432,17 +3429,7 @@ function createCanopyScene(canvas, night = false) {
           { id: 'fp_1', author: '匿名信号 #04', time: '12 分钟前', tag: '深夜电台', title: '今天雾散了一点，看到天平上的百合开了', body: '有人也在听今晚的风声吗？把心事留在这里吧。', likes: 14, liked: false, comments: ['刚下班路过，确实很安静。'] },
           { id: 'fp_2', author: '观测站日志', time: '2 小时前', tag: '世界动态', title: '灰白街区第 19 次潮汐记录', body: '水面波纹持续了整整四秒，像是有什么落进了水里。', likes: 29, liked: false, comments: [] }
         ],
-        peekData: {
-          memos: [
-            { title: '关于你', content: '记得提醒对方晚上早点睡，不要总盯着屏幕到凌晨。', time: '今天 02:14' },
-            { title: '未寄出的草稿', content: '如果今天见面，想带一束低饱和的白百合。', time: '昨天 23:40' }
-          ],
-          searches: ['失眠时听什么纯音乐比较安心', '白百合花语', '怎么分辨对方是不是累了'],
-          footprints: [
-            { place: '旧天文台长廊', note: '停驻 24 分钟 · 录了一段风声', time: '昨天 19:20' },
-            { place: '街角旧书店', note: '买了一本希腊神话线稿集', time: '3 天前' }
-          ]
-        },
+        peekData: { memos: [], searches: [], footprints: [] },
         ownedGifts: ['银杏书签']
       }
     };
@@ -7763,11 +7750,11 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <script src="chat-convo.js?v=wbk2"></script>
 <!-- ===== /对话页 v1 ===== -->
 <!-- ===== 查手机 · TA 的手机 ===== -->
-<link rel="stylesheet" href="peek-phone.css?v=pp1">
-<script src="peek-phone.js?v=pp1"></script>
+<link rel="stylesheet" href="peek-phone.css?v=pp2">
+<script src="peek-phone.js?v=pp2"></script>
 <!-- ===== 世界书 v2 · 文件夹式 ===== -->
 <link rel="stylesheet" href="worldbook.css?v=wbk2">
-<script src="worldbook.js?v=wbk2"></script>
+<script src="worldbook.js?v=wbk3"></script>
 <link rel="stylesheet" href="forum.css?v=fm1">
 <script src="forum.js?v=fm1"></script>
 </body>
