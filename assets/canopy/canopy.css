@@ -11,11 +11,11 @@
   overflow:hidden;isolation:isolate;container-type:size;
   --face:Arbor,'Times New Roman',serif;
   --forest:#161617;--muted:#6b6b6e;--gilt:#000;
-  --ground:#ebebe9;
+  --ground:#eceee9;
   color:var(--forest);touch-action:none;
 }
 #phoneViewport.night-mode #scDesk .dk-pane.p2{
-  --forest:#e9e9eb;--muted:#9a9a9f;--gilt:#fff;--ground:#0a0a0b;
+  --forest:#e9e9eb;--muted:#9a9a9f;--gilt:#fff;--ground:#121413;
 }
 #scDesk .p2 button{color:inherit;appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;border:0;padding:0;box-shadow:none;outline-offset:4px;touch-action:none}
 #scDesk .p2 button:focus-visible{outline:1px dotted currentColor}
@@ -43,8 +43,8 @@
 @container (height < 620px){#scDesk .can-title small{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){#scDesk .dk-track,#scDesk .p2 *{transition:none!important}}
 /* Let the same water and paper continue under the status area. */
-#scDesk .dk-pane.p2::before{content:'';position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 17%);-webkit-mask-image:linear-gradient(transparent,#000 17%);background:radial-gradient(ellipse 80% 60% at 22% 45%,#ffffffb0,transparent 70%),linear-gradient(180deg,#ebebe9 0%,#e3e3e1 100%)}
-.night-mode #scDesk .dk-pane.p2::before{background:radial-gradient(ellipse 70% 55% at 20% 42%,#2a2a2e8c,transparent 72%),linear-gradient(180deg,#0b0b0c,#050506)}
+#scDesk .dk-pane.p2::before{content:'';position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 17%);-webkit-mask-image:linear-gradient(transparent,#000 17%);background:radial-gradient(ellipse 80% 60% at 22% 45%,#ffffffb0,transparent 70%),linear-gradient(180deg,#eceee9 0%,#e5e8e3 100%)}
+.night-mode #scDesk .dk-pane.p2::before{background:radial-gradient(ellipse 70% 55% at 20% 42%,#2a302c80,transparent 72%),linear-gradient(180deg,#121413,#0d0f0e)}
 
 #scDesk .can-swipe{position:absolute;top:0;bottom:0;right:0;width:40%;z-index:2}
 

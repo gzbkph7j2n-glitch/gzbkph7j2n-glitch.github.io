@@ -66,12 +66,12 @@ window.mountCanopy=function(pane,vp,actions){
   float pr=length((v-pulse.xy)*vec2(res.x/res.y,1.));float ring=exp(-pow((pr-pulse.z*.9)*9.,2.))*max(0.,1.-pulse.z*.8);
   if(night>.5){
    col=vec3(.79,.80,.82)*(.25+.85*lum)*dif+vec3(sp*.75)+vec3(.9)*sheen*.42*lum;
-   col=mix(col,vec3(.07,.07,.08),far*.55);
+   col=mix(col,vec3(.075,.082,.078),far*.55);
    col+=vec3(ring*.6);
    sc=vec3(.86,.87,.9);sa=glw*.11*(1.-a)+ring*glw*.25;
   }else{
    col=mix(vec3(.10,.10,.11),vec3(.50,.50,.52),lum)*dif+vec3(sp*.85)+vec3(1.)*sheen*.38*lum;
-   col=mix(col,vec3(.90,.90,.89),far*.5);
+   col=mix(col,vec3(.925,.933,.914),far*.5);
    col+=vec3(ring*.55);
    sc=vec3(0.);sa=sh*.2*(1.-a)*(.5+.5*d);
   }
@@ -132,8 +132,9 @@ window.mountCanopy=function(pane,vp,actions){
    const r=scene.getBoundingClientRect();if(!r.width)return
    W=Math.round(r.width);H=Math.round(r.height)
    const tw=Math.max(W*1.6,H*1.02),th=tw*1080/1266
-   TR={x:-tw*.5,y:H*.5-th*.5-H*.02,w:tw,h:th}
-   const trunkX=TR.x+tw*.62,trunkY=TR.y+th*.9
+   const tw2=tw*.72,th2=th*1.12
+   TR={x:tw*.12-tw2*.62,y:H*.5-th2*.5-H*.02,w:tw2,h:th2}
+   const trunkX=TR.x+tw2*.62,trunkY=TR.y+th2*.9
    rig.style.transformOrigin=`${trunkX}px ${TR.y+th*.55}px`
    orbit.style.cssText=`left:${trunkX-tw*.33}px;top:${TR.y+th*.42-tw*.33}px;width:${tw*.66}px;height:${tw*.66}px`
    fog.style.cssText=`top:${H*.48}px;height:${H*.6}px`
