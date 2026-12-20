@@ -44,7 +44,7 @@ body{font-family:var(--serif);color:var(--ink)}
 .win{position:absolute;inset:7%;overflow:hidden;perspective:600px}
 .win .l{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .win .l.top{-webkit-mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0 var(--lr,26%),transparent calc(var(--lr,26%) + 1%));mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0 var(--lr,26%),transparent calc(var(--lr,26%) + 1%))}
-.win .ring{display:block;position:absolute;left:var(--mx,50%);top:var(--my,50%);width:calc(var(--lr,26%)*2.3);aspect-ratio:1;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.win .ring{display:block;position:absolute;left:var(--mx,50%);top:var(--my,50%);width:calc(var(--lr,26%)*2.3);height:calc(var(--lr,26%)*2.3);border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .fr.tap .win .l.base{animation:pulse .6s}
 .win .l[src*="petal"],.win .l[src*="branch"],.win .l[src*="tree-day"]{object-fit:contain;inset:4%;width:92%;height:92%}
 .win .l.base{filter:grayscale(1) sepia(.28) contrast(.92) brightness(1.04);mix-blend-mode:multiply}
