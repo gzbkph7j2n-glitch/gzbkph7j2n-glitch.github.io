@@ -5613,6 +5613,7 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .bkey{height:60%;--T:9px;transform:translateZ(var(--T))}
 #scDesk .wk>i,#scDesk .bkey>i{position:absolute;display:block;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #scDesk .wk .tp{inset:0;border-radius:0 0 1.5px 1.5px;background:linear-gradient(#ffffff,#f1f3ee 72%,#e2e7df)}
+#scDesk .wk .pt{inset:0;background:url(assets/sc-leaf/branch-ht.webp) no-repeat;mix-blend-mode:multiply;opacity:.6;filter:sepia(.5) hue-rotate(55deg) saturate(1.4)}
 #scDesk .wk .tx{inset:0;opacity:0;background-repeat:no-repeat;border-radius:0 0 1.5px 1.5px}
 #scDesk .wk.got .tx{opacity:1;transition:opacity .18s}
 #scDesk .wk .fr2{left:0;right:0;bottom:0;height:var(--T);transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(#e9ede6,#b3bdb1)}
@@ -5624,7 +5625,7 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .bkey .fr2{left:0;right:0;bottom:0;height:var(--T);transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(#20271f,#070908)}
 #scDesk .bkey .sl{left:0;top:0;bottom:0;width:var(--T);transform-origin:0 50%;transform:rotateY(90deg);background:#151a16}
 #scDesk .bkey .sr{right:0;top:0;bottom:0;width:var(--T);transform-origin:100% 50%;transform:rotateY(-90deg);background:#0b0e0c}
-#scDesk .kb .bed{position:absolute;inset:-1% -2% -1% -2%;background:#0f1511;transform:translateZ(-22px);border-radius:3px}
+#scDesk .kb .bed{position:absolute;inset:0;background:#2a3a2f;transform:translateZ(-22px);border-radius:3px}
 #scDesk .pk-shade{position:absolute;inset:0;background:linear-gradient(#0000 40%,#1d2b2240);opacity:0;transition:opacity .6s}
 #scDesk .pk.on .pk-shade{opacity:1}
 
@@ -5750,7 +5751,7 @@ function drawFrame(f,T,dt){
  const fi=APPS.findIndex(a=>a[6]==='piano');const f=FR[fi];const pk=f.el.querySelector('.pk'),kb=pk.querySelector('.kb');
  const NW=8;
  const faces='<i class="sl"></i><i class="sr"></i><i class="fr2"></i>';
- kb.innerHTML='<i class="bed"></i>'+Array.from({length:NW},(_,i)=>`<div class="wk" style="left:calc(${i*100/NW}% + .5px);width:calc(${100/NW}% - 1px)">${faces}<i class="tp"></i><i class="tx"></i><i class="sh"></i></div>`).join('')
+ kb.innerHTML='<i class="bed"></i>'+Array.from({length:NW},(_,i)=>`<div class="wk" style="left:calc(${i*100/NW}% + .5px);width:calc(${100/NW}% - 1px)">${faces}<i class="tp"></i><i class="pt" style="background-size:${NW*100}% 115%;background-position:${i/(NW-1)*100}% 40%"></i><i class="tx"></i><i class="sh"></i></div>`).join('')
   +[1,2,4,5,6].map(i=>`<div class="bkey" style="left:calc(${i*100/NW}% - ${100/NW*.29}%);width:${100/NW*.58}%">${faces}<i class="tp"></i></div>`).join('');
  const wks=[...kb.querySelectorAll('.wk')],bks=[...kb.querySelectorAll('.bkey')];
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -5766,8 +5767,8 @@ function drawFrame(f,T,dt){
   f.nxt=(f.cur+1)%f.list.length;f.m=0;mapTex(f.list[f.nxt]);wks.forEach(k=>k.classList.remove('got','down'));
   pk.classList.add('on');
   // 1 键盘斜着从下方升起，镜头推近
-  const rise=kb.animate([{transform:'translateY(120%) rotateX(70deg) scale(.9)'},{transform:'translateY(4%) rotateX(56deg) scale(1.12)'}],{duration:1200,easing:E,fill:'forwards'});
-  await wait(1250);
+  const rise=kb.animate([{transform:'translateY(120%) rotateX(70deg) scale(.9)',opacity:0},{transform:'translateY(40%) rotateX(62deg) scale(1)',opacity:.7,offset:.5},{transform:'translateY(4%) rotateX(56deg) scale(1.12)',opacity:1}],{duration:1600,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  await wait(1650);
   // 2 弹一段旋律：每按下一颗白键，它就变成下一张图对应的那一条；中间夹几下黑键
   const order=[2,5,0,6,3,7,1,4];
   for(let n=0;n<order.length;n++){const k=wks[order[n]];
