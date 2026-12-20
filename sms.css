@@ -1,0 +1,167 @@
+/* ===== 郁闭层 · 短信 v1 — iOS 信息式短信（黑白灰 · 毛玻璃 · 无绿色）===== */
+#moduleApp.sms-on{padding:0!important;background:var(--sms-bg,#fff)!important}
+#moduleApp.sms-on>.ios-nav{display:none!important}
+#moduleApp.sms-on>.axs-bg{display:none!important}
+#moduleApp.sms-on>#modContainer{position:absolute;inset:0;overflow:hidden}
+#phoneViewport.night-mode #moduleApp.sms-on{--sms-bg:#000}
+.sms-app{--bg:#fff;--ink:#111113;--ink2:rgba(60,60,67,.6);--ink3:rgba(60,60,67,.32);--sep:rgba(60,60,67,.12);--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.2);
+  --in:#e9e9eb;--int:#111;--out:#2c2c2e;--outt:#fff;--grp:#fff;--grpbg:#f2f2f7;--gl:rgba(249,249,250,.76);--acc:#1c1c1e;--red:#c8504a;
+  --av:linear-gradient(180deg,#a9a9ae,#86868b);--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  --top:var(--sc-content-top,44px);--bot:var(--sc-keyboard-safe,0px);
+  position:absolute;inset:0;background:var(--bg);color:var(--ink);font-family:var(--sys);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#phoneViewport.night-mode .sms-app{--bg:#000;--ink:#f2f2f4;--ink2:rgba(235,235,245,.58);--ink3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.42);--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.34);
+  --in:#262628;--int:#f2f2f4;--out:#d1d1d6;--outt:#111;--grp:#1c1c1e;--grpbg:#000;--gl:rgba(22,22,24,.72);--acc:#e5e5ea;--red:#e0857e;--av:linear-gradient(180deg,#6e6e73,#4a4a4e);color-scheme:dark}
+.sms-app[data-v="set"]{background:var(--grpbg)}
+.sms-app *{box-sizing:border-box}
+.sms-app button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.sms-i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sms-app .glass{background:var(--gl);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8)}
+.sms-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(var(--top) + 44px) 0 30px}
+.sms-scroll::-webkit-scrollbar{display:none}
+
+/* 顶栏 */
+.sms-top,.sms-nav{position:absolute;z-index:5;left:0;right:0;top:0;display:grid;grid-template-columns:96px 1fr 96px;align-items:center;padding:var(--top) 6px 0;height:calc(var(--top) + 44px);box-shadow:0 .5px 0 transparent;transition:box-shadow .2s}
+.sms-top.sh,.sms-nav.sh{box-shadow:0 .5px 0 var(--sep)}
+.sms-top:not(.sh){background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.sms-tb{height:40px;border:0;background:none;display:flex;align-items:center;gap:2px;padding:0 6px;color:var(--acc);font:400 16px/1 var(--sys)}
+.sms-tb.ic{width:38px;justify-content:center;padding:0}
+.sms-tb.l .sms-i{width:24px;height:24px;stroke-width:2.2;margin-left:-4px}
+.sms-tb em{min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:var(--acc);color:var(--bg);font:600 12.5px/21px var(--sys);font-style:normal;text-align:center}
+.sms-top .r,.sms-nav .r{justify-self:end;display:flex}
+.sms-tt{justify-self:center;font:600 16px/1 var(--sys);opacity:0;transition:opacity .18s}
+.sms-tt.on{opacity:1}
+.sms-h1{margin:2px 18px 8px;font:700 33px/1.1 var(--sys);letter-spacing:.01em}
+.sms-search{display:flex;align-items:center;gap:6px;margin:0 16px 10px;height:36px;padding:0 9px;border-radius:10px;background:var(--fill);color:var(--ink2)}
+.sms-search .sms-i{width:17px;height:17px;stroke-width:2}
+.sms-search input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink);font:400 16px/1 var(--sys)}
+.sms-search input::placeholder{color:var(--ink2)}
+.sms-search input::-webkit-search-cancel-button{display:none}
+
+/* 列表 */
+.sms-list{display:flex;flex-direction:column}
+.sms-row{position:relative;display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 14px 0 22px;min-height:78px}
+.sms-row:active{background:var(--fill)}
+.sms-dot{position:absolute;left:7px;top:31px;width:10px;height:10px;border-radius:50%;background:var(--acc);opacity:0;transform:scale(.4);transition:.2s}
+.sms-row.un .sms-dot{opacity:1;transform:none}
+.sms-av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--av) center/cover;display:grid;place-items:center;color:#fff;font:500 18px/1 var(--sys);margin-top:2px;overflow:hidden}
+.sms-av.anon .sms-i{width:100%;height:100%;margin-top:22%;color:rgba(255,255,255,.92);stroke:none}
+.sms-av.svc{background:linear-gradient(180deg,#5e5e63,#3a3a3d);font-size:17px}
+#phoneViewport.night-mode .sms-av.svc{background:linear-gradient(180deg,#58585c,#363639)}
+.sms-av.sm{width:36px;height:36px;font-size:15px}
+.sms-av.md{width:46px;height:46px;font-size:19px}
+.sms-row .mid{flex:1;min-width:0;padding-bottom:10px;box-shadow:0 .5px 0 var(--sep)}
+.sms-row:last-child .mid{box-shadow:none}
+.sms-row .t1{display:flex;align-items:center;gap:6px}
+.sms-row .t1 b{flex:1;min-width:0;font:600 16px/1.35 var(--sys);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sms-row time{font:400 14.5px/1 var(--sys);color:var(--ink2);flex:none}
+.sms-row .chev{width:13px;height:13px;color:var(--ink3);stroke-width:2.4;margin-right:-2px}
+.sms-row .pv{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font:400 14.5px/1.36 var(--sys);color:var(--ink2);word-break:break-all}
+.sms-foot{margin:18px 0 0;text-align:center;font:400 12px/1 var(--sys);color:var(--ink3)}
+.sms-empty{padding:60px 0;text-align:center;color:var(--ink3);font:400 15px/1.4 var(--sys)}
+.sms-off{display:flex;align-items:center;gap:10px;margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:var(--fill);color:var(--ink2)}
+.sms-off>div{flex:1;display:flex;flex-direction:column;gap:2px}
+.sms-off b{color:var(--ink);font:600 14.5px/1.3 var(--sys)}
+.sms-off span{font:400 12.5px/1.35 var(--sys)}
+.sms-off button{border:0;border-radius:999px;padding:7px 14px;background:var(--acc);color:var(--bg);font:600 13px/1 var(--sys)}
+
+/* 对话 */
+.sms-nav:not(.flat){height:calc(var(--top) + 84px);align-items:start;padding-top:calc(var(--top) + 2px)}
+.sms-nav:not(.flat) .sms-tb{margin-top:6px}
+.sms-who{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;min-width:0}
+.sms-who .sms-av{margin:0}
+.sms-who .nm{display:flex;align-items:center;gap:1px;max-width:180px;padding:3px 8px;border-radius:999px;background:var(--fill);font:500 12px/1.2 var(--sys)}
+.sms-who .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sms-who .ch{width:10px;height:10px;stroke-width:2.6;color:var(--ink2)}
+.sms-scroll.msgs{padding:calc(var(--top) + 94px) 0 calc(70px + var(--bot));display:flex;flex-direction:column}
+.sms-cap{align-self:center;margin:6px 0 2px;font:500 11.5px/1.3 var(--sys);color:var(--ink2);text-align:center}
+.sms-note,.sms-junk{align-self:center;max-width:80%;margin:6px 0 2px;text-align:center;font:400 11.5px/1.45 var(--sys);color:var(--ink3)}
+.sms-junk button{display:block;margin:4px auto 0;border:0;background:none;color:var(--ink);font:500 12.5px/1 var(--sys);text-decoration:underline;text-underline-offset:3px}
+.sms-ts{align-self:center;margin:14px 0 6px;font:400 11.5px/1.3 var(--sys);color:var(--ink2)}
+.sms-ts b{font-weight:600}
+.sms-b{position:relative;max-width:74%;margin:1px 14px;padding:8px 13px;border-radius:19px;font:400 16px/1.34 var(--sys);word-break:break-word;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.sms-b.in{align-self:flex-start;background:var(--in);color:var(--int)}
+.sms-b.out{align-self:flex-end;background:var(--out);color:var(--outt)}
+.sms-b.tail{margin-bottom:6px}
+.sms-b.tail::before{content:"";position:absolute;bottom:0;width:17px;height:19px;background:inherit}
+.sms-b.tail::after{content:"";position:absolute;bottom:0;width:21px;height:19px;background:var(--bg)}
+.sms-b.in.tail::before{left:-6px;border-bottom-right-radius:15px 13px}
+.sms-b.in.tail::after{left:-21px;border-bottom-right-radius:10px}
+.sms-b.out.tail::before{right:-6px;border-bottom-left-radius:15px 13px}
+.sms-b.out.tail::after{right:-21px;border-bottom-left-radius:10px}
+.sms-b u{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.sms-rd{align-self:flex-end;margin:0 18px 4px;font:500 11px/1 var(--sys);color:var(--ink2)}
+.sms-b.typing{display:flex;gap:4px;padding:12px 14px}
+.sms-b.typing i{width:8px;height:8px;border-radius:50%;background:var(--ink3);animation:sms-dot 1.2s infinite}
+.sms-b.typing i:nth-child(2){animation-delay:.18s}.sms-b.typing i:nth-child(3){animation-delay:.36s}
+@keyframes sms-dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+.sms-bar{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:7px 12px calc(10px + var(--bot))}
+.sms-inp{display:flex;align-items:flex-end;min-height:36px;border-radius:19px;box-shadow:inset 0 0 0 .7px var(--sep);background:var(--bg);padding:2px 3px 2px 14px}
+#phoneViewport.night-mode .sms-inp{background:rgba(28,28,30,.9)}
+.sms-inp textarea{flex:1;min-width:0;border:0;outline:none;resize:none;background:none;color:var(--ink);font:400 16px/1.3 var(--sys);padding:6px 0;max-height:110px}
+.sms-inp textarea::placeholder{color:var(--ink3)}
+.sms-send{flex:none;width:30px;height:30px;margin:0 0 0 6px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--bg);transition:opacity .15s,transform .15s}
+.sms-send .sms-i{width:18px;height:18px;stroke-width:2.6}
+.sms-send:disabled{opacity:.22;transform:scale(.9)}
+.sms-noreply{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:14px 0 calc(16px + var(--bot));text-align:center;font:400 12.5px/1 var(--sys);color:var(--ink2);box-shadow:0 -.5px 0 var(--sep)}
+
+/* 设置 */
+.sms-scroll.set{padding-top:calc(var(--top) + 56px)}
+.sms-nav.flat{background:var(--grpbg)}
+.sms-nav.flat.sh{background:var(--gl)}
+.sms-grp{margin:0 16px 22px;border-radius:12px;background:var(--grp);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.02),0 8px 22px -18px rgba(0,0,0,.2)}
+.sms-gh{margin:0 32px 7px;font:400 12.5px/1 var(--sys);color:var(--ink2)}
+.sms-gf{margin:-12px 32px 22px;font:400 12.5px/1.5 var(--sys);color:var(--ink2)}
+.sms-it{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px 10px 16px;border:0;background:none;text-align:left;font:400 16px/1.3 var(--sys)}
+.sms-it+.sms-it::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
+.sms-it .lb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sms-it small{font:400 12.5px/1.4 var(--sys);color:var(--ink2)}
+.sms-it.red{justify-content:center;color:var(--red)}
+.sms-it.dis{opacity:.42;pointer-events:none}
+.sms-sw{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill2);transition:background .22s;cursor:pointer}
+.sms-sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.08);transition:transform .22s cubic-bezier(.3,.7,.3,1)}
+.sms-sw.on{background:#1c1c1e}
+.sms-sw.on::after{transform:translateX(20px)}
+#phoneViewport.night-mode .sms-sw.on{background:#e5e5ea}
+#phoneViewport.night-mode .sms-sw.on::after{background:#1c1c1e}
+
+/* 弹层 */
+.sms-mask{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.28);animation:sms-fade .2s}
+.sms-sheet{position:absolute;z-index:21;left:0;right:0;bottom:0;top:calc(var(--top) + 28px);border-radius:14px 14px 0 0;display:flex;flex-direction:column;animation:sms-up .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px -12px rgba(0,0,0,.3)}
+.sms-sh-h{display:flex;align-items:center;justify-content:center;position:relative;height:52px;font:600 16px/1 var(--sys)}
+.sms-sh-h .sms-tb{position:absolute;right:8px;top:7px}
+.sms-sh-to{padding:10px 16px;font:400 15px/1 var(--sys);color:var(--ink2);box-shadow:0 .5px 0 var(--sep),0 -.5px 0 var(--sep)}
+.sms-sh-l{flex:1;overflow-y:auto;padding:4px 0}
+.sms-sh-l button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:9px 16px;text-align:left}
+.sms-sh-l button:active{background:var(--fill)}
+.sms-sh-l span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sms-sh-l b{font:500 15.5px/1.3 var(--sys)}
+.sms-sh-l small{font:400 12.5px/1.3 var(--sys);color:var(--ink2)}
+.sms-acts{position:absolute;z-index:21;left:8px;right:8px;bottom:calc(10px + var(--bot));display:flex;flex-direction:column;gap:8px;animation:sms-up .3s cubic-bezier(.2,.8,.2,1)}
+.sms-acts .grp{border-radius:14px;overflow:hidden;background:var(--gl);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8)}
+.sms-acts .cap{padding:13px 16px;text-align:center;font:500 13px/1.35 var(--sys);color:var(--ink2);display:flex;flex-direction:column}
+.sms-acts .cap small{font-size:12px;color:var(--ink3)}
+.sms-acts button{display:block;width:100%;height:56px;border:0;background:none;font:400 19px/1 var(--sys);color:var(--acc);box-shadow:0 -.5px 0 var(--sep)}
+.sms-acts .grp:last-child button{box-shadow:none;font-weight:600}
+#phoneViewport.night-mode .sms-acts .grp:last-child{background:rgba(44,44,46,.92)}
+.sms-acts .grp:last-child{background:rgba(255,255,255,.95)}
+.sms-acts button.red{color:var(--red)}
+@keyframes sms-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sms-fade{from{opacity:0}}
+
+/* 横幅通知 */
+.sms-ban{position:absolute;z-index:99990;left:9px;right:9px;top:calc(var(--sc-content-top,44px) + 2px);display:flex;align-items:flex-start;gap:10px;padding:11px 14px 12px 12px;border-radius:20px;
+  background:rgba(246,246,248,.72);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.06);transform:translateY(-130%);opacity:0;transition:transform .42s cubic-bezier(.2,.85,.25,1.05),opacity .3s;cursor:pointer;touch-action:none}
+.sms-ban.in{transform:none;opacity:1}
+.sms-ban.out{transform:translateY(-130%);opacity:0;transition:transform .34s ease-in,opacity .3s}
+.night-mode .sms-ban{background:rgba(44,44,47,.7);color:#f2f2f4;box-shadow:0 12px 34px -10px rgba(0,0,0,.7)}
+.sms-ban .ic{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(180deg,#5a5a5e,#2c2c2e);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.sms-ban .ic .sms-i{width:24px;height:24px}
+.sms-ban .tx{flex:1;min-width:0}
+.sms-ban .h{display:flex;align-items:baseline;gap:8px}
+.sms-ban .h b{flex:1;min-width:0;font:600 14.5px/1.3 inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sms-ban time{font:400 12.5px/1 inherit;opacity:.5}
+.sms-ban p{margin:2px 0 0;font:400 14px/1.34 inherit;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+
+/* 第二页未读角标 */
+#scDesk .can-link strong .sms-badge{display:inline-block;vertical-align:top;margin:-4px 0 0 4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--forest,#161617);color:var(--ground,#fff);text-shadow:none;font:600 10.5px/17px -apple-system,"SF Pro Text",sans-serif;letter-spacing:0;text-align:center;font-style:normal}

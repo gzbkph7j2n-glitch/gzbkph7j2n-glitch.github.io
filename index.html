@@ -7351,7 +7351,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 <script src="desk-art.js?v=7"></script>
 <link rel="stylesheet" href="assets/canopy/canopy.css?v=birds3">
 <script src="assets/canopy/birds.js?v=birds3"></script>
-<script src="assets/canopy/canopy.js?v=birds5"></script>
+<script src="assets/canopy/canopy.js?v=sms1"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7421,7 +7421,7 @@ const $=s=>D.querySelector(s);
  p2.querySelector('.can-back').onclick=()=>setPg(0);
 }
 {const PIC={};D.querySelectorAll('.dk-fr').forEach(el=>{const k=PIC[el.dataset.app];if(!k)return;const d=document.createElement('div');d.className='dk-pic';d.innerHTML=`<i></i><i></i><i></i><img src="assets/apps-skin/${k}.webp" alt="">`;el.appendChild(d)})}
-function openApp(id){const n=document.querySelector(`.app-item[data-app-id="${id}"]`);if(n)n.click()}
+function openApp(id){const n=document.querySelector(`.app-item[data-app-id="${id}"]`);if(n)n.click();else if(typeof window.openModuleApp==='function')window.openModuleApp(id)}
 D.querySelectorAll('[data-go]').forEach(p=>p.addEventListener('click',()=>{D.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x===p));openApp(p.dataset.go)}));
 try{const pd=appData.partitionsData||{};const list=pd.archiveProfiles||[];const ch=list.find(c=>c.id===pd.activeCharId)||list[0];if(ch&&ch.name)$('#dkNote1').textContent=`${ch.name} 在线 · `}catch(e){}
 const DG={
@@ -7747,7 +7747,7 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <!-- ===== 郁闭层 · 对话页 v1 ===== -->
 <link rel="stylesheet" href="chat-convo.css?v=mono2">
 <script src="chat-convo-map.js?v=1"></script>
-<script src="chat-convo.js?v=wbk2"></script>
+<script src="chat-convo.js?v=sms1"></script>
 <!-- ===== /对话页 v1 ===== -->
 <!-- ===== 查手机 · TA 的手机 ===== -->
 <link rel="stylesheet" href="peek-phone.css?v=pp2">
@@ -7757,5 +7757,8 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <script src="worldbook.js?v=wbk3"></script>
 <link rel="stylesheet" href="forum.css?v=fm1">
 <script src="forum.js?v=fm1"></script>
+<!-- ===== 短信 v1 ===== -->
+<link rel="stylesheet" href="sms.css?v=sms1">
+<script src="sms.js?v=sms1"></script>
 </body>
 </html>

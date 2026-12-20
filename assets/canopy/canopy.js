@@ -1,7 +1,7 @@
 /* 郁闭层 · 第二页：开屏的白树做成立体主体。WebGL 深度视差 + 光泽 + 三维倾斜回弹，花瓣在前后景飘落，少量数码标注。 */
 window.mountCanopy=function(pane,vp,actions){
  const items=[
-   ['Vacant','空位'],['Vacant','空位'],
+   ['Messages','短信','sms'],['Vacant','空位'],
    ['Vacant','空位'],['Vacant','空位'],['Vacant','空位'],['Vacant','空位']
  ]
  const BASE='assets/'

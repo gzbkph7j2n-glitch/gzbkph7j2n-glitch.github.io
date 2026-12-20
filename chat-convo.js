@@ -454,14 +454,16 @@ ${stk.length?`[表情包:名称]  发表情包，名称只能从这些里选：$
     const M=msgsOf(id).filter(m=>m.t);if(M.length>1){const gapH=(Date.now()-M[M.length-1].t)/36e5;if(gapH>3)p+=`距离上一条消息已经过去约 ${Math.round(gapH)} 小时。`}}
   if(s.tr.on&&s.tr.from&&s.tr.from!=='自动')p+=`\n\n请全程用${s.tr.from}回复（心声除外）。`;
   if(mode==='proactive')p+=`\n\n现在是你主动给用户发消息（用户没有发新消息）。结合时间和你们的关系，自然地开启一个话题或表达想念，1 到 3 条。`;
+  try{if(window.scSms&&window.scSms.promptAddon)p+=window.scSms.promptAddon(id,mode)||''}catch(e){}
   return p}
-function parseReply(txt){const out=[];let inner='',accept=false;const lines=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+function parseReply(txt){const out=[],sms=[];let inner='',accept=false;const lines=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
   let imgs=[];const flush=()=>{if(imgs.length){out.push({type:'image',images:imgs.map(d=>({d}))});imgs=[]}};
   for(let l of lines){l=l.replace(/^["“「]|["”」]$/g,'').replace(/^(?:\*\*)?[^\s:：]{1,12}[:：]\s*(?=\S)/,(mm)=>/^\[/.test(l)?mm:mm.length<8&&!/[\[\]]/.test(mm)?'':mm);
     let mt;
     if((mt=l.match(/^[\[【]\s*(图片|照片|photo|image)\s*[:：]\s*(.+?)[\]】]$/i))){imgs.push(mt[2]);continue}
     flush();
     if((mt=l.match(/^[\[【]\s*心声\s*[:：]\s*(.+?)[\]】]$/))){inner=mt[1];continue}
+    if((mt=l.match(/^[\[【]\s*短信\s*[:：]\s*([^:：\]】]{1,20}?)\s*[:：]\s*(.+?)[\]】]$/))){sms.push({from:mt[1],text:mt[2]});continue}
     if(/^[\[【]\s*收款\s*[\]】]$/.test(l)){accept=true;continue}
     if((mt=l.match(/^[\[【]\s*语音\s*[:：]\s*(.+?)[\]】]$/))){out.push({type:'voice',text:mt[1],voice:{sec:clamp(Math.round(mt[1].length/3.5),1,60)}});continue}
     if((mt=l.match(/^[\[【]\s*转账\s*[:：]\s*([\d.]+)\s*(?:[:：]\s*(.*?))?[\]】]$/))){out.push({type:'transfer',amount:+mt[1],note:mt[2]||'转账',status:'pending'});continue}
@@ -472,7 +474,7 @@ function parseReply(txt){const out=[];let inner='',accept=false;const lines=Stri
     if(im.length){const rest=l.replace(/[\[【]\s*(?:图片|照片)\s*[:：]\s*(.+?)[\]】]/g,'').trim();if(rest)out.push({type:'text',text:rest});im.forEach(x=>imgs.push(x[1]));continue}
     const inn=l.match(/[\[【]\s*心声\s*[:：]\s*(.+?)[\]】]/);if(inn){inner=inn[1];l=l.replace(inn[0],'').trim();if(!l)continue}
     out.push({type:'text',text:l})}
-  flush();return {items:out.slice(0,8),inner,accept}}
+  flush();return {items:out.slice(0,8),inner,accept,sms}}
 const LOCAL_POOL=[t=>`嗯，我在听呢。你说「${t.slice(0,14)}」的时候，窗外刚好起了一点风。`,()=>'放心吧，无论什么时候我都会在这里。',()=>'今天辛苦了，先喝口温水歇一会好不好？',()=>'我刚好也在想你。',()=>'嗯……让我想一想怎么回答你。'];
 const PRO_POOL=['在忙吗？','刚刚路过一家花店，想起你了。','今天的风很轻，你那边呢？','睡了吗？','吃饭了没有？别又忘了。'];
 async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一段对话正在生成');return}
@@ -485,6 +487,7 @@ async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一�
     if(!txt&&!ctl.signal.aborted){await sleep(700);const last=msgsOf(id).filter(m=>m.role==='user').pop();txt=mode==='proactive'?PRO_POOL[Math.floor(Math.random()*PRO_POOL.length)]:LOCAL_POOL[Math.floor(Math.random()*LOCAL_POOL.length)](last?(last.text||preview(last)):'')}
     if(ctl.signal.aborted)throw {name:'AbortError'};
     const r=parseReply(txt);if(!r.items.length&&r.inner)r.items.push({type:'text',text:'……'});
+    if(r.sms&&r.sms.length){try{window.scSms&&window.scSms.ingest(id,r.sms)}catch(e){}}
     if(r.accept){msgsOf(id).filter(m=>m.role==='user'&&m.type==='transfer'&&m.status==='pending').forEach(m=>m.status='received');save()}
     const made=[];
     for(let k=0;k<r.items.length;k++){if(ctl.signal.aborted)break;const it=r.items[k];if(k>0)await sleep(clamp(380+((it.text||'').length*45),500,1600));if(ctl.signal.aborted)break;
@@ -722,6 +725,7 @@ window.scConvo={__v:1,
   isOpen,charId:()=>V.id,settings:S,messages:msgsOf,displayName,lastPreview:id=>preview(msgsOf(id).filter(m=>m.type!=='system').pop()),
   generate:id=>generate(id||V.id),stop:stopGen,theater:id=>theater(id||V.id,true),_parse:parseReply,_media:MEDIA,
   _redraw:()=>{if(isOpen()){applyLook();drawHead();drawBar();draw()}}};
+Object.assign(window.scConvo,{_sys:sysPrompt,_ctx:contextLines,_call:callAI});
 window.addEventListener('ccs:change',()=>{if(isOpen()&&!V.el.querySelector('.scv-set'))drawHead()});
 /* 夜间模式切换时重画（图片占位、背景） */
 const pv=document.getElementById('phoneViewport');if(pv)new MutationObserver(()=>{descCache.clear();if(isOpen()){applyLook();draw()}}).observe(pv,{attributes:true,attributeFilter:['class']});
