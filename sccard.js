@@ -1,4 +1,4 @@
-/* Stratum Clausum 专属 PNG 卡片 v1
+/* Stratum Clausum 专属 PNG 卡片 v2（车票卡面）
    一张普通 PNG（任何地方都能看），tEXt 块 keyword 'sclausum' 里装数据：
      'SC1:z:'+base64(deflate(JSON))  或  'SC1:j:'+base64(JSON)
    JSON = {format:'sclausum-card',v:1,kind:'character'|'worldbook'|'theme'|'bundle',app:'Stratum Clausum',created,data:{…}}
@@ -156,67 +156,109 @@ function footer(ctx,dark,title,right,seed){ctx.save();ctx.textBaseline='middle';
 function chip(ctx,x,y,t,dark){ctx.font=`500 26px ${SANS}`;const w=ctx.measureText(t).width+40;rr(ctx,x,y,w,50,25);ctx.fillStyle=dark?'rgba(255,255,255,.11)':'rgba(0,0,0,.06)';ctx.fill();ctx.fillStyle=dark?'rgba(255,255,255,.86)':'rgba(17,17,19,.78)';ctx.textBaseline='middle';ctx.fillText(t,x+20,y+26);return w}
 function newCanvas(){const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.save();rr(ctx,0,0,W,H,64);ctx.clip();return [c,ctx]}
 
-/* ---------- 角色卡 ---------- */
+/* ---------- 车票卡面（灰阶纸质车票） ---------- */
 const realAvatar=c=>c&&c.avatar&&!c.avatarAuto&&/^data:image\/(png|jpe?g|webp|gif)/.test(c.avatar)?c.avatar:'';
-async function drawCharacter(c,data,coverSrc){const [cv,ctx]=newCanvas();coverSrc=coverSrc||(typeof c.cover==='string'&&/^data:image/.test(c.cover)?c.cover:'');const av=await loadImg(realAvatar(c)),cov=await loadImg(coverSrc);
-  ctx.fillStyle='#0d0d0f';ctx.fillRect(0,0,W,H);
-  const top=cov||av;
-  if(cov){cover(ctx,cov,0,0,W,H*.74,.35);const g=ctx.createLinearGradient(0,H*.36,0,H*.76);g.addColorStop(0,'rgba(13,13,15,0)');g.addColorStop(1,'rgba(13,13,15,1)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.8)}
-  else if(av){ctx.save();ctx.globalAlpha=.9;ctx.filter='grayscale(.35)';cover(ctx,soft(av,18),-80,-80,W+160,H+160);ctx.restore();ctx.fillStyle='rgba(13,13,15,.55)';ctx.fillRect(0,0,W,H);
-    const g=ctx.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(13,13,15,0)');g.addColorStop(1,'rgba(13,13,15,.92)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-  else{const g=ctx.createRadialGradient(W/2,420,40,W/2,420,760);g.addColorStop(0,'#3a3a3e');g.addColorStop(1,'#0d0d0f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-  // 点阵
-  dots(ctx,40,150,W-80,620,16,'rgba(255,255,255,.07)',(x,y)=>2.2*Math.max(0,1-Math.hypot(x-W/2,y-430)/620));
-  if(!cov){const S=520,x=(W-S)/2,y=176;ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=60;ctx.shadowOffsetY=24;rr(ctx,x,y,S,S,64);ctx.fillStyle='#1c1c1f';ctx.fill();ctx.restore();
-    ctx.save();rr(ctx,x,y,S,S,64);ctx.clip();if(av)cover(ctx,av,x,y,S,S,.3);else{const g=ctx.createLinearGradient(x,y,x,y+S);g.addColorStop(0,'#2c2c30');g.addColorStop(1,'#151517');ctx.fillStyle=g;ctx.fillRect(x,y,S,S);
-      dots(ctx,x,y,S,S,14,'rgba(255,255,255,.10)',(xx,yy)=>1.8*(1-(yy-y)/S));ctx.fillStyle='rgba(255,255,255,.9)';ctx.font=`400 260px ${SERIF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((short(c.name).trim()[0]||'?').toUpperCase(),W/2,y+S/2+10);ctx.textAlign='left'}
-    ctx.restore();rr(ctx,x+.5,y+.5,S-1,S-1,64);ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.stroke()}
-  header(ctx,true,hash(data.srcId||c.name),'CHAR');
-  // 毛玻璃信息面板
-  const px=56,py=760,pw=W-112,ph=H-py-170;ctx.save();rr(ctx,px,py,pw,ph,44);ctx.clip();
-  if(top){ctx.globalAlpha=.5;cover(ctx,soft(top,14),px-40,py-40,pw+80,ph+80);ctx.globalAlpha=1}
-  ctx.fillStyle='rgba(30,30,33,.55)';ctx.fillRect(px,py,pw,ph);dots(ctx,px+pw-220,py+24,200,90,12,'rgba(255,255,255,.12)',(x,y)=>1.5*((x-(px+pw-220))/200));ctx.restore();
-  ctx.save();rr(ctx,px,py,pw,ph,44);ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
-  const nm=short(c.name),sub=String(c.name||'').includes('·')?String(c.name).split('·').slice(1).join('·').trim():'';
-  let y=py+108;ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';const ns=fit(ctx,nm,pw-120,96,54,`500 $px ${SERIF}`);ctx.fillText(nm,px+56,y);
-  if(sub){const nw=ctx.measureText(nm).width;ctx.font=`400 34px ${SERIF}`;ctx.fillStyle='rgba(255,255,255,.55)';if(nw+ctx.measureText(sub).width+90<pw-60)ctx.fillText(sub,px+56+nw+24,y);else{y+=48;ctx.fillText(sub,px+56,y)}}
-  y+=36;let cx=px+56;const chips=[c.tag,c.gender,c.mbti,c.relation].filter(Boolean).slice(0,4);chips.forEach(t=>{const w=chip(ctx,cx,y,String(t).slice(0,12),true);cx+=w+14});if(chips.length)y+=50+34;else y+=10;
-  const ci=window.charImport||{};const line=[];if(/^\d{4}-\d{2}-\d{2}$/.test(c.birthday||'')){const m=c.birthday.split('-');line.push(`${+m[1]}月${+m[2]}日`);try{const z=ci.zodiac&&ci.zodiac(c.birthday);if(z)line.push(z)}catch(e){}}
-  else if(c.age)line.push(c.age+' 岁');if(c.city)line.push(c.city);if(c.height)line.push(c.height+' cm');
-  if(line.length){ctx.font=`400 30px ${SANS}`;ctx.fillStyle='rgba(255,255,255,.62)';ctx.textBaseline='alphabetic';ctx.fillText(line.join('  ·  '),px+56,y+8);y+=50}
-  ctx.font=`400 30px ${SERIF}`;ctx.fillStyle='rgba(255,255,255,.78)';const maxL=Math.max(2,Math.floor((py+ph-40-y)/48));wrap(ctx,c.persona||'',pw-112,Math.min(5,maxL)).forEach((l,i)=>ctx.fillText(l,px+56,y+28+i*48));
-  const st=[];if(Array.isArray(c.memories)&&c.memories.length)st.push(`记忆 ${c.memories.length}`);if(data.worldbooks&&data.worldbooks.length)st.push(`世界书 ${data.worldbooks.length}`);if(c.affinity!=null)st.push(`羁绊 ${c.affinity}`);
-  footer(ctx,true,'STRATUM CLAUSUM · CHARACTER CARD',st.join(' · '),hash(c.name));frame(ctx,true);ctx.restore();return cv}
+const TX={x:60,y:64,w:960,h:1312,perf:1046};
+const INK='#141416',INK2='rgba(20,20,22,.62)',INK3='rgba(20,20,22,.38)';
+function ell(ctx,t,maxW){t=String(t==null?'':t);if(ctx.measureText(t).width<=maxW)return t;while(t&&ctx.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
+function noisePat(ctx,seed){const n=document.createElement('canvas');n.width=n.height=192;const x=n.getContext('2d'),id=x.createImageData(192,192);let r=seed||7;
+  for(let i=0;i<id.data.length;i+=4){r=(Math.imul(r,1664525)+1013904223)>>>0;const v=(r>>>24);const d=v>128?255:0;id.data[i]=id.data[i+1]=id.data[i+2]=d;id.data[i+3]=((r>>>16)&255)<30?10+((r>>>8)&15):0}
+  x.putImageData(id,0,0);return ctx.createPattern(n,'repeat')}
+function userCity(){try{const m=PD().mapData;const n=m&&m.me&&m.me.name;if(n)return String(n).split(/[,，·\s]/)[0]||String(n)}catch(e){}return '你身边'}
+function tno(seed){const L='ABCDEFGHJKLMNPQRSTUVWXYZ';return L[seed%24]+String(seed%1000000).padStart(6,'0')}
+function trainNo(seed){return 'GDKZTC'[seed%6]+String(1+(seed>>>8)%9899)}
+function bdOf(b){const m=String(b||'').match(/(?:\d{4}-)?(\d{1,2})-(\d{1,2})$/);return m?{m:+m[1],d:+m[2]}:null}
+/* 纸张：锯齿边、两侧半圆缺口、撕线、纹理、防伪波纹 */
+function paper(seed){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const {x:X,y:Y,w:Wd,h:Ht,perf:P}=TX;
+  rr(x,X,Y,Wd,Ht,26);const g=x.createLinearGradient(0,Y,0,Y+Ht);g.addColorStop(0,'#f6f5f1');g.addColorStop(.55,'#efeee9');g.addColorStop(1,'#e6e5df');x.fillStyle=g;x.fill();
+  x.save();x.clip();x.fillStyle=noisePat(x,seed);x.fillRect(X,Y,Wd,Ht);
+  // 防伪波纹
+  x.strokeStyle='rgba(20,20,22,.045)';x.lineWidth=1.4;for(let k=0;k<26;k++){x.beginPath();for(let xx=X;xx<=X+Wd;xx+=8){const yy=Y+150+k*34+Math.sin((xx+k*37)/58)*9+Math.sin((xx-k*11)/23)*3;xx===X?x.moveTo(xx,yy):x.lineTo(xx,yy)}x.stroke()}
+  // 大号底纹字
+  x.fillStyle='rgba(20,20,22,.035)';x.font=`700 260px ${SERIF}`;x.textAlign='center';x.textBaseline='middle';x.fillText('郁闭层',W/2,600);x.textAlign='left';
+  // 顶部深色票头条
+  x.fillStyle='#1c1c1e';x.fillRect(X,Y,Wd,118);x.fillStyle=noisePat(x,seed+3);x.fillRect(X,Y,Wd,118);
+  x.restore();
+  x.globalCompositeOperation='destination-out';
+  // 两侧缺口
+  [X,X+Wd].forEach(cx=>{x.beginPath();x.arc(cx,P,34,0,6.2832);x.fill()});
+  // 顶/底锯齿
+  for(let xx=X+40;xx<=X+Wd-40;xx+=32){x.beginPath();x.arc(xx,Y,7,0,6.2832);x.fill();x.beginPath();x.arc(xx,Y+Ht,7,0,6.2832);x.fill()}
+  // 撕线小孔
+  for(let xx=X+52;xx<=X+Wd-52;xx+=22){x.beginPath();x.arc(xx,P,3.6,0,6.2832);x.fill()}
+  x.globalCompositeOperation='source-over';return c}
+function qr(ctx,x,y,s,seed){const n=25,m=s/n;let r=seed||9;ctx.fillStyle=INK;
+  const fin=(i,j)=>(i<7&&j<7)||(i>=n-7&&j<7)||(i<7&&j>=n-7);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(fin(i,j))continue;r=(Math.imul(r,1103515245)+12345)>>>0;if((r>>>17)&1){ctx.beginPath();ctx.arc(x+(i+.5)*m,y+(j+.5)*m,m*.42,0,6.2832);ctx.fill()}}
+  [[0,0],[n-7,0],[0,n-7]].forEach(([i,j])=>{ctx.fillRect(x+i*m,y+j*m,7*m,7*m);ctx.clearRect&&0;ctx.fillStyle='#efeee9';ctx.fillRect(x+(i+1)*m,y+(j+1)*m,5*m,5*m);ctx.fillStyle=INK;ctx.fillRect(x+(i+2)*m,y+(j+2)*m,3*m,3*m)})}
+function stamp(ctx,cx,cy,text,sub,rot){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.globalAlpha=.78;ctx.strokeStyle=INK;ctx.fillStyle=INK;ctx.lineWidth=5;
+  ctx.beginPath();ctx.ellipse(0,0,118,70,0,0,6.2832);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,104,57,0,0,6.2832);ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 44px ${SANS}`;spaced(ctx,text,0,-6,8,'center');ctx.font=`600 15px ${MONO}`;spaced(ctx,sub,0,30,3,'center');
+  // 墨迹斑驳
+  ctx.globalCompositeOperation='destination-out';let r=77;for(let i=0;i<90;i++){r=(Math.imul(r,1664525)+1013904223)>>>0;ctx.beginPath();ctx.arc(((r>>>8)%240)-120,((r>>>16)%150)-75,1+(r>>>28)%3,0,6.2832);ctx.fill()}
+  ctx.restore()}
+function avatarStamp(ctx,cx,cy,R,img,glyph){ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.closePath();ctx.save();ctx.clip();
+  if(img){ctx.filter='grayscale(1) contrast(1.08)';cover(ctx,img,cx-R,cy-R,2*R,2*R,.3);ctx.filter='none'}else{ctx.fillStyle='#d9d8d3';ctx.fillRect(cx-R,cy-R,2*R,2*R);ctx.fillStyle=INK;ctx.font=`500 ${R*1.05}px ${SERIF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyph||'?',cx,cy+4)}
+  ctx.restore();ctx.lineWidth=3;ctx.strokeStyle=INK;ctx.stroke();ctx.setLineDash([3,5]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R+10,0,6.2832);ctx.strokeStyle=INK2;ctx.stroke();ctx.restore()}
+/* t: {kind,label,no,from,fromEn,to,toEn,train,date,dateSub,seat,seatSub,fare,cls,name,nameSub,idLine,fine,img,glyph,stub(ctx,x,y,w,h),stubLines,seed,chk} */
+async function drawTicket(t){const [cv,ctx]=newCanvas();{const g=ctx.createRadialGradient(W/2,H*.4,100,W/2,H*.5,1000);g.addColorStop(0,'#dedeDA');g.addColorStop(1,'#c9c9c5');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  const p=paper(t.seed);ctx.save();ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=46;ctx.shadowOffsetY=20;ctx.drawImage(p,0,0);ctx.restore();
+  const {x:X,y:Y,w:Wd,perf:P}=TX,L=X+56,R=X+Wd-56,CW=R-L;ctx.textBaseline='alphabetic';
+  // 票头
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.font=`600 26px ${SANS}`;spaced(ctx,'STRATUM CLAUSUM',L,Y+56,5);ctx.font=`500 22px ${SANS}`;ctx.fillStyle='rgba(255,255,255,.58)';spaced(ctx,'郁闭层 · '+t.label,L,Y+92,4);
+  ctx.font=`600 46px ${MONO}`;ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(t.no,R,Y+74);ctx.font=`500 18px ${MONO}`;ctx.fillStyle='rgba(255,255,255,.5)';spaced(ctx,'TICKET NO.',R,Y+100,3,'right');ctx.textAlign='left';
+  // 站名
+  const sy=Y+268,half=CW*.36;
+  ctx.fillStyle=INK;let fs=fit(ctx,t.from,half,84,40,`600 $px ${SERIF}`);ctx.fillText(t.from,L,sy);
+  fs=fit(ctx,t.to,half,84,40,`600 $px ${SERIF}`);ctx.textAlign='right';ctx.fillText(t.to,R,sy);ctx.textAlign='left';
+  ctx.font=`500 22px ${MONO}`;ctx.fillStyle=INK3;spaced(ctx,ell(ctx,t.fromEn,half),L,sy+44,3);spaced(ctx,ell(ctx,t.toEn,half),R,sy+44,3,'right');
+  const mx=X+Wd/2;ctx.font=`700 40px ${MONO}`;ctx.fillStyle=INK;ctx.textAlign='center';ctx.fillText(t.train,mx,sy-44);ctx.textAlign='left';
+  ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx-90,sy-18);ctx.lineTo(mx+90,sy-18);ctx.lineTo(mx+74,sy-30);ctx.stroke();
+  ctx.font=`500 18px ${MONO}`;ctx.fillStyle=INK3;spaced(ctx,'TRAIN',mx,sy+12,4,'center');
+  // 分隔
+  ctx.strokeStyle='rgba(20,20,22,.18)';ctx.lineWidth=2;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(L,sy+86);ctx.lineTo(R,sy+86);ctx.stroke();ctx.setLineDash([]);
+  // 信息格
+  const cell=(x,y,w,lab,en,val,sub)=>{ctx.font=`500 20px ${SANS}`;ctx.fillStyle=INK3;spaced(ctx,lab+'  '+en,x,y,2);ctx.fillStyle=INK;fit(ctx,val,w,50,26,`600 $px ${SANS}`);ctx.fillText(ell(ctx,val,w),x,y+58);
+    if(sub){ctx.font=`400 24px ${SANS}`;ctx.fillStyle=INK2;ctx.fillText(ell(ctx,sub,w),x,y+96)}};
+  const gy=sy+144,cw=CW/2-20;
+  cell(L,gy,cw,'发车','DEPART',t.date,t.dateSub);cell(L+CW/2+20,gy,cw,'座位','SEAT',t.seat,t.seatSub);
+  cell(L,gy+150,cw,'票价','FARE',t.fare,'');cell(L+CW/2+20,gy+150,cw,'席别','CLASS',t.cls,'');
+  // 乘客
+  const py=gy+300;ctx.strokeStyle='rgba(20,20,22,.18)';ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(L,py-26);ctx.lineTo(R,py-26);ctx.stroke();ctx.setLineDash([]);
+  avatarStamp(ctx,L+64,py+66,58,t.img,t.glyph);
+  const nx=L+160,nw=R-nx-210;ctx.fillStyle=INK;fit(ctx,t.name,nw,62,34,`600 $px ${SERIF}`);ctx.fillText(ell(ctx,t.name,nw),nx,py+60);
+  ctx.font=`500 22px ${MONO}`;ctx.fillStyle=INK3;spaced(ctx,ell(ctx,t.nameSub,nw),nx,py+98,2);ctx.font=`500 22px ${MONO}`;ctx.fillStyle=INK2;ctx.fillText(ell(ctx,t.idLine,nw+190),nx,py+134);
+  // 细则
+  const fy=py+168,fh=P-40-fy;ctx.save();rr(ctx,L,fy,CW,fh,14);ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(20,20,22,.28)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  ctx.font=`400 25px ${SERIF}`;ctx.fillStyle=INK2;const lines=wrap(ctx,t.fine||'——',CW-48,Math.max(1,Math.floor((fh-28)/38)));lines.forEach((l,i)=>ctx.fillText(l,L+24,fy+44+i*38));
+  if(t.chk!==false)stamp(ctx,R-130,py+40,'已检票',t.no+' SC',-.22);
+  // 存根
+  const st=P+30,sh=TX.y+TX.h-st-30;ctx.font=`500 18px ${MONO}`;ctx.fillStyle=INK3;spaced(ctx,'— 存根 STUB · 沿虚线撕下 —',X+Wd/2,P-16,3,'center');
+  const bx=L,bs=sh-30;if(t.stub)await t.stub(ctx,bx,st+8,bs,bs);else qr(ctx,bx,st+8,bs,t.seed);
+  const tx=bx+bs+40,tw=R-tx;ctx.fillStyle=INK;ctx.font=`600 34px ${SANS}`;ctx.fillText(ell(ctx,t.from+' → '+t.to,tw),tx,st+48);
+  ctx.font=`500 24px ${SANS}`;ctx.fillStyle=INK2;(t.stubLines||[]).slice(0,2).forEach((l,i)=>ctx.fillText(ell(ctx,l,tw),tx,st+90+i*36));
+  barcode(ctx,tx,st+bs-82,tw,52,t.seed,INK);ctx.font=`500 19px ${MONO}`;ctx.fillStyle=INK2;ctx.fillText(ell(ctx,String(t.seed).padStart(10,'0')+t.no+' SC售',tw),tx,st+bs+2);
+  ctx.restore();return cv}
+
+/* ---------- 角色卡 ---------- */
+async function drawCharacter(c,data,coverSrc){coverSrc=coverSrc||(typeof c.cover==='string'&&/^data:image/.test(c.cover)?c.cover:'');const img=await loadImg(coverSrc)||await loadImg(realAvatar(c));
+  const live=chars().find(x=>x.id===data.srcId)||c,seed=hash(data.srcId||c.name),nm=short(c.name),sub=String(c.name||'').includes('·')?String(c.name).split('·').slice(1).join('·').trim():'';
+  const bd=bdOf(c.birthday);let z='';try{z=window.charImport&&charImport.zodiac&&c.birthday?charImport.zodiac(c.birthday):''}catch(e){}
+  const seat=[c.mbti,c.height?c.height+' cm':''].filter(Boolean);const st=[];if(Array.isArray(c.memories)&&c.memories.length)st.push(`记忆 ${c.memories.length}`);if(data.worldbooks&&data.worldbooks.length)st.push(`世界书 ${data.worldbooks.length}`);
+  return drawTicket({label:'角色票',seed,no:tno(seed),from:c.city||'未知',fromEn:'FROM · '+(c.city?'ORIGIN':'UNKNOWN'),to:userCity(),toEn:'TO · YOU',train:trainNo(seed),
+    date:bd?`${String(bd.m).padStart(2,'0')}月${String(bd.d).padStart(2,'0')}日 开`:(c.age?c.age+' 岁':'日期未知'),dateSub:[z,c.gender].filter(Boolean).join(' · '),
+    seat:seat[0]||'自由座',seatSub:seat.slice(1).join(' · ')||(c.tag||''),fare:live.affinity!=null?`¥ ${(+live.affinity||0).toFixed(1)} 元`:'¥ —',cls:c.relation||'同行者',
+    name:nm,nameSub:sub||(c.callMe?'CALL ME '+c.callMe:'PASSENGER'),idLine:(c.wxid?String(c.wxid).slice(0,4)+'****'+String(seed%10000).padStart(4,'0'):'0000****'+String(seed%10000).padStart(4,'0'))+'  '+nm,
+    fine:c.persona||'',img,glyph:(nm.trim()[0]||'?').toUpperCase(),stubLines:[`${nm} · ${trainNo(seed)} 次`,st.join(' · ')||'仅供本手机导入使用']})}
 
 /* ---------- 世界书卡 ---------- */
-const FOLDER=new Path2D('M14 0H70C78 0 82 3 86 8L92 15C96 20 99 21 106 21H137C144.5 21 150 26.5 150 34V75C150 82.5 144.5 88 137 88H13C5.5 88 0 82.5 0 75V14C0 6 6 0 14 0Z');
-async function drawWorldbook(pk,coverSrc){const [cv,ctx]=newCanvas();const bk=pk.book||{},L=pk.entries||[];const cov=await loadImg(coverSrc);
-  const g=ctx.createRadialGradient(W/2,380,60,W/2,520,1100);g.addColorStop(0,'#f6f6f4');g.addColorStop(1,'#dcdcd8');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  dots(ctx,30,30,W-60,H-60,24,'rgba(0,0,0,.07)',()=>1.3);
-  header(ctx,false,hash(bk.name+(L.length)),'BOOK');
-  // 文件夹
-  const s=5.0,fw=150*s,fh=88*s,fx=(W-fw)/2,fy=330;
-  ctx.save();ctx.translate(fx,fy-70);ctx.fillStyle='#bdbdb8';rr(ctx,0,0,fw,fh,13*s);ctx.fill();ctx.restore();
-  // 纸张
-  [[-4,.92,'#fbfbfa',-40],[3,.96,'#ffffff',-10]].forEach(([rot,sc,col,dy])=>{ctx.save();ctx.translate(W/2,fy+dy+40);ctx.rotate(rot*Math.PI/180);const pw=fw*.84*sc,ph=fh*.62;ctx.shadowColor='rgba(0,0,0,.12)';ctx.shadowBlur=18;ctx.shadowOffsetY=4;rr(ctx,-pw/2,-ph/2-60,pw,ph,18);ctx.fillStyle=col;ctx.fill();ctx.shadowColor='transparent';
-    ctx.fillStyle='rgba(0,0,0,.10)';for(let i=0;i<5;i++){rr(ctx,-pw/2+44,-ph/2-60+44+i*34,(i===0?pw*.42:pw*(.78-.08*(i%3))),10,5);ctx.fill()}ctx.restore()});
-  ctx.save();ctx.translate(fx,fy+30);ctx.scale(s,s);ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=40/s*3;ctx.shadowOffsetY=18/s*2;
-  const fg=ctx.createLinearGradient(0,0,0,88);fg.addColorStop(0,'#ececea');fg.addColorStop(1,'#d2d2ce');ctx.fillStyle=fg;ctx.fill(FOLDER);ctx.restore();
-  if(cov){ctx.save();ctx.translate(fx,fy+30);ctx.scale(s,s);ctx.clip(FOLDER);ctx.setTransform(1,0,0,1,0,0);cover(ctx,cov,fx,fy+30,fw,fh,.4);const gg=ctx.createLinearGradient(0,fy+30+fh*.45,0,fy+30+fh);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=gg;ctx.fillRect(fx,fy+30,fw,fh);ctx.restore()}
-  ctx.save();ctx.translate(fx,fy+30);ctx.scale(s,s);ctx.lineWidth=1/s*2;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.stroke(FOLDER);ctx.restore();
-  if(!cov)dots(ctx,fx+fw-230,fy+30+150,190,140,13,'rgba(0,0,0,.13)',(x,y)=>1.7*((x-(fx+fw-230))/190));
-  const glyph=(String(bk.name||'书').replace(/[《》【】\s]/g,'')[0]||'书');ctx.fillStyle=cov?'rgba(255,255,255,.95)':'rgba(17,17,19,.86)';ctx.font=`400 170px ${SERIF}`;ctx.textBaseline='alphabetic';ctx.fillText(glyph,fx+70,fy+30+fh-70);
-  ctx.font=`500 40px ${MONO}`;ctx.textAlign='right';ctx.fillStyle=cov?'rgba(255,255,255,.85)':'rgba(17,17,19,.6)';ctx.fillText(String(L.length),fx+fw-60,fy+30+fh-74);ctx.textAlign='left';
-  // 文字
-  let y=fy+30+fh+130;ctx.fillStyle='#111113';const nm=String(bk.name||'世界书');fit(ctx,nm,W-200,80,44,`500 $px ${SERIF}`);ctx.textAlign='center';ctx.fillText(nm,W/2,y);
-  const meta=[bk.author?'作者 '+bk.author:'',bk.version?'V'+String(bk.version).replace(/^v/i,''):'',bk.scope==='char'?'角色专属':'全局'].filter(Boolean);
-  y+=60;ctx.font=`400 30px ${SANS}`;ctx.fillStyle='rgba(17,17,19,.56)';ctx.fillText(meta.join('  ·  '),W/2,y);
-  const nk=L.filter(e=>e.trigger==='关键词').length,nc=L.length-nk;y+=56;ctx.font=`500 30px ${SANS}`;ctx.fillStyle='rgba(17,17,19,.78)';ctx.fillText(`${L.length} 条词条  ·  常驻 ${nc}  ·  关键词 ${nk}`,W/2,y);ctx.textAlign='left';
-  const cats=[];L.forEach(e=>{const k=String(e.cat||'').trim();if(k&&!cats.includes(k))cats.push(k)});
-  y+=40;if(cats.length){ctx.font=`500 26px ${SANS}`;const show=[];let tw=0;for(const k of cats){const t=k.slice(0,10),w=ctx.measureText(t).width+40+14;if(tw+w>W-200)break;show.push(t);tw+=w}
-    let cx=(W-tw+14)/2;show.forEach(t=>{cx+=chip(ctx,cx,y,t,false)+14});y+=50}
-  if(bk.info){y+=58;ctx.font=`400 28px ${SERIF}`;ctx.fillStyle='rgba(17,17,19,.6)';ctx.textAlign='center';wrap(ctx,bk.info,W-240,Math.max(1,Math.min(2,Math.floor((H-200-y)/44)))).forEach((l,i)=>ctx.fillText(l,W/2,y+i*44));ctx.textAlign='left'}
-  footer(ctx,false,'STRATUM CLAUSUM · WORLDBOOK','',hash(nm));frame(ctx,false);ctx.restore();return cv}
+async function drawWorldbook(pk,coverSrc){const bk=pk.book||{},L=pk.entries||[];const img=await loadImg(coverSrc);const nm=String(bk.name||'世界书');const seed=hash(nm+L.length);
+  const nk=L.filter(e=>e.trigger==='关键词').length,nc=L.length-nk;let to='全局';if(bk.scope==='char'){const ch=chars().find(x=>x.id===bk.charId);to=ch?short(ch.name):'角色'}
+  const cats=[];L.forEach(e=>{const k=String(e.cat||'').trim();if(k&&!cats.includes(k))cats.push(k)});const d=new Date();
+  return drawTicket({label:'世界书票',seed,no:tno(seed),from:nm,fromEn:'FROM · WORLDBOOK',to,toEn:bk.scope==='char'?'TO · CHARACTER':'TO · GLOBAL',train:'V'+String(bk.version||'1.0').replace(/^v/i,''),
+    date:`${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 开`,dateSub:cats.slice(0,3).join(' · '),seat:`${L.length} 条词条`,seatSub:`常驻 ${nc} · 关键词 ${nk}`,
+    fare:`¥ ${L.length}.0 元`,cls:bk.scope==='char'?'角色专属':'全局生效',name:bk.author||'佚名',nameSub:'AUTHOR',idLine:'WB'+String(seed%100000000).padStart(8,'0')+'  '+nm,
+    fine:bk.info||L.map(e=>e.title).filter(Boolean).join('、'),img,glyph:(nm.replace(/[《》【】\s]/g,'')[0]||'书'),stubLines:[`${L.length} 条 · ${cats.length} 个分类`,'仅供本手机导入使用']})}
 
 /* ---------- 主题卡 ---------- */
 function themeStats(t){const a=[];const f=(t.fontPresets||[]).find(x=>x.name===t.activeFont);if(f&&f.family)a.push('字体 '+f.name);
@@ -245,16 +287,13 @@ async function drawPhone(ctx,x,y,w,h,wallSrc,dark,t,lock){const r=w*.16;ctx.save
   rr(ctx,sx+pad*.7,sy+sh-sh*.13,sw-pad*1.4,sh*.1,sw*.08);ctx.fillStyle=glass;ctx.fill();
   for(let i=0;i<4;i++){const cx=sx+pad+(i)*(isz+gap),cy=sy+sh-sh*.13+(sh*.1-isz)/2;rr(ctx,cx,cy,isz,isz,isz*.24);ctx.fillStyle=tileDark?'#1f1f22':'rgba(255,255,255,.92)';ctx.fill()}
   ctx.restore();rr(ctx,sx,sy,sw,sh,sr);ctx.strokeStyle='rgba(255,255,255,.08)';ctx.stroke()}
-async function drawTheme(d,coverSrc){const [cv,ctx]=newCanvas();const t=d.theme||{},dark=!!t.nightMode;
-  const g=ctx.createLinearGradient(0,0,0,H);if(dark){g.addColorStop(0,'#26262a');g.addColorStop(1,'#0b0b0c')}else{g.addColorStop(0,'#e9e9e6');g.addColorStop(1,'#c9c9c5')}ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  dots(ctx,30,30,W-60,H-60,22,dark?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)',()=>1.2);header(ctx,dark,hash(JSON.stringify(themeStats(t))+(t.activeFont||'')),'THEME');
-  // 锁屏（后）+ 主屏（前）
-  ctx.save();ctx.translate(690,170);ctx.rotate(7*Math.PI/180);await drawPhone(ctx,0,0,330,690,t.lockWallUrl||t.homeWallUrl,dark,t,true);ctx.restore();
-  await drawPhone(ctx,150,150,400,830,coverSrc||t.homeWallUrl,dark,t,false);
-  let y=1090;ctx.fillStyle=dark?'#f2f2f4':'#111113';ctx.font=`500 78px ${SERIF}`;ctx.textBaseline='alphabetic';ctx.fillText('主题',86,y);const tw=ctx.measureText('主题').width;ctx.font=`italic 400 44px ${SERIF}`;ctx.fillStyle=dark?'rgba(255,255,255,.5)':'rgba(17,17,19,.45)';ctx.fillText('Theme',86+tw+22,y);
-  const st=themeStats(t);y+=62;ctx.font=`400 30px ${SANS}`;ctx.fillStyle=dark?'rgba(255,255,255,.62)':'rgba(17,17,19,.6)';ctx.fillText([dark?'夜间':'日间',t.iconTheme==='dark'?'墨曜图标':'浅瓷图标'].concat(st).join('  ·  '),86,y,W-172);
-  if(d.peekDeco){y+=50;ctx.fillText(`含查手机美化${d.peekFrom?'（'+d.peekFrom+'）':''}`,86,y)}
-  footer(ctx,dark,'STRATUM CLAUSUM · THEME CARD','',hash('theme'+st.join()));frame(ctx,dark);ctx.restore();return cv}
+async function drawTheme(d,coverSrc){const t=d.theme||{},dark=!!t.nightMode;const st=themeStats(t);const seed=hash(JSON.stringify(st)+(t.activeFont||''));const f=(t.fontPresets||[]).find(x=>x.name===t.activeFont);
+  const wall=await loadImg(coverSrc||t.homeWallUrl);const dd=new Date();
+  return drawTicket({label:'主题票',seed,no:tno(seed),from:'当前主题',fromEn:'FROM · THEME',to:'你的桌面',toEn:'TO · HOME SCREEN',train:trainNo(seed),
+    date:`${String(dd.getMonth()+1).padStart(2,'0')}月${String(dd.getDate()).padStart(2,'0')}日 开`,dateSub:dark?'夜间模式':'日间模式',seat:t.iconTheme==='dark'?'墨曜图标':'浅瓷图标',seatSub:f&&f.family?'字体 '+f.name:'系统字体',
+    fare:`¥ ${st.length}.0 元`,cls:d.peekDeco?'含查手机':'桌面套装',name:'主题 Theme',nameSub:d.peekFrom?'PEEK · '+d.peekFrom:'DESKTOP PACK',idLine:'TH'+String(seed%100000000).padStart(8,'0'),
+    fine:[dark?'夜间':'日间'].concat(st).join(' · ')+(d.peekDeco?` · 含查手机美化${d.peekFrom?'（'+d.peekFrom+'）':''}`:''),img:wall,glyph:'主',
+    stub:async(ctx,x,y,w,h)=>{const pw=h*.48;await drawPhone(ctx,x+(w-pw)/2,y,pw,h,coverSrc||t.homeWallUrl,dark,t,false)},stubLines:[st.slice(0,3).join(' · ')||'基础设置','仅供本手机导入使用']})}
 
 /* ---------- 生成 PNG ---------- */
 const toBlob=cv=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('生成图片失败')),'image/png'));
@@ -268,6 +307,20 @@ const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024)
 /* ---------- 导出弹层 ---------- */
 const IC={x:'<path d="M7 7l10 10M17 7L7 17"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4.5 17l5-4.5 3.5 3 2.5-2 4 3.5"/>',dl:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',share:'<path d="M12 15V4M8 7.5L12 3.5l4 4M6.5 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5"/>',card:'<rect x="5" y="3.5" width="14" height="17" rx="2.6"/><path d="M8.5 16.5h7M8.5 13h4"/><circle cx="12" cy="8.5" r="2"/>',imp:'<path d="M12 4v10M7.5 9.5L12 14l4.5-4.5M5 19.5h14"/>'};
 const ic=k=>`<svg class="scc-i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
+/* 预览：拼图拼合动画（仅预览，尊重减少动态） */
+function jigsaw(card,url){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  const w=card.clientWidth,h=card.clientHeight;if(!w||!h)return;const C=3,R=4,pw=w/C,ph=h/R;let sd=hash(url)||5;const rnd=()=>{sd=(Math.imul(sd,1103515245)+12345)>>>0;return (sd>>>8)/16777216};
+  const hz=[],vt=[];for(let r=0;r<=R;r++){hz[r]=[];for(let c=0;c<C;c++)hz[r][c]=(r===0||r===R)?0:(rnd()<.5?1:-1)}for(let r=0;r<R;r++){vt[r]=[];for(let c=0;c<=C;c++)vt[r][c]=(c===0||c===C)?0:(rnd()<.5?1:-1)}
+  const f=n=>n.toFixed(1);
+  function edge(x1,y1,x2,y2,d){if(!d)return `L${f(x2)} ${f(y2)}`;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*d,ny=ux*d,t=Math.min(pw,ph)*.22;
+    const P=(a,b)=>`${f(x1+ux*a*L+nx*b)} ${f(y1+uy*a*L+ny*b)}`;return `L${P(.36,0)} C${P(.42,0)} ${P(.32,t)} ${P(.5,t)} C${P(.68,t)} ${P(.58,0)} ${P(.64,0)} L${f(x2)} ${f(y2)}`}
+  const wrap=document.createElement('div');wrap.className='scc-jig';card.appendChild(wrap);card.classList.add('jig');
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const x0=c*pw,y0=r*ph,x1=x0+pw,y1=y0+ph;
+    const d=`M${f(x0)} ${f(y0)} ${edge(x0,y0,x1,y0,-hz[r][c])} ${edge(x1,y0,x1,y1,-vt[r][c+1])} ${edge(x1,y1,x0,y1,hz[r+1][c])} ${edge(x0,y1,x0,y0,vt[r][c])} Z`;
+    const el=document.createElement('i');el.style.backgroundImage=`url("${url}")`;el.style.clipPath=`path('${d}')`;
+    const a=rnd()*6.283,dist=(w+h)*.45*(.6+rnd()*.5);el.style.setProperty('--tx',f(Math.cos(a)*dist)+'px');el.style.setProperty('--ty',f(Math.sin(a)*dist)+'px');el.style.setProperty('--rt',f((rnd()-.5)*70)+'deg');
+    el.style.animationDelay=f(((r*C+c)*37+rnd()*120)%300)+'ms';el.style.transformOrigin=`${f(x0+pw/2)}px ${f(y0+ph/2)}px`;wrap.appendChild(el)}
+  setTimeout(()=>{card.classList.remove('jig');wrap.remove()},1150)}
 let SH=null;
 function closeSheet(now){const w=SH;SH=null;if(!w)return;if(w._url)URL.revokeObjectURL(w._url);if(now)return w.remove();w.classList.remove('on');setTimeout(()=>w.remove(),320)}
 /* o: {kind,title,name,opts:[{k,label,on}],build:(opts)=>data,file} */
@@ -287,7 +340,7 @@ function exportSheet(o){closeSheet(true);const st={cover:'',opts:{}};(o.opts||[]
   vp().appendChild(w);SH=w;const $=s=>w.querySelector(s);let blob=null,seq=0;
   const img=$('.scc-card img'),meta=$('[data-meta]'),spin=$('.scc-spin');
   async function redraw(){const my=++seq;spin.hidden=false;$('[data-dl]').disabled=true;meta.textContent='正在生成…';
-    try{const data=o.build(st.opts);const b=await buildCard(o.kind,data,st.cover);if(my!==seq||SH!==w)return;blob=b;if(w._url)URL.revokeObjectURL(w._url);w._url=URL.createObjectURL(b);img.src=w._url;img.hidden=false;spin.hidden=true;
+    try{const data=o.build(st.opts);const b=await buildCard(o.kind,data,st.cover);if(my!==seq||SH!==w)return;blob=b;if(w._url)URL.revokeObjectURL(w._url);w._url=URL.createObjectURL(b);const first=!w._shown;w._shown=1;img.src=w._url;img.hidden=false;spin.hidden=true;if(first){const u=w._url;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(SH===w)jigsaw($('.scc-card'),u)})}
       meta.textContent=`${o.metaText?o.metaText(data):KIND_CN[o.kind]} · PNG ${kb(b.size)}`;$('[data-dl]').disabled=false;
       let can=false;try{can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([b],'x.png',{type:'image/png'})]}))}catch(e){}$('[data-share]').hidden=!can;w._blob=b}
     catch(e){console.error(e);if(my===seq){spin.hidden=true;meta.textContent='生成失败：'+(e.message||e)}}}

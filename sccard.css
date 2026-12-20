@@ -60,3 +60,13 @@
 /* 档案卡片页按钮 */
 .scc-arbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 14px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
 .scc-arbtn span{flex:1}.scc-arbtn small{font-size:12px;opacity:.5}
+
+/* v2 车票卡面 + 拼图拼合动画 */
+.scc-card{background:transparent}
+.scc-card img{border-radius:12px}
+.scc-jig{position:absolute;inset:0;pointer-events:none;z-index:2}
+.scc-jig i{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28));opacity:0;animation:sccJig .62s cubic-bezier(.2,1.15,.35,1) both}
+.scc-card.jig img{opacity:0;transition:none}
+.scc-card img{transition:opacity .15s}
+@keyframes sccJig{0%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--rt)) scale(.85)}35%{opacity:1}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scc-jig{display:none}.scc-card.jig img{opacity:1}}
