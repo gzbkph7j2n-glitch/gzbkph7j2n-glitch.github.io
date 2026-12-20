@@ -476,7 +476,7 @@ function charOrder(id,storeName,itemsTxt,quiet){const d=D();if(!d.set.charOrder)
   let s=findStore(storeName)||guessStore(storeName+' '+itemsTxt);let custom=null;
   if(!s){custom={id:'x_'+uid(),name:String(storeName||'附近的店').slice(0,16),cover:null,pack:1,fee:3,full:[],mins:30}}
   const items=matchItems(s,itemsTxt);const st=s||custom;
-  const o=mkOrder(Object.assign({},st,{full:st.full||[]}),items,{red:'none',addr:d.addr||{text:'（未填写收货地址）'},from:id,note:''});
+  const o=mkOrder(Object.assign({},st,{full:st.full||[]}),items,{red:'none',addr:d.addr||{text:''},from:id,note:''});
   if(!s){o.store=custom.id;o.storeName=custom.name}
   o.payState='paid';o.cardName=nameOf(id)+' 支付';markPaid(o);d.orders.unshift(o);if(d.orders.length>60)d.orders.length=60;save();
   try{const sm=window.scSms&&window.scSms.data&&window.scSms.data();if(sm){sm.cAt[id]=Date.now()}}catch(e){}
