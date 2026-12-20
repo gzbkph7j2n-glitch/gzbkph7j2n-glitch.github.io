@@ -438,7 +438,7 @@ function wbFor(id,text){const s=S(id);if(!s.wb.on)return '';const all=PD().world
   return list.map(w=>`[${w.title}] ${w.content}`).join('\n')}
 function sysPrompt(id,mode){const c=charOf(id),s=S(id);const recentText=msgsOf(id).slice(-6).map(m=>m.text||'').join(' ');
   const stk=stickerList().slice(0,40).map(x=>x.name).filter(Boolean);
-  let p=`你是${baseName(c)}（${c.tag||''}）。性格设定：${c.persona||''}。当前好感度：${c.affinity??60}。${(c.memories||[]).length?'你们共同的回忆：'+c.memories.join('；')+'。':''}
+  let p=`你是${baseName(c)}（${c.tag||''}）。性格设定：${c.persona||''}。${c.background?`\n背景：${c.background}`:''}${c.style?`\n说话风格（回复时照这个语气和习惯）：${c.style}`:''}${c.background||c.style?'\n':''}当前好感度：${c.affinity??60}。${(c.memories||[]).length?'你们共同的回忆：'+c.memories.join('；')+'。':''}
 你正在用手机聊天软件（像 iMessage）和用户（${myName()}）聊天。像真人发消息那样回复：拆成 1 到 4 条短消息，每条单独一行；不要旁白、不要动作描写、不要加引号或名字前缀。
 需要时可以单独一行使用这些格式：
 [图片:画面描述]  发一张照片（连续几行就是一次发几张）
@@ -613,9 +613,10 @@ const ACT={
 function showT(t){try{showToast(t)}catch(e){}}
 PAGES.card=(id)=>{const c=charOf(id);const html=`<div class="scv-hero">${avHTML(c.avatar||'',baseName(c)[0]||'·',S(id).frame)}<h3>${E(baseName(c))}</h3><small>${E(c.tag||'')}</small></div>
   <div class="scv-card2"><h6>Persona · 设定</h6>${E(c.persona||'（空）')}</div>
+  ${c.style?`<div class="scv-card2"><h6>Voice · 说话风格</h6>${E(c.style)}</div>`:''}${c.background?`<div class="scv-card2"><h6>Scene · 背景</h6>${E(c.background)}</div>`:''}${c.wxid||c.phone?`<div class="scv-card2"><h6>Contact · 联系方式</h6>${E([c.wxid?'微信号 '+c.wxid:'',c.phone?'电话 '+c.phone:''].filter(Boolean).join('\n'))}</div>`:''}
   <div class="scv-card2"><h6>Affinity · 好感</h6>${E(c.affinity??'—')}</div>
   <div class="scv-card2"><h6>Memoria · 回忆</h6>${(c.memories||[]).length?E(c.memories.map(x=>'· '+x).join('\n')):'（暂无）'}</div>
-  ${Object.keys(c).filter(k=>!['id','name','tag','persona','affinity','memories','avatar'].includes(k)&&typeof c[k]==='string'&&c[k]&&c[k].length<400&&!/^data:/.test(c[k])).map(k=>`<div class="scv-card2"><h6>${E(k)}</h6>${E(c[k])}</div>`).join('')}
+  ${Object.keys(c).filter(k=>!['id','name','tag','persona','affinity','memories','avatar','style','background','wxid','phone','avatarAuto','wxname'].includes(k)&&typeof c[k]==='string'&&c[k]&&c[k].length<400&&!/^data:/.test(c[k])).map(k=>`<div class="scv-card2"><h6>${E(k)}</h6>${E(c[k])}</div>`).join('')}
   <div style="height:14px"></div><button class="scv-btn sec" type="button" data-edit>去档案里编辑</button>`;
   return {title:'角色卡',html,bind(set){set.querySelector('[data-edit]').onclick=()=>{try{openModuleApp('archive')}catch(e){}}}}};
 PAGES.pro=(id,s)=>{const pr=[[0.5,1],[1,2],[2,4],[6,12]];const cur=pr.findIndex(p=>p[0]==s.proactive.min&&p[1]==s.proactive.max);

@@ -62,7 +62,7 @@ function wx(id){const d=D(),c=charById(id)||{};let w=d.wx[id];
   if(!w){const lat=(String(c.name||'').match(/[A-Za-z][A-Za-z ]*/)||[''])[0].trim().toLowerCase().replace(/\s+/g,'_');
     w=d.wx[id]={wxid:c.wxid||((lat||'wxid')+'_'+(1000+hsh(id)%9000)),wxname:c.wxname||short(c.name)};save('wx')}
   return {wxid:c.wxid||w.wxid,wxname:c.wxname||w.wxname};}
-function name(id){try{if(window.scConvo&&scConvo.displayName){const n=scConvo.displayName(id);if(n)return short(n)}}catch(e){}const r=cv(id).remark;if(r)return r;return wx(id).wxname||short((charById(id)||{}).name)||'未命名'}
+let nameIn=0;function name(id){if(!nameIn){nameIn=1;try{if(window.scConvo&&scConvo.displayName){const n=scConvo.displayName(id);if(n)return short(n)}}catch(e){}finally{nameIn=0}}const r=cv(id).remark;if(r)return r;return wx(id).wxname||short((charById(id)||{}).name)||'未命名'}
 function enName(id){const n=String((charById(id)||{}).name||'');const m=n.match(/[A-Za-z][A-Za-z .'-]*/);return m?m[0].trim():''}
 function avHTML(id,cls){const c=id==='me'?{avatar:D().profile.avatar,name:D().profile.name}:(charById(id)||{name:'?'});
   const nm=id==='me'?c.name:name(id);
@@ -243,8 +243,10 @@ function openConvo(id){const d=D();if(!charById(id))return toast('这个档案�
 function openAddSheet(){
   sheet(`<div class="ccs-sh-h"><b>添加联系人</b><i>Adde amicum</i></div>
    <label class="ccs-search in-sheet">${I('search')}<input type="search" id="addQ" placeholder="搜索微信号 / 角色名字" autocomplete="off"></label>
+   ${window.charImport?`<div class="ccs-box"><button type="button" class="ccs-hit" id="addNewChar"><span class="ccs-av m"><b>＋</b></span><div><b>新建角色</b><small>填写资料，或选择文件 / 酒馆卡导入</small></div></button></div>`:''}
    <div class="ccs-sec small"><span>档案中的角色</span><em>Dossier</em></div><div class="ccs-box" id="addRes"></div>`,sh=>{
     const q=sh.querySelector('#addQ'),res=sh.querySelector('#addRes');
+    const nb=sh.querySelector('#addNewChar');if(nb)nb.onclick=()=>{closeSheet(sh);charImport.open(null,{addContact:true,onSave:c=>{render();toast(`已添加「${wx(c.id).wxname}」到通讯录`)}})};
     const draw=()=>{const k=q.value.trim().toLowerCase(),d=D();
       const L=chars().filter(c=>{if(!k)return true;const w=wx(c.id);return [c.name,w.wxid,w.wxname,c.tag].some(x=>String(x||'').toLowerCase().includes(k))});
       res.innerHTML=L.length?L.map(c=>{const w=wx(c.id),has=d.contacts.includes(c.id);return `<div class="ccs-addr">${avHTML(c.id,'m')}<div class="ccs-addm"><b>${E(w.wxname)}</b><small>微信号：${E(w.wxid)}</small>${c.tag?`<small class="t">${E(c.tag)}</small>`:''}</div>
@@ -344,10 +346,11 @@ function groupManage(){sheet(`<div class="ccs-sh-h"><b>管理分组</b><i>Classe
   draw();sh.querySelector('#gNew').onclick=()=>{closeSheet(sh);groupEdit(null)}})}
 function contactSheet(id){const c=charById(id);if(!c)return;const w=wx(id),s=cv(id);
   sheet(`<div class="ccs-cardsheet">${avHTML(id,'cs')}<h3>${E(name(id))}</h3>${enName(id)&&enName(id)!==name(id)?`<p class="ccs-cs-en"><i>${E(enName(id))}</i></p>`:'<p class="ccs-cs-en"></p>'}
-   <div class="ccs-kv"><span>微信号</span><b>${E(w.wxid)}</b></div><div class="ccs-kv"><span>微信名</span><b>${E(w.wxname)}</b></div>${s.remark?`<div class="ccs-kv"><span>备注</span><b>${E(s.remark)}</b></div>`:''}<div class="ccs-kv"><span>身份</span><b>${E(c.tag||'—')}</b></div>
+   <div class="ccs-kv"><span>微信号</span><b>${E(w.wxid)}</b></div><div class="ccs-kv"><span>微信名</span><b>${E(w.wxname)}</b></div>${c.phone?`<div class="ccs-kv"><span>电话</span><b>${E(c.phone)}</b></div>`:''}${s.remark?`<div class="ccs-kv"><span>备注</span><b>${E(s.remark)}</b></div>`:''}<div class="ccs-kv"><span>身份</span><b>${E(c.tag||'—')}</b></div>
    <div class="ccs-sec small"><span>好友分组</span><em>Classis</em></div><div class="ccs-chips wrap">${groups().map(g=>`<button type="button" class="ccs-chip ${groupOf(id)===g.name?'on':''}" data-sg="${E(g.name)}">${E(g.name)}</button>`).join('')}<button type="button" class="ccs-chip ${!groupOf(id)?'on':''}" data-sg="">未分组</button></div>
    <div class="ccs-btns"><button type="button" class="ccs-btn pri" id="csMsg">${I('chat')} 发消息</button><button type="button" class="ccs-btn" id="csArc">${I('book')} 查看档案</button></div>
-   <button type="button" class="ccs-link red" id="csDel">从通讯录移除</button></div>`,sh=>{
+   ${window.charImport?'<button type="button" class="ccs-link" id="csEdit">编辑资料</button>':''}<button type="button" class="ccs-link red" id="csDel">从通讯录移除</button></div>`,sh=>{
+    const ce=sh.querySelector('#csEdit');if(ce)ce.onclick=()=>{closeSheet(sh);charImport.open(id,{onSave:()=>{render();contactSheet(id)}})};
     sh.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{setGroup(id,b.dataset.sg);sh.querySelectorAll('[data-sg]').forEach(x=>x.classList.toggle('on',x===b));render()});
     sh.querySelector('#csMsg').onclick=()=>{closeSheet(sh);openConvo(id)};
     sh.querySelector('#csArc').onclick=()=>{closeSheet(sh);PD().activeCharId=id;save();try{window.openModuleApp('archive')}catch(e){}};

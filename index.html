@@ -6908,11 +6908,11 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
     const b=page('','card',`<div class="axr-cc">${av(c,'xxl')}<h2>${E(c.name)}</h2><p>${E(c.tag||'')}${isAct?' · 当前陪伴中':''}</p>
       <div class="axr-qa">${[['chat','信息','msg'],['peek','查手机','phone'],['shop','送礼物','gift'],['act',isAct?'陪伴中':'设为陪伴','user']].map(a=>`<button type="button" data-qa="${a[0]}" ${a[0]==='act'&&isAct?'disabled':''}>${ic(a[2])}<span>${a[1]}</span></button>`).join('')}</div></div>
       <div class="axr-group"><div class="axr-fld"><i>羁绊</i><div class="bv"><b>${c.affinity||0}</b><span class="axr-bar"><s style="width:${Math.min(100,c.affinity||0)}%"></s></span></div></div></div>
-      <div class="axr-group"><div class="axr-fld"><i>人设</i><p>${E(c.persona||'还没有写人设')}</p></div></div>
+      <div class="axr-group"><div class="axr-fld"><i>人设</i><p>${E(c.persona||'还没有写人设')}</p></div></div>${window.charImport?charImport.cardHTML(c):''}
       <div class="axr-sh">记忆碎片 · ${(c.memories||[]).length}</div><div class="axr-group">${(c.memories||[]).map((m,i)=>`<div class="axr-li"><div><p class="q">${E(m)}</p></div><button type="button" class="axr-x" data-mx="${i}" aria-label="删除记忆">${ic('x')}</button></div>`).join('')}<div class="axr-li add"><span class="axr-rplus">${ic('plus')}</span><div><input type="text" placeholder="添加一条记忆…" maxlength="60" aria-label="新记忆"></div></div></div>
       <div class="axr-group"><div class="axr-fld"><i>档案编号</i><p>${E(c.id)}</p></div><div class="axr-fld"><i>聊天记录</i><p>${n} 条</p></div></div>
       ${L.length>1?'<div class="axr-group"><button type="button" class="axr-red" id="axqDelC">删除档案</button></div>':''}`);
-    nb('编辑','axqEditC').onclick=()=>go({v:'edit',id:c.id});
+    nb('编辑','axqEditC').onclick=()=>window.charImport?charImport.open(c.id,{onSave:()=>rr()}):go({v:'edit',id:c.id});
     const setAct=()=>{PD().activeCharId=c.id;save()};
     b.querySelectorAll('[data-qa]').forEach(x=>x.onclick=()=>{const a=x.dataset.qa;if(a==='act'){setAct();toast('已切换当前陪伴角色');rr();return}setAct();openModuleApp(a)});
     const mi=b.querySelector('.add input'),addM=()=>{const v=mi.value.trim();if(!v)return;(c.memories=c.memories||[]).unshift(v);save();rr()};
@@ -7742,12 +7742,12 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 
 <!-- ===== 郁闭层 · 聊天外壳 v1 ===== -->
 <link rel="stylesheet" href="chat-shell.css?v=ct1">
-<script src="chat-shell.js?v=ct1"></script>
+<script src="chat-shell.js?v=ct1cim1"></script>
 <!-- ===== /聊天外壳 v1 ===== -->
 <!-- ===== 郁闭层 · 对话页 v1 ===== -->
 <link rel="stylesheet" href="chat-convo.css?v=mono2">
 <script src="chat-convo-map.js?v=1"></script>
-<script src="chat-convo.js?v=sms1"></script>
+<script src="chat-convo.js?v=sms1cim1"></script>
 <!-- ===== /对话页 v1 ===== -->
 <!-- ===== 查手机 · TA 的手机 ===== -->
 <link rel="stylesheet" href="peek-phone.css?v=pp2">
@@ -7755,6 +7755,9 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <!-- ===== 世界书 v2 · 文件夹式 ===== -->
 <link rel="stylesheet" href="worldbook.css?v=wbk2">
 <script src="worldbook.js?v=wbk3"></script>
+<!-- ===== 角色导入 ===== -->
+<link rel="stylesheet" href="char-import.css?v=cim1">
+<script src="char-import.js?v=cim1"></script>
 <link rel="stylesheet" href="forum.css?v=fm1">
 <script src="forum.js?v=fm1"></script>
 <!-- ===== 短信 v1 ===== -->
