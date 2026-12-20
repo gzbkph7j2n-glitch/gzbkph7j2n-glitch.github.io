@@ -6708,7 +6708,7 @@ function createCanopyScene(canvas, night = false) {
 .phone-viewport.sc-desk-on.sc-on-desk .bottom-area .dock{display:none}
 .phone-viewport.sc-desk-on .bottom-area{display:none!important}
 .phone-viewport.sc-desk-on #pagesViewport{bottom:0!important;height:auto!important;flex:1 1 auto}
-#scDesk .dk-dock{z-index:6;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:18px;white-space:nowrap;background:color-mix(in srgb,var(--bg) 45%,transparent);border:.6px solid rgba(255,255,255,.6);box-shadow:0 8px 24px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);z-index:5}
+#scDesk .dk-dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:18px;white-space:nowrap;background:color-mix(in srgb,var(--bg) 45%,transparent);border:.6px solid rgba(255,255,255,.6);box-shadow:0 8px 24px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);z-index:5}
 #scDesk .dk-dock span{padding:8px 12px;border-radius:14px;font:400 11.5px/1 var(--serif);color:var(--ink);cursor:pointer}
 #scDesk .dk-dock span:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .phone-viewport.sc-desk-on .home-page.sc-desk-page{position:relative;padding:0!important;overflow:hidden}
@@ -6760,66 +6760,6 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .dk-fr::before,#scDesk .dk-fr .c{transition:opacity .45s}
 #scDesk .dk-fr.grow::before,#scDesk .dk-fr.grow .c{opacity:0}
 #scDesk .dk-fr.water::before,#scDesk .dk-fr.water .c{display:none}
-/* 框和背景分开：毛玻璃底 + 清楚的细边框 */
-#scDesk .dk-fr canvas{z-index:1}
-#scDesk .dk-fr::after{content:'';position:absolute;inset:-7px;border-radius:13px;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(29,43,34,.3);box-shadow:0 10px 24px -14px rgba(29,43,34,.5),inset 0 1px 0 rgba(255,255,255,.8);z-index:0;pointer-events:none}
-#scDesk .dk-fr.water::after{border-radius:50%}
-.phone-viewport.night-mode #scDesk .dk-fr::after{background:rgba(36,50,42,.45);border-color:rgba(207,227,212,.24);box-shadow:0 10px 24px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
-#scDesk .dk-fr .c{z-index:2}
-/* 真图框：两朵花从对角往中间长 */
-#scDesk .dk-im{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:6px}
-#scDesk .dk-im img{position:absolute;pointer-events:none;filter:grayscale(1) contrast(1.05);mix-blend-mode:multiply}
-.phone-viewport.night-mode #scDesk .dk-im img{filter:grayscale(1) invert(.88) contrast(1.1);mix-blend-mode:screen}
-#scDesk .dk-im .fa{left:-8%;top:-10%;width:78%;transform-origin:0 0;clip-path:circle(0% at 0 0)}
-#scDesk .dk-im .fb{right:-6%;bottom:-12%;width:64%;transform-origin:100% 100%;clip-path:circle(0% at 100% 100%)}
-#scDesk .dk-im.go .fa{animation:dkGrowA 12s cubic-bezier(.3,.7,.2,1) infinite}
-#scDesk .dk-im.go .fb{animation:dkGrowB 12s cubic-bezier(.3,.7,.2,1) .25s infinite}
-@keyframes dkGrowA{0%{clip-path:circle(0% at 0 0);transform:scale(.8) rotate(-6deg)}16%{clip-path:circle(150% at 0 0);transform:scale(1) rotate(0)}50%{transform:scale(1.02) rotate(1deg)}84%{clip-path:circle(150% at 0 0);opacity:1;transform:scale(1) rotate(0)}96%,100%{clip-path:circle(150% at 0 0);opacity:0}}
-@keyframes dkGrowB{0%{clip-path:circle(0% at 100% 100%);transform:scale(.8) rotate(8deg)}16%{clip-path:circle(150% at 100% 100%);transform:scale(1) rotate(0)}50%{transform:scale(1.03) rotate(-1.5deg)}84%{clip-path:circle(150% at 100% 100%);opacity:1}96%,100%{clip-path:circle(150% at 100% 100%);opacity:0}}
-#scDesk .dk-im .rg{position:absolute;left:50%;top:50%;width:10%;aspect-ratio:1;border:1px solid rgba(29,43,34,.35);border-radius:50%;transform:translate(-50%,-50%);opacity:0;animation:dkRing 4s ease-out infinite}
-#scDesk .dk-im .rg:nth-child(2){animation-delay:1.3s}#scDesk .dk-im .rg:nth-child(3){animation-delay:2.6s}
-@keyframes dkRing{0%{width:6%;opacity:.7}100%{width:85%;opacity:0}}
-/* 左右翻页 */
-#scDesk .dk-track{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-#scDesk .dk-pane{position:absolute;top:0;bottom:0;width:100%}
-#scDesk .dk-pane.p2{left:100%}
-#scDesk .dk-dots{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;gap:7px;z-index:6}
-#scDesk .dk-dots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--ink);opacity:.45;transition:all .3s}
-#scDesk .dk-dots i.on{background:var(--ink);opacity:.9;width:16px;border-radius:4px}
-#scDesk .dk-g2{position:absolute;left:8%;right:8%;top:150px;display:grid;grid-template-columns:1fr 1fr;gap:28px 24px}
-#scDesk .dk-t2{cursor:pointer}
-#scDesk .dk-t2 .tf{position:relative;aspect-ratio:1;border-radius:13px;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(29,43,34,.3);box-shadow:0 10px 24px -14px rgba(29,43,34,.5);overflow:hidden;transition:transform .3s}
-.phone-viewport.night-mode #scDesk .dk-t2 .tf{background:rgba(36,50,42,.45);border-color:rgba(207,227,212,.24)}
-#scDesk .dk-t2:active .tf{transform:scale(.96)}
-#scDesk .dk-p2h{position:absolute;left:8%;top:100px}
-#scDesk .dk-p2h i{display:block;font:italic 400 17px/1.2 var(--serif)}
-#scDesk .dk-p2h small{display:block;margin-top:4px;font:400 8px/1.4 var(--mono);color:var(--t2);letter-spacing:1.2px}
-#scDesk .tf img{position:absolute;filter:grayscale(1)}
-.phone-viewport.night-mode #scDesk .tf img{filter:grayscale(1) brightness(.85)}
-/* 撕纸：两张大小不同的破纸叠着，中间一根枝条一针针缝起来 */
-#scDesk .tr .pa{left:8%;top:14%;width:50%;transform:rotate(-4deg) translateX(-130%);box-shadow:3px 4px 8px rgba(0,0,0,.25)}
-#scDesk .tr .pb{right:7%;top:6%;width:52%;transform:rotate(3deg) translateX(130%);box-shadow:-2px 4px 9px rgba(0,0,0,.25)}
-#scDesk .tr.go .pa{animation:dkPa 10s cubic-bezier(.2,.8,.2,1) infinite}
-#scDesk .tr.go .pb{animation:dkPb 10s cubic-bezier(.2,.8,.2,1) infinite}
-@keyframes dkPa{0%{transform:rotate(-9deg) translateX(-130%)}9%,88%{transform:rotate(-4deg) translateX(0)}100%{transform:rotate(-9deg) translateX(-130%)}}
-@keyframes dkPb{0%{transform:rotate(8deg) translateX(130%)}10%,88%{transform:rotate(3deg) translateX(0)}100%{transform:rotate(8deg) translateX(130%)}}
-#scDesk .tr .tw{left:38%;top:-4%;width:26%;transform:rotate(4deg);clip-path:inset(0 0 100% 0);filter:grayscale(1) contrast(1.2);z-index:3}
-#scDesk .tr.go .tw{animation:dkTw 10s ease-in-out infinite}
-@keyframes dkTw{0%,10%{clip-path:inset(0 0 100% 0)}30%,88%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0);opacity:0}}
-#scDesk .tr svg{position:absolute;inset:0;width:100%;height:100%;z-index:4}
-#scDesk .tr svg path{fill:none;stroke:#2f6233;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160}
-#scDesk .tr.go svg path{animation:dkSt 10s ease-in-out infinite}
-@keyframes dkSt{0%,12%{stroke-dashoffset:160}34%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-/* 拼图 */
-#scDesk .jg svg{position:absolute;inset:6%;width:88%;height:88%;overflow:visible}
-#scDesk .jg g.pc{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-#scDesk .jg path.ol{fill:none;stroke:rgba(255,255,255,.7);stroke-width:.6}
-#scDesk .ap img{left:18%;top:8%;width:62%;transform-origin:30% 100%;animation:dkSway 6s ease-in-out infinite alternate}
-@keyframes dkSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-#scDesk .pe img{inset:0;width:100%;height:100%;object-fit:cover;animation:dkKb 14s ease-in-out infinite alternate}
-@keyframes dkKb{from{transform:scale(1.05) translate(-2%,-1%)}to{transform:scale(1.18) translate(3%,2%)}}
-#scDesk .pe::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);background-size:100% 260%;animation:dkScan 5s linear infinite}
-@keyframes dkScan{from{background-position:0 120%}to{background-position:0 -120%}}
 
 /* ===== 钢琴键转场（参考剪辑：键盘从下方升起、黑键在上、琴键依次按下、下一张画面映在琴键上）===== */
 #scDesk .pk{position:absolute;inset:0;overflow:hidden;border-radius:6px;pointer-events:none;perspective:300px;perspective-origin:50% 10%;z-index:3;visibility:hidden}
@@ -6877,11 +6817,11 @@ const D=document.createElement('div');D.id='scDesk';page.appendChild(D);
 
 // [名称, 英文, 应用id, 画面列表, 列(0左1右), 宽度占比, 小动作]
 const APPS=[
- ['聊天','WHISPER','chat',['moss','petal'],1,.40,'piano'],
- ['档案','DOSSIER','archive',['petalht','petal'],0,.38,'img'],
- ['世界书','FOLIO','worldbook',['dand','petalht'],1,.34,'ripple'],
- ['美化','ATELIER','beautify',['branch','moss'],0,.35,'sway'],
- ['设置','SYSTEM','settings',['mossd','moss'],1,.27,'blink']];
+ ['聊天','WHISPER','chat',['moss','petal','tree'],1,.40,'piano'],
+ ['档案','DOSSIER','archive',['petalht','petal'],0,.38,'fall'],
+ ['商城','CURIO','shop',['moss','mossd'],1,.34,'ripple'],
+ ['美化','ATELIER','beautify',['branch','tree'],0,.35,'sway'],
+ ['设置','SYSTEM','settings',['tree','mossd'],1,.27,'blink']];
 const HOME=3;
 const SRC={moss:'assets/sc-leaf/moss.webp',petal:'assets/sc-door/petal-day.webp',tree:'assets/sc-door/tree-day.webp'};
 const ARW='<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8V6.5"/></svg>';
@@ -6892,40 +6832,13 @@ D.innerHTML=`<svg class="dk-deco" viewBox="0 0 390 760" preserveAspectRatio="non
 <g fill="currentColor" opacity=".75"><circle cx="36" cy="300" r="2.5"/><circle cx="330" cy="160" r="2.5"/><circle cx="210" cy="380" r="2.5"/><circle cx="300" cy="668" r="2.5"/></g>
 <text x="200" y="120" font-size="8" font-family="ui-monospace,Menlo" fill="currentColor" opacity=".5">01 / 05</text></svg>
 <div class="dk-title"><span class="dk-big" id="dkClk"></span><span class="dk-sub"><span class="dot"></span><span id="dkDt"></span></span></div>
-<div class="dk-dock"><span data-go="forum">论坛</span><span data-go="apps">应用</span><span data-go="peek">查手机</span><span data-go="shop">商城</span></div>
+<div class="dk-dock"><span data-go="forum">论坛</span><span data-go="apps">应用</span><span data-go="peek">查手机</span><span data-go="worldbook">世界书</span></div>
 <div class="dk-pills"><span class="on" data-go="chat">消息</span><span data-go="peek">相册</span><span data-go="archive">日记</span></div>
 <div class="dk-vtxt">PETAL · MOSS · BRANCH · TREE</div>
 <div class="dk-note"><span id="dkNote1">夜色很轻，我在听 · </span><span class="dk-typing" id="dkTyp"></span></div>
 ${APPS.map(([n,en,id,k,c,w,fx],i)=>`<div class="dk-app" style="animation-delay:${.25+i*.1}s"><div class="dk-no"><span>[ 0${i+1} ]</span><em>${i===HOME?'● NEST':'LIVE'}</em></div><div class="dk-fr" data-app="${id}"><canvas></canvas><i class="c a"></i><i class="c b"></i><i class="c d"></i><i class="c e"></i></div><div class="dk-lb"><span>${n}${ARW}</span><small>${en}</small></div></div>`).join('')}
 <canvas class="dk-sky"></canvas><div class="dk-hit"></div><div class="dk-en" id="dkEn1"><i>Stratum<br>Clausum —</i><small>WHERE LEAVES CLOSE<br>OVER THE LIGHT</small></div><div class="dk-en r" id="dkEn2"><i>a canopy of small things,<br>kept beneath the leaves.</i><small>LAYER 01 — FOLIO N°029</small></div>`;
 const $=s=>D.querySelector(s);
-{const tr=document.createElement('div');tr.className='dk-track';const p1=document.createElement('div');p1.className='dk-pane p1';tr.appendChild(p1);
- D.querySelectorAll('.dk-deco,.dk-app,.dk-en,.dk-vtxt').forEach(e=>p1.appendChild(e));D.insertBefore(tr,D.querySelector('.dk-sky').nextSibling);
- const IM='assets/apps-skin/';
- // 档案：两朵花
- D.querySelectorAll('.dk-fr').forEach((el,i)=>{if(APPS[i][6]==='img'){const d=document.createElement('div');d.className='dk-im go';d.innerHTML=`<i class="rg"></i><i class="rg"></i><i class="rg"></i><img class="fa" src="${IM}la-rose.webp" alt=""><img class="fb" src="${IM}rose-twig.webp" alt="">`;el.appendChild(d);el.querySelector('canvas').style.display='none'}});
- const ST='M50 22l-6 4 12 4-12 4 12 4-12 4 12 4-12 4 12 4-12 4 12 4-12 4 12 4-12 4 12 4';
- const P2=[['论坛','SIGNAL','forum',`<div class="tf tr go"><img class="pa" src="${IM}torn-a.webp" alt=""><img class="pb" src="${IM}torn-b.webp" alt=""><img class="tw" src="${IM}rose-twig.webp" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ST}"/></svg></div>`],
-  ['应用','MODULES','apps',`<div class="tf ap"><img src="${IM}bramble.webp" alt=""></div>`],
-  ['查手机','INSPECT','peek',`<div class="tf pe"><img src="${IM}curio.webp" alt=""></div>`],
-  ['商城','CURIO','shop',`<div class="tf jg"><svg viewBox="0 0 100 100"></svg></div>`]];
- const p2=document.createElement('div');p2.className='dk-pane p2';p2.innerHTML=`<div class="dk-p2h"><i>Second leaf —</i><small>MORE ROOMS UNDER THE CANOPY</small></div><div class="dk-g2">${P2.map(([n,en,id,h],i)=>`<div class="dk-t2" data-app="${id}"><div class="dk-no"><span>[ 0${i+6} ]</span><em>OPEN</em></div>${h}<div class="dk-lb"><span>${n}${ARW}</span><small>${en}</small></div></div>`).join('')}</div>`;tr.appendChild(p2);
- // 拼图：4x4，平时有三块飘在外面，点一下全部飞回拼好再进商城
- const js=p2.querySelector('.jg svg'),n=4,S=25,tab=(a,b,dir,len)=>{if(!dir)return` L${b[0]} ${b[1]}`;const dx=(b[0]-a[0])/len,dy=(b[1]-a[1])/len,nx=-dy*dir,ny=dx*dir,P=(u,v)=>`${(a[0]+(b[0]-a[0])*u+nx*v*len).toFixed(2)} ${(a[1]+(b[1]-a[1])*u+ny*v*len).toFixed(2)}`;return` L${P(.36,0)} C${P(.3,.22)} ${P(.5,.32)} ${P(.5,.3)} C${P(.5,.32)} ${P(.7,.22)} ${P(.64,0)} L${b[0]} ${b[1]}`};
- const H=[...Array(n+1)].map((_,y)=>[...Array(n)].map((_,x)=>y===0||y===n?0:((x*7+y*3)%2?1:-1))),V=[...Array(n)].map((_,y)=>[...Array(n+1)].map((_,x)=>x===0||x===n?0:((x*5+y*11)%2?1:-1)));
- let h=`<defs>`;const pcs=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const x0=x*S,y0=y*S,x1=x0+S,y1=y0+S;let d=`M${x0} ${y0}`+tab([x0,y0],[x1,y0],-H[y][x],S)+tab([x1,y0],[x1,y1],-V[y][x+1],S)+tab([x1,y1],[x0,y1],H[y+1][x],S)+tab([x0,y1],[x0,y0],V[y][x],S)+'Z';h+=`<clipPath id="dkj${x}${y}"><path d="${d}"/></clipPath>`;pcs.push([x,y,d])}
- h+='</defs>';pcs.forEach(([x,y,d])=>{h+=`<g class="pc" data-k="${x},${y}"><image href="${IM}curio.webp" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#dkj${x}${y})" style="filter:grayscale(1)"/><path class="ol" d="${d}"/></g>`});js.innerHTML=h;
- const loose={'0,3':[-14,10,-12],'3,0':[16,-12,14],'2,2':[18,14,9]},G=[...js.querySelectorAll('g.pc')];
- const idle=()=>G.forEach(g=>{const L=loose[g.dataset.k];g.style.transform=L?`translate(${L[0]}px,${L[1]}px) rotate(${L[2]}deg)`:''});idle();
- const jgGo=cb=>{G.forEach((g,i)=>{g.style.transition='none';g.style.transform=`translate(${(Math.random()-.5)*90}px,${(Math.random()-.5)*90}px) rotate(${(Math.random()-.5)*60}deg)`});js.getBoundingClientRect();G.forEach((g,i)=>{g.style.transition=`transform .7s cubic-bezier(.2,.8,.2,1) ${(i%5)*.05}s`;g.style.transform=''});setTimeout(()=>{cb();setTimeout(idle,900)},1000)};
- const dots=document.createElement('div');dots.className='dk-dots';dots.innerHTML='<i class="on"></i><i></i>';D.appendChild(dots);
- let pg=0;const setPg=k=>{pg=Math.max(0,Math.min(1,k));tr.style.transform=`translateX(${-pg*100}%)`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===pg));if(pg===1)p2.querySelectorAll('.go').forEach(e=>{e.classList.remove('go');void e.offsetWidth;e.classList.add('go')})};D.scSetPg=setPg;
- dots.querySelectorAll('i').forEach((d,k)=>d.addEventListener('click',()=>setPg(k)));
- let x0=null,y0=null;D.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
- D.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){e.stopPropagation();setPg(pg+(dx<0?1:-1))}});
- let mx=null,my=null;D.addEventListener('mousedown',e=>{mx=e.clientX;my=e.clientY});D.addEventListener('mouseup',e=>{if(mx===null)return;const dx=e.clientX-mx,dy=e.clientY-my;mx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)setPg(pg+(dx<0?1:-1))});
- p2.querySelectorAll('.dk-t2').forEach(t=>{let sx=0;t.addEventListener('pointerdown',e=>sx=e.clientX);t.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)>12)return;if(t.dataset.app==='shop')jgGo(()=>openApp('shop'));else setTimeout(()=>openApp(t.dataset.app),150)})})}
-
 function openApp(id){const n=document.querySelector(`.app-item[data-app-id="${id}"]`);if(n)n.click()}
 D.querySelectorAll('[data-go]').forEach(p=>p.addEventListener('click',()=>{D.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x===p));openApp(p.dataset.go)}));
 try{const pd=appData.partitionsData||{};const list=pd.archiveProfiles||[];const ch=list.find(c=>c.id===pd.activeCharId)||list[0];if(ch&&ch.name)$('#dkNote1').textContent=`${ch.name} 在线 · `}catch(e){}
@@ -6960,11 +6873,11 @@ for(const k in A.d){const s=atob(A.d[k]),a=new Float32Array(N*N),c=new Uint8Arra
 const DPR=Math.min(devicePixelRatio||1,2);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const FR=[...D.querySelectorAll('.dk-fr')].map((el,i)=>{const cv=el.querySelector('canvas');const L=APPS[i][3];
- const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['worldbook','settings'].includes(APPS[i][2]),hold:APPS[i][6]==='img',w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
+ const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['archive','shop','settings'].includes(APPS[i][2]),w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
  if(o.water)el.classList.add('water');
  let sx0=0,sy0=0;
  el.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;el.classList.add('press');const r=el.getBoundingClientRect();o.ripple={x:(e.clientX-r.left)/r.width*N,y:(e.clientY-r.top)/r.height*N,t:0}});
- el.addEventListener('pointerup',e=>{el.classList.remove('press');if(Math.hypot(e.clientX-sx0,e.clientY-sy0)<12){if(o.fx==='piano'&&window.scPianoGo)window.scPianoGo(()=>openApp(el.dataset.app));else setTimeout(()=>openApp(el.dataset.app),180)}});
+ el.addEventListener('pointerup',e=>{el.classList.remove('press');if(Math.hypot(e.clientX-sx0,e.clientY-sy0)<12)setTimeout(()=>openApp(el.dataset.app),180)});
  ['pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>el.classList.remove('press')));
  return o});
 function sizeFrames(){FR.forEach(f=>{const r=f.el.getBoundingClientRect();f.w=r.width;f.cv.width=r.width*DPR;f.cv.height=r.width*DPR})}
@@ -7063,8 +6976,11 @@ function drawFrame(f,T,dt){
 
 // ===== 钢琴键转场（全用点阵：先化成一架真钢琴的点，再一个键一个键按下，按过的那一条变成下一张图）=====
 (function(){const fi=APPS.findIndex(a=>a[6]==='piano');const f=FR[fi];
- window.scPianoGo=cb=>{if(f.pk)return;const to=(f.cur+1)%f.list.length,K=7,ord=[0,1,2,3,4,5,6],st=[];ord.forEach((k,n)=>st[k]=.72+n*.08);f.pk={t:0,from:f.list[f.cur],to:f.list[to],K,st,end:1.85,toIdx:to,cb}};
- f.pkTick=dt=>{if(!f.pk)return;f.pk.t+=dt;{const P=f.pk,pr=[];for(let k=0;k<7;k++){const u=P.t-P.st[k];pr[k]=u>0&&u<.34?Math.sin(clamp(u/.3,0,1)*Math.PI):0}for(let n=0;n<5;n++){const u=P.t-P.st[[0,1,3,4,5][n]]-.06;pr[7+n]=u>0&&u<.3&&n%2===0?Math.sin(u/.3*Math.PI):0}renderPiano(pr)}if(f.pk.t>=f.pk.end){const cb=f.pk.cb;f.cur=f.pk.toIdx;f.nxt=(f.cur+1)%f.list.length;f.m=0;f.pk=null;cb&&cb()}}})();
+ function go(){if(f.pk||FR.some(q=>q.iT>=0||q.hold)||!vp.classList.contains('sc-on-desk')||document.hidden||D.offsetParent===null)return;
+  const to=(f.cur+1)%f.list.length,K=7,ord=[3,0,5,2,6,1,4],st=[];ord.forEach((k,n)=>st[k]=1.6+n*.42);
+  f.pk={t:0,from:f.list[f.cur],to:f.list[to],K,st,end:1.6+K*.42+.9,toIdx:to}}
+ f.pkTick=dt=>{if(!f.pk)return;f.pk.t+=dt;{const P=f.pk,pr=[];for(let k=0;k<7;k++){const u=P.t-P.st[k];pr[k]=u>0&&u<.5?Math.sin(clamp(u/.42,0,1)*Math.PI):0}for(let n=0;n<5;n++){const u=P.t-P.st[[0,1,3,4,5][n]]-.12;pr[7+n]=u>0&&u<.4&&n%2===0?Math.sin(u/.4*Math.PI):0}renderPiano(pr)}if(f.pk.t>=f.pk.end){f.cur=f.pk.toIdx;f.nxt=(f.cur+1)%f.list.length;f.m=0;f.pk=null}};
+ setTimeout(()=>{go();setInterval(go,11000)},4500)})();
 
 // ===== 布局 =====
 function layoutApps(W,H){const nt=$('.dk-note'),top0=Math.max(104,nt.offsetTop+nt.offsetHeight+16),lab=31,gap=14,oL=Math.min(56,H*.07);
