@@ -5491,7 +5491,8 @@ function createCanopyScene(canvas, night = false) {
     let splashStateSC = 'idle';
     let splashTokenSC = 0;
     function continuePastSplash() {
-      if(!appData.account.isLoggedIn)presentClosedFold();
+      // 免注册：没登录过就直接当游客进入，不再弹注册/激活页
+      if(!appData.account.isLoggedIn){const acc=appData.account;acc.isRegistered=true;acc.isLoggedIn=true;if(!acc.name)acc.name='旅人';if(!acc.registeredAt)acc.registeredAt=formatDateTime(new Date());try{savePersistent()}catch(e){}}
     }
     function finishSplash() {
       if(splashStateSC!=='playing'&&splashStateSC!=='ready')return;
