@@ -3842,8 +3842,8 @@ function createCanopyScene(canvas, night = false) {
           renderModuleView('chat');
 
           // Match worldbook entries by keyword
-          const matchedWb = (appData.partitionsData.worldbookEntries || [])
-            .filter(w => w.enabled !== false && (w.keywords || '').split(/[,，]/).some(k => k.trim() && txt.includes(k.trim())))
+          const matchedWb = (typeof window.wbkActive === 'function' ? window.wbkActive(ch.id, txt) : (appData.partitionsData.worldbookEntries || [])
+            .filter(w => w.enabled !== false && (w.keywords || '').split(/[,，]/).some(k => k.trim() && txt.includes(k.trim()))))
             .map(w => `[${w.title}] ${w.content}`).join('\n');
 
           let replyText = '';
@@ -4645,7 +4645,7 @@ function createCanopyScene(canvas, night = false) {
           if (!sel.length) return showToast('请勾选分区');
           const payload = { version: 2, partitions: {} };
           if (sel.includes('chatHistory')) payload.partitions.chatHistory = appData.partitionsData.chatHistory;
-          if (sel.includes('worldbookEntries')) payload.partitions.worldbookEntries = appData.partitionsData.worldbookEntries;
+          if (sel.includes('worldbookEntries')) { payload.partitions.worldbookEntries = appData.partitionsData.worldbookEntries; payload.partitions.worldbooks = appData.partitionsData.worldbooks || []; }
           if (sel.includes('archiveProfiles')) payload.partitions.archiveProfiles = appData.partitionsData.archiveProfiles;
           if (sel.includes('theme')) payload.partitions.theme = appData.theme;
           if (sel.includes('apis')) payload.partitions.apis = { chatApi: appData.chatApi, voiceApi: appData.voiceApi, imageApi: appData.imageApi, memoryApi: appData.memoryApi };
@@ -4721,7 +4721,7 @@ function createCanopyScene(canvas, night = false) {
         try {
           const p = (JSON.parse(r.result)).partitions || {}, upd = [];
           if (p.chatHistory) { appData.partitionsData.chatHistory = p.chatHistory; upd.push('聊天记录'); }
-          if (p.worldbookEntries) { appData.partitionsData.worldbookEntries = p.worldbookEntries; upd.push('世界书'); }
+          if (p.worldbookEntries) { appData.partitionsData.worldbookEntries = p.worldbookEntries; if (Array.isArray(p.worldbooks)) appData.partitionsData.worldbooks = p.worldbooks; try { window.wbkEnsure && window.wbkEnsure(); } catch (e) {} upd.push('世界书'); }
           if (p.archiveProfiles) { appData.partitionsData.archiveProfiles = p.archiveProfiles; upd.push('角色档案'); }
           if (p.theme) { appData.theme = { ...appData.theme, ...p.theme }; upd.push('主题美化'); }
           if (p.apis) { Object.assign(appData, p.apis); upd.push('API 与预设'); }
@@ -7760,7 +7760,10 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <!-- ===== 郁闭层 · 对话页 v1 ===== -->
 <link rel="stylesheet" href="chat-convo.css?v=mono2">
 <script src="chat-convo-map.js?v=1"></script>
-<script src="chat-convo.js?v=mono2"></script>
+<script src="chat-convo.js?v=wbk1"></script>
 <!-- ===== /对话页 v1 ===== -->
+<!-- ===== 世界书 v2 · 文件夹式 ===== -->
+<link rel="stylesheet" href="worldbook.css?v=wbk1">
+<script src="worldbook.js?v=wbk1"></script>
 </body>
 </html>

@@ -431,7 +431,8 @@ function tzOffNum(tz){const o=tzOffset(tz).match(/UTC([+-])(\d+)(?::(\d+))?/);if
 const cityOf=tz=>TZ_CITIES.find(c=>c[1]===tz);
 const tzName=tz=>{const c=cityOf(tz);return c?c[0]:String(tz).split('/').pop().replace(/_/g,' ')};
 function wbFor(id,text){const s=S(id);if(!s.wb.on)return '';const all=PD().worldbookEntries||[];let list;
-  if(Array.isArray(s.wb.ids))list=all.filter(w=>s.wb.ids.includes(w.id));
+  if(typeof window.wbkActive==='function')list=window.wbkActive(id,text,Array.isArray(s.wb.ids)?{ids:s.wb.ids}:null);
+  else if(Array.isArray(s.wb.ids))list=all.filter(w=>s.wb.ids.includes(w.id));
   else list=all.filter(w=>w.enabled!==false&&(w.keywords||'').split(/[,，]/).some(k=>k.trim()&&text.includes(k.trim())));
   return list.map(w=>`[${w.title}] ${w.content}`).join('\n')}
 function sysPrompt(id,mode){const c=charOf(id),s=S(id);const recentText=msgsOf(id).slice(-6).map(m=>m.text||'').join(' ');
@@ -632,7 +633,7 @@ PAGES.wb=(id,s)=>{const all=PD().worldbookEntries||[];const ids=Array.isArray(s.
   const html=`${grp('',[it({t:'世界书',sw:s.wb.on,key:'wb.on',sub:'把设定作为背景告诉对方'})],'noic')}
    <div class="scv-gh">读取方式</div><div class="scv-grp"><div class="scv-preset"><button type="button" data-m="kw" class="${ids?'':'on'}">按关键词自动</button><button type="button" data-m="pick" class="${ids?'on':''}">只用勾选的</button></div></div>
    ${ids?`<div class="scv-gh">选择词条</div><div class="scv-grp noic">${all.length?all.map(w=>`<button type="button" class="scv-it" data-w="${E(w.id)}"><span class="lb">${E(w.title)}<small>${E((w.content||'').slice(0,34))}</small></span><span class="v" style="color:var(--ink)">${ids.includes(w.id)?'✓':''}</span></button>`).join(''):'<div class="scv-empty">还没有世界书词条</div>'}</div>`:
-   `<div class="scv-foot">对话中出现词条关键词时，会把该词条交给 AI（与原来的规则一样，只用已启用的词条）。</div>`}
+   `<div class="scv-foot">「常驻」词条每次都会交给 AI，「关键词」词条在对话中出现关键词时才交给 AI；只用已启用的词条，仅单角色生效的世界书只对绑定的角色有效。</div>`}
    <div style="height:16px"></div><button class="scv-btn sec" type="button" data-open>打开世界书</button>`;
   return {title:'世界书',html,after(){renderSetPage()},bind(set){set.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{s.wb.ids=b.dataset.m==='pick'?(ids||all.filter(w=>w.enabled!==false).map(w=>w.id)):null;save();renderSetPage()});
     set.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;const k=s.wb.ids.indexOf(w);k>-1?s.wb.ids.splice(k,1):s.wb.ids.push(w);save();renderSetPage()});
