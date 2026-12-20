@@ -1,0 +1,15 @@
+郁闭层 · 应用美化 v1 — asset sources (all public domain / CC0 / free licences). Processed with PIL: background cut to transparent, toned, compressed to webp.
+
+rose-twig.webp  — "Twig for rose cutting" (Fig. 7, Rameau pour bouture), François-Frédéric Grobon, Les Roses: Histoire, Culture, Description (1873). Public domain (CC0) via rawpixel.
+                  https://www.rawpixel.com/image/10303165/image-paper-flower-plant
+la-rose.webp    — "La Rose" (Fig. 3), François-Frédéric Grobon, Les Roses (1873). Public domain (CC0) via rawpixel.
+                  https://www.rawpixel.com/image/10302255/image-rose-flower-plant
+bramble.webp    — "Blackberry Branch With Berries And Leaves Engraving", OpenClipart, CC0 / public domain, via FreeSVG.
+                  https://freesvg.org/blackberry-branch-with-berries-and-leaves-engraving
+torn-a.webp     — Photo by Alexander Popadin, "Elegant Black and White Floral Still Life", Pexels (free licence). Torn edge added.
+                  https://www.pexels.com/photo/elegant-black-and-white-floral-still-life-36553580/
+torn-b.webp     — Photo by juliane Monari, "Black and White Flower Bouquet in Vase", Pexels (free licence). Torn edge added.
+                  https://www.pexels.com/photo/black-and-white-flower-bouquet-in-vase-29546543/
+curio.webp      — Photo by Ekrem Ekrem, "Vase with Flowers in Black and White", Pexels (free licence). Cropped square for the jigsaw.
+                  https://www.pexels.com/photo/vase-with-flowers-in-black-and-white-17563054/
+grain.webp      — generated paper-grain noise (no external source).
