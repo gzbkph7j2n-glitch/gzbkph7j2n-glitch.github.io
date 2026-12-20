@@ -178,7 +178,7 @@ window.mountCanopy=function(pane,vp,actions){
    if(e.type==='pointerup'&&Math.hypot(dx,dy)<8&&performance.now()-drag[2]<400){const r=scene.getBoundingClientRect();burst(e.clientX-r.left,e.clientY-r.top,3)}
    drag=null;wake()}
  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gyro=[Math.max(-1,Math.min(1,e.gamma/30)),Math.max(-1,Math.min(1,(e.beta-45)/30))]},{passive:true})
- function burst(x,y,n){pulse=[x/W,y/H,0];if(birds)birds.startle();for(let i=0;i<n;i++)petal(true,x+(Math.random()-.5)*40,y-10-Math.random()*30);wake()}
+ function burst(x,y,n){pulse=[x/W,y/H,0];if(birds)birds.startle(x,y);for(let i=0;i<n;i++)petal(true,x+(Math.random()-.5)*40,y-10-Math.random()*30);wake()}
 
  let blockUntil=0,start
  pane.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY]})
