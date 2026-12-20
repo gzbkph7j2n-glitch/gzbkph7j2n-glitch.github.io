@@ -6705,7 +6705,7 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .dk-fr.water::after{border-radius:50%;inset:-7px}
 #scDesk .dk-fr .c{display:none}
 #scDesk .dk-fr::before{display:none}
-#scDesk{--card:#f8f9f6;--bd:rgba(29,43,34,.32)}
+#scDesk{--card:#f7f7f5;--bd:rgba(22,24,23,.45)}
 .phone-viewport.night-mode #scDesk{--card:#1f2924;--bd:rgba(207,227,212,.26)}
 /* 左右翻页 */
 #scDesk .dk-track{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -6761,7 +6761,7 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .dk-hit{display:none;position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;z-index:7;border-radius:50%}
 @media (prefers-reduced-motion:reduce){#scDesk *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
-<script src="desk-art.js?v=7"></script><script src="desk-px.js?v=1"></script>
+<script src="desk-art.js?v=7"></script><script src="desk-px.js?v=2"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -6780,11 +6780,11 @@ const D=document.createElement('div');D.id='scDesk';page.appendChild(D);
 
 // [名称, 英文, 应用id, 画面列表, 列(0左1右), 宽度占比, 小动作]
 const APPS=[
- ['聊天','WHISPER','chat',['moss','mossd'],1,.40,'piano',['jelly','koi2']],
- ['档案','DOSSIER','archive',['petalht','petal'],0,.38,'fall',['lily','lily2']],
+ ['聊天','WHISPER','chat',['moss','mossd'],1,.40,'piano',['jelly','lily']],
+ ['档案','DOSSIER','archive',['petalht','petal'],0,.38,'grow2',['lily2','aflower']],
  ['世界书','FOLIO','worldbook',['moss','mossd'],1,.34,'ripple',['moth','shell']],
- ['美化','ATELIER','beautify',['moss','mossd'],0,.35,'sway',['koi','jelly2']],
- ['设置','SYSTEM','settings',['moss','mossd'],1,.27,'blink']];
+ ['美化','ATELIER','beautify',['moss','mossd'],0,.35,'sway',['tree','koi']],
+ ['设置','SYSTEM','settings',['moss','mossd'],1,.27,'blink',['shell','jelly2']]];
 const HOME=3;
 const SRC={moss:'assets/sc-leaf/moss.webp',petal:'assets/sc-door/petal-day.webp',tree:'assets/sc-door/tree-day.webp'};
 const ARW='<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8V6.5"/></svg>';
@@ -6803,7 +6803,7 @@ ${APPS.map(([n,en,id,k,c,w,fx],i)=>`<div class="dk-app" style="animation-delay:$
 <canvas class="dk-sky"></canvas><div class="dk-hit"></div><div class="dk-en" id="dkEn1"><i>Stratum<br>Clausum —</i><small>WHERE LEAVES CLOSE<br>OVER THE LIGHT</small></div><div class="dk-en r" id="dkEn2"><i>a canopy of small things,<br>kept beneath the leaves.</i><small>LAYER 01 — FOLIO N°029</small></div>`;
 const $=s=>D.querySelector(s);
 {const p1=D.querySelector('.dk-pane.p1'),tr=D.querySelector('.dk-track');D.querySelectorAll('.dk-app,.dk-en,.dk-vtxt').forEach(e=>p1.appendChild(e));
- const P2=[['论坛','SIGNAL','forum','lily2'],['应用','MODULES','apps','shell'],['查手机','INSPECT','peek','moth'],['商城','CURIO','shop','jelly2']];
+ const P2=[['论坛','SIGNAL','forum','jelly2','tear','lily'],['应用','MODULES','apps','tree','',''],['查手机','INSPECT','peek','moth','',''],['商城','CURIO','shop','jelly','jig','']];
  const p2=document.createElement('div');p2.className='dk-pane p2';p2.innerHTML=`<div class="dk-p2h"><i>Second leaf —</i><small>MORE ROOMS UNDER THE CANOPY</small></div><div class="dk-g2">${P2.map(([n,en,id,k],i)=>`<div class="dk-t2" data-app="${id}" data-k="${k}"><div class="dk-no"><span>[ 0${i+6} ]</span><em>OPEN</em></div><div class="tf"><canvas></canvas></div><div class="dk-lb"><span>${n}${ARW}</span><small>${en}</small></div></div>`).join('')}</div>`;tr.appendChild(p2);
  const dots=document.createElement('div');dots.className='dk-dots';dots.innerHTML='<i class="on"></i><i></i>';D.appendChild(dots);
  let pg=0;const setPg=n=>{pg=Math.max(0,Math.min(1,n));tr.style.transform=`translateX(${-pg*100}%)`;dots.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===pg))};D.scSetPg=setPg;
@@ -6812,8 +6812,9 @@ const $=s=>D.querySelector(s);
  D.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)setPg(pg+(dx<0?1:-1))});
  D.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
  D.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0];const dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){e.stopPropagation();setPg(pg+(dx<0?1:-1))}});
- p2.querySelectorAll('.dk-t2').forEach(t=>{let sx=0;t.addEventListener('pointerdown',e=>sx=e.clientX);t.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<12)setTimeout(()=>openApp(t.dataset.app),120)})});
- window.__dkDrawP2=()=>{p2.querySelectorAll('.dk-t2').forEach(t=>{const cv=t.querySelector('canvas'),r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.width*d;const x=cv.getContext('2d');x.scale(d,d);window.__dkTile&&window.__dkTile(x,r.width,t.dataset.k)})}}
+ window.__dkP2F=[];p2.querySelectorAll('.dk-t2').forEach((t,ix)=>{const cv=t.querySelector('canvas');const o={el:t,cv,ctx:cv.getContext('2d'),w:0,mos:[P2[ix][3],P2[ix][5]||P2[ix][3]],fx:P2[ix][4],mi:0,mm:0,mT:1e9,phase:ix*1.7,t0:-ix*.5,p2:1};__dkP2F.push(o);
+ let sx=0;t.addEventListener('pointerdown',e=>sx=e.clientX);t.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<12){if(o.fx==='jig'){o.jg=0;setTimeout(()=>openApp(t.dataset.app),1100)}else setTimeout(()=>openApp(t.dataset.app),120)}})});
+ window.__dkDrawP2=()=>{(window.__dkP2F||[]).forEach(o=>{const r=o.cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(devicePixelRatio||1,2);o.w=r.width;o.cv.width=r.width*d;o.cv.height=r.width*d})}}
 
 function openApp(id){const n=document.querySelector(`.app-item[data-app-id="${id}"]`);if(n)n.click()}
 D.querySelectorAll('[data-go]').forEach(p=>p.addEventListener('click',()=>{D.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x===p));openApp(p.dataset.go)}));
@@ -6849,7 +6850,7 @@ for(const k in A.d){const s=atob(A.d[k]),a=new Float32Array(N*N),c=new Uint8Arra
 const DPR=Math.min(devicePixelRatio||1,2);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const FR=[...D.querySelectorAll('.dk-fr')].map((el,i)=>{const cv=el.querySelector('canvas');const L=APPS[i][3];
- const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['archive','worldbook','settings'].includes(APPS[i][2]),mos:APPS[i][7]||null,mi:0,mm:0,mT:6+i*2,w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
+ const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['worldbook','settings'].includes(APPS[i][2]),mos:APPS[i][7]||null,mi:0,mm:0,mT:6+i*2,w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
  if(o.water)el.classList.add('water');
  let sx0=0,sy0=0;
  el.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;el.classList.add('press');const r=el.getBoundingClientRect();o.ripple={x:(e.clientX-r.left)/r.width*N,y:(e.clientY-r.top)/r.height*N,t:0}});
@@ -6896,9 +6897,42 @@ function growBorder(f,gT,cs,nt){if(f.water)return;const bt=gT/.5,fade=clamp((1.3
  for(let k=0;k<4*(N-1);k++){let x,y;if(k<N-1){x=0;y=N-1-k}else if(k<2*(N-1)){x=k-(N-1);y=0}else if(k<3*(N-1)){x=N-1;y=k-2*(N-1)}else{x=N-1-(k-3*(N-1));y=N-1}
   const p=Math.min(k,4*(N-1)-k)/(2*(N-1));if(p>bt)continue;const fresh=clamp((bt-p)*6,0,1);ctx.globalAlpha=fade*(.35+.65*fresh);ctx.beginPath();ctx.arc((x+.5)*cs,(y+.5)*cs,cs*(.22+.2*(1-fresh)),0,6.283);ctx.fill()}ctx.globalAlpha=1}
 const PXD={};if(window.DESK_PX){const M0=DESK_PX.M;for(const k in DESK_PX.d){const b=atob(DESK_PX.d[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);PXD[k]=a}}
-function duo(l,nt){const st=nt?[[22,30,26],[47,98,51],[125,176,135],[207,227,212]]:[[29,43,34],[47,98,51],[150,182,156],[242,244,239]];const t=Math.min(.999,Math.max(0,l))*3,i=Math.floor(t),u=t-i,A=st[i],B=st[i+1];return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u]}
+function duo(l,nt){const st=nt?[[232,236,233],[168,176,171],[84,92,88],[30,36,33]]:[[24,26,25],[96,100,98],[176,179,177],[244,245,243]];const t=Math.min(.999,Math.max(0,l))*3,i=Math.floor(t),u=t-i,A=st[i],B=st[i+1];return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u]}
 window.__dkTile=(x,w,k)=>{const M=DESK_PX.M,A=PXD[k],cs=w/M,nt=night();for(let y=0;y<M;y++)for(let xx=0;xx<M;xx++){const i=(y*M+xx)*3,l=(A[i]*.3+A[i+1]*.59+A[i+2]*.11)/255,c=duo(l,nt);const sz=cs*.84;x.fillStyle='rgba(29,43,34,.22)';x.fillRect(xx*cs+cs*.08+.8,y*cs+cs*.08+1.2,sz,sz);x.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;x.fillRect(xx*cs+cs*.08,y*cs+cs*.08,sz,sz)}};
-function drawMosaic(f,T,dt,gT){const {ctx,w}=f,M=DESK_PX.M,cs=w/M,nt=night();
+const nz=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+function lumAt(k,x,y){const M=DESK_PX.M,A=PXD[k];x=Math.round(x);y=Math.round(y);if(!A||x<0||y<0||x>=M||y>=M)return 1;const i=(y*M+x)*3;return(A[i]*.3+A[i+1]*.59+A[i+2]*.11)/255}
+function fxMosaic(f,T,dt){const {ctx,w}=f,M=DESK_PX.M,cs=w/M,nt=night(),DPRx=Math.min(devicePixelRatio||1,2);ctx.setTransform(DPRx,0,0,DPRx,0,0);ctx.clearRect(0,0,w,w);
+ f.t0=(f.t0||0)+dt;const cyc=12,t=((f.t0%cyc)+cyc)%cyc,acc=nt?[125,176,135]:[47,98,51];
+ const tile=(x,y,l,ox,oy,col)=>{const dk=1-l;if(dk<.04&&!col)return;const c=col||duo(l,nt);const a=col?1:clamp(.1+dk*1.5,.1,1);const sz=cs*.84*(col?1:(.4+.6*Math.min(1,dk*1.6)));
+  const cx=(x+.5+ox)*cs,cy=(y+.5+oy)*cs,bob=Math.sin(T*1.5+x*.42+y*.31+f.phase)*.5;
+  ctx.globalAlpha=a*(nt?.5:.25);ctx.fillStyle=nt?'#000':'#1d2b22';ctx.fillRect(cx-sz/2+1+bob*.3,cy-sz/2+1.5+bob*.5,sz,sz);
+  ctx.globalAlpha=a;ctx.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;ctx.fillRect(cx-sz/2,cy-sz/2-bob*.4,sz,sz)};
+ if(f.fx==='grow2'){// 两朵花从对角往中间长
+  const g=t<1.8?ease(t/1.8):t<10.5?1:1-ease(Math.min(1,(t-10.5)/1.2));const R=g*M*1.05;
+  for(let y=0;y<M;y++)for(let x=0;x<M;x++){const dA=Math.hypot(x,y),dB=Math.hypot(M-1-x,M-1-y);let l=1;
+   if(dA<R){l=Math.min(l,lumAt(f.mos[0],x+M*.22,y+M*.22))}if(dB<R){l=Math.min(l,lumAt(f.mos[1],M-1-x+M*.2,M-1-y+M*.2))}
+   const edge=(dA<R&&dA>R-2.5)||(dB<R&&dB>R-2.5);if(edge&&l<.9&&g<1){tile(x,y,l,0,0,acc)}else tile(x,y,l,0,0)}}
+ else if(f.fx==='tear'){// 两张撕开的纸，大小不同、叠在一起，中间一针一针缝起来
+  const sl=t<.9?1-ease(t/.9):0,st=clamp((t-.9)/1.6,0,1);
+  const P=[{k:f.mos[1],x0:17,x1:33,y0:2,y1:27,side:-1,ox:sl*14},{k:f.mos[0],x0:1,x1:19,y0:6,y1:32,side:1,ox:-sl*14}];
+  P.forEach((p,pi)=>{for(let y=p.y0;y<=p.y1;y++){const tear=(nz(y,pi)-.5)*2.6+Math.sin(y*.9+pi)*.8;for(let x=p.x0;x<=p.x1;x++){
+    if(p.side>0&&x>p.x1-2+tear)continue;if(p.side<0&&x<p.x0+2+tear)continue;
+    const edgeT=(p.side>0?(p.x1-2+tear-x):(x-p.x0-2-tear))<1.2;const l=Math.min(edgeT?.62:.8,lumAt(p.k,(x-p.x0)/(p.x1-p.x0)*M,(y-p.y0)/(p.y1-p.y0)*M)*.8+.02);tile(x,y,l,p.ox+(pi?0:.25),pi?0:.25)}}});
+  for(let y=7;y<=27;y+=3){const k=(y-7)/20;if(st<k)continue;tile(17,y,0,0,0,acc);tile(16,y-1,0,0,0,acc);tile(18,y+1,0,0,0,acc);if(st>k+.05){tile(16,y+1,0,0,0,acc);tile(18,y-1,0,0,0,acc)}}
+  if(st>0)for(let y=27;y<Math.min(34,27+st*8);y++)tile(17+Math.round(Math.sin(y)*.6),y,0,0,0,acc)}
+ else if(f.fx==='jig'){// 拼图：平时缺几块浮在旁边，点一下全部飞回来拼好
+  const n=4,ps=M/n;let J=f.jg!=null?(f.jg+=dt):-1;if(J>2.2){f.jg=null;J=-1}
+  const piece=(x,y)=>{let px=Math.floor(x/ps),py=Math.floor(y/ps);const fx=x-px*ps,fy=y-py*ps;
+   if(Math.abs(fy-ps/2)<1.6&&fx<1.6&&px>0&&(px+py)%2)px--;else if(Math.abs(fy-ps/2)<1.6&&fx>ps-1.6&&px<n-1&&(px+py)%2===0)px++;
+   if(Math.abs(fx-ps/2)<1.6&&fy<1.6&&py>0&&(px+py)%2===0)py--;else if(Math.abs(fx-ps/2)<1.6&&fy>ps-1.6&&py<n-1&&(px+py)%2)py++;return[px,py]};
+  const loose={'0,3':[-3,5],'3,0':[6,-4],'2,2':[7,6]};
+  for(let y=0;y<M;y++)for(let x=0;x<M;x++){const [px,py]=piece(x,y),key=px+','+py;let ox=0,oy=0,l=lumAt(f.mos[0],x,y);
+   const seam=(x%ps<.6||y%ps<.6);if(seam)l=Math.max(l,.82);
+   if(J>=0){const k=1-ease(clamp((J-((px+py)%4)*.06)/.75,0,1));ox=(nz(px,py)-.5)*30*k;oy=(nz(py,px+3)-.5)*30*k}
+   else if(loose[key]){const L=loose[key],b=Math.sin(T*1.2+px)*.6;ox=L[0]+b;oy=L[1]+b*.6;tile(x,y,Math.max(.9,l),0,0)}
+   tile(x,y,l,ox,oy)}}
+ ctx.globalAlpha=1}
+function drawMosaic(f,T,dt,gT){if(f.fx==='grow2'||f.fx==='tear'||f.fx==='jig'){fxMosaic(f,T,dt);return}const {ctx,w}=f,M=DESK_PX.M,cs=w/M,nt=night();
  f.mT-=dt;if(f.mT<=0&&f.mm===0){f.mm=.0001}if(f.mm>0){f.mm+=dt/1.6;if(f.mm>=1){f.mi=(f.mi+1)%f.mos.length;f.mm=0;f.mT=9+Math.random()*3}}
  const A=PXD[f.mos[f.mi]],B=PXD[f.mos[(f.mi+1)%f.mos.length]];const pk=f.pk,pt=pk?pk.t:0;
  for(let y=0;y<M;y++)for(let x=0;x<M;x++){const i=(y*M+x)*3;
@@ -6910,14 +6944,14 @@ function drawMosaic(f,T,dt,gT){const {ctx,w}=f,M=DESK_PX.M,cs=w/M,nt=night();
    const pr=255-(255-PCOL[j*3])*al,pg=255-(255-PCOL[j*3+1])*al,pb=255-(255-PCOL[j*3+2])*al;const bg=nt?[30,40,34]:[236,238,233];
    const tr=al>.03?pr:bg[0],tg=al>.03?pg:bg[1],tb=al>.03?pb:bg[2];const out=pt>pk.end-.1?clamp((pt-pk.end+.1)/.5,0,1):0;const m2=pp*(1-out);
    r+=(tr-r)*m2;g+=(tg-g)*m2;b+=(tb-b)*m2}
-  let lum=(r*.3+g*.59+b*.11)/255;{const c=duo(lum,nt);r=c[0];g=c[1];b=c[2]}let a=1;
-  let sz=cs*.84;const cx=(x+.5)*cs,cy=(y+.5)*cs;
+  let lum=(r*.3+g*.59+b*.11)/255;{const c=duo(lum,nt);r=c[0];g=c[1];b=c[2]}const dk=1-lum;let a=clamp(.1+dk*1.5,.1,1);
+  let sz=cs*.84*(.4+.6*Math.min(1,dk*1.6));const cx=(x+.5)*cs,cy=(y+.5)*cs;
   if(f.water){const dr=Math.hypot(x-M/2+.5,y-M/2+.5)/(M/2)+Math.sin(Math.atan2(y-M/2,x-M/2)*5+T*.6+f.phase)*.03;const e=clamp((1.0-dr)/.25,0,1);if(e<=0)continue;sz*=.45+.55*e;a*=e}
   if(gT>=0){const de=Math.hypot(x-M/2,y-M/2)/(M/2);const k=clamp((gT-de*.7)/.3,0,1);if(k<=0)continue;sz*=k}
   const bob=Math.sin(T*1.5+x*.42+y*.31+f.phase)*.55+Math.sin(T*.9-x*.2+y*.5)*.35;
   ctx.globalAlpha=a*(nt?.55:.28);ctx.fillStyle=nt?'#000':'#1d2b22';ctx.fillRect(cx-sz/2+1.1+bob*.3,cy-sz/2+1.7+bob*.5,sz,sz);
   ctx.globalAlpha=a;ctx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;ctx.fillRect(cx-sz/2,cy-sz/2-bob*.45,sz,sz);
-  if(lum>.6){ctx.globalAlpha=a*.25;ctx.fillStyle='#fff';ctx.fillRect(cx-sz/2,cy-sz/2-bob*.45,sz,Math.max(.6,sz*.14))}}
+  if(false){ctx.fillStyle='#fff';ctx.fillRect(cx-sz/2,cy-sz/2-bob*.45,sz,Math.max(.6,sz*.14))}}
  ctx.globalAlpha=1}
 function drawRings(f,T,cs,nt){const {ctx,w}=f;ctx.fillStyle=nt?'#a9d1b2':'#2f6233';for(let k=0;k<3;k++){const p=((T*.18+k/3+f.phase*.05)%1),R=(.86+p*.22)*w/2;const n=Math.floor(R*2*Math.PI/(cs*1.3));
    ctx.globalAlpha=(1-p)*.45;for(let q=0;q<n;q++){const t=q/n*6.283,rr=R*(1+Math.sin(t*5+T+f.phase)*.012);const px=w/2+Math.cos(t)*rr,py=w/2+Math.sin(t)*rr*.96;if(px<0||py<0||px>w||py>w)continue;ctx.beginPath();ctx.arc(px,py,cs*.22*(1-p*.5),0,6.283);ctx.fill()}}}
@@ -7095,7 +7129,7 @@ function drawFish(T,dt){if(!fishInit){fishes.forEach((f,k)=>{f.px=f.x*DW;f.py=f.
    const side=Math.sin(f.ph-lx*(.22/sc))*(f.small?1.6:3.2)*t*t+bend*t*t*(f.small?5:10);
    const X=lx*cell,Y=(ly+side)*cell;const wx=f.px+X*ca-Y*sa,wy=f.py+X*sa+Y*ca;
    const spine=1-clamp(Math.abs(ly)/(6*sc),0,1),n=hash(lx+((T*3)|0),ly);
-   const L=clamp(.2+spine*.6+(n-.5)*.3,0,1);let r,g,b;if(nt){r=60+L*120;g=85+L*120;b=70+L*110}else{r=208-L*178;g=216-L*170;b=208-L*172}
+   const L=clamp(.2+spine*.6+(n-.5)*.3,0,1);let r,g,b;if(nt){r=g=b=70+L*150}else{r=g=b=212-L*186}
    sx.globalAlpha=f.solo?.9:.78;sx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;const q=Math.max(1.2,cell*.84);sx.fillRect(wx-q/2,wy-q/2,q,q)}});
  sx.globalAlpha=1}
 const visible=()=>vp.classList.contains('sc-on-desk')&&!document.hidden&&!document.querySelector('#moduleApp.open,.app-sheet.open')&&D.offsetParent!==null;
@@ -7105,7 +7139,7 @@ regrow();
 function loop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;
  if(visible()){const r=D.getBoundingClientRect();
   if(!ready||Math.abs(r.width-lw)>1||Math.abs(r.height-lh)>1){if(firstGrow&&ready){firstGrow=false}lw=r.width;lh=r.height;ready=layout();if(ready&&bird.state!=='fly'){const h=home();Object.assign(bird,{x:h.x,y:h.y,at:h,t:0,wait:3.5});nestTag(false)}}
-  if(ready){T+=dt;FR.forEach(f=>drawFrame(f,T,dt));sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,DW,DH);drawFish(T,dt)}
+  if(ready){T+=dt;FR.forEach(f=>drawFrame(f,T,dt));(window.__dkP2F||[]).forEach(o=>{if(!o.w)return;if(o.fx)fxMosaic(o,T,dt);else{const d=Math.min(devicePixelRatio||1,2);o.ctx.setTransform(d,0,0,d,0,0);o.ctx.clearRect(0,0,o.w,o.w);drawMosaic(o,T,dt,-1)}});sx.setTransform(DPR,0,0,DPR,0,0);sx.clearRect(0,0,DW,DH);drawFish(T,dt)}
  }
  requestAnimationFrame(loop)}
 setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=false},2300);
