@@ -103,6 +103,26 @@ canvas.hd-art{position:absolute;right:58px;top:calc(env(safe-area-inset-top) + 3
 .bust .arch{height:104px;margin:0 6px;border:1px solid var(--l2);border-radius:999px 999px 2px 2px;position:relative;overflow:hidden}
 .bust b{display:block;margin-top:10px;font:400 12.5px/1.2 var(--sans)}
 .bust small{display:block;margin-top:4px;font:300 9px/1 var(--mono);color:var(--t3);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-links{display:flex;gap:0;margin:26px 22px 0;border-top:1px solid var(--l);border-bottom:1px solid var(--l)}
+.ct-links button{flex:1;display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;font:300 13px/1 var(--sans);color:var(--t)}
+.ct-links button+button{border-left:1px solid var(--l);padding-left:14px}
+.ct-links button:not(:last-child){padding-right:14px}
+.ct-links i{font:300 10px/1 var(--mono);font-style:normal;color:var(--t3)}
+.ctl{position:relative;margin:8px 40px 0 22px}
+.ctg{display:grid;grid-template-columns:26px 1fr}
+.ctg>b{position:sticky;top:calc(env(safe-area-inset-top) + 10px);align-self:start;padding-top:20px;font:200 13px/1 var(--sans);color:var(--t3)}
+.ctp{display:flex;align-items:center;gap:14px;padding:16px 0 15px;border-bottom:1px solid var(--l)}
+.ctp .tx{flex:1;min-width:0}
+.ctp .no{font:300 9px/1 var(--mono);color:var(--t3);letter-spacing:.06em}
+.ctp h5{margin-top:7px;font:300 19px/1.1 var(--sans);letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+.ctp h5 small{font:400 8.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--t3)}
+.ctp p{margin-top:6px;font:300 11.5px/1.3 var(--sans);color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctp p em{font:300 10px/1 var(--mono);font-style:normal;color:var(--t3);margin-right:8px}
+.ctp .po{width:46px;height:46px;border-radius:50%;border:1px solid var(--l2);overflow:hidden;position:relative;flex:none}
+.ctp .po canvas{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:50%}
+.az{position:absolute;right:12px;top:330px;display:flex;flex-direction:column;gap:3px;font:400 8px/1 var(--sans);color:var(--t3);text-align:center;letter-spacing:.06em}
+.az b{color:var(--t);font-weight:400}
+.ct-end{margin:26px 22px 0;text-align:center;font:300 10px/1 var(--mono);color:var(--t3);letter-spacing:.1em}
 /* ---------- X（深色） ---------- */
 .x{background:#000;min-height:100%;font-family:var(--sys);color:#e7e9ea;font-weight:400}
 .x-top{position:sticky;top:0;z-index:5;height:calc(env(safe-area-inset-top) + 50px);display:flex;align-items:flex-end;padding:0 12px 8px;gap:14px;pointer-events:none}
@@ -414,7 +434,7 @@ html.day .im-f{border-color:#c7c7cc}html.day .im-f input{color:#000}html.day .im
  <section class="page tabpage" id="tab-contacts">
   <canvas class="dm hd-art" id="artCt"></canvas>
   <div class="hd"><div><p class="k">Atrium · 庭</p><h1>Contacts<span>庭中的人</span></h1></div><button class="plus" onclick="openAdd()"><svg class="i"><use href="#plus"/></svg></button></div>
-  <div class="ct-strip"><button onclick="toast('新的朋友')"><p class="k">01 · New</p><b>新的朋友</b></button><button onclick="toast('群聊')"><p class="k">02 · Forum</p><b>群聊</b></button><button onclick="toast('标签')"><p class="k">03 · Tags</p><b>标签</b></button></div>
+  <div class="ct-links"><button onclick="toast('新的朋友')">新的朋友<i>02</i></button><button onclick="toast('群聊')">群聊<i>00</i></button><button onclick="toast('标签')">标签<i>03</i></button></div>
   <div id="ctBody"></div>
  </section>
  <section class="page tabpage" id="tab-moments"><div class="x" id="xBody"></div></section>
@@ -516,10 +536,11 @@ function renderAdd(){const q=($('#aq')||{}).value?.trim()||'';const list=ARCHIVE
 function addC(id){S.contacts.push(id);save();renderAdd();renderCt();renderList();toast('已添加到通讯录')}
 
 /* ================= 通讯录 ================= */
-function renderCt(){const ids=[...S.contacts].sort((a,b)=>C(a).en.localeCompare(C(b).en));const g={};ids.forEach(id=>{const k=C(id).en[0].toUpperCase();(g[k]=g[k]||[]).push(id)});
- const R=['I','II','III','IV','V','VI','VII','VIII','IX','X'];let n=0;
- $('#ctBody').innerHTML=Object.keys(g).map(k=>`<div class="letter"><b>${k}</b><span class="k">${R[n++]} · ${String(g[k].length).padStart(2,'0')}</span></div><div class="gal">${g[k].map(id=>{const c=C(id);
-  return `<div class="bust" onclick="startChat('${id}')"><div class="arch">${DM(null,{glyph:c.name[0],cell:3.2,gain:1.4},'dm')}</div><b>${esc(c.name)}</b><small>${esc(c.wx)}</small></div>`}).join('')}</div>`).join('')+'<div style="height:20px"></div>';
+function renderCt(){const ids=[...S.contacts].sort((a,b)=>C(a).en.localeCompare(C(b).en));const g={};ids.forEach(id=>{const k=C(id).en[0].toUpperCase();(g[k]=g[k]||[]).push(id)});let n=0;
+ $('#ctBody').innerHTML=`<div class="ctl">${Object.keys(g).map(k=>`<div class="ctg"><b>${k}</b><div>${g[k].map(id=>{const c=C(id);n++;
+  return `<div class="ctp" onclick="startChat('${id}')"><div class="tx"><span class="no">N°${String(n).padStart(2,'0')}</span><h5>${esc(c.name)}<small>${esc(c.en)}</small></h5><p><em>${esc(c.wx)}</em>${esc(c.sign)}</p></div><div class="po">${DM(null,{glyph:c.name[0],cell:1.7,gain:1.3},'dm')}</div></div>`}).join('')}</div></div>`).join('')}</div>
+ <div class="az">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>g[l]?`<b>${l}</b>`:l).join('<br>').split('<br>').map(x=>`<span>${x}</span>`).join('')}</div>
+ <p class="ct-end">${String(ids.length).padStart(2,'0')} · CONTACTS</p><div style="height:20px"></div>`;
  document.querySelectorAll('#ctBody canvas').forEach(cv=>{cv.dataset.dm='_g'})}
 
 /* ================= 朋友圈 X ================= */
