@@ -82,14 +82,14 @@ window.CanopyBirds=function(scene,before){
    tri(a,b,c,base,[-1,0],[1,0],[1,1],kind);tri(a,c,e,base,[-1,0],[1,1],[-1,1],kind)
  }
  // 身体轮廓（沿前进方向 x）：[x, 半径]
- const PROF=[[-.36,.02],[-.28,.06],[-.15,.105],[-.02,.125],[.1,.11],[.18,.08],[.22,.078],[.27,.096],[.33,.094],[.38,.072],[.41,.042],[.43,.02],[.5,.003]]
- const SEG=8
+ const PROF=[[-.25,.018],[-.2,.05],[-.12,.085],[-.03,.104],[.06,.1],[.13,.084],[.18,.072],[.215,.074],[.25,.078],[.28,.074],[.305,.06],[.325,.04],[.338,.018],[.37,.004]]
+ const SEG=12
 
  function bird(b){
    const S=b.size,pos=b.pos,f=b.f,up=b.up,rt=b.rt
    const X=l=>add(pos,add(add(mul(f,l[0]*S),mul(up,l[1]*S)),mul(rt,l[2]*S)))
    // 身体
-   const ring=PROF.map(([x,r])=>{const pts=[];for(let k=0;k<SEG;k++){const a=k/SEG*Math.PI*2;pts.push(X([x,Math.sin(a)*r*1.05+(x>.2?.03:0),Math.cos(a)*r*.92]))}return pts})
+   const ring=PROF.map(([x,r])=>{const pts=[];for(let k=0;k<SEG;k++){const a=k/SEG*Math.PI*2;pts.push(X([x,Math.sin(a)*r*1.02+(x>.17?.022:0)-(x>.33?.008:0),Math.cos(a)*r*.92]))}return pts})
    for(let i=0;i<ring.length-1;i++)for(let k=0;k<SEG;k++){const k2=(k+1)%SEG,a=ring[i][k],c=ring[i][k2],d=ring[i+1][k],e=ring[i+1][k2]
      tri(a,d,e,.04,U0,U0,U0,0);tri(a,e,c,.04,U0,U0,U0,0)}
    // 翅膀
@@ -122,17 +122,17 @@ window.CanopyBirds=function(scene,before){
      tri(X(Wr),X(Tp),X(Tb),.03,U0,U0,U0,0);tri(X(Wr),X(Tb),X(Wb),.03,U0,U0,U0,0)
    }
    // 尾羽扇
-   const ts=.25+.55*b.tail
-   for(let i=0;i<8;i++){const t=i/7-.5,an=t*ts*2
-     const d=nrm([-Math.cos(an),-.12+.1*Math.sin(ph),Math.sin(an)])
-     feather(X,[-.3,.01,t*.04],d,[d[2],0,-d[0]],.36-Math.abs(t)*.06,.085,.06,1)}
+   const ts=.12+.22*b.tail
+   for(let i=0;i<6;i++){const t=i/5-.5,an=t*ts*2
+     const d=nrm([-Math.cos(an),-.08+.05*Math.sin(ph),Math.sin(an)])
+     feather(X,[-.2,.012,t*.03],d,[d[2],0,-d[0]],.17+Math.abs(t)*.05,.05,.06,1)}
  }
 
  /* ---------- 鸟群 ---------- */
  const rnd=(a,b)=>a+Math.random()*(b-a)
  function spawn(far,u){
-   return far?{u,off:rnd(-150,-70),D:rnd(15,22),size:rnd(.9,1.1),ph:rnd(0,6.3),fq:rnd(1,1.4),yaw:rnd(-.5,.5),roll0:rnd(-.9,.9),glideT:rnd(0,9),tail:Math.random(),bank:rnd(0,6),glide:0,seed:Math.random()*99}
-   :{u,off:rnd(-26,26),D:rnd(6.2,10.5),size:rnd(.8,.92),ph:rnd(0,6.3),fq:rnd(1.05,1.5),yaw:rnd(-.55,.55),roll0:rnd(-1.1,1.1),glideT:rnd(0,9),tail:Math.random(),bank:rnd(0,6),glide:0,seed:Math.random()*99}
+   return far?{u,off:rnd(-150,-70),D:rnd(15,22),size:rnd(.6,.72),ph:rnd(0,6.3),fq:rnd(1,1.4),yaw:rnd(-.5,.5),roll0:rnd(-.9,.9),glideT:rnd(0,9),tail:Math.random(),bank:rnd(0,6),glide:0,seed:Math.random()*99}
+   :{u,off:rnd(-26,26),D:rnd(6.2,10.5),size:rnd(.48,.58),ph:rnd(0,6.3),fq:rnd(1.05,1.5),yaw:rnd(-.55,.55),roll0:rnd(-1.1,1.1),glideT:rnd(0,9),tail:Math.random(),bank:rnd(0,6),glide:0,seed:Math.random()*99}
  }
  const NEAR=[],FAR=[]
  for(let i=0;i<6;i++)NEAR.push(spawn(false,-.12+i*.215))
