@@ -19,6 +19,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const uid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
 const fire=(n,d)=>{try{window.dispatchEvent(new CustomEvent(n,{detail:d}))}catch(e){}};
+const EXT=t=>{const x=window.scConvoExt;return t&&x&&x[t]||null};/* 外部卡片扩展（外卖等）：window.scConvoExt[type]={preview,body,tap,describe,prompt,parse,control,made} */
 const P={
  back:'<path d="M11 2L3 10.5 11 19"/>',chev:'<path d="M1 1l6 6-6 6"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dots:'<circle cx="5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="19" cy="12" r="1.1"/>',
@@ -99,7 +100,7 @@ function dayLabel(d){if(!d||d.noDate)return '今天';const n=new Date(),a=new Da
   if(diff===0)return '今天';if(diff===1)return '昨天';if(diff<7&&diff>0)return '星期'+'日一二三四五六'[d.getDay()];return d.getFullYear()===n.getFullYear()?`${d.getMonth()+1}月${d.getDate()}日`:`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`}
 function newMsg(id,role,o){const now=new Date();const m=Object.assign({id:uid(),charId:id,role,text:'',ts:fmt(now),t:now.getTime()},o||{});(PD().chatHistory||(PD().chatHistory=[])).push(m);return m}
 function preview(m){if(!m)return '';switch(m.type){case 'image':return `[图片${(m.images||[]).length>1?' ×'+m.images.length:''}]`;case 'sticker':return '[表情包]';case 'voice':return `[语音] ${m.voice&&m.voice.sec||1}″`;
-  case 'transfer':return `[转账] ¥${Number(m.amount||0).toFixed(2)}`;case 'location':return `[位置] ${m.place||''}`;case 'gift':return `[礼物] ${m.gift||''}`;case 'file':return `[文件] ${(m.file||{}).name||''}`;case 'theater':return `[小剧场] ${m.title||''}`;case 'system':return m.text||'';default:return m.text||''}}
+  case 'transfer':return `[转账] ¥${Number(m.amount||0).toFixed(2)}`;case 'location':return `[位置] ${m.place||''}`;case 'gift':return `[礼物] ${m.gift||''}`;case 'file':return `[文件] ${(m.file||{}).name||''}`;case 'theater':return `[小剧场] ${m.title||''}`;case 'system':return m.text||'';default:{const x=EXT(m.type);if(x&&x.preview)try{return x.preview(m)}catch(e){}return m.text||''}}}
 function stickerList(cat){const st=window.scStickers;if(st&&st.list){try{return st.list(cat)||[]}catch(e){}}const d=shellData();const items=(d&&d.stickers&&d.stickers.items)||PD().stickers||[];return cat?items.filter(x=>(x.cat||'default')===cat):items}
 function stickerCats(){const st=window.scStickers;if(st&&st.cats){try{return st.cats()||[]}catch(e){}}const d=shellData();const cats=(d&&d.stickers&&d.stickers.cats)||[{id:'default',name:'默认'}];return cats}
 
@@ -200,7 +201,7 @@ function draw(toBottom){const el=V.el;if(!el)return;const list=el.querySelector(
   const bar=el.querySelector('.scv-bar');list.style.setProperty('--padb',(bar?bar.offsetHeight:64)+'px');
   if(toBottom||nearBottom||fresh){requestAnimationFrame(()=>{list.scrollTop=list.scrollHeight})}else list.scrollTop=keep;
   if(V.sel)drawSel()}
-function bodyOf(m,me){const ty=m.type||'text';
+function bodyOf(m,me){const ty=m.type||'text';{const x=EXT(ty);if(x&&x.body)try{return x.body(m,me)}catch(e){}}
   if(ty==='image'){return picsHTML(m.images||[],me)}
   if(ty==='sticker'){const st=m.sticker||{};return st.src||st.url?`<img class="scv-stk" src="${E(srcOf(st.src||st.url))}" alt="${E(st.name||'表情')}">`:`<div class="scv-b emo">${E(st.name||m.text||'🙂')}</div>`}
   if(ty==='voice'){const sec=clamp(Math.round((m.voice||{}).sec||Math.max(1,(m.text||'').length/4)),1,60);const n=clamp(6+sec,8,22);let bars='';for(let k=0;k<n;k++)bars+=`<i style="height:${4+Math.round(Math.abs(Math.sin(k*1.7+sec))*13)}px"></i>`;
@@ -230,6 +231,7 @@ function bindRows(list,M){const byId=new Map(M.map(m=>[String(m.id),m]));
     const v=row.querySelector('.vtap');if(v)v.onclick=()=>{m.vtOpen=!m.vtOpen;save();draw();speak(m)};
     const f=row.querySelector('.fil');if(f)f.onclick=()=>fileTap(m);
     const l=row.querySelector('.loc');if(l)l.onclick=()=>toast(m.place||'位置');
+    {const x=EXT(m.type),xe=row.querySelector('[data-scx]');if(x&&x.tap&&xe)xe.onclick=()=>x.tap(m)}
     const g=row.querySelector('.gift');if(g)g.onclick=()=>toast((m.role==='user'?'你送出了 ':'收到 ')+(m.gift||'礼物'));
     const st=row.querySelector('.scv-stk');if(st)st.onclick=()=>viewer([m.sticker.src||m.sticker.url],0);
     const tgt=row.querySelector('.scv-col>*:first-child');if(tgt)press(tgt,()=>focusMsg(row,m))});
@@ -405,6 +407,7 @@ async function callAI(messages,opt){opt=opt||{};const a=appData.chatApi||{};if(!
     body:JSON.stringify({model:a.model||'gpt-4o-mini',messages,temperature:opt.temperature??(a.temperature??0.7)})});
     if(!res.ok)return '';const d=await res.json();return String(d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content||'').trim()}catch(e){if(e&&e.name==='AbortError')throw e;return ''}}
 function describe(m,forAI){const ty=m.type||'text';const q=m.quote&&m.quote.text?`（回复「${m.quote.text.slice(0,30)}」）`:'';
+  {const x=EXT(ty);if(x&&x.describe)try{return x.describe(m)}catch(e){}}
   switch(ty){case 'image':{const ds=(m.images||[]).map(x=>x&&x.d).filter(Boolean);return q+`[发送了${(m.images||[]).length}张图片${ds.length?'：'+ds.join('；'):''}]`}
     case 'sticker':return q+`[表情包${m.sticker&&m.sticker.name?'：'+m.sticker.name:''}]`;case 'voice':return q+`[语音 ${(m.voice||{}).sec||1}秒${m.text?'：'+m.text:''}]`;
     case 'transfer':return `[转账 ¥${Number(m.amount||0).toFixed(2)}，备注：${m.note||'无'}，${m.status==='received'?'已收款':m.status==='returned'?'已退还':'待收款'}]`;
@@ -457,8 +460,9 @@ ${stk.length?`[表情包:名称]  发表情包，名称只能从这些里选：$
   if(s.tr.on&&s.tr.from&&s.tr.from!=='自动')p+=`\n\n请全程用${s.tr.from}回复（心声除外）。`;
   if(mode==='proactive')p+=`\n\n现在是你主动给用户发消息（用户没有发新消息）。结合时间和你们的关系，自然地开启一个话题或表达想念，1 到 3 条。`;
   try{if(window.scSms&&window.scSms.promptAddon)p+=window.scSms.promptAddon(id,mode)||''}catch(e){}
+  try{const X=window.scConvoExt||{};Object.keys(X).forEach(k=>{if(X[k]&&X[k].prompt)p+=X[k].prompt(id,mode)||''})}catch(e){}
   return p}
-function parseReply(txt){const out=[],sms=[];let inner='',accept=false;const lines=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+function parseReply(txt){const out=[],sms=[],xc=[];let inner='',accept=false;const lines=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
   let imgs=[];const flush=()=>{if(imgs.length){out.push({type:'image',images:imgs.map(d=>({d}))});imgs=[]}};
   for(let l of lines){l=l.replace(/^["“「]|["”」]$/g,'').replace(/^(?:\*\*)?[^\s:：]{1,12}[:：]\s*(?=\S)/,(mm)=>/^\[/.test(l)?mm:mm.length<8&&!/[\[\]]/.test(mm)?'':mm);
     let mt;
@@ -466,6 +470,7 @@ function parseReply(txt){const out=[],sms=[];let inner='',accept=false;const lin
     flush();
     if((mt=l.match(/^[\[【]\s*心声\s*[:：]\s*(.+?)[\]】]$/))){inner=mt[1];continue}
     if((mt=l.match(/^[\[【]\s*短信\s*[:：]\s*([^:：\]】]{1,20}?)\s*[:：]\s*(.+?)[\]】]$/))){sms.push({from:mt[1],text:mt[2]});continue}
+    {let hit=null;const X=window.scConvoExt||{};for(const k of Object.keys(X)){if(X[k]&&X[k].parse){try{hit=X[k].parse(l)}catch(e){hit=null}if(hit)break}}if(hit){if(hit.ctl)xc.push(hit.ctl);else out.push(hit);continue}}
     if(/^[\[【]\s*收款\s*[\]】]$/.test(l)){accept=true;continue}
     if((mt=l.match(/^[\[【]\s*语音\s*[:：]\s*(.+?)[\]】]$/))){out.push({type:'voice',text:mt[1],voice:{sec:clamp(Math.round(mt[1].length/3.5),1,60)}});continue}
     if((mt=l.match(/^[\[【]\s*转账\s*[:：]\s*([\d.]+)\s*(?:[:：]\s*(.*?))?[\]】]$/))){out.push({type:'transfer',amount:+mt[1],note:mt[2]||'转账',status:'pending'});continue}
@@ -476,7 +481,7 @@ function parseReply(txt){const out=[],sms=[];let inner='',accept=false;const lin
     if(im.length){const rest=l.replace(/[\[【]\s*(?:图片|照片)\s*[:：]\s*(.+?)[\]】]/g,'').trim();if(rest)out.push({type:'text',text:rest});im.forEach(x=>imgs.push(x[1]));continue}
     const inn=l.match(/[\[【]\s*心声\s*[:：]\s*(.+?)[\]】]/);if(inn){inner=inn[1];l=l.replace(inn[0],'').trim();if(!l)continue}
     out.push({type:'text',text:l})}
-  flush();return {items:out.slice(0,8),inner,accept,sms}}
+  flush();return {items:out.slice(0,8),inner,accept,sms,xc}}
 const LOCAL_POOL=[t=>`嗯，我在听呢。你说「${t.slice(0,14)}」的时候，窗外刚好起了一点风。`,()=>'放心吧，无论什么时候我都会在这里。',()=>'今天辛苦了，先喝口温水歇一会好不好？',()=>'我刚好也在想你。',()=>'嗯……让我想一想怎么回答你。'];
 const PRO_POOL=['在忙吗？','刚刚路过一家花店，想起你了。','今天的风很轻，你那边呢？','睡了吗？','吃饭了没有？别又忘了。'];
 async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一段对话正在生成');return}
@@ -490,10 +495,11 @@ async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一�
     if(ctl.signal.aborted)throw {name:'AbortError'};
     const r=parseReply(txt);if(!r.items.length&&r.inner)r.items.push({type:'text',text:'……'});
     if(r.sms&&r.sms.length){try{window.scSms&&window.scSms.ingest(id,r.sms)}catch(e){}}
+    if(r.xc&&r.xc.length){const X=window.scConvoExt||{};r.xc.forEach(c=>{const x=X[c.ext];if(x&&x.control)try{x.control(id,c)}catch(e){}})}
     if(r.accept){msgsOf(id).filter(m=>m.role==='user'&&m.type==='transfer'&&m.status==='pending').forEach(m=>m.status='received');save()}
     const made=[];
     for(let k=0;k<r.items.length;k++){if(ctl.signal.aborted)break;const it=r.items[k];if(k>0)await sleep(clamp(380+((it.text||'').length*45),500,1600));if(ctl.signal.aborted)break;
-      const m=newMsg(id,'peer',Object.assign({text:''},it));if(k===r.items.length-1&&r.inner)m.inner=r.inner;made.push(m);save();fire('sc-convo-change',{charId:id});
+      const m=newMsg(id,'peer',Object.assign({text:''},it));if(k===r.items.length-1&&r.inner)m.inner=r.inner;made.push(m);{const x=EXT(m.type);if(x&&x.made)try{x.made(m,id)}catch(e){}}save();fire('sc-convo-change',{charId:id});
       if(isOpen()&&V.id===id)draw(true);else if(k===0)addUnread(id)}
     if(r.inner&&made.length&&!made[made.length-1].inner){made[made.length-1].inner=r.inner;save()}
     ok=made.length>0;
@@ -729,6 +735,7 @@ window.scConvo={__v:1,
   generate:id=>generate(id||V.id),stop:stopGen,theater:id=>theater(id||V.id,true),_parse:parseReply,_media:MEDIA,
   _redraw:()=>{if(isOpen()){applyLook();drawHead();drawBar();draw()}}};
 Object.assign(window.scConvo,{_sys:sysPrompt,_ctx:contextLines,_call:callAI});
+Object.assign(window.scConvo,{_add:(id,role,o)=>{const m=newMsg(id,role,o||{});save();fire('sc-convo-change',{charId:id});if(isOpen()&&V.id===id){drawBar();draw(true)}else if(role!=='user')addUnread(id);return m},_draw:()=>{if(isOpen())draw()},busy:id=>!!(V.gen&&(!id||V.genId===id))});
 window.addEventListener('ccs:change',()=>{if(isOpen()&&!V.el.querySelector('.scv-set'))drawHead()});
 /* 夜间模式切换时重画（图片占位、背景） */
 const pv=document.getElementById('phoneViewport');if(pv)new MutationObserver(()=>{descCache.clear();if(isOpen()){applyLook();draw()}}).observe(pv,{attributes:true,attributeFilter:['class']});
