@@ -5553,16 +5553,16 @@ function createCanopyScene(canvas, night = false) {
 /* 应用美化 v1：论坛 / 档案 / 商城 / 应用 / 查手机 / 世界书 / 设置 / 美化 —— 纸面 · 铜版枝条 · 毛玻璃 · 苔绿缝线。只在 .axs 容器内生效，聊天页（.ccx-chat）不受影响 */
 #phoneViewport .axs{
   --ax-paper:#eceee9;--ax-ink:#1d2b22;--ax-moss:#2f6233;--ax-dim:rgba(29,43,34,.6);--ax-faint:rgba(29,43,34,.34);
-  --ax-glass:rgba(250,251,247,.52);--ax-glass2:rgba(250,251,247,.72);--ax-line:rgba(29,43,34,.13);--ax-art:#1d2b22;--ax-art-op:.86;--ax-ring:rgba(29,43,34,.12);
-  --ax-slip:#f6f7f2;--ax-btn:#1d2b22;--ax-btn-t:#eceee9;
+  --ax-glass:#f7f8f5;--ax-glass2:rgba(236,238,233,.82);--ax-line:rgba(29,43,34,.28);--ax-art:#1d2b22;--ax-art-op:.86;--ax-ring:rgba(29,43,34,.12);
+  --ax-slip:#f7f8f5;--ax-sh:0 6px 16px -10px rgba(29,43,34,.35);--ax-hair:rgba(29,43,34,.14);--ax-btn:#2f6233;--ax-btn-t:#f7f8f5;
   --ax-serif:"Cormorant Garamond","Noto Serif SC","Songti SC",Georgia,serif;--ax-cn:"Noto Serif SC","Songti SC","STSong",serif;
   --ax-mono:ui-monospace,"SF Mono",Menlo,monospace;--ax-type:"Courier Prime","Courier New",Courier,"Noto Serif SC",monospace;
   --ink-main:var(--ax-ink);--ink-dim:var(--ax-dim);--ink-faint:var(--ax-faint);--ios-card:var(--ax-glass);--ios-sep:var(--ax-line);--ios-bg:rgba(255,255,255,.38);
   background:var(--ax-paper)!important;color:var(--ax-ink)}
 #phoneViewport.night-mode .axs{
-  --ax-paper:#161e1a;--ax-ink:#e1e8e1;--ax-moss:#7db087;--ax-dim:rgba(225,232,225,.6);--ax-faint:rgba(225,232,225,.32);
-  --ax-glass:rgba(36,48,41,.5);--ax-glass2:rgba(40,54,46,.72);--ax-line:rgba(125,176,135,.17);--ax-art:#b9c9bc;--ax-art-op:.42;--ax-ring:rgba(185,201,188,.1);
-  --ax-slip:#1e2823;--ax-btn:#7db087;--ax-btn-t:#122016;--ios-bg:rgba(0,0,0,.18)}
+  --ax-paper:#161e1a;--ax-ink:#cfe3d4;--ax-moss:#7db087;--ax-dim:rgba(207,227,212,.62);--ax-faint:rgba(207,227,212,.34);
+  --ax-glass:#1f2924;--ax-glass2:rgba(22,30,26,.82);--ax-line:rgba(207,227,212,.22);--ax-sh:0 6px 16px -10px rgba(0,0,0,.6);--ax-hair:rgba(207,227,212,.1);--ax-art:#b9c9bc;--ax-art-op:.42;--ax-ring:rgba(185,201,188,.1);
+  --ax-slip:#1f2924;--ax-btn:#7db087;--ax-btn-t:#122016;--ios-bg:rgba(0,0,0,.18)}
 /* 背景层：纸纹 + 枝条 + 涟漪 */
 #phoneViewport .axs-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
 #phoneViewport .axs .axs-bg{display:block}
@@ -5733,8 +5733,8 @@ function createCanopyScene(canvas, night = false) {
 .axq-av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--ax-moss) 16%,var(--ax-paper));color:var(--ax-moss);font:500 14px/1 var(--ax-cn);background-size:cover;background-position:center;border:.5px solid var(--ax-line)}
 .axq-av.sm{width:28px;height:28px;font-size:12px}.axq-av.lg{width:52px;height:52px;font-size:21px}.axq-av.xl{width:86px;height:86px;font-size:34px;margin:0 auto 12px}
 .axq-x{border:0;background:none;color:var(--ax-faint);padding:6px;cursor:pointer;display:grid;place-items:center}.axq-x .axq-i{width:15px;height:15px}
-.axq-danger{display:block;width:100%;margin:18px 0 6px;padding:12px;border-radius:12px;border:.5px solid var(--ax-line);background:var(--ax-glass);color:#a2453c;font-size:13.5px;cursor:pointer}
-#phoneViewport.night-mode .axq-danger{color:#e0877c}
+.axq-danger{display:block;width:100%;margin:18px 0 6px;padding:12px;border-radius:12px;border:.5px solid var(--ax-line);background:var(--ax-glass);color:var(--ax-ink);font-size:13.5px;cursor:pointer}
+#phoneViewport.night-mode .axq-danger{color:var(--ax-ink)}
 .axq-hint{font:400 11px/1.5 var(--ax-mono);color:var(--ax-dim);margin:8px 4px}
 /* 列表行 */
 #phoneViewport .axs .axq-list{border-radius:14px}
@@ -5743,7 +5743,7 @@ function createCanopyScene(canvas, night = false) {
 .axq-li:not(:last-child)::after{content:"";position:absolute;left:14px;right:0;bottom:0;height:.5px;background:var(--ax-line)}
 .axq-li>div{flex:1;min-width:0}
 .axq-li b{display:block;font:600 14.5px/1.35 var(--ax-cn);color:var(--ax-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.axq-li b.miss{color:#a2453c}
+.axq-li b.miss{color:var(--ax-ink)}
 .axq-li b em,.axq-me b em{font:500 9px/1 var(--ax-mono);font-style:normal;letter-spacing:.08em;color:var(--ax-moss);border:.5px solid color-mix(in srgb,var(--ax-moss) 45%,transparent);padding:2px 5px;border-radius:3px;margin-left:6px;vertical-align:2px}
 .axq-li p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--ax-dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .axq-li p i{font:normal 500 10.5px/1 var(--ax-mono);color:var(--ax-ink);margin-right:4px}
@@ -5812,7 +5812,7 @@ function createCanopyScene(canvas, night = false) {
 .axq-tabbar{justify-content:space-around;padding-top:6px}
 .axq-tabbar button{position:relative;flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ax-dim);font-size:10px;cursor:pointer;padding:2px 0}
 .axq-tabbar button.on{color:var(--ax-moss)}
-.axq-tabbar em,.axq-cartbtn em,.axq-icons em{position:absolute;top:-3px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#a2453c;color:#fff;font:600 9.5px/16px var(--app-font);font-style:normal;text-align:center}
+.axq-tabbar em,.axq-cartbtn em,.axq-icons em{position:absolute;top:-3px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ax-ink);color:#fff;font:600 9.5px/16px var(--app-font);font-style:normal;text-align:center}
 .axq-pd{padding:16px 2px 6px}
 .axq-price{display:flex;align-items:baseline;gap:5px;color:var(--ax-ink);font:500 15px/1 var(--ax-mono)}
 .axq-price b{font:600 28px/1 var(--ax-mono)}.axq-price i{font-style:normal;font-size:11px;color:var(--ax-dim)}.axq-price span{margin-left:auto;font-size:10.5px;color:var(--ax-dim)}
@@ -5846,7 +5846,7 @@ function createCanopyScene(canvas, night = false) {
 .axq-album{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -6px}
 .axq-album button{border:0;padding:0;background:none;cursor:pointer;display:block}
 .axq-ct{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:.5px solid var(--ax-line);color:var(--ax-moss);flex:none}
-.axq-ct.miss{color:#a2453c}.axq-ct .axq-i{width:14px;height:14px}
+.axq-ct.miss{color:var(--ax-ink)}.axq-ct .axq-i{width:14px;height:14px}
 .axq-note{padding:8px 4px}.axq-note i{font:400 10.5px/1 var(--ax-mono);font-style:normal;color:var(--ax-dim)}
 .axq-note h2{margin:10px 0 14px;font:600 20px/1.4 var(--ax-cn);color:var(--ax-ink)}.axq-note div{font-size:14.5px;line-height:1.9;color:var(--ax-ink)}
 .axq-thread{display:flex;flex-direction:column;gap:10px;padding:6px 0}
@@ -5915,6 +5915,84 @@ function createCanopyScene(canvas, night = false) {
 .axq-txt{font-size:13.5px;line-height:1.8;color:var(--ax-ink)}
 
 #phoneViewport .axs input[type=range]{accent-color:var(--ax-moss)}
+/* —— 应用美化 v3 · 极简：纯色底 + 清楚边框 + 黑白灰，绿色只做点缀 —— */
+#phoneViewport .axs-bg,#phoneViewport .axs .axs-bg,.axs-grain,.axs-fl,.axs-rip,.axs-rings,.axs-sprig,.axs-branch,.axs-thread,.axs-col,.axs-jig,.axs-sew{display:none!important}
+#phoneViewport .axs{background:var(--ax-paper)!important}
+#phoneViewport .axs .ins-card,#phoneViewport .axs .ios-group,#phoneViewport .axs .axq-list,.axq-good,.axq-ci,.axq-folder,.axq-ledsum div,.axq-qa button,.axq-points,.axq-post,.axq-detail,#moduleApp.axs-forum .mod-body > .ins-card:not(#postFormCard),#beautifyApp.axs .scale-stage{
+  background:var(--ax-glass)!important;border:1px solid var(--ax-line)!important;border-radius:13px!important;box-shadow:var(--ax-sh)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important}
+.axq-post::before,.axq-detail::before,#moduleApp.axs-forum .mod-body > .ins-card:not(#postFormCard)::before,#moduleApp.axs-peek .mod-body > .ins-card::before{display:none!important}
+#moduleApp.axs-peek .mod-body > .ins-card{padding-left:16px}
+.axq-post{padding:14px 15px 6px;margin:0 0 12px}
+.axq-detail{padding:16px 16px 4px}
+.axq-points{border-radius:13px!important}
+/* 输入 / 搜索 / 芯片 */
+.axq-search,#phoneViewport .axs .ios-input,#phoneViewport .axs .ios-textarea,#phoneViewport .axs .ios-select,.axq-add-row input,.axq-compose-bar input{background:var(--ax-glass)!important;border:1px solid var(--ax-line)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.axq-search{border-radius:12px}
+.axq-chip,.axq-apptabs button,#phoneViewport .axs .mini-chip{background:var(--ax-glass);border:1px solid var(--ax-line);color:var(--ax-ink);backdrop-filter:none;-webkit-backdrop-filter:none}
+.axq-chip.on,.axq-apptabs button.on,#phoneViewport .axs .mini-chip.active{background:var(--ax-moss);color:var(--ax-btn-t);border-color:var(--ax-moss)}
+#phoneViewport .axs .ios-back-btn{background:var(--ax-glass);border:1px solid var(--ax-line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 顶栏 / 底栏：唯一用毛玻璃的地方 */
+#phoneViewport .axs .ios-nav{background:var(--ax-glass2)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--ax-line)}
+.axq-compose-bar,.axq-paybar,.axq-buybar,.axq-tabbar{background:var(--ax-glass2)!important;border-top:1px solid var(--ax-line)!important}
+/* 分段标签 */
+#phoneViewport .axs .seg-tabs,#beautifyApp.axs .beautify-tabs{border-bottom:1px solid var(--ax-line)}
+#phoneViewport .axs .seg-tab.active::after,#beautifyApp.axs .beautify-tab.active::after{height:2px}
+/* 列表内细分隔线 */
+.axq-li:not(:last-child)::after,.axq-acts,.axq-cmt,.axq-kv,.axq-of,.axq-row,.axq-ti,.axq-kw{border-color:var(--ax-hair)}
+.axq-li:not(:last-child)::after{background:var(--ax-hair)}
+/* 标签 / 徽标：灰阶 */
+#phoneViewport .axs .ins-tag,#phoneViewport .axs .ins-tag.green,#phoneViewport .axs .ins-tag.pink,.axq-gb,.axq-li b em,.axq-me b em{color:var(--ax-dim)!important;border:1px solid var(--ax-line)!important;background:transparent}
+.axq-tabbar em,.axq-cartbtn em,.axq-icons em{background:var(--ax-moss);color:var(--ax-btn-t)}
+.axq-oh b,.axq-cm i,.axq-kwchips span,.axq-notes .axq-li p i{color:var(--ax-dim)}
+.axq-ct{color:var(--ax-ink)}
+.axq-qa button{color:var(--ax-ink)}
+.axq-av{background:var(--ax-paper);color:var(--ax-ink);border:1px solid var(--ax-line)}
+#iosSettingsApp.axs .ios-avatar,#iosSettingsApp.axs .account-avatar-lg{background:#8a948d}
+#iosSettingsApp.axs .ios-badge,#iosSettingsApp.axs .ios-badge.tint-green{border:1px solid var(--ax-line);color:var(--ax-dim)}
+.axq-ck{border-color:var(--ax-line)}
+.axq-ck.on{background:var(--ax-moss);border-color:var(--ax-moss)}
+.axq-amt.in{color:var(--ax-ink)}
+.axq-tli::before{background:var(--ax-line);opacity:1}.axq-tli>i{background:var(--ax-ink);width:7px;height:7px;margin-top:6px}
+#moduleApp.axs-archive .ins-card > div[style*="background"]{border-left:1px solid var(--ax-line)}
+.axq-bub{background:var(--ax-glass);border:1px solid var(--ax-line)}
+.axq-bub.r{background:var(--ax-ink);color:var(--ax-paper)}
+#phoneViewport.night-mode .axq-bub.r{background:#cfe3d4;color:#161e1a}
+/* 按钮：主按钮绿，次按钮描边 */
+.axq-b2,#phoneViewport .axs .ios-btn-secondary,.axq-points button.done{border:1px solid var(--ax-line);background:var(--ax-glass);color:var(--ax-ink)}
+#phoneViewport .axs .ios-btn-accent{background:var(--ax-glass);color:var(--ax-ink);border:1px solid var(--ax-line)}
+.axq-danger{background:var(--ax-glass);border:1px solid var(--ax-line);box-shadow:var(--ax-sh)}
+/* 工具图标 / 计算器 */
+.axq-icons span,.axq-icons.in span,.axq-keys button{background:var(--ax-glass);border:1px solid var(--ax-line);box-shadow:var(--ax-sh);backdrop-filter:none;-webkit-backdrop-filter:none}
+.axq-keys button.fn{background:var(--ax-paper)}
+.axq-keys button.op{background:var(--ax-ink);color:var(--ax-paper);border-color:var(--ax-ink)}
+.axq-keys button.op[data-k="="]{background:var(--ax-moss);color:var(--ax-btn-t);border-color:var(--ax-moss)}
+.axq-keys button.op.on{background:var(--ax-glass)!important;color:var(--ax-ink)!important;border-color:var(--ax-line)!important}
+.axq-keys button.op.on{background:var(--ax-glass);color:var(--ax-moss)}
+/* 图片：灰阶 + 1px 框 */
+.axq-th{filter:grayscale(1) contrast(1.05);border-bottom:1px solid var(--ax-line)}
+.axq-th.sm,.axq-th.sq,.axq-album button{border:1px solid var(--ax-line)}
+.axq-album{gap:4px;margin:0}
+.axq-album button,.axq-album img,.axq-album .axq-th{filter:grayscale(1) contrast(1.05)}
+.axq-th.art{background:var(--ax-glass)}
+#phoneViewport.night-mode .axq-th.art{background:#1f2924}
+/* 版头：[ 0N* ] + 斜体衬线 + 小号等宽大写，左对齐，下有细线 */
+#phoneViewport .axs .axs-hero.axs-min{text-align:left;margin:4px 0 16px;padding:2px 2px 12px;border-bottom:1px solid var(--ax-line);min-height:0;text-shadow:none;background:none;box-shadow:none;border-radius:0;overflow:visible;color:var(--ax-ink)}
+.axs-min::before{display:none!important}
+.axs-min .axs-num{font:400 12px/1 var(--ax-serif);font-size:13px;letter-spacing:.08em;color:var(--ax-dim);margin:0 0 8px}
+.axs-min .axs-t{justify-content:flex-start;margin:0;gap:8px;align-items:baseline}
+.axs-min .axs-t i{font:italic 500 28px/1 var(--ax-serif);letter-spacing:0}
+.axs-min .axs-t b{font:400 12px/1 var(--ax-cn);letter-spacing:.2em;color:var(--ax-dim)}
+.axs-min .axs-s{margin:8px 0 0;max-width:none;font:500 8.5px/1.5 var(--ax-mono);letter-spacing:.18em;color:var(--ax-dim);text-transform:uppercase}
+.axs-min .axs-t::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ax-moss);align-self:center;margin-left:2px}
+.axs-h-set{margin:0 0 14px!important}
+.axs-h-bty{margin:4px 18px 10px!important;padding:0 0 8px!important}
+.axs-h-bty .axs-num{margin:0}
+#iosSettingsApp.axs .ios-large-title{display:none}
+.axs-foot{text-shadow:none;font:500 9px/1.6 var(--ax-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ax-faint);margin:18px 0 6px}
+.axq-sec{color:var(--ax-dim)}
+.axq-fort .ios-btn{margin-top:0}
+.axq-add{top:8px;right:8px;bottom:auto;border:1px solid var(--ax-glass)}
+
 @media (prefers-reduced-motion:reduce){.axs-play *,.axs-bg.axs-grow *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 <script>
@@ -5933,7 +6011,7 @@ function createCanopyScene(canvas, night = false) {
   const ch=()=>{try{return getActiveChar()}catch(e){return{name:''}}};
   const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   function bgLayer(host,before){let b=host.querySelector(':scope > .axs-bg');if(b)return b;b=document.createElement('div');b.className='axs-bg';b.setAttribute('aria-hidden','true');
-    b.innerHTML='<i class="axs-grain"></i>'+(host===app?`<div class="axs-art axs-fl axs-fl1"></div><div class="axs-art axs-fl axs-fl2"></div><svg class="axs-rip" viewBox="-210 -210 420 420">${rings(6,34,30,7)}</svg>`:'');
+    b.innerHTML='';
     host.insertBefore(b,before||host.firstChild);return b}
   /* —— 论坛缝线 —— */
   function sew(){let s='',d=.6;for(let i=0;i<6;i++){const y=64+i*24;s+=`<path style="--l:28;--d:${d.toFixed(2)}s" d="M128 ${y+5} L150 ${y-6}"/>`;d+=.11}
@@ -5957,29 +6035,13 @@ function createCanopyScene(canvas, night = false) {
       p.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(1.08)`,opacity:0},{opacity:1,offset:.35},{transform:'none',opacity:1}],
         {duration:620,delay:120+k*46,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'})});}
   /* —— 各应用版头 —— */
-  function hero(id){const c=ch(),nm=E((c.name||'').split('·')[0].trim());
-    if(id==='forum')return `<section class="axs-hero axs-h-forum">${folio('Stratum Clausum','Nº 02 — Signal')}
-      <div class="axs-col"><img class="axs-pb" src="${A}torn-b.webp" alt="" draggable="false"><img class="axs-pa" src="${A}torn-a.webp" alt="" draggable="false"><svg class="axs-sew" viewBox="0 0 300 236" aria-hidden="true">${sew()}</svg></div>
-      <h2 class="axs-t"><i>Signal</i><b>论坛</b></h2><p class="axs-s">Anonymous notes, kept together by a thread</p></section>`;
-    if(id==='archive')return `<section class="axs-hero axs-h-arch">${folio('Phase 2 / Day <b class="axs-redact"></b>','Nº 03 — Dossier')}
-      <h2 class="axs-tw">DOSSIER</h2><p class="axs-sp">Resonance Record · 档案</p>
-      <p class="axs-typed">Recovered from separate evenings.<br>Same voice. Same quiet.<br><span>Thread status: still</span></p></section>`;
-    if(id==='shop')return `<section class="axs-hero axs-h-shop">${folio('Stratum Clausum','Nº 04 — Curio')}
-      <div class="axs-jig">${jigsaw()}</div><h2 class="axs-jt">CURIO</h2><p class="axs-js">A quiet cabinet of small gifts, kept for someone you talk to at night.</p></section>`;
-    if(id==='worldbook')return `<section class="axs-hero axs-h-wb"><div class="axs-branch"><div class="axs-art"></div></div>
-      <svg class="axs-thread" viewBox="0 0 358 250" preserveAspectRatio="none" aria-hidden="true"><path style="--l:420" d="M246 66 C300 64 336 96 330 140 C324 178 300 190 312 214 C322 234 344 240 340 262 C338 276 326 284 318 292"/></svg>
-      <h2 class="axs-tw" style="margin-top:10px">CODEX</h2><p class="axs-sp">Unclassified · 世界书</p>
-      <p class="axs-typed">Entries wake when their words are spoken.<br>The thread was already there.</p></section>`;
-    if(id==='peek')return `<section class="axs-hero axs-h-peek"><div class="axs-art axs-sprig"></div>${folio('Nº 06 — Inspect · Read only','')}
-      <h2 class="axs-t"><i>Inspection</i></h2><p class="axs-s">Left unlocked · ${nm||'—'} · ${hhmm()}</p></section>`;
-    if(id==='apps')return `<section class="axs-hero axs-h-apps">${folio('Stratum Clausum','Nº 05 — Modules')}
-      <svg class="axs-rings" viewBox="-125 -75 250 150" aria-hidden="true">${rings(5,16,15,4)}</svg>
-      <h2 class="axs-t"><i>Modules</i><b>应用</b></h2><p class="axs-sp">Resonance Record</p>
-      <p class="axs-typed">${hhmm()}<br>/<br><span>A small reading for today.</span></p></section>`;
-    return ''}
+  const HD={forum:['02','Signal','论坛','Anonymous notes · kept by a thread'],archive:['03','Dossier','档案','Resonance record'],shop:['04','Curio','商城','Small gifts, kept for someone'],
+    apps:['05','Modules','应用','Small tools for today'],peek:['06','Inspection','查手机','Left unlocked · read only'],worldbook:['08','Codex','世界书','Entries wake when spoken']};
+  function hero(id){const h=HD[id];if(!h)return '';const c=ch(),nm=E((c.name||'').split('·')[0].trim());
+    const sub=id==='peek'?`${h[3]} · ${nm||'—'} · ${hhmm()}`:h[3];
+    return `<section class="axs-hero axs-min axs-h-${id}"><div class="axs-num">[ ${h[0]}* ]</div><h2 class="axs-t"><i>${h[1]}</i><b>${h[2]}</b></h2><p class="axs-s">${sub}</p></section>`}
   function foot(id){
-    if(id==='worldbook')return `<footer class="axs-foot"><div class="axs-branch axs-low"><div class="axs-art"></div></div>Archive 7, Page <b class="axs-redact"></b><br>Classification: SEALED</footer>`;
-    if(id==='archive')return `<footer class="axs-foot">Archive 7, Page <b class="axs-redact"></b><br>Next observation: if applicable</footer>`;
+    if(id==='worldbook'||id==='archive')return `<footer class="axs-foot">— Archive 7 · ${id==='archive'?'Dossier':'Codex'} —</footer>`;
     if(id==='forum')return `<footer class="axs-foot">— end of signal —</footer>`;
     return ''}
   let last=null,timer=0;
@@ -5993,8 +6055,6 @@ function createCanopyScene(canvas, night = false) {
     if(body.dataset.view&&body.dataset.view!=='home')return;
     const sl=body.querySelector('.axs-slot');if(sl)sl.outerHTML=hero(id);else body.insertAdjacentHTML('afterbegin',hero(id));body.insertAdjacentHTML('beforeend',foot(id));
     if(intro){const h=body.querySelector('.axs-hero');const f=body.querySelector('.axs-foot');[h,f].forEach(x=>x&&x.classList.add('axs-play'));
-      if(id==='archive'){bg.classList.remove('axs-grow');void bg.offsetWidth;bg.classList.add('axs-grow')}
-      if(id==='shop')flyPieces(h);
       body.scrollTop=0;
       clearTimeout(timer);timer=setTimeout(()=>{body.querySelectorAll('.axs-play').forEach(x=>x.classList.remove('axs-play'));},2200)}
   }
@@ -6007,7 +6067,7 @@ function createCanopyScene(canvas, night = false) {
   let setOpen=false;
   function decoSet(){if(!setApp||!setBox)return;setApp.classList.add('axs');bgLayer(setApp);
     const lt=setBox.querySelector('.ios-large-title');if(!lt||setBox.querySelector('.axs-h-set'))return;
-    lt.insertAdjacentHTML('beforebegin',`<section class="axs-hero axs-h-set${setApp._axsPlay?' axs-play':''}"><div class="axs-art axs-sprig"></div>${folio('Nº 09 — System · Stratum Clausum','')}<h2 class="axs-t"><i>System</i></h2></section>`);
+    lt.insertAdjacentHTML('beforebegin',`<section class="axs-hero axs-min axs-h-set"><div class="axs-num">[ 09* ]</div><h2 class="axs-t"><i>System</i><b>设置</b></h2></section>`);
     if(setApp._axsPlay){setApp._axsPlay=0;setTimeout(()=>{const h=setBox.querySelector('.axs-h-set');h&&h.classList.remove('axs-play')},1800)}}
   if(setApp&&setBox){
     new MutationObserver(decoSet).observe(setBox,{childList:true});
@@ -6016,7 +6076,7 @@ function createCanopyScene(canvas, night = false) {
   }
   /* —— 美化 —— */
   if(bty){bty.classList.add('axs');bgLayer(bty);const sb=bty.querySelector('.beautify-scroll-body');
-    if(sb&&!sb.querySelector('.axs-h-bty'))sb.insertAdjacentHTML('afterbegin',`<section class="axs-hero axs-h-bty">${folio('Nº 07 — Atelier','Stratum Clausum')}</section>`);}
+    if(sb&&!sb.querySelector('.axs-h-bty'))sb.insertAdjacentHTML('afterbegin',`<section class="axs-hero axs-min axs-h-bty"><div class="axs-num">[ 07* ]</div></section>`);}
 })();
 </script>
 <script>
