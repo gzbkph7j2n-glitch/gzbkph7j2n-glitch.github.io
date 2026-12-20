@@ -6167,6 +6167,10 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .dk-fr::before,#scDesk .dk-fr .c{transition:opacity .45s}
 #scDesk .dk-fr.grow::before,#scDesk .dk-fr.grow .c{opacity:0}
 #scDesk .dk-fr.water::before,#scDesk .dk-fr.water .c{display:none}
+#scDesk .dk-fr canvas{position:relative;z-index:1}
+#scDesk .dk-fr::after{content:'';position:absolute;inset:-6px;border-radius:14px;background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 26px -14px rgba(29,43,34,.45),inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.45);z-index:0;pointer-events:none}
+#scDesk .dk-fr.water::after{border-radius:50%;inset:-2px}
+.night-mode #scDesk .dk-fr::after{background:rgba(40,56,46,.38);box-shadow:0 10px 26px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.06)}
 
 /* ===== 钢琴键转场（参考剪辑：键盘从下方升起、黑键在上、琴键依次按下、下一张画面映在琴键上）===== */
 #scDesk .pk{position:absolute;inset:0;overflow:hidden;border-radius:6px;pointer-events:none;perspective:300px;perspective-origin:50% 10%;z-index:3;visibility:hidden}
@@ -6205,7 +6209,7 @@ function createCanopyScene(canvas, night = false) {
 #scDesk .dk-hit{display:none;position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;z-index:7;border-radius:50%}
 @media (prefers-reduced-motion:reduce){#scDesk *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
-<script src="desk-art.js?v=7"></script>
+<script src="desk-art.js?v=7"></script><script src="desk-px.js?v=1"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -6224,11 +6228,11 @@ const D=document.createElement('div');D.id='scDesk';page.appendChild(D);
 
 // [名称, 英文, 应用id, 画面列表, 列(0左1右), 宽度占比, 小动作]
 const APPS=[
- ['聊天','WHISPER','chat',['moss','petal','tree'],1,.40,'piano'],
- ['档案','DOSSIER','archive',['petalht','petal'],0,.38,'fall'],
- ['商城','CURIO','shop',['moss','mossd'],1,.34,'ripple'],
- ['美化','ATELIER','beautify',['branch','tree'],0,.35,'sway'],
- ['设置','SYSTEM','settings',['tree','mossd'],1,.27,'blink']];
+ ['聊天','WHISPER','chat',['moss','mossd'],1,.40,'piano',['jelly','koi2']],
+ ['档案','DOSSIER','archive',['petalht','petal'],0,.38,'fall',['lily','lily2']],
+ ['世界书','FOLIO','worldbook',['moss','mossd'],1,.34,'ripple',['moth','shell']],
+ ['美化','ATELIER','beautify',['moss','mossd'],0,.35,'sway',['koi','jelly2']],
+ ['设置','SYSTEM','settings',['moss','mossd'],1,.27,'blink']];
 const HOME=3;
 const SRC={moss:'assets/sc-leaf/moss.webp',petal:'assets/sc-door/petal-day.webp',tree:'assets/sc-door/tree-day.webp'};
 const ARW='<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8L8 2M3.5 2H8V6.5"/></svg>';
@@ -6239,7 +6243,7 @@ D.innerHTML=`<svg class="dk-deco" viewBox="0 0 390 760" preserveAspectRatio="non
 <g fill="currentColor" opacity=".75"><circle cx="36" cy="300" r="2.5"/><circle cx="330" cy="160" r="2.5"/><circle cx="210" cy="380" r="2.5"/><circle cx="300" cy="668" r="2.5"/></g>
 <text x="200" y="120" font-size="8" font-family="ui-monospace,Menlo" fill="currentColor" opacity=".5">01 / 05</text></svg>
 <div class="dk-title"><span class="dk-big" id="dkClk"></span><span class="dk-sub"><span class="dot"></span><span id="dkDt"></span></span></div>
-<div class="dk-dock"><span data-go="forum">论坛</span><span data-go="apps">应用</span><span data-go="peek">查手机</span><span data-go="worldbook">世界书</span></div>
+<div class="dk-dock"><span data-go="forum">论坛</span><span data-go="apps">应用</span><span data-go="peek">查手机</span><span data-go="shop">商城</span></div>
 <div class="dk-pills"><span class="on" data-go="chat">消息</span><span data-go="peek">相册</span><span data-go="archive">日记</span></div>
 <div class="dk-vtxt">PETAL · MOSS · BRANCH · TREE</div>
 <div class="dk-note"><span id="dkNote1">夜色很轻，我在听 · </span><span class="dk-typing" id="dkTyp"></span></div>
@@ -6280,11 +6284,11 @@ for(const k in A.d){const s=atob(A.d[k]),a=new Float32Array(N*N),c=new Uint8Arra
 const DPR=Math.min(devicePixelRatio||1,2);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const FR=[...D.querySelectorAll('.dk-fr')].map((el,i)=>{const cv=el.querySelector('canvas');const L=APPS[i][3];
- const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['archive','shop','settings'].includes(APPS[i][2]),w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
+ const o={el,cv,ctx:cv.getContext('2d'),list:L,cur:0,nxt:1,m:0,wipe:-1,fx:APPS[i][6],water:['archive','worldbook','settings'].includes(APPS[i][2]),mos:APPS[i][7]||null,mi:0,mm:0,mT:6+i*2,w:0,off:new Float32Array(N*N*2),vel:new Float32Array(N*N*2),phase:Math.random()*10,ripple:null,parts:[],blink:0,nextBlink:3+Math.random()*4};
  if(o.water)el.classList.add('water');
  let sx0=0,sy0=0;
  el.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;el.classList.add('press');const r=el.getBoundingClientRect();o.ripple={x:(e.clientX-r.left)/r.width*N,y:(e.clientY-r.top)/r.height*N,t:0}});
- el.addEventListener('pointerup',e=>{el.classList.remove('press');if(Math.hypot(e.clientX-sx0,e.clientY-sy0)<12)setTimeout(()=>openApp(el.dataset.app),180)});
+ el.addEventListener('pointerup',e=>{el.classList.remove('press');if(Math.hypot(e.clientX-sx0,e.clientY-sy0)<12){if(o.fx==='piano'&&window.scPianoGo){window.scPianoGo(()=>openApp(el.dataset.app))}else setTimeout(()=>openApp(el.dataset.app),180)}});
  ['pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>el.classList.remove('press')));
  return o});
 function sizeFrames(){FR.forEach(f=>{const r=f.el.getBoundingClientRect();f.w=r.width;f.cv.width=r.width*DPR;f.cv.height=r.width*DPR})}
@@ -6326,9 +6330,33 @@ function hash(x,y){const q=Math.sin(x*127.1+y*311.7)*43758.5453;return q-Math.fl
 function growBorder(f,gT,cs,nt){if(f.water)return;const bt=gT/.5,fade=clamp((1.3-gT)/.3,0,1);if(fade<=0)return;const ctx=f.ctx;ctx.fillStyle=nt?'#a9d1b2':'#1d2b22';
  for(let k=0;k<4*(N-1);k++){let x,y;if(k<N-1){x=0;y=N-1-k}else if(k<2*(N-1)){x=k-(N-1);y=0}else if(k<3*(N-1)){x=N-1;y=k-2*(N-1)}else{x=N-1-(k-3*(N-1));y=N-1}
   const p=Math.min(k,4*(N-1)-k)/(2*(N-1));if(p>bt)continue;const fresh=clamp((bt-p)*6,0,1);ctx.globalAlpha=fade*(.35+.65*fresh);ctx.beginPath();ctx.arc((x+.5)*cs,(y+.5)*cs,cs*(.22+.2*(1-fresh)),0,6.283);ctx.fill()}ctx.globalAlpha=1}
+const PXD={};if(window.DESK_PX){const M0=DESK_PX.M;for(const k in DESK_PX.d){const b=atob(DESK_PX.d[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);PXD[k]=a}}
+function drawMosaic(f,T,dt,gT){const {ctx,w}=f,M=DESK_PX.M,cs=w/M,nt=night();
+ f.mT-=dt;if(f.mT<=0&&f.mm===0){f.mm=.0001}if(f.mm>0){f.mm+=dt/1.6;if(f.mm>=1){f.mi=(f.mi+1)%f.mos.length;f.mm=0;f.mT=9+Math.random()*3}}
+ const A=PXD[f.mos[f.mi]],B=PXD[f.mos[(f.mi+1)%f.mos.length]];const pk=f.pk,pt=pk?pk.t:0;
+ for(let y=0;y<M;y++)for(let x=0;x<M;x++){const i=(y*M+x)*3;
+  // 斜着一格一格翻成下一张
+  let q=0;if(f.mm>0)q=clamp((f.mm*1.6-(x+y)/(2*M)*.6)/.4,0,1);
+  let r=A[i]+(B[i]-A[i])*q,g=A[i+1]+(B[i+1]-A[i+1])*q,b=A[i+2]+(B[i+2]-A[i+2])*q;
+  // 钢琴转场：方块变成钢琴
+  if(pk){const pp=clamp(pt/.3,0,1);const nx=Math.min(N-1,Math.floor((x+.5)/M*N)),ny=Math.min(N-1,Math.floor((y+.5)/M*N)),j=ny*N+nx,al=PIA[j];
+   const pr=255-(255-PCOL[j*3])*al,pg=255-(255-PCOL[j*3+1])*al,pb=255-(255-PCOL[j*3+2])*al;const bg=nt?[30,40,34]:[236,238,233];
+   const tr=al>.03?pr:bg[0],tg=al>.03?pg:bg[1],tb=al>.03?pb:bg[2];const out=pt>pk.end-.1?clamp((pt-pk.end+.1)/.5,0,1):0;const m2=pp*(1-out);
+   r+=(tr-r)*m2;g+=(tg-g)*m2;b+=(tb-b)*m2}
+  let lum=(r*.3+g*.59+b*.11)/255;{const k=.42*(1-lum);const P=nt?[30,40,34]:[232,236,230];r+=(P[0]-r)*k;g+=(P[1]-g)*k;b+=(P[2]-b)*k}let a=.32+.68*clamp((lum-.05)/.22,0,1);
+  let sz=cs*.84;const cx=(x+.5)*cs,cy=(y+.5)*cs;
+  if(f.water){const dr=Math.hypot(x-M/2+.5,y-M/2+.5)/(M/2)+Math.sin(Math.atan2(y-M/2,x-M/2)*5+T*.6+f.phase)*.03;const e=clamp((1.0-dr)/.25,0,1);if(e<=0)continue;sz*=.45+.55*e;a*=e}
+  if(gT>=0){const de=Math.hypot(x-M/2,y-M/2)/(M/2);const k=clamp((gT-de*.7)/.3,0,1);if(k<=0)continue;sz*=k}
+  const bob=Math.sin(T*1.5+x*.42+y*.31+f.phase)*.55+Math.sin(T*.9-x*.2+y*.5)*.35;
+  ctx.globalAlpha=a*(nt?.55:.28);ctx.fillStyle=nt?'#000':'#1d2b22';ctx.fillRect(cx-sz/2+1.1+bob*.3,cy-sz/2+1.7+bob*.5,sz,sz);
+  ctx.globalAlpha=a;ctx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;ctx.fillRect(cx-sz/2,cy-sz/2-bob*.45,sz,sz);
+  if(lum>.35){ctx.globalAlpha=a*.35;ctx.fillStyle='#fff';ctx.fillRect(cx-sz/2,cy-sz/2-bob*.45,sz,Math.max(.6,sz*.14))}}
+ ctx.globalAlpha=1}
+function drawRings(f,T,cs,nt){const {ctx,w}=f;ctx.fillStyle=nt?'#a9d1b2':'#2f6233';for(let k=0;k<3;k++){const p=((T*.18+k/3+f.phase*.05)%1),R=(.86+p*.22)*w/2;const n=Math.floor(R*2*Math.PI/(cs*1.3));
+   ctx.globalAlpha=(1-p)*.45;for(let q=0;q<n;q++){const t=q/n*6.283,rr=R*(1+Math.sin(t*5+T+f.phase)*.012);const px=w/2+Math.cos(t)*rr,py=w/2+Math.sin(t)*rr*.96;if(px<0||py<0||px>w||py>w)continue;ctx.beginPath();ctx.arc(px,py,cs*.22*(1-p*.5),0,6.283);ctx.fill()}}}
 function drawFrame(f,T,dt){
  const {ctx,w,off,vel}=f;if(!w)return;const cs=w/N,nt=night();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,w,w);
- if(f.hold)return;if(f.pkTick)f.pkTick(dt);let gT=-1;if(f.iT>=0){f.iT+=dt;gT=f.iT;if(f.iT>1.5){f.iT=-1;f.el.classList.remove('grow')}else if(f.iT>1.05)f.el.classList.remove('grow')}
+ if(f.hold)return;if(f.mos&&window.DESK_PX){if(f.pkTick)f.pkTick(dt);let gT=-1;if(f.iT>=0){f.iT+=dt;gT=f.iT;if(f.iT>1.5){f.iT=-1;f.el.classList.remove('grow')}else if(f.iT>1.05)f.el.classList.remove('grow')}drawMosaic(f,T,dt,gT);if(f.water)drawRings(f,T,cs,nt);return}if(f.pkTick)f.pkTick(dt);let gT=-1;if(f.iT>=0){f.iT+=dt;gT=f.iT;if(f.iT>1.5){f.iT=-1;f.el.classList.remove('grow')}else if(f.iT>1.05)f.el.classList.remove('grow')}
  const per=(x,y)=>{let p;if(x===0)p=(N-1-y);else if(y===0)p=N+x;else if(x===N-1)p=2*N+y;else p=3*N+(N-1-x);p/=4*N;return Math.min(p,1-p)*2};
  const a=ART[f.list[f.cur]].a,b=ART[f.list[f.nxt]].a;
  // 除了钢琴框，其它框每 ~10 秒在两张图之间慢慢变形
@@ -6375,19 +6403,18 @@ function drawFrame(f,T,dt){
  if(f.parts.length){f.parts=f.parts.filter(p=>(p.life-=dt*.45)>0);
   f.parts.forEach(p=>{p.vy+=dt*3;p.y+=p.vy*dt*4;p.x+=Math.sin(T*2+p.ci)*dt*1.5+p.vx*dt;
    ctx.globalAlpha=p.life*.9;ctx.fillStyle=col(f,p.ci,m,nt);ctx.beginPath();ctx.arc((p.x+.5)*cs,(p.y+.5)*cs,p.s*cs*.55,0,6.283);ctx.fill()})}
- if(f.water&&!(gT>=0&&gT<.9)){ctx.fillStyle=nt?'#a9d1b2':'#2f6233';for(let k=0;k<3;k++){const p=((T*.18+k/3+f.phase*.05)%1),R=(.86+p*.22)*w/2;const n=Math.floor(R*2*Math.PI/(cs*1.3));
-   ctx.globalAlpha=(1-p)*.45;for(let q=0;q<n;q++){const t=q/n*6.283,rr=R*(1+Math.sin(t*5+T+f.phase)*.012);const px=w/2+Math.cos(t)*rr,py=w/2+Math.sin(t)*rr*.96;if(px<0||py<0||px>w||py>w)continue;ctx.beginPath();ctx.arc(px,py,cs*.22*(1-p*.5),0,6.283);ctx.fill()}}}
+ if(f.water&&!(gT>=0&&gT<.9))drawRings(f,T,cs,nt);
  if(gT>=0)growBorder(f,gT,cs,nt);
  ctx.globalAlpha=1;
 }
 
 // ===== 钢琴键转场（全用点阵：先化成一架真钢琴的点，再一个键一个键按下，按过的那一条变成下一张图）=====
 (function(){const fi=APPS.findIndex(a=>a[6]==='piano');const f=FR[fi];
- function go(){if(f.pk||FR.some(q=>q.iT>=0||q.hold)||!vp.classList.contains('sc-on-desk')||document.hidden||D.offsetParent===null)return;
-  const to=(f.cur+1)%f.list.length,K=7,ord=[3,0,5,2,6,1,4],st=[];ord.forEach((k,n)=>st[k]=1.6+n*.42);
-  f.pk={t:0,from:f.list[f.cur],to:f.list[to],K,st,end:1.6+K*.42+.9,toIdx:to}}
- f.pkTick=dt=>{if(!f.pk)return;f.pk.t+=dt;{const P=f.pk,pr=[];for(let k=0;k<7;k++){const u=P.t-P.st[k];pr[k]=u>0&&u<.5?Math.sin(clamp(u/.42,0,1)*Math.PI):0}for(let n=0;n<5;n++){const u=P.t-P.st[[0,1,3,4,5][n]]-.12;pr[7+n]=u>0&&u<.4&&n%2===0?Math.sin(u/.4*Math.PI):0}renderPiano(pr)}if(f.pk.t>=f.pk.end){f.cur=f.pk.toIdx;f.nxt=(f.cur+1)%f.list.length;f.m=0;f.pk=null}};
- setTimeout(()=>{go();setInterval(go,11000)},4500)})();
+ window.scPianoGo=cb=>{if(f.pk)return;f.pk={t:0,end:1.35,cb};};
+ f.pkTick=dt=>{if(!f.pk)return;const P=f.pk;P.t+=dt;const pr=[];const ord=[0,1,2,3,4,5,6];
+  for(let k=0;k<7;k++){const u=P.t-.32-ord[k]*.085;pr[k]=u>0&&u<.4?Math.sin(clamp(u/.32,0,1)*Math.PI):0}
+  for(let n=0;n<5;n++){const u=P.t-.36-[0,1,3,4,5][n]*.085;pr[7+n]=u>0&&u<.35?Math.sin(clamp(u/.3,0,1)*Math.PI)*.8:0}renderPiano(pr);
+  if(P.t>=P.end&&!P.done){P.done=1;P.cb&&P.cb()}if(P.t>=P.end+.6)f.pk=null}})();
 
 // ===== 布局 =====
 function layoutApps(W,H){const nt=$('.dk-note'),top0=Math.max(104,nt.offsetTop+nt.offsetHeight+16),lab=31,gap=14,oL=Math.min(56,H*.07);
