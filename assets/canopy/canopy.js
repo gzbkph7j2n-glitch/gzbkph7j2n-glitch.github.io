@@ -2,7 +2,7 @@
 window.mountCanopy=function(pane,vp,actions){
  const items=[
    ['Messages','短信','sms'],['Takeout','外卖','takeout'],
-   ['Vacant','空位'],['To-do','待办','todo'],['Calculator','计算器','calc'],['Fortune','今日签','fortune']
+   ['Map','地图','map'],['To-do','待办','todo'],['Calculator','计算器','calc'],['Fortune','今日签','fortune']
  ]
  const BASE='assets/'
  pane.innerHTML=`<section class="can-page" aria-label="郁闭层 · 白树">
