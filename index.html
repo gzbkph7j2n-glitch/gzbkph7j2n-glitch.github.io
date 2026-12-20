@@ -5547,6 +5547,283 @@ function createCanopyScene(canvas, night = false) {
     playSplashAnimation();
   </script>
 
+<!-- ===== 郁闭层 · 聊天美化 v1 ===== -->
+<style id="ccxStyle">
+/* 聊天美化 v1：按 preview-chat.html 样稿（黑白灰 · 毛玻璃 · 瘦气泡）套到真实聊天页。只在 #moduleApp.ccx-chat 下生效 */
+#phoneViewport #moduleApp.ccx-chat{
+  --cb:#fff;--ct:#141414;--ct2:#6b6b68;--ct3:#a5a5a0;--me:#3c3c3e;--met:#fff;--th:#ececee;--tht:#111;--gl:#f7f7f8;
+  --sys:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  --navh:calc(var(--sc-content-top,44px) + 84px);
+  background:var(--cb)!important;color:var(--ct);padding-top:0!important;font-family:var(--sys)}
+#phoneViewport.night-mode #moduleApp.ccx-chat{--cb:#000;--ct:#ededed;--ct2:#8b8b8b;--ct3:#5c5c5c;--me:#2a2a2c;--met:#f2f2f2;--th:#48484c;--tht:#fff;--gl:#2a2a2d}
+#moduleApp .ccx-only,#moduleApp .ccx-bk{display:none}
+/* 顶栏：返回 · 头像+名字 · 更多 */
+#moduleApp.ccx-chat .ios-nav{position:absolute;left:0;right:0;top:0;z-index:6;height:auto;display:grid;grid-template-columns:80px 1fr 80px;grid-template-rows:auto auto;align-items:start;row-gap:4px;
+  padding:calc(var(--sc-content-top,44px) + 2px) 10px 9px;background:color-mix(in srgb,var(--cb) 55%,transparent);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6)}
+#phoneViewport.hide-statusbar #moduleApp.ccx-chat .ios-nav{padding-top:12px}
+#moduleApp.ccx-chat #modBackBtn{grid-column:1;grid-row:1;justify-self:start;width:40px;height:40px;margin-top:6px;background:none;border:0;box-shadow:none;font-size:0;color:var(--ct);justify-content:flex-start;padding-left:4px}
+#moduleApp.ccx-chat #modBackBtn .ccx-bk{display:block;width:13px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#moduleApp.ccx-chat .ccx-av{display:grid;grid-column:2;grid-row:1;justify-self:center;width:50px;height:50px;border-radius:50%;place-items:center;background:color-mix(in srgb,var(--ct) 7%,var(--cb));color:var(--ct2);font:300 20px/1 var(--sys);cursor:pointer;background-size:cover;background-position:center}
+#phoneViewport.night-mode #moduleApp.ccx-chat .ccx-av{background-color:#121212}
+#moduleApp.ccx-chat #modTitle{grid-column:2;grid-row:2;justify-self:center;display:flex;align-items:center;gap:2px;font:400 11.5px/1 var(--sys);color:var(--ct);cursor:pointer;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#moduleApp.ccx-chat #modTitle::after{content:"";width:5px;height:5px;margin-left:3px;border:solid var(--ct2);border-width:1.6px 1.6px 0 0;transform:rotate(45deg);flex:none}
+#moduleApp.ccx-chat #modActionSlot{grid-column:3;grid-row:1;justify-self:end;margin-top:6px;gap:2px}
+#moduleApp.ccx-chat #clearChatBtn{display:none!important}
+#moduleApp.ccx-chat .ccx-ib{display:grid;width:38px;height:38px;border-radius:50%;place-items:center;color:var(--ct);background:none;border:0;padding:0;cursor:pointer}
+#moduleApp.ccx-chat svg.ccx-i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* 主体：全屏滚动，顶栏/输入栏浮在上面 */
+#moduleApp.ccx-chat .chat-wrap{position:relative;overflow:hidden}
+#moduleApp.ccx-chat .chat-messages{position:absolute;inset:0;padding:calc(var(--navh) + 6px) 0 112px;gap:0;display:flex;flex-direction:column}
+#moduleApp.ccx-chat .chat-context-strip{order:-1;align-self:center;display:flex;flex-direction:column;align-items:center;gap:3px;margin:8px 0 12px;padding:0;background:none;border-radius:0;font:400 11px/1.35 var(--sys);color:var(--ct3);text-align:center}
+#moduleApp.ccx-chat .chat-context-strip span:last-child{font-weight:400}
+#moduleApp.ccx-chat .ccx-t{align-self:center;margin:12px 0 12px;font:400 11px/1.35 var(--sys);color:var(--ct3);text-align:center}
+#moduleApp.ccx-chat .ccx-t b{font-weight:600}
+#moduleApp.ccx-chat .msg-row{max-width:none;width:100%;padding:0 16px;margin:0;position:relative;align-self:stretch;display:flex;flex-direction:column}
+#moduleApp.ccx-chat .msg-row.user{align-items:flex-end}
+#moduleApp.ccx-chat .msg-row.peer{align-items:flex-start}
+#moduleApp.ccx-chat .msg-row+.msg-row.user,#moduleApp.ccx-chat .msg-row.user+.msg-row.peer{margin-top:4px}
+#moduleApp.ccx-chat .msg-time{display:none}
+#moduleApp.ccx-chat .ccx-bw{position:relative;display:flex;flex-direction:column;max-width:68%}
+#moduleApp.ccx-chat .msg-row.user .ccx-bw{align-items:flex-end}
+#moduleApp.ccx-chat .ccx-bw.hrx{margin-top:12px}
+#moduleApp.ccx-chat .msg-bubble{position:relative;max-width:100%;padding:5px 10px 6px;margin:2px 0;border-radius:16px!important;font:400 15px/1.3 var(--sys);letter-spacing:0;box-shadow:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default}
+#moduleApp.ccx-chat .msg-row.user .msg-bubble{background:var(--me);color:var(--met)}
+#moduleApp.ccx-chat .msg-row.peer .msg-bubble{background:var(--th);color:var(--tht)}
+#moduleApp.ccx-chat .msg-bubble.ccx-tail{margin-bottom:10px}
+#moduleApp.ccx-chat .msg-bubble.ccx-tail::before,#moduleApp.ccx-chat .msg-bubble.ccx-tail::after{content:"";position:absolute;bottom:0;height:15px}
+#moduleApp.ccx-chat .msg-row.user .msg-bubble.ccx-tail::before{right:-6px;width:15px;background:var(--me);border-bottom-left-radius:13px}
+#moduleApp.ccx-chat .msg-row.user .msg-bubble.ccx-tail::after{right:-8px;width:8px;background:var(--cb);border-bottom-left-radius:9px}
+#moduleApp.ccx-chat .msg-row.peer .msg-bubble.ccx-tail::before{left:-6px;width:15px;background:var(--th);border-bottom-right-radius:13px}
+#moduleApp.ccx-chat .msg-row.peer .msg-bubble.ccx-tail::after{left:-8px;width:8px;background:var(--cb);border-bottom-right-radius:9px}
+#moduleApp.ccx-chat .ccx-st{align-self:flex-end;margin:-6px 2px 10px;font:500 11px/1 var(--sys);color:var(--ct3)}
+#moduleApp.ccx-chat .ccx-q3{max-width:100%;margin:-6px 2px 10px;padding:4px 9px;border-radius:9px;background:color-mix(in srgb,var(--th) 70%,transparent);font:400 11.5px/1.3 var(--sys);color:var(--ct2)}
+#phoneViewport.night-mode #moduleApp.ccx-chat .ccx-q3{background:#1c1c1e}
+#moduleApp.ccx-chat .ccx-q3 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#moduleApp.ccx-chat .ccx-rx{position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1;background:color-mix(in srgb,var(--gl) 80%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 2px var(--cb),0 2px 6px #0000001f;z-index:2}
+#moduleApp.ccx-chat .msg-row.peer .ccx-rx{right:-10px}#moduleApp.ccx-chat .msg-row.user .ccx-rx{left:-10px}
+#moduleApp.ccx-chat .ccx-trc{display:flex;align-items:center;gap:3px;margin:-6px 4px 10px;padding:0;border:0;background:none;font:400 11px/1.2 var(--sys);color:var(--ct3);cursor:pointer}
+#moduleApp.ccx-chat .ccx-trc svg{width:12px;height:12px;stroke-width:1.5}
+#moduleApp.ccx-chat .msg-bubble:not(.ccx-tail)~:is(.ccx-trc,.ccx-q3,.ccx-st){margin-top:1px}
+#moduleApp.ccx-chat .ccx-typing{display:flex;gap:4px;padding:10px 13px!important}
+#moduleApp.ccx-chat .ccx-typing i{width:7px;height:7px;border-radius:50%;background:var(--ct3);animation:ccxTp 1.2s infinite}
+#moduleApp.ccx-chat .ccx-typing i:nth-child(2){animation-delay:.15s}#moduleApp.ccx-chat .ccx-typing i:nth-child(3){animation-delay:.3s}
+@keyframes ccxTp{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+/* 输入栏：毛玻璃浮层 */
+#moduleApp.ccx-chat .chat-composer{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 10px 12px!important;border:0;background:linear-gradient(transparent,color-mix(in srgb,var(--cb) 70%,transparent) 40%)}
+#moduleApp.ccx-chat .chat-composer input{flex:1;min-width:0;height:38px;border:0;border-radius:19px;padding:0 14px;font:400 16px/1 var(--sys);color:var(--ct);outline:0}
+#moduleApp.ccx-chat .chat-composer input::placeholder{color:var(--ct3)}
+#moduleApp.ccx-chat .ccx-g,#moduleApp.ccx-chat .chat-composer input,#moduleApp.ccx-chat .chat-send-btn{background:color-mix(in srgb,var(--gl) 62%,transparent);backdrop-filter:blur(20px) saturate(1.7);-webkit-backdrop-filter:blur(20px) saturate(1.7);box-shadow:0 0 0 .5px color-mix(in srgb,var(--ct) 12%,transparent),0 6px 18px -8px #00000038,inset 0 .5px 0 #ffffff90}
+#phoneViewport.night-mode #moduleApp.ccx-chat :is(.ccx-g,.chat-composer input,.chat-send-btn){box-shadow:0 0 0 .5px #ffffff22,0 6px 18px -8px #000,inset 0 .5px 0 #ffffff22}
+#moduleApp.ccx-chat .ccx-plus,#moduleApp.ccx-chat .chat-send-btn{width:38px;height:38px;flex:none;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--ct);cursor:pointer;font-size:0}
+#moduleApp.ccx-chat .ccx-plus svg{width:18px;height:18px;stroke-width:1.6;transition:transform .25s}
+#moduleApp.ccx-chat .ccx-plus.on svg{transform:rotate(45deg)}
+#moduleApp.ccx-chat .chat-send-btn svg{width:17px;height:17px;stroke-width:2}
+#moduleApp.ccx-chat .chat-send-btn.go{background:var(--ct);color:var(--cb)}
+#moduleApp.ccx-chat .ccx-cq{order:-1;flex:0 0 100%;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border-radius:16px;font:400 12.5px/1.3 var(--sys);color:var(--ct2)}
+#moduleApp.ccx-chat .ccx-cq span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#moduleApp.ccx-chat .ccx-cq span b{font-weight:600;font-size:11.5px;color:var(--ct)}
+#moduleApp.ccx-chat .ccx-cq span i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#moduleApp.ccx-chat .ccx-cq button{width:24px;height:24px;border:0;background:none;color:var(--ct2);display:grid;place-items:center;cursor:pointer}
+#moduleApp.ccx-chat .ccx-cq svg{width:14px;height:14px;stroke-width:1.6}
+#moduleApp.ccx-chat .ccx-pn{order:5;flex:0 0 100%;display:grid;grid-template-columns:repeat(5,1fr);row-gap:14px;margin-top:4px;padding:14px 6px;border-radius:24px}
+#moduleApp.ccx-chat .ccx-pn button{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;font:400 11px/1 var(--sys);color:var(--ct2);cursor:pointer}
+#moduleApp.ccx-chat .ccx-pn i{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--cb) 60%,transparent);color:var(--ct)}
+#moduleApp.ccx-chat .ccx-pn svg{width:22px;height:22px;stroke-width:1.3}
+/* 长按聚焦 */
+#moduleApp .ccx-fx{position:absolute;inset:0;z-index:70;background:color-mix(in srgb,var(--cb) 62%,transparent);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);opacity:0;transition:opacity .2s}
+#moduleApp .ccx-fx.on{opacity:1}
+#moduleApp .ccx-fx .msg-bubble{position:absolute;margin:0;transition:transform .25s cubic-bezier(.2,.9,.3,1.3);box-shadow:0 10px 30px -10px #0000004d}
+#moduleApp .ccx-fx.on .msg-bubble{transform:scale(1.03)}
+#moduleApp .ccx-fx .msg-bubble::before,#moduleApp .ccx-fx .msg-bubble::after{display:none}
+#moduleApp .ccx-fx .msg-bubble.ccx-tail::before,#moduleApp .ccx-fx .msg-bubble.ccx-tail::after{display:block;content:"";position:absolute;bottom:0;height:15px}
+#moduleApp .ccx-fx .user.ccx-tail::before{right:-6px;width:15px;background:var(--me);border-bottom-left-radius:13px}#moduleApp .ccx-fx .user.ccx-tail::after{right:-8px;width:8px;background:var(--cb);border-bottom-left-radius:9px}#moduleApp .ccx-fx .peer.ccx-tail::after{left:-8px;width:8px;background:var(--cb);border-bottom-right-radius:9px}
+#moduleApp .ccx-fx .peer.ccx-tail::before{left:-6px;width:15px;background:var(--th);border-bottom-right-radius:13px}
+#moduleApp .ccx-fx .user{background:var(--me);color:var(--met)}#moduleApp .ccx-fx .peer{background:var(--th);color:var(--tht)}
+#moduleApp .ccx-tbk{position:absolute;display:flex;gap:2px;padding:6px 8px;border-radius:26px;background:color-mix(in srgb,var(--gl) 86%,transparent);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 0 0 .5px color-mix(in srgb,var(--ct) 10%,transparent),0 10px 30px -10px #00000040;animation:ccxPop .25s cubic-bezier(.2,.9,.3,1.3)}
+#moduleApp .ccx-tbk button{width:38px;height:38px;border-radius:50%;border:0;background:none;font-size:22px;line-height:38px;padding:0;cursor:pointer}
+#moduleApp .ccx-tbk button.on{background:color-mix(in srgb,var(--ct) 12%,transparent)}
+#moduleApp .ccx-fm{position:absolute;min-width:210px;padding:6px 0;border-radius:22px;background:color-mix(in srgb,var(--gl) 86%,transparent);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 0 0 .5px color-mix(in srgb,var(--ct) 10%,transparent),0 18px 40px -12px #00000050;animation:ccxPop .25s cubic-bezier(.2,.9,.3,1.2);transform-origin:top;z-index:72}
+#moduleApp .ccx-fm button{display:flex;align-items:center;gap:14px;width:100%;height:46px;padding:0 20px;border:0;background:none;font:400 16px/1 var(--sys);color:var(--ct);cursor:pointer;text-align:left}
+#moduleApp .ccx-fm button svg{width:21px;height:21px;stroke-width:1.5}
+#moduleApp .ccx-fm button.red{color:#e5484d}
+#moduleApp .ccx-mk{position:absolute;inset:0;z-index:71}
+@keyframes ccxPop{from{opacity:0;transform:scale(.92)}}
+/* 多选 */
+#moduleApp.ccx-sel .chat-composer{display:none}
+#moduleApp.ccx-sel .msg-row,#moduleApp.ccx-sel .msg-row.user,#moduleApp.ccx-sel .msg-row.peer{flex-direction:row;align-items:flex-start;gap:10px;cursor:pointer}
+#moduleApp.ccx-sel .msg-row .ccx-ck{margin-top:6px}#moduleApp.ccx-sel .msg-row:has(.hrx) .ccx-ck{margin-top:18px}
+#moduleApp.ccx-sel .msg-row.user .ccx-bw{margin-left:auto}
+#moduleApp.ccx-sel .ccx-bw{flex-shrink:1}
+#moduleApp .ccx-ck{display:none}
+#moduleApp.ccx-sel .ccx-ck{display:block;flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ct3);position:relative;cursor:pointer}
+#moduleApp.ccx-sel .msg-row.pick .ccx-ck{background:var(--ct);box-shadow:none}
+#moduleApp.ccx-sel .msg-row.pick .ccx-ck::after{content:"";position:absolute;left:7px;top:4px;width:5px;height:10px;border:solid var(--cb);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#moduleApp .ccx-selTop{position:absolute;z-index:8;left:0;right:0;top:0;height:var(--navh);display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 14px;background:color-mix(in srgb,var(--cb) 60%,transparent);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);color:var(--ct)}
+#moduleApp .ccx-selTop b{font:600 15px/1 var(--sys)}#moduleApp .ccx-selTop button{border:0;background:none;font:400 15px/1 var(--sys);color:var(--ct);cursor:pointer}
+#moduleApp .ccx-selBot{position:absolute;z-index:8;left:12px;right:12px;bottom:14px;display:flex;gap:8px}
+#moduleApp .ccx-selBot button{height:46px;border:0;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px/1 var(--sys);color:var(--ct);cursor:pointer}
+#moduleApp .ccx-selBot button:first-child{width:46px;flex:none}#moduleApp .ccx-selBot button.red{flex:1;color:#e5484d}
+#moduleApp .ccx-selBot button[disabled]{opacity:.4}
+#moduleApp .ccx-selBot svg{width:19px;height:19px;stroke-width:1.6}
+</style>
+<script>
+/* 聊天美化 v1：不改原有聊天逻辑，只在 renderModuleView('chat') 渲染后补外观与长按菜单。新增字段（react / quote）存在原消息对象上 */
+(function(){
+  const app=document.getElementById('moduleApp'),box=document.getElementById('modContainer');
+  if(!app||!box||typeof appData==='undefined')return;
+  const P={back:'<path d="M11 2L3 10.5 11 19"/>',plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    quote:'<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    selc:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+    ppl:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.7-3.3 3-5.3 6-5.3s5.3 2 6 5.3M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.5c1.9.6 3.1 2.3 3.5 5"/>',
+    book:'<path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    tr:'<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5 6.5M11 6c-.6 3-2.6 5.6-5.5 7M12.5 20l3.5-8.5 3.5 8.5M13.7 17.2h4.6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',brush:'<path d="M14 4l6 6-8 8H6v-6l8-8zM12 6l6 6"/>'};
+  const I=(k,c='ccx-i')=>`<svg class="${c}" viewBox="0 0 24 24">${P[k]}</svg>`;
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const S={quote:null,sendQuote:null,sendText:null,awaiting:0,sel:null,keep:null,panel:false};
+  const ch=()=>{try{return getActiveChar()}catch(e){return{id:'',name:''}}};
+  const msgs=()=>{const c=ch();return (appData.partitionsData.chatHistory||[]).filter(m=>!m.charId||m.charId===c.id)};
+  const save=()=>{try{savePersistent()}catch(e){}};
+  const rerender=keep=>{const l=box.querySelector('#chatMsgList');S.keep=keep&&l?l.scrollTop:null;try{renderModuleView('chat')}catch(e){}};
+  const toast=t=>{try{showToast(t)}catch(e){}};
+  const hm=ts=>{const m=String(ts||'').match(/(?:(\d{4})-(\d{2})-(\d{2})\s+)?(\d{1,2}):(\d{2})/);return m?{d:m[1]?`${m[1]}-${m[2]}-${m[3]}`:null,h:+m[4],mi:+m[5],t:`${m[4].padStart(2,'0')}:${m[5]}`}:null};
+  const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+  const dayLabel=x=>{if(!x)return '';if(!x.d||x.d===today())return '今天';const y=new Date();y.setDate(y.getDate()-1);const p=n=>String(n).padStart(2,'0');if(x.d===`${y.getFullYear()}-${p(y.getMonth()+1)}-${p(y.getDate())}`)return '昨天';const[a,b,c]=x.d.split('-');return `${+b}月${+c}日`};
+  const back=document.getElementById('modBackBtn');
+  if(back&&!back.querySelector('.ccx-bk'))back.insertAdjacentHTML('beforeend',`<svg class="ccx-bk" viewBox="0 0 13 21">${P.back}</svg>`);
+  const nav=app.querySelector('.ios-nav');let av=null;
+  if(nav){av=document.createElement('div');av.className='ccx-av ccx-only';av.addEventListener('click',()=>{if(app.classList.contains('ccx-chat'))openModuleApp('archive')});nav.insertBefore(av,document.getElementById('modTitle'))}
+  const title=document.getElementById('modTitle');
+  title&&title.addEventListener('click',()=>{if(app.classList.contains('ccx-chat'))openModuleApp('archive')});
+
+  function closeLayers(){app.querySelectorAll('.ccx-fx,.ccx-fm,.ccx-mk').forEach(e=>e.remove())}
+  function menu(anchor,items){closeLayers();const ar=app.getBoundingClientRect(),r=anchor.getBoundingClientRect();
+    const mk=document.createElement('div');mk.className='ccx-mk';mk.onclick=closeLayers;app.appendChild(mk);
+    const fm=document.createElement('div');fm.className='ccx-fm';fm.innerHTML=items.map((it,i)=>`<button data-i="${i}" class="${it.red?'red':''}">${I(it.ic)}${E(it.t)}</button>`).join('');
+    fm.style.right=Math.max(10,ar.right-r.right)+'px';fm.style.top=(r.bottom-ar.top+6)+'px';app.appendChild(fm);
+    fm.querySelectorAll('button').forEach(b=>b.onclick=()=>{closeLayers();items[+b.dataset.i].fn()})}
+  const clearChat=()=>{const b=document.getElementById('clearChatBtn');if(b)b.click()};
+  const go=id=>{try{openModuleApp(id)}catch(e){}};
+
+  /* 长按聚焦：回应 / 回复 / 拷贝 / 选择 / 删除 */
+  function focusMsg(row,m){closeLayers();const ar=app.getBoundingClientRect(),bb=row.querySelector('.msg-bubble'),r=bb.getBoundingClientRect(),me=m.role==='user';
+    const fx=document.createElement('div');fx.className='ccx-fx';
+    const cl=document.createElement('div');cl.className='msg-bubble '+(me?'user':'peer')+(bb.classList.contains('ccx-tail')?' ccx-tail':'');cl.textContent=bb.textContent;
+    Object.assign(cl.style,{left:(r.left-ar.left)+'px',top:(r.top-ar.top)+'px',width:r.width+'px'});fx.appendChild(cl);
+    const R=['❤️','👍','👎','😂','‼️','❓'],tb=document.createElement('div');tb.className='ccx-tbk';
+    tb.innerHTML=R.map(x=>`<button class="${m.react===x?'on':''}">${x}</button>`).join('');
+    const mh=6*46+12,below=r.bottom-ar.top+10+mh<ar.height-20;
+    const mtop=below?r.bottom-ar.top+10:Math.max(r.top-ar.top-mh-62,20);
+    tb.style.top=(below?Math.max(r.top-ar.top-60,8):mtop+mh+8)+'px';
+    me?tb.style.right=Math.max(10,ar.right-r.right)+'px':tb.style.left=Math.max(10,r.left-ar.left)+'px';
+    fx.appendChild(tb);
+    const fm=document.createElement('div');fm.className='ccx-fm';
+    const items=[{ic:'quote',t:'回复',fn:()=>{S.quote={who:me?'我':(ch().name||'对方'),text:m.text};rerender(true);setTimeout(()=>{const i=box.querySelector('#chatInput');i&&i.focus()},30)}},
+      {ic:'copy',t:'拷贝',fn:()=>{const t=m.text;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已拷贝'),()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已拷贝')}catch(e){}ta.remove()})}},
+      {ic:'tr',t:m.tr?(m.trOpen?'显示原文':'显示译文'):'翻译',fn:()=>translate(m)},
+      {ic:'selc',t:'选择',fn:()=>{S.sel=new Set([m]);rerender(true)}},
+      {ic:'x',t:'删除',red:1,fn:()=>{const h=appData.partitionsData.chatHistory,k=h.indexOf(m);if(k>-1){h.splice(k,1);save()}rerender(true)}}];
+    fm.innerHTML=items.map((it,i)=>`<button data-i="${i}" class="${it.red?'red':''}">${I(it.ic)}${E(it.t)}</button>`).join('');
+    fm.style.top=mtop+'px';me?fm.style.right=Math.max(10,ar.right-r.right)+'px':fm.style.left=Math.max(10,r.left-ar.left)+'px';
+    fx.appendChild(fm);app.appendChild(fx);requestAnimationFrame(()=>fx.classList.add('on'));
+    fx.addEventListener('click',e=>{if(e.target===fx||e.target===cl)closeLayers()});
+    tb.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{m.react=m.react===R[i]?undefined:R[i];if(!m.react)delete m.react;save();closeLayers();rerender(true)});
+    fm.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();closeLayers();items[+b.dataset.i].fn()});
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}}
+
+  /* 翻译：用设置里已填的聊天 API；没填就提示 */
+  async function translate(m){if(m.tr){m.trOpen=!m.trOpen;save();return rerender(true)}
+    const a=appData.chatApi||{};if(!a.apiKey||!a.baseUrl)return toast('先在设置里填好聊天 API 才能翻译');
+    const zh=/[\u4e00-\u9fa5]/.test(m.text);toast('翻译中…');
+    try{const r=await fetch(a.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.apiKey},
+      body:JSON.stringify({model:a.model||'gpt-4o-mini',temperature:0.2,messages:[{role:'system',content:'你是翻译。只输出译文，不要解释。'},{role:'user',content:(zh?'翻译成英文：\n':'翻译成简体中文：\n')+m.text}]})});
+      const d=r.ok?await r.json():null,t=d&&d.choices&&d.choices[0]&&d.choices[0].message&&String(d.choices[0].message.content||'').trim();
+      if(!t)return toast('翻译失败，稍后再试');m.tr=t;m.trOpen=true;save();rerender(true)}catch(e){toast('翻译失败，检查网络或 API')}}
+
+  function bindPress(row,m){const bb=row.querySelector('.msg-bubble');if(!bb)return;let t=0,x0=0,y0=0;
+    const cancel=()=>{clearTimeout(t);t=0};
+    bb.addEventListener('pointerdown',e=>{if(S.sel)return;x0=e.clientX;y0=e.clientY;cancel();t=setTimeout(()=>{t=0;focusMsg(row,m)},430)});
+    bb.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)cancel()});
+    ['pointerup','pointerleave','pointercancel'].forEach(k=>bb.addEventListener(k,cancel));
+    bb.addEventListener('contextmenu',e=>{e.preventDefault();if(!S.sel){cancel();focusMsg(row,m)}})}
+
+  function selectUI(list,M){const sel=S.sel;app.classList.add('ccx-sel');
+    const top=document.createElement('div');top.className='ccx-selTop';
+    const upd=()=>{top.querySelector('b').textContent=sel.size?`已选择 ${sel.size} 条`:'选择消息';const rb=bot.querySelector('.red');rb.disabled=!sel.size;rb.lastChild.textContent=sel.size?`删除 ${sel.size} 条`:'删除';top.querySelector('[data-a]').textContent=sel.size===M.length?'全不选':'全选'};
+    top.innerHTML=`<button data-a>全选</button><b></b><button data-c>取消</button>`;
+    const bot=document.createElement('div');bot.className='ccx-selBot';
+    bot.innerHTML=`<button class="ccx-g" data-c>${I('x','ccx-i')}</button><button class="ccx-g red">${I('trash','ccx-i')}删除</button>`;
+    const wrap=box.querySelector('.chat-wrap');wrap.appendChild(top);wrap.appendChild(bot);
+    const rows=[...list.querySelectorAll('.msg-row')].filter(r=>r._ccxM);
+    rows.forEach(r=>{r.classList.toggle('pick',sel.has(r._ccxM));r.addEventListener('click',()=>{const m=r._ccxM;sel.has(m)?sel.delete(m):sel.add(m);r.classList.toggle('pick',sel.has(m));upd()})});
+    top.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.sel=null;rerender(true)});bot.querySelector('[data-c]').onclick=()=>{S.sel=null;rerender(true)};
+    top.querySelector('[data-a]').onclick=()=>{const all=sel.size!==M.length;sel.clear();if(all)M.forEach(m=>sel.add(m));rows.forEach(r=>r.classList.toggle('pick',sel.has(r._ccxM)));upd()};
+    bot.querySelector('.red').onclick=()=>{const n=sel.size;if(!n)return;appData.partitionsData.chatHistory=(appData.partitionsData.chatHistory||[]).filter(m=>!sel.has(m));save();S.sel=null;toast(`已删除 ${n} 条`);rerender(false)};
+    upd()}
+
+  function enhance(){
+    const wrap=box.querySelector('.chat-wrap');
+    app.classList.toggle('ccx-chat',!!wrap);app.classList.remove('ccx-sel');
+    if(!wrap){S.quote=null;S.sel=null;S.panel=false;closeLayers();return}
+    if(wrap._ccx)return;wrap._ccx=1;closeLayers();
+    const c=ch(),M=msgs();
+    /* 顶栏 */
+    if(av){const nm=(c.name||'').replace(/\s*·.*$/,'').trim()||c.name||'';av.textContent=c.avatar?'':(nm[0]||'');av.style.backgroundImage=c.avatar?`url('${c.avatar}')`:''}
+    const slot=document.getElementById('modActionSlot');
+    if(slot&&!slot.querySelector('.ccx-ib')){const b=document.createElement('button');b.type='button';b.className='ccx-ib';b.setAttribute('aria-label','更多');b.innerHTML=I('dots');
+      b.onclick=()=>menu(b,[{ic:'selc',t:'选择消息',fn:()=>{if(!M.length)return toast('还没有消息');S.sel=new Set();rerender(true)}},{ic:'ppl',t:'角色档案',fn:()=>go('archive')},{ic:'book',t:'世界书',fn:()=>go('worldbook')},{ic:'trash',t:'清空聊天记录',red:1,fn:clearChat}]);slot.appendChild(b)}
+    /* 已有的 sent-with-quote 回填 */
+    if(S.sendQuote&&S.sendText!=null){for(let i=M.length-1;i>=0;i--){const m=M[i];if(m.role==='user'&&m.text===S.sendText&&!m.quote){m.quote=S.sendQuote;save();break}}S.sendQuote=null;S.sendText=null}
+    /* 消息 */
+    const list=wrap.querySelector('#chatMsgList'),strip=wrap.querySelector('.chat-context-strip');
+    if(strip&&list)list.insertBefore(strip,list.firstChild);
+    const rows=[...list.querySelectorAll('.msg-row')];
+    let lastT=null;
+    rows.forEach((row,i)=>{const m=M[i];if(!m)return;row._ccxM=m;const bb=row.querySelector('.msg-bubble');
+      const w=document.createElement('div');w.className='ccx-bw';bb.parentNode.insertBefore(w,bb);w.appendChild(bb);
+      const ck=document.createElement('div');ck.className='ccx-ck';row.insertBefore(ck,row.firstChild);
+      const x=hm(m.ts),mins=x?x.h*60+x.mi:null;
+      if(x&&(lastT==null||(x.d&&x.d!==lastT.d)||Math.abs(mins-lastT.m)>=10)){const t=document.createElement('div');t.className='ccx-t';t.innerHTML=`${i===0?'<b>iMessage</b><br>':''}${dayLabel(x)} ${x.t}`;row.parentNode.insertBefore(t,row);lastT={d:x.d||lastT&&lastT.d,m:mins}}
+      const nx=M[i+1];if(!nx||nx.role!==m.role)bb.classList.add('ccx-tail');
+      if(m.tr){if(m.trOpen)bb.textContent=m.tr;w.insertAdjacentHTML('beforeend',`<button type="button" class="ccx-trc">${I('tr')}${m.trOpen?'已翻译 · 显示原文':'显示译文'}</button>`);w.querySelector('.ccx-trc').onclick=e=>{e.stopPropagation();if(!S.sel){m.trOpen=!m.trOpen;save();rerender(true)}}}
+      if(m.react){w.classList.add('hrx');w.insertAdjacentHTML('beforeend',`<span class="ccx-rx">${E(m.react)}</span>`)}
+      if(m.quote&&m.quote.text)w.insertAdjacentHTML('beforeend',`<div class="ccx-q3"><span>回复 ${E(m.quote.who||'')}：${E(m.quote.text)}</span></div>`);
+      bindPress(row,m)});
+    /* 最后一条我发的：送达/已读 */
+    let lu=-1;M.forEach((m,i)=>{if(m.role==='user')lu=i});
+    if(lu>-1&&rows[lu]){const read=M.slice(lu+1).some(m=>m.role!=='user'),x=hm(M[lu].ts);rows[lu].querySelector('.ccx-bw').insertAdjacentHTML('beforeend',`<div class="ccx-st">${read?'已读'+(x?' '+x.t:''):'已送达'}</div>`)}
+    /* 正在输入 */
+    const last=M[M.length-1];
+    if(last&&last.role!=='user')S.awaiting=0;
+    if(S.awaiting&&last&&last.role==='user'&&Date.now()-S.awaiting<60000)list.insertAdjacentHTML('beforeend',`<div class="msg-row peer ccx-ty"><div class="ccx-bw"><div class="msg-bubble ccx-tail ccx-typing"><i></i><i></i><i></i></div></div></div>`);
+    /* 输入栏 */
+    const comp=wrap.querySelector('.chat-composer'),inp=wrap.querySelector('#chatInput'),snd=wrap.querySelector('#chatSendBtn');
+    if(comp&&inp&&snd){
+      inp.placeholder='iMessage';inp.setAttribute('aria-label','给 '+(c.name||'')+' 发消息');
+      snd.innerHTML=I('up');snd.setAttribute('aria-label','发送');
+      const pl=document.createElement('button');pl.type='button';pl.className='ccx-plus ccx-g';pl.setAttribute('aria-label','更多');pl.innerHTML=I('plus');comp.insertBefore(pl,inp);
+      const pn=document.createElement('div');pn.className='ccx-pn ccx-g';pn.innerHTML=[['ppl','角色档案','archive'],['book','世界书','worldbook'],['phone','查手机','peek'],['bag','商城','shop'],['brush','清空','clear']].map(a=>`<button data-go="${a[2]}"><i>${I(a[0])}</i>${a[1]}</button>`).join('');
+      const setPanel=on=>{S.panel=on;pl.classList.toggle('on',on);if(on)comp.appendChild(pn);else pn.remove()};
+      pl.onclick=()=>setPanel(!S.panel);pn.querySelectorAll('button').forEach(b=>b.onclick=()=>{setPanel(false);b.dataset.go==='clear'?clearChat():go(b.dataset.go)});
+      if(S.panel)setPanel(true);
+      inp.addEventListener('focus',()=>{if(S.panel)setPanel(false)});
+      const tg=()=>snd.classList.toggle('go',!!inp.value.trim());inp.addEventListener('input',tg);tg();
+      if(S.quote){const q=document.createElement('div');q.className='ccx-cq ccx-g';q.innerHTML=`<span><b>回复 ${E(S.quote.who)}</b><i>${E(S.quote.text)}</i></span><button type="button" aria-label="取消回复">${I('x')}</button>`;
+        q.querySelector('button').onclick=()=>{S.quote=null;q.remove()};comp.insertBefore(q,comp.firstChild)}
+      const mark=()=>{const t=inp.value.trim();if(!t)return;S.awaiting=Date.now();if(S.quote){S.sendQuote=S.quote;S.sendText=t;S.quote=null}};
+      snd.addEventListener('click',mark,true);inp.addEventListener('keydown',e=>{if(e.key==='Enter')mark()},true);
+    }
+    if(S.sel)selectUI(list,M);
+    /* 滚动 */
+    requestAnimationFrame(()=>{list.scrollTop=S.keep!=null?S.keep:list.scrollHeight;S.keep=null});
+  }
+  new MutationObserver(enhance).observe(box,{childList:true});
+  /* 关闭聊天时清掉浮层 */
+  new MutationObserver(()=>{if(!app.classList.contains('open'))closeLayers()}).observe(app,{attributes:true,attributeFilter:['class']});
+  setInterval(()=>{if(S.awaiting&&Date.now()-S.awaiting>60000){S.awaiting=0;const t=box.querySelector('.ccx-ty');t&&t.remove()}},5000);
+  enhance();
+})();
+</script>
+<!-- ===== /聊天美化 v1 ===== -->
 <!-- ===== 郁闭层 · 主屏桌面 v5（前端美化主页：灰白字符点阵 · 无框散布 · 钢琴键转场 · 字符小鸟）===== -->
 <style id="sc-desk-v5">
 #phoneViewport>.sc-folio-account,#phoneViewport>.sc-folio-last{display:none!important}
