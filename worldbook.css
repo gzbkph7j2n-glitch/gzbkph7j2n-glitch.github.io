@@ -189,3 +189,33 @@
 .wbk-chl button.on .av{box-shadow:0 0 0 2px var(--w-bg),0 0 0 4px var(--w-acc)}
 .wbk-chl button.on>span:last-child{font-weight:600}
 @media (max-width:352px){.wbk-art{transform:scale(.86);margin:-8px -10px}}
+/* v3 · 规则文档：书头信息 / 整本开关 / 预览 / 顺序 */
+.wbk-pri{border:0;background:none;padding:6px 4px;font:400 12.5px/1.2 var(--w-f);color:var(--w-t2);cursor:pointer;white-space:nowrap}
+.wbk-bk{margin:0 0 14px}
+.wbk-bk .wbk-ln{width:100%;border:0;background:none;color:var(--w-t);text-align:left;cursor:pointer;font-family:var(--w-f)}
+.wbk-bk .wbk-ln:active{background:var(--w-fill)}
+.wbk-lt2{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.wbk-lt2 b{font:500 15.5px/1.2 var(--w-f);color:var(--w-t);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wbk-lt2 small{font:400 12.5px/1.25 var(--w-f);color:var(--w-t2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wbk-bk .chev{width:18px;height:18px;color:var(--w-t3);transition:transform .2s ease}
+.wbk-ib .chev{transform:rotate(-90deg)}.wbk-ib.op .chev{transform:none}
+.wbk-ibody{position:relative;margin:0 14px 12px;padding:12px 13px;border-radius:12px;background:var(--w-fill);font:400 13px/1.6 var(--w-f);color:var(--w-t2);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow-y:auto}
+.wbk-ibody[hidden]{display:none}
+.wbk-bk.off .wbk-ln:not(:first-child),.wbk-bk.off~.wbk-secs{opacity:.45}
+.wbk-tx b .n{flex:none;min-width:16px;font:500 11px/1 var(--w-f);color:var(--w-t3);font-variant-numeric:tabular-nums}
+.wbk-sech span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+.wbk-sech i{flex:none}
+.wbk-pvs{display:flex;gap:8px;margin:4px 0 10px}
+.wbk-pvs span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px;border-radius:14px;background:var(--w-card);box-shadow:var(--w-sh);font:400 11.5px/1 var(--w-f);color:var(--w-t2)}
+.wbk-pvs b{font:600 17px/1 var(--w-f);color:var(--w-t);font-variant-numeric:tabular-nums}
+.wbk-pre{margin:10px 0 0;padding:14px;border-radius:16px;background:var(--w-card);box-shadow:var(--w-sh);font:400 12.5px/1.6 ui-monospace,"SF Mono",Menlo,var(--w-f);color:var(--w-t);white-space:pre-wrap;word-break:break-word}
+.wbk-ud{display:flex;align-items:center;gap:6px}
+.wbk-ud button{width:32px;height:32px;border:0;border-radius:50%;background:var(--w-fill);color:var(--w-t);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.wbk-ud button:disabled{opacity:.3;cursor:default}
+.wbk-ud .wbk-i{width:17px;height:17px;stroke-width:2}
+.wbk-ordn{font:400 13.5px/1 var(--w-f);color:var(--w-t2);margin-right:4px;font-variant-numeric:tabular-nums}
+.wbk-on{flex:none;width:22px;font:600 14px/1 var(--w-f);color:var(--w-t3);font-variant-numeric:tabular-nums}
+.wbk-ordl .wbk-ln{gap:8px}
+.wbk-cin{margin-top:10px}.wbk-cin[hidden]{display:none}
+.wbk-cats button[data-cus]{background:none;box-shadow:inset 0 0 0 1px var(--w-fill2);color:var(--w-t2)}
+.wbk-cats button{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

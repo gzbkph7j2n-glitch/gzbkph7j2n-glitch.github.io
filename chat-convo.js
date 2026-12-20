@@ -431,6 +431,7 @@ function tzOffNum(tz){const o=tzOffset(tz).match(/UTC([+-])(\d+)(?::(\d+))?/);if
 const cityOf=tz=>TZ_CITIES.find(c=>c[1]===tz);
 const tzName=tz=>{const c=cityOf(tz);return c?c[0]:String(tz).split('/').pop().replace(/_/g,' ')};
 function wbFor(id,text){const s=S(id);if(!s.wb.on)return '';const all=PD().worldbookEntries||[];let list;
+  if(typeof window.wbkAssemble==='function')return window.wbkAssemble(id,text,Array.isArray(s.wb.ids)?{ids:s.wb.ids}:null);
   if(typeof window.wbkActive==='function')list=window.wbkActive(id,text,Array.isArray(s.wb.ids)?{ids:s.wb.ids}:null);
   else if(Array.isArray(s.wb.ids))list=all.filter(w=>s.wb.ids.includes(w.id));
   else list=all.filter(w=>w.enabled!==false&&(w.keywords||'').split(/[,，]/).some(k=>k.trim()&&text.includes(k.trim())));
@@ -447,7 +448,7 @@ function sysPrompt(id,mode){const c=charOf(id),s=S(id);const recentText=msgsOf(i
 [礼物:礼物名]  送礼物
 ${stk.length?`[表情包:名称]  发表情包，名称只能从这些里选：${stk.join('、')}\n`:''}[收款]  收下用户发来的待收转账（用户有待收转账时再用）`;
   if(s.inner)p+=`\n最后一行必须写 [心声:此刻你没说出口的真实想法]，20 字以内，它不会被用户直接看到。`;
-  const wb=wbFor(id,recentText);if(wb)p+=`\n\n世界书设定：\n${wb}`;
+  const wb=wbFor(id,recentText);if(wb)p+=`\n\n世界书（以下规则与设定按顺序生效，必须遵守）：\n${wb}`;
   const mem=s.mem.list.slice(-Math.max(1,s.mem.layers||3));if(mem.length)p+=`\n\n之前聊天的记忆总结：\n${mem.map((x,i)=>`${i+1}. ${x.text}`).join('\n')}`;
   if(s.tz.on){p+=`\n\n时间感知：你所在地 ${tzName(themTz(s))}（${tzOffset(themTz(s))}）现在是 ${tzNow(themTz(s),true)}；用户所在地 ${tzName(meTz(s))}（${tzOffset(meTz(s))}）现在是 ${tzNow(meTz(s),true)}。请自然地意识到彼此的时间（早晚、作息、时差），但不要每句都提。`;
     const M=msgsOf(id).filter(m=>m.t);if(M.length>1){const gapH=(Date.now()-M[M.length-1].t)/36e5;if(gapH>3)p+=`距离上一条消息已经过去约 ${Math.round(gapH)} 小时。`}}
