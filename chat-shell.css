@@ -561,3 +561,61 @@
 /* 黑白灰 · 数码格子点缀 */
 #ccsShell .ccs-bank::after{content:"";position:absolute;right:18px;top:56px;width:30px;height:18px;opacity:.38;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 #ccsShell .ccs-empty::before{content:"";display:block;width:30px;height:18px;margin:0 auto 10px;color:var(--ink3);background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 13'%3E%3Cg fill='%23000'%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='4' y='9' width='3' height='3'/%3E%3Crect x='8' y='9' width='3' height='3' opacity='.7'/%3E%3Crect x='8' y='5' width='3' height='3'/%3E%3Crect x='12' y='5' width='3' height='3' opacity='.55'/%3E%3Crect x='12' y='1' width='3' height='3'/%3E%3Crect x='16.5' y='1.5' width='2' height='2' opacity='.45'/%3E%3Crect x='19.5' y='1.8' width='1.4' height='1.4' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+
+/* ===== 通讯录 v2 · iOS 通讯录式：大标题 + 搜索 + 我的名片 + 干净列表（无边框，靠留白与柔阴影） ===== */
+#ccsShell .ccs-ctp{padding:calc(var(--top) + 4px) 20px 120px}
+#ccsShell .ccs-ct-top{display:flex;align-items:center;gap:8px;height:40px;margin:0 -4px}
+#ccsShell .ccs-ct-mini{flex:1;text-align:center;font:600 15px/1 var(--cn);letter-spacing:.02em;opacity:0;transition:opacity .2s}
+#ccsShell .ccs-main.scrolled .ccs-ct-mini{opacity:0}
+#ccsShell .ccs-ct-ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink);
+  background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(16px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05)}
+#ccsShell .ccs-ct-ib .ccs-i{width:18px;height:18px;stroke-width:1.6}
+#ccsShell .ccs-ct-ib[data-act="exit"]{margin-right:auto}
+#phoneViewport.night-mode #ccsShell .ccs-ct-ib{background:rgba(255,255,255,.07);box-shadow:none}
+#ccsShell .ccs-ct-h{margin:10px 0 12px;font:700 31px/1.1 var(--cn);letter-spacing:.01em;color:var(--ink)}
+#ccsShell .ccs-ct-q{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px;border-radius:11px;background:color-mix(in srgb,var(--ink) 6%,transparent);margin-bottom:16px}
+#ccsShell .ccs-ct-q .ccs-i{width:16px;height:16px;color:var(--ink3);stroke-width:1.7}
+#ccsShell .ccs-ct-q input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:15px;-webkit-appearance:none;appearance:none;padding:0}
+#ccsShell .ccs-ct-q input::placeholder{color:var(--ink3)}
+#ccsShell .ccs-ct-q input::-webkit-search-cancel-button{-webkit-appearance:none}
+#phoneViewport.night-mode #ccsShell .ccs-ct-q{background:rgba(255,255,255,.08)}
+#ccsShell .ccs-ct-me{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:10px 12px;margin:0 0 18px;border-radius:18px;
+  background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}
+#phoneViewport.night-mode #ccsShell .ccs-ct-me{background:rgba(255,255,255,.05);box-shadow:none}
+#ccsShell .ccs-ct-me:active,#ccsShell .ccs-ctr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#ccsShell .ccs-ct-me .ccs-ctm b{font-size:17px;font-weight:600}
+#ccsShell .ccs-ct-me .ccs-i.r{width:14px;height:14px;opacity:.7}
+#ccsShell .ccs-ctm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#ccsShell .ccs-ctm b{display:flex;align-items:center;gap:6px;font:500 16px/1.25 var(--cn);color:var(--ink);overflow:hidden;white-space:nowrap}
+#ccsShell .ccs-ctm b em{font:normal 400 10.5px/1 var(--cn);color:var(--ink3);padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 6%,transparent);flex:none}
+#ccsShell .ccs-ctm small{font-size:12.5px;line-height:1.3;color:var(--ink3);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ccsShell[data-csub="0"] .ccs-ctr .ccs-ctm small{display:none}
+#ccsShell .ccs-ct-seg{display:flex;gap:4px;padding:3px;margin:0 0 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);overflow-x:auto;scrollbar-width:none}
+#ccsShell .ccs-ct-seg::-webkit-scrollbar{display:none}
+#ccsShell .ccs-ct-seg button{flex:1 0 auto;height:30px;padding:0 12px;border-radius:9px;font-size:13px;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:background .2s,color .2s}
+#ccsShell .ccs-ct-seg button i{font:normal 400 11px/1 var(--cn);color:var(--ink3);font-variant-numeric:tabular-nums}
+#ccsShell .ccs-ct-seg button.on{background:var(--card);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04)}
+#phoneViewport.night-mode #ccsShell .ccs-ct-seg{background:rgba(255,255,255,.06)}
+#phoneViewport.night-mode #ccsShell .ccs-ct-seg button.on{background:rgba(255,255,255,.14);box-shadow:none}
+#ccsShell .ccs-ct-list{margin:0 -8px}
+#ccsShell .ccs-ctl{padding:12px 10px 4px;font:600 12.5px/1 var(--cn);color:var(--ink3);letter-spacing:.04em}
+#ccsShell .ccs-ctr{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:9px 8px;border-radius:14px;position:relative}
+#ccsShell .ccs-ctr+.ccs-ctr::before{content:"";position:absolute;left:63px;right:8px;top:0;height:.5px;background:var(--hair)}
+#ccsShell .ccs-av.ct{width:42px;height:42px;box-shadow:none;background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
+#ccsShell .ccs-av.ct b{font:500 16px/1 var(--cn);color:var(--ink2)}
+#ccsShell .ccs-av.ctme{width:54px;height:54px;box-shadow:none;background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
+#ccsShell .ccs-av.ctme b{font:500 21px/1 var(--cn);color:var(--ink2)}
+#ccsShell[data-cs="square"] .ccs-av.ct{border-radius:12px}#ccsShell[data-cs="square"] .ccs-av.ctme{border-radius:15px}
+#ccsShell .ccs-ct-empty{text-align:center;padding:48px 16px;font-size:13.5px;line-height:1.7;color:var(--ink3);margin:0}
+#ccsShell .ccs-ct-foot{text-align:center;margin:16px 0 0;font-size:12.5px;color:var(--ink3)}
+#ccsShell .ccs-ct-idx{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+#ccsShell .ccs-ct-idx button{font:600 10.5px/1 var(--cn);color:var(--ink2);padding:2px 5px}
+/* 联系人卡片（点开） */
+#ccsShell .ccs-av.cs{width:88px;height:88px;margin:8px auto 0;box-shadow:0 6px 20px rgba(0,0,0,.08);background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
+#ccsShell .ccs-av.cs b{font:500 34px/1 var(--cn);color:var(--ink2)}
+#ccsShell[data-cs="square"] .ccs-av.cs{border-radius:24px}
+#ccsShell .ccs-cardsheet h3{font:600 21px/1.2 var(--cn);letter-spacing:.02em}
+#ccsShell .ccs-cardsheet .ccs-sec em{display:none}
+#ccsShell .ccs-cardsheet .ccs-chip{border:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#ccsShell .ccs-cardsheet .ccs-chip.on{background:var(--ink)!important;color:var(--bg)!important}

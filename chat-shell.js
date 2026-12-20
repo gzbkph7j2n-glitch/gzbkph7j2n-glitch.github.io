@@ -151,7 +151,7 @@ function applySkin(){const k=D().skin;let css='';
   if(k.moments.accent==='#2f6233')k.moments.accent='#48484a';if(k.moments.accent)css+=`#phoneViewport #ccsShell{--xa:${k.moments.accent}}`;
   for(const t of ['list','contacts','moments','me'])if(k[t].css)css+='\n'+String(k[t].css).replace(/<\/?style/gi,'');
   skinStyle.textContent=css;
-  root.dataset.avl=k.list.avatar||'circle';root.dataset.en=k.list.en===false?'0':'1';root.dataset.ct=k.contacts.layout||'grid';root.dataset.cs=k.contacts.shape||'arch';root.dataset.cc=k.contacts.cols||3;
+  root.dataset.avl=k.list.avatar||'circle';root.dataset.en=k.list.en===false?'0':'1';root.dataset.ct=k.contacts.layout||'grid';root.dataset.cs=k.contacts.shape||'arch';root.dataset.cc=k.contacts.cols||3;root.dataset.csub=k.contacts.sub===false?'0':'1';
   root.dataset.xv=k.moments.views===false?'0':'1';root.dataset.xacc=k.moments.accent?'1':'0';root.dataset.ring=k.me.ring||'grey';root.dataset.script=k.list.script===false?'0':'1';
 }
 
@@ -294,21 +294,45 @@ const groupOf=id=>cv(id).group||'';
 function setGroup(id,g){const p=PD();p.chatConvo=p.chatConvo||{};let s=null;try{if(window.scConvo&&scConvo.settings)s=scConvo.settings(id)}catch(e){}if(!s)s=p.chatConvo[id]=p.chatConvo[id]||{};s.group=g||'';save('group');
   try{window.dispatchEvent(new CustomEvent('sc-convo-change',{detail:{charId:id}}))}catch(e){}}
 let pyCol=null;try{pyCol=new Intl.Collator('zh-Hans-CN-u-co-pinyin')}catch(e){}
+const PYB='阿八嚓哒妸发旮哈讥讥咔垃妈拿噢妑七呥撒它穵穵穵夕丫帀',PYL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function pyInit(s){const ch=String(s||'').trim()[0]||'';if(!ch)return '#';if(/[a-z]/i.test(ch))return ch.toUpperCase();if(!/[\u3400-\u9fff]/.test(ch)||!pyCol)return '#';
+  let r='#';for(let i=0;i<26;i++){if('IUV'.includes(PYL[i]))continue;if(pyCol.compare(ch,PYB[i])>=0)r=PYL[i];else break}return r}
+function ctSub(id){const c=charById(id)||{};const t=String(c.tag||'').trim();if(t)return t;const p=String(c.persona||'').replace(/\s+/g,' ').trim();return p?p.slice(0,40):'微信号 '+wx(id).wxid}
 function rContacts(){const d=D();const ids=d.contacts.filter(id=>charById(id)).sort((a,b)=>pyCol?pyCol.compare(name(a),name(b)):0);
-  const cg=S.cg;const inG=id=>cg==='all'?true:cg==='none'?!groupOf(id)||!groups().some(g=>g.name===groupOf(id)):groupOf(id)===cg;
-  const shown=ids.filter(inG);const act=PD().activeCharId;
-  const chip=(k,n,c)=>`<button type="button" class="ccs-chip ${cg===k?'on':''}" data-g="${E(k)}">${E(n)}<sup>${c}</sup></button>`;
-  main.innerHTML=`<div class="ccs-page ccs-scroll" data-p="contacts">${head('Amici','FRIENDS · 通讯录',true)}
-   <div class="ccs-colonnade"><div class="ccs-chips">${chip('all','全部',ids.length)}${groups().map(g=>chip(g.name,g.name,ids.filter(id=>groupOf(id)===g.name).length)).join('')}${chip('none','未分组',ids.filter(id=>!groupOf(id)||!groups().some(g=>g.name===groupOf(id))).length)}
-   <button type="button" class="ccs-chip add" data-gadd aria-label="新建分组">${I('plus')}</button><button type="button" class="ccs-chip add" data-gman aria-label="管理分组">${I('sliders')}</button></div></div>
-   ${ids.includes(act)&&cg==='all'?`<div class="ccs-feat" data-c="${E(act)}"><div class="ccs-arch big">${avHTML(act,'fill')}</div><div class="ccs-featm"><i>Comes praesens</i><b>${E(name(act))}</b><small>${E(wx(act).wxid)} · ${E((charById(act)||{}).tag||'当前陪伴')}</small><p>${E(String((charById(act)||{}).persona||'').slice(0,46))}</p></div><span class="ccs-feato">${I('chat')}</span></div>`:''}
-   <div class="ccs-sec"><span>${cg==='all'?'全部好友':cg==='none'?'未分组':E(cg)}</span><em>${shown.length} amici</em></div>
-   <div class="ccs-gallery">${shown.length?shown.map(id=>`<button type="button" class="ccs-card" data-c="${E(id)}"><div class="ccs-arch">${avHTML(id,'fill')}</div><b>${E(name(id))}</b><small>${E(wx(id).wxid)}</small>${d.hidden.includes(id)?'<em>已隐藏</em>':cv(id).blocked?'<em>已拉黑</em>':''}</button>`).join(''):'<p class="ccs-empty wide">这个分组还没有人 · 点开好友卡片可以设置分组</p>'}</div>
-   <p class="ccs-foot"><i>— ${ids.length} amici sub arboribus —</i></p></div>`;
+  if(S.cg!=='all'&&S.cg!=='none'&&!groups().some(g=>g.name===S.cg))S.cg='all';
+  const ungr=id=>!groupOf(id)||!groups().some(g=>g.name===groupOf(id));
+  const cg=S.cg;const inG=id=>cg==='all'?true:cg==='none'?ungr(id):groupOf(id)===cg;
+  const q=String(S.cq||'').trim().toLowerCase();
+  const hitQ=id=>{if(!q)return true;const c=charById(id)||{},w=wx(id);return [name(id),c.name,w.wxid,w.wxname,c.tag,cv(id).remark].some(x=>String(x||'').toLowerCase().includes(q))};
+  const shown=ids.filter(id=>inG(id)&&hitQ(id));const act=PD().activeCharId;
+  const gs=groups().map(g=>({k:g.name,n:g.name,c:ids.filter(id=>groupOf(id)===g.name).length})).filter(g=>g.c>0);
+  const nUn=ids.filter(ungr).length;
+  const segs=gs.length?[{k:'all',n:'全部',c:ids.length},...gs,...(nUn?[{k:'none',n:'未分组',c:nUn}]:[])]:[];
+  const m=me();
+  const row=id=>{const tags=[id===act?'<em>当前</em>':'',d.hidden.includes(id)?'<em>已隐藏</em>':'',cv(id).blocked?'<em>已拉黑</em>':''].join('');
+    return `<button type="button" class="ccs-ctr" data-c="${E(id)}">${avHTML(id,'ct')}<span class="ccs-ctm"><b>${E(name(id))}${tags}</b><small>${E(ctSub(id))}</small></span></button>`};
+  const many=shown.length>=8&&!q;let body='';const letters=[];
+  if(!shown.length)body=`<p class="ccs-ct-empty">${!ids.length?'还没有联系人<br>点右上角 ＋ 从档案添加':q?'没有找到「'+E(S.cq.trim())+'」':'这个分组还没有人<br>点开好友可以设置分组'}</p>`;
+  else if(many){const by={};shown.forEach(id=>{const L=pyInit(name(id));(by[L]=by[L]||[]).push(id)});
+    const keys=Object.keys(by).sort((a,b)=>a==='#'?1:b==='#'?-1:a.localeCompare(b));
+    body=keys.map(L=>{letters.push(L);return `<div class="ccs-ctl" id="ccsL-${L==='#'?'_':L}">${L}</div><div class="ccs-ctg">${by[L].map(row).join('')}</div>`}).join('')}
+  else body=`<div class="ccs-ctg">${shown.map(row).join('')}</div>`;
+  main.innerHTML=`<div class="ccs-page ccs-scroll ccs-ctp" data-p="contacts">
+   <div class="ccs-ct-top"><button type="button" class="ccs-ct-ib" data-act="exit" aria-label="返回桌面">${I('back')}</button><span class="ccs-ct-mini">通讯录</span>
+    <button type="button" class="ccs-ct-ib" data-gman aria-label="分组">${I('sliders')}</button><button type="button" class="ccs-ct-ib" data-act="add" aria-label="添加联系人">${I('plus')}</button></div>
+   <h1 class="ccs-ct-h">通讯录</h1>
+   <label class="ccs-ct-q">${I('search')}<input type="search" id="ctQ" placeholder="搜索" value="${E(S.cq||'')}" autocomplete="off"></label>
+   <button type="button" class="ccs-ct-me" data-me>${avHTML('me','ctme')}<span class="ccs-ctm"><b>${E(m.name||'我')}</b><small>我的名片</small></span>${I('back','r')}</button>
+   ${segs.length?`<div class="ccs-ct-seg">${segs.map(s=>`<button type="button" class="${cg===s.k?'on':''}" data-g="${E(s.k)}">${E(s.n)}<i>${s.c}</i></button>`).join('')}</div>`:''}
+   <div class="ccs-ct-list">${body}</div>
+   ${shown.length?`<p class="ccs-ct-foot">${shown.length} 位联系人</p>`:''}
+   </div>${letters.length>3?`<nav class="ccs-ct-idx">${letters.map(L=>`<button type="button" data-l="${L==='#'?'_':L}">${L}</button>`).join('')}</nav>`:''}`;
   const pg=main.firstElementChild;commonActs(pg);
+  const qi=pg.querySelector('#ctQ');qi.addEventListener('input',()=>{S.cq=qi.value;const p=qi.selectionStart;rContacts();const n=main.querySelector('#ctQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}});
   pg.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.cg=b.dataset.g;rContacts()});
-  pg.querySelector('[data-gadd]').onclick=()=>groupEdit(null);
   pg.querySelector('[data-gman]').onclick=groupManage;
+  pg.querySelector('[data-me]').onclick=()=>{S.tab='me';render()};
+  main.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const t=pg.querySelector('#ccsL-'+b.dataset.l);if(t)pg.scrollTo({top:t.offsetTop-8,behavior:'smooth'})});
   pg.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>contactSheet(b.dataset.c));}
 function groupEdit(g){sheet(`<div class="ccs-sh-h"><b>${g?'重命名分组':'新建分组'}</b><i>Classis</i></div><div class="ccs-field"><span>分组名称</span><input id="gName" maxlength="10" placeholder="例如：挚友" value="${E(g?g.name:'')}"></div><div class="ccs-btns"><button type="button" class="ccs-btn pri wide" id="gOk">${g?'保存':'创建'}</button></div>`,sh=>{
   const inp=sh.querySelector('#gName');setTimeout(()=>inp.focus(),300);sh.querySelector('#gOk').onclick=()=>{const v=inp.value.trim();if(!v)return toast('请输入分组名');if(groups().some(x=>x.name===v&&x!==g))return toast('已有同名分组');
@@ -319,7 +343,7 @@ function groupManage(){sheet(`<div class="ccs-sh-h"><b>管理分组</b><i>Classe
     L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const g=groups()[+b.dataset.del];confirmDo('删除分组',`删除「${g.name}」？组里的好友会变成未分组，不会被删除。`,()=>{D().contacts.forEach(id=>{if(groupOf(id)===g.name)setGroup(id,'')});groups().splice(groups().indexOf(g),1);if(S.cg===g.name)S.cg='all';save('groups');draw();render()})})};
   draw();sh.querySelector('#gNew').onclick=()=>{closeSheet(sh);groupEdit(null)}})}
 function contactSheet(id){const c=charById(id);if(!c)return;const w=wx(id),s=cv(id);
-  sheet(`<div class="ccs-cardsheet"><div class="ccs-arch xl">${avHTML(id,'fill')}</div><h3>${E(name(id))}</h3><p class="ccs-cs-en"><i>${E(enName(id)||'amicus')}</i></p>
+  sheet(`<div class="ccs-cardsheet">${avHTML(id,'cs')}<h3>${E(name(id))}</h3>${enName(id)&&enName(id)!==name(id)?`<p class="ccs-cs-en"><i>${E(enName(id))}</i></p>`:'<p class="ccs-cs-en"></p>'}
    <div class="ccs-kv"><span>微信号</span><b>${E(w.wxid)}</b></div><div class="ccs-kv"><span>微信名</span><b>${E(w.wxname)}</b></div>${s.remark?`<div class="ccs-kv"><span>备注</span><b>${E(s.remark)}</b></div>`:''}<div class="ccs-kv"><span>身份</span><b>${E(c.tag||'—')}</b></div>
    <div class="ccs-sec small"><span>好友分组</span><em>Classis</em></div><div class="ccs-chips wrap">${groups().map(g=>`<button type="button" class="ccs-chip ${groupOf(id)===g.name?'on':''}" data-sg="${E(g.name)}">${E(g.name)}</button>`).join('')}<button type="button" class="ccs-chip ${!groupOf(id)?'on':''}" data-sg="">未分组</button></div>
    <div class="ccs-btns"><button type="button" class="ccs-btn pri" id="csMsg">${I('chat')} 发消息</button><button type="button" class="ccs-btn" id="csArc">${I('book')} 查看档案</button></div>
@@ -588,7 +612,7 @@ const BT={list:'列表',moments:'朋友圈',contacts:'通讯录',me:'我的'};
 const TUT={
  list:['点下面「背景图片」上传或粘贴图片链接，整个列表页会铺上这张图。','「框的透明度」调置顶框和普通框的不透明程度：背景图越花，框调得越不透明越好读。','头像形状、英文副行、花体标题可以分别开关；单独一行想换底色，在列表里把那一行向左滑，点「美化」。','会写 CSS 的话，在最下面「自定义 CSS」里写，选择器从 #ccsShell .ccs-page[data-p="list"] 开始。'],
  moments:['「主页背景」就是朋友圈顶部的横幅，在「我的 → 编辑主页 → 更换背景」也能改。','「强调色」改变点赞、转帖、链接的颜色，默认是黑白灰。','「查看数」开关控制帖子下面要不要显示浏览量。','自定义 CSS 的选择器从 #ccsShell .ccs-page[data-p="moments"] 开始，帖子是 .ccs-xp。'],
- contacts:['「排列」选拱门画廊或简洁列表。','「头像形状」可以选古典拱门、圆形或方形。','「每行人数」只在画廊模式下生效。','背景图片会铺在整个通讯录页；自定义 CSS 选择器从 #ccsShell .ccs-page[data-p="contacts"] 开始。'],
+ contacts:['通讯录是简洁列表，好友多于 8 位时按拼音首字母分节，右侧可以点字母跳转。','「头像形状」可以选圆形或圆角方形；「显示副行」控制名字下面那一行身份/简介。','分组在右上角的分组按钮里新建、重命名、删除；空分组不会出现在顶部的分段里。','背景图片会铺在整个通讯录页；自定义 CSS 选择器从 #ccsShell .ccs-page[data-p="contacts"] 开始。'],
  me:['「我的页背景」会铺在整个「我的」页面，和编辑主页里的是同一张。','「头像描边」选灰、绿或不描边。','分类框、精选圆圈的样式可以用自定义 CSS 改：.ccs-catbox、.ccs-ighl。','改坏了点最下面「恢复默认」，只会恢复这一页的美化，不会动数据。']};
 function pBeautify(el){const t=S.bTab,k=D().skin[t];
   const sw=(key,on,label)=>`<div class="ccs-brow"><span>${label}</span><button type="button" class="ccs-sw2 ${on?'on':''}" data-tg="${key}"></button></div>`;
@@ -598,7 +622,7 @@ function pBeautify(el){const t=S.bTab,k=D().skin[t];
     <div class="ccs-brow"><span>背景颜色</span><div class="ccs-swatches sm">${['','#f3f3f0','#ebe8e1','#e4e7e2','#dedede','#121212','#1c1c1c'].map(c=>`<button type="button" data-col="${c}" class="${(k.bgColor||'')===c?'on':''}" style="${c?`background:${c}`:''}">${c?'':'无'}</button>`).join('')}</div></div>`;
   if(t==='list')opts=bgRow+`<div class="ccs-brow"><span>框的透明度</span><input type="range" min="0.2" max="1" step="0.05" value="${k.alpha??0.86}" data-rg="alpha"></div>`+ch('avatar',k.avatar||'circle',[['circle','圆形'],['arch','拱门'],['square','方形']],'头像形状')+sw('en',k.en!==false,'显示英文副行')+sw('script',k.script!==false,'花体英文标题');
   if(t==='moments')opts=`<div class="ccs-brow"><span>主页横幅</span><div class="ccs-frow-r"><button type="button" class="ccs-mini" data-ban>${me().banner?'更换':'选择'}</button>${me().banner?'<button type="button" class="ccs-mini red" data-banx>移除</button>':''}</div></div>`+ch('accent',k.accent||'',[['','黑白'],['#48484a','深灰'],['#8a2b2b','赭红'],['#1d9bf0','X 蓝']],'强调色')+sw('views',k.views!==false,'显示查看数')+bgRow;
-  if(t==='contacts')opts=ch('layout',k.layout||'grid',[['grid','画廊'],['list','列表']],'排列')+ch('shape',k.shape||'arch',[['arch','拱门'],['circle','圆形'],['square','方形']],'头像形状')+ch('cols',k.cols||3,[[2,'2'],[3,'3'],[4,'4']],'每行人数')+bgRow;
+  if(t==='contacts')opts=ch('shape',k.shape==='square'?'square':'circle',[['circle','圆形'],['square','方形']],'头像形状')+sw('sub',k.sub!==false,'显示副行')+bgRow;
   if(t==='me')opts=ch('ring',k.ring||'grey',[['grey','灰'],['green','绿'],['none','无']],'头像描边')+bgRow;
   el.innerHTML=`${subHead('美化','Ornamentum')}<div class="ccs-scroll ccs-bea"><div class="ccs-btabs">${Object.entries(BT).map(([x,n])=>`<button type="button" data-bt="${x}" class="${x===t?'on':''}">${n}</button>`).join('')}</div>
    <div class="ccs-gt">教程 · ${BT[t]}美化怎么用</div><div class="ccs-group tut">${TUT[t].map((s,i)=>`<div class="ccs-step"><i>${['I','II','III','IV'][i]}</i><p>${s}</p></div>`).join('')}</div>
