@@ -4,45 +4,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>桌面样稿</title>
 <style>
-:root{--bg:#ebe3cf;--ink:#1d1d1b;--t2:#6f6e69;--card:#fbfaf7;--wall:url(assets/desk/tree-day.webp);--serif:"Didot","Bodoni 72","Times New Roman",serif;--sys:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
-html.night{--bg:#111111;--ink:#ecebe6;--t2:#8e8d87;--card:#1b1b1a;--wall:url(assets/desk/tree-night.webp)}
+:root{--bg:#f4f4f2;--ink:#2b2c27;--t2:#74756e;--dot:#4a4b44;--sage:#a3ad95;--mat:#fbfbf9;--tex:#cfcfca;--tree:url(assets/desk/tree2-day.webp);--serif:"Georgia","Times New Roman","Songti SC",serif;--sys:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+html.night{--bg:#101010;--ink:#e6e6e1;--t2:#8b8b85;--dot:#cfd0c8;--sage:#3c4336;--mat:#1d1d1c;--tex:#2b2b29;--tree:url(assets/desk/tree2-night.webp)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);overflow:hidden}
 body{font-family:var(--sys);color:var(--ink)}
 .desk{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto;overflow:hidden;background:var(--bg)}
-.stage{position:absolute;left:50%;bottom:0;height:100%;max-width:100%;aspect-ratio:704/1520;transform:translateX(-50%);background:var(--wall) center/100% 100% no-repeat}
-.desk::before{content:"";position:absolute;inset:0;background:var(--wall) center/cover;filter:blur(30px);opacity:.6}
-.top{position:absolute;z-index:2;left:0;right:0;top:calc(env(safe-area-inset-top) + 54px);text-align:center}
-.date{font:500 13px/1 var(--sys);color:var(--t2);letter-spacing:.5px}
-.clock{margin-top:6px;font:300 76px/1 var(--serif);letter-spacing:-1px}
-.unread{display:inline-flex;align-items:center;gap:6px;margin-top:14px;height:26px;padding:0 12px;border-radius:13px;font:400 12px/1 var(--sys);color:var(--ink);background:color-mix(in srgb,var(--card) 45%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.unread i{width:5px;height:5px;border-radius:50%;background:var(--ink)}
-.app{position:absolute;width:66px;display:flex;flex-direction:column;align-items:center;gap:7px;transform:rotate(var(--r));transition:transform .3s cubic-bezier(.2,.9,.3,1.25);cursor:pointer}
-.app:active{transform:rotate(0) scale(.95)}
-.app .ph{position:relative;width:66px;height:80px;padding:4px 4px 12px;border-radius:4px;background:var(--card);box-shadow:0 12px 22px -12px #00000070,0 1px 2px #0000001f}
-.app .ph img{width:100%;height:100%;object-fit:cover;border-radius:2px;display:block}
-.app .ph::before{content:"";position:absolute;top:-6px;left:50%;width:24px;height:11px;margin-left:-12px;background:color-mix(in srgb,var(--card) 70%,#c9c6bc);opacity:.85;transform:rotate(-3deg)}
-.app b{font:500 11px/1 var(--sys);color:var(--ink);padding:3px 6px;border-radius:8px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
-.app em{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font:600 10px/17px var(--sys);font-style:normal;text-align:center}
-.search{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);height:30px;padding:0 16px;border-radius:15px;display:flex;align-items:center;gap:6px;font:400 12px/1 var(--sys);color:var(--ink);background:color-mix(in srgb,var(--card) 45%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
-.search svg{width:12px;height:12px}
+#tex{position:absolute;inset:0;width:100%;height:100%}
+.sage{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(90deg,transparent 8%,var(--sage) 85%);opacity:.7}
+.stage{position:absolute;left:50%;bottom:0;height:100%;max-width:100%;aspect-ratio:704/1520;transform:translateX(-50%)}
+.tree{position:absolute;inset:0;background:var(--tree) center/100% 100% no-repeat}
+html.night .tree{opacity:.62}
+.app{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:6px;cursor:pointer;transition:transform .25s}
+.app:active{transform:scale(.96)}
+.ph{position:relative;width:100%;overflow:hidden;box-shadow:0 10px 20px -14px #0000005c}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph.mat{background:var(--mat);padding:10% 9% 14%}
+.ph.mat img{filter:grayscale(.2)}
+.tab{position:absolute;top:-7%;left:28%;width:30%;height:9%;background:var(--sage);opacity:.9;z-index:1}
+.app b{font:400 11.5px/1 var(--serif);letter-spacing:1px;color:var(--ink)}
+.app em{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--dot);color:var(--bg);font:600 10px/16px var(--sys);font-style:normal;text-align:center;z-index:2}
+.dot{position:absolute;border-radius:50%;background:var(--dot)}
+.bird{position:absolute;fill:var(--dot)}
+.time{position:absolute;right:9%;bottom:20%;text-align:left}
+.time .c{font:400 44px/1 var(--serif);letter-spacing:-.5px}
+.time .d{margin-top:8px;font:400 12px/1.5 var(--serif);color:var(--t2);letter-spacing:.5px}
 .sw{position:fixed;right:10px;top:10px;z-index:9}
-.sw button{border:0;border-radius:12px;padding:5px 10px;font:400 11px var(--sys);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink)}
+.sw button{border:0;border-radius:12px;padding:5px 10px;font:400 11px var(--sys);background:color-mix(in srgb,var(--mat) 70%,transparent);color:var(--ink);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 </style></head>
 <body>
 <div class="desk">
- <div class="top"><div class="date" id="dt"></div><div class="clock" id="clk"></div></div>
- <div class="stage" id="apps"></div>
- <div class="search"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="5" cy="5" r="3.8"/><path d="M8 8l3 3"/></svg>搜索</div>
+ <canvas id="tex"></canvas>
+ <div class="sage"></div>
+ <div class="stage" id="stage"><div class="tree"></div></div>
+ <div class="time"><div class="c" id="clk"></div><div class="d" id="dt"></div></div>
 </div>
-<div class="sw"><button onclick="document.documentElement.classList.toggle('night')">白天 / 黑夜</button></div>
+<div class="sw"><button onclick="document.documentElement.classList.toggle('night');tex()">白天 / 黑夜</button></div>
 <script>
-const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),h=new Date().getHours();
-if(q.get('theme')==='night'||(!q.get('theme')&&(h<6||h>=18)))document.documentElement.classList.add('night');
-function tick(){const d=new Date();$('#clk').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');$('#dt').textContent=`${d.getMonth()+1}月${d.getDate()}日 星期${'日一二三四五六'[d.getDay()]}`}
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search),hr=new Date().getHours();
+if(q.get('theme')==='night'||(!q.get('theme')&&(hr<6||hr>=18)))document.documentElement.classList.add('night');
+function tick(){const d=new Date();$('#clk').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');$('#dt').textContent=`${d.getMonth()+1}月${d.getDate()}日　星期${'日一二三四五六'[d.getDay()]}`}
 tick();setInterval(tick,15000);
-/* 5 个应用：朋友圈、通讯录都在「消息」里 */
-const APPS=[['消息','tear',-4,14,39,3],['表情包','flower',3,65,37],['钱包','fog',-2,40,48],['美化','rain',4,9,58],['设置','branch',-3,69,56]];
-$('#apps').innerHTML=APPS.map(([n,img,r,x,y,badge])=>`<div class="app" style="left:${x}%;top:${y}%;--r:${r}deg"><div class="ph"><img src="assets/desk/${img}.webp" alt=""></div>${badge?`<em>${badge}</em>`:''}<b>${n}</b></div>`).join('');
+/* 五个应用挂在枝上；朋友圈、通讯录在「消息」里 */
+// [名称, 图, left%, top%, width%, 高宽比, 带衬纸, 角标]
+const APPS=[
+ ['消息','tear',4,31,25,1.25,1,3],
+ ['表情包','flower',44,12,21,1.2,0],
+ ['钱包','fog',68,27,24,1.05,0],
+ ['美化','rain',63,49,22,1.3,0],
+ ['设置','branch',9,58,22,1.15,1]];
+const BIRD='<path d="M0 6C6 5 11 7 14 11C15 5 19 1 26 0C21 3 18 7 17 12C21 13 25 16 27 20C22 17 17 16 13 17C10 13 5 9 0 6Z"/>';
+$('#stage').insertAdjacentHTML('beforeend',APPS.map(([n,img,x,y,w,ar,mat,badge])=>`<div class="app" style="left:${x}%;top:${y}%;width:${w}%">${mat?'<i class="tab"></i>':''}<div class="ph${mat?' mat':''}" style="aspect-ratio:1/${ar}"><img src="assets/desk/${img}.webp" alt=""></div>${badge?`<em>${badge}</em>`:''}<b>${n}</b></div>`).join('')
+ +`<i class="dot" style="left:33%;top:47%;width:5%;aspect-ratio:1"></i><i class="dot" style="left:70%;top:46%;width:6%;aspect-ratio:1"></i>`
+ +`<svg class="bird" viewBox="0 0 27 20" style="left:22%;top:6%;width:9%"><g transform="scale(-1,1) translate(-27,0)">${BIRD}</g></svg><svg class="bird" viewBox="0 0 27 20" style="left:12%;top:12%;width:6%"><g transform="scale(-1,1) translate(-27,0)">${BIRD}</g></svg><svg class="bird" viewBox="0 0 27 20" style="left:76%;top:84%;width:7%">${BIRD}</svg>`);
+/* 底纹：很淡的点阵字块 */
+function tex(){const c=$('#tex'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);
+ g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--tex').trim();let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let y=10;y<H;y+=20){let x=6;while(x<W){const w=10+R()*60;if(R()<.55)for(let k=0;k<w;k+=2.2)for(let j=0;j<8;j+=2.2)if(R()<.45)g.fillRect(x+k,y+j,1.2,1.2);x+=w+8+R()*14}}}
+tex();addEventListener('resize',tex);
 </script>
 </body></html>
