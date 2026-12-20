@@ -620,6 +620,96 @@ html:not(.day) .bb.tail.th::before{background:color-mix(in srgb,var(--th) 78%,tr
 .tfin input{flex:1;min-width:0;border:0;outline:0;background:none;font:300 40px/1.2 var(--sans);color:var(--t)}
 .tfn{display:block;width:100%;margin-top:10px;border:0;outline:0;border-radius:16px;background:var(--p2);padding:13px 16px;font:300 14px/1 var(--sans);color:var(--t)}
 .tfb{margin-top:12px;font:300 11.5px/1 var(--sans);color:var(--t3);padding-left:4px}
+
+/* ================= 对话页 v5 ================= */
+.ln{display:flex;align-items:flex-end;gap:7px;padding:0 16px}
+.ln.me{flex-direction:row-reverse}
+.ln .col{display:flex;flex-direction:column;min-width:0;max-width:74%}
+.ln.me .col{align-items:flex-end}.ln.th .col{align-items:flex-start}
+.ln .bb{max-width:100%!important;margin:1px 0!important}
+.ln.th .bb.tail{margin-left:0!important}
+.ln:not(.wav) .col{max-width:72%}
+.mav{position:relative;width:30px;height:30px;flex:none;margin-bottom:7px}
+.mav.sp{visibility:hidden}
+.mav .av{width:30px!important;height:30px!important;font-size:12px!important}
+.mav .frm{position:absolute;inset:-6px;width:42px;height:42px;object-fit:contain;pointer-events:none}
+.mo-h .mav,.rc2 .mav{width:76px;height:76px}.mo-h .mav .av,.rc2 .mav .av{width:76px!important;height:76px!important;font-size:28px!important}
+.mo-h .mav .frm,.rc2 .mav .frm{inset:-14px;width:104px;height:104px}
+.rq.wav.th{margin-left:53px}.rq.wav.me{margin-right:53px}
+.tm{font:400 10.5px/1 var(--sys);color:var(--t3);margin:0 4px 6px}
+.xs{align-self:flex-start;display:flex;align-items:center;gap:6px;margin:-3px 0 7px 2px;max-width:100%;font:400 11px/1.3 var(--sys);color:var(--t3)}
+.xs span{flex:none;padding:3px 8px;border-radius:10px;background:color-mix(in srgb,var(--p2) 85%,transparent)}
+.xs em{display:none;font-style:italic;color:var(--t2);text-align:left}
+.xs.on em{display:block}
+.card{width:224px;margin:1px 0 7px;border-radius:17px;overflow:hidden;cursor:pointer}
+.card.th{background:var(--th);color:var(--tht)}.card.me{background:var(--me);color:var(--met)}
+.card.done{opacity:.62}
+.cd-t{display:flex;align-items:center;gap:11px;padding:12px 14px 11px}
+.cd-t i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,currentColor 12%,transparent)}
+.cd-t svg{width:18px;height:18px;stroke-width:1.5}
+.cd-t div{min-width:0}.cd-t b{display:block;font:500 16px/1.15 var(--sys);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-t small{display:block;margin-top:3px;font:400 12px/1.2 var(--sys);opacity:.7}
+.card p{padding:6px 14px 7px;font:400 10.5px/1 var(--sys);opacity:.55;background:color-mix(in srgb,currentColor 6%,transparent)}
+.card.loc canvas{display:block;width:100%;height:110px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.cd-l{padding:9px 14px 10px}.cd-l b{display:block;font:500 14px/1.2 var(--sys)}.cd-l small{display:block;margin-top:3px;font:400 11.5px/1.2 var(--sys);opacity:.65}
+.bb.pic{padding:0!important;background:none!important;overflow:hidden;border-radius:16px!important}.bb.pic::before,.bb.pic::after{display:none!important}
+.bb.pic img{display:block;max-width:200px;max-height:260px;border-radius:16px}
+.ivc{align-self:center;width:calc(100% - 64px);max-width:300px;margin:12px auto 14px;padding:20px 20px 16px;border-radius:22px;text-align:center;background:color-mix(in srgb,var(--p) 72%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 30px #00000014}
+.ivc h4{margin-top:10px;font:italic 400 22px/1.15 var(--didot);color:var(--t)}
+.ivb{margin-top:12px;font:300 13.5px/1.75 var(--sans);color:var(--t2)}
+.ivc small{display:block;margin-top:14px;font:400 9.5px/1 var(--sys);color:var(--t3);letter-spacing:.08em}
+/* 输入栏 */
+.im-f .hold{display:none;flex:1;height:34px;font:500 15px/34px var(--sys);color:var(--t)}
+.im-f.vo input{display:none}.im-f.vo .hold{display:block}.im-f.vo{padding-left:4px!important}
+.im-f .ik{width:28px!important}
+.im-rp.stop{background:var(--t)!important;color:var(--bg)!important}
+.im-pn .pg{grid-template-columns:repeat(5,1fr)!important}
+.im-pn .pg i{width:48px!important;height:48px!important}
+.blk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 12px 0;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--p) 75%,transparent);font:400 12.5px/1.35 var(--sys);color:var(--t2)}
+.blk button{flex:none;font-weight:500;color:var(--t)}
+/* 设置页 */
+.mo-k{margin:22px 22px 0;font:400 11.5px/1 var(--sans);color:var(--t3)}
+.mo-k+.mo-g{margin-top:8px}
+.mo-g button.warn span{color:#d0453b}
+.mo-g>button em{font-style:normal;color:var(--t3);font-size:13px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chipz{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 14px}
+.chipz button{width:auto!important;padding:7px 12px!important;border-radius:14px;background:var(--p2);font:300 12px/1 var(--sans)!important;color:var(--t2);display:block!important}
+.chipz button.on{background:var(--t);color:var(--bg)}
+.rng{display:flex;align-items:center;gap:8px;padding:0 18px 16px;font:300 13px/1 var(--sans);color:var(--t2)}
+.rng input::-webkit-inner-spin-button,.rng input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.rng input{display:inline-block!important;-moz-appearance:textfield;width:52px;height:34px;border:0;outline:0;border-radius:12px;background:var(--p2);text-align:center;font:400 16px/1 var(--sans);color:var(--t)}
+.mo-act{display:block!important;margin:0 18px 14px;width:calc(100% - 36px)!important;height:38px;border-radius:19px;background:var(--p2);text-align:center!important;font:400 13px/38px var(--sans)!important;padding:0!important}
+.seg2,.num{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 12px;font:300 14px/1 var(--sans)}
+.seg2>div{display:flex;padding:3px;border-radius:15px;background:var(--p2)}
+.seg2 button{white-space:nowrap;padding:6px 12px;border-radius:12px;font:300 12px/1 var(--sans);color:var(--t2)}
+.seg2 button.on{background:var(--p);color:var(--t);box-shadow:0 1px 3px #00000014}
+.num>div{display:flex;align-items:center;gap:12px}
+.num button{width:30px;height:30px;border-radius:50%;background:var(--p2);font:300 17px/30px var(--sans)}
+.num b{min-width:44px;text-align:center;font:400 14px/1 var(--sans)}
+.trsel{display:flex;align-items:center;gap:10px;padding:2px 18px 6px}
+.trsel select{flex:1;height:36px;border:0;outline:0;border-radius:12px;background:var(--p2);padding:0 12px;font:300 13.5px/1 var(--sans);color:var(--t);-webkit-appearance:none;appearance:none}
+.trsel svg{width:16px;height:16px;color:var(--t3)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.opts button{height:46px;border-radius:16px;background:var(--p2);text-align:left;padding:0 16px;font:300 14px/1 var(--sans)}
+.opts button.on{background:var(--t);color:var(--bg)}
+.rc2{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px}
+.rc2 b{margin-top:10px;font:400 18px/1 var(--sans)}.rc2 small{font:300 11px/1 var(--mono);color:var(--t3)}
+.rc2-g{width:100%;margin-top:18px;padding:16px;border-radius:18px;background:var(--p2);text-align:left}
+.rc2-g p{font:300 13px/1.6 var(--sans);color:var(--t2)}.rc2-g p.k{margin:10px 0 4px}.rc2-g p.k:first-child{margin-top:0}
+.swt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.swt button{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px #0000001a}
+.swt button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--t)}
+.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.gg button{padding:14px 6px 12px;border-radius:16px;background:var(--p2);display:flex;flex-direction:column;align-items:center;gap:6px}
+.gg button.on{background:var(--t);color:var(--bg)}
+.gg i svg{width:22px;height:22px}.gg b{font:400 13px/1 var(--sans)}.gg small{font:300 11px/1 var(--sans);opacity:.6}
+.map{margin-top:16px;border-radius:18px;background:var(--p2);padding:10px 8px}
+.map canvas{display:block;width:100%}
+.mapi{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:0 4px}
+.mapi b{font:400 17px/1 var(--sans)}.mapi span{font:300 22px/1 var(--sans);letter-spacing:-.02em}.mapi small{margin-left:auto;font:300 10.5px/1 var(--mono);color:var(--t3)}
+.cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-height:150px;overflow:auto}
+.cl button{padding:7px 11px;border-radius:13px;background:var(--p2);font:300 12px/1 var(--sans);color:var(--t2)}
+.cl button.on{background:var(--t);color:var(--bg)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -668,6 +758,10 @@ html:not(.day) .bb.tail.th::before{background:color-mix(in srgb,var(--th) 78%,tr
 <symbol id="flip" viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></symbol>
 <symbol id="micoff" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V20M4 4l16 16"/></symbol>
 <symbol id="tr" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5 6.5M11 6c-.6 3-2.6 5.6-5.5 7M12.5 20l3.5-8.5 3.5 8.5M13.7 17.2h4.6"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 16.5c.2 1.3.9 2 2.2 2.2-1.3.2-2 .9-2.2 2.2-.2-1.3-.9-2-2.2-2.2 1.3-.2 2-.9 2.2-2.2z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="kb" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M8 14h8"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12.5h6M9.5 16h4"/></symbol>
 </defs></svg>
 
 <div class="app" id="app">
@@ -906,75 +1000,179 @@ Object.entries(S.css||{}).forEach(([k,v])=>{const st=document.createElement('sty
 /* ================= 对话 iOS ================= */
 function startChat(id){if(!S.chats[id])S.chats[id]={pin:false,unread:0,msgs:[]};S.hidden=S.hidden.filter(x=>x!==id);save();renderList();openChat(id)}
 const REPLIES=['嗯，我在。','刚忙完，你呢？','好，听你的。','那今晚早点睡。','我看到了。','等我一下。'];
-let CUR=null,QUOTE=null,PANEL=null;
+const XS=['她今天好像有点累。','想见她。','别让她发现我在等。','她说话的语气真好听。'];
+let CUR=null,QUOTE=null,PANEL=null,GEN=null,VOICE=false;
 const hm=()=>{const d=new Date();return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 const money=n=>'¥'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-function qOf(m,i){const who=m[0]==='me'?'我':C(CUR).name,x=m[5]||{};return {who,side:m[0],text:x.tf?(x.tf.kind==='hb'?'红包':'转账 ')+(x.tf.kind==='hb'?'':money(x.tf.amt)):m[4]?'[表情]':m[1]}}
-function imBody(id){const ch=S.chats[id],ms=ch.msgs;let h=`<div class="im-t">iMessage<br>今天 ${ms[0]&&/:/.test(ms[0][2])?ms[0][2]:''}</div>`;
- ms.forEach((m,i)=>{const nx=ms[i+1],x=m[5]||{},tail=!nx||nx[0]!==m[0]||nx[3]?'tail':'';
-  if(m[3]){const q=typeof m[3]==='string'?{text:m[3],side:m[0]==='me'?'th':'me'}:m[3];h+=`<div class="rq ${q.side} to-${m[0]}"><div class="rqb">${esc(q.text)}</div></div>`}
-  if(x.tf){const t=x.tf,hb=t.kind==='hb';h+=`<div class="tfc ${m[0]} ${t.st==='done'?'done':''}" data-i="${i}" onclick="tapTf(${i})"><div class="tf-t"><i><svg class="i"><use href="#${hb?'gift':'tx'}"/></svg></i><div><b>${hb?esc(t.note||'恭喜发财'):money(t.amt)}</b><small>${hb?(t.st==='done'?'已领取':'领取红包'):(t.st==='done'?'已收款':esc(t.note||'转账'))}</small></div></div><p>${hb?'红包':'转账'}${t.st==='done'&&!hb?' · 已收款':''}</p></div>`;return}
-  const tr=x.tr?`<div class="trn"><span>译</span>${esc(x.tr)}</div>`:'';
-  h+=`<div class="bb ${m[0]} ${tail} ${m[4]?'stk':''}" data-i="${i}">${m[4]?`<img class="stkm" src="${m[4]}">`:esc(m[1])}${tr}</div>`});
- if(ch.typing)h+='<div class="bb th tail typing"><i></i><i></i><i></i></div>';
- else if(ms.length&&ms[ms.length-1][0]==='me')h+='<div class="im-st">已送达</div>';
+const CFG0={remark:'',group:'默认',blocked:false,active:{on:false,p:'1-2',a:1,b:2},xs:false,theater:{on:false,styles:['日常']},wb:{on:false,sel:''},frame:'',show:{read:true,time:false,avatar:'none'},
+ tz:{on:false,me:{auto:true,city:''},th:{city:'上海'}},tr:{on:false,from:'自动检测',to:'中文',mode:'manual'},mem:{layers:3,auto:true,th:50}};
+function cfg(id=CUR){const ch=S.chats[id];ch.cfg=Object.assign(structuredClone(CFG0),ch.cfg||{});return ch.cfg}
+const nm=c=>cfg(c.id).remark||c.name;
+function qOf(m){const who=m[0]==='me'?'我':nm(C(CUR)),x=m[5]||{};return {who,side:m[0],text:x.tf?'转账 '+money(x.tf.amt):x.gift?'礼物 · '+x.gift.n:x.loc?'位置 · '+x.loc.n:x.file?'文件 · '+x.file.n:x.img?'[图片]':m[4]?'[表情]':m[1]}}
+const AVC=(c,me)=>{const f=cfg().frame;const inner=me?(S.me.avatar?`<div class="av img" style="background-image:url('${S.me.avatar}')"></div>`:`<div class="av">${esc(S.me.name[0])}</div>`):av(c);return `<div class="mav">${inner}${f?`<img class="frm" src="${f}">`:''}</div>`};
+function imBody(id){const ch=S.chats[id],ms=ch.msgs,g=cfg(id),c=C(id);let h=`<div class="im-t">iMessage<br>今天 ${ms[0]&&/:/.test(ms[0][2])?ms[0][2]:''}</div>`;
+ ms.forEach((m,i)=>{const nx=ms[i+1],x=m[5]||{},last=!nx||nx[0]!==m[0]||nx[3],tail=last?'tail':'';
+  const showAv=g.show.avatar==='both'||(g.show.avatar==='single'&&m[0]==='th');
+  if(m[3]){const q=typeof m[3]==='string'?{text:m[3],side:m[0]==='me'?'th':'me'}:m[3];h+=`<div class="rq ${q.side} to-${m[0]} ${showAv?'wav':''}"><div class="rqb">${esc(q.text)}</div></div>`}
+  let inner;
+  if(x.th){h+=`<div class="ivc" data-i="${i}"><p class="k">Invitation · ${esc(x.th.style)}</p><h4>${esc(x.th.t)}</h4><div class="ivb">${esc(x.th.b)}</div><small>小剧场 · 不计入记忆</small></div>`;return}
+  if(x.tf)inner=`<div class="card ${m[0]} ${x.tf.st==='done'?'done':''}" data-i="${i}" onclick="tapTf(${i})"><div class="cd-t"><i><svg class="i"><use href="#tx"/></svg></i><div><b>${money(x.tf.amt)}</b><small>${x.tf.st==='done'?'已收款':esc(x.tf.note||'转账')}</small></div></div><p>转账</p></div>`;
+  else if(x.gift)inner=`<div class="card ${m[0]}" data-i="${i}"><div class="cd-t"><i><svg class="i"><use href="#gift"/></svg></i><div><b>${esc(x.gift.n)}</b><small>${esc(x.gift.note||'送你一份礼物')}</small></div></div><p>礼物</p></div>`;
+  else if(x.loc)inner=`<div class="card loc ${m[0]}" data-i="${i}"><canvas class="dm" data-dm="_map" data-o='{"lat":${x.loc.lat},"lon":${x.loc.lon}}'></canvas><div class="cd-l"><b>${esc(x.loc.n)}</b><small>${esc(x.loc.a)}</small></div></div>`;
+  else if(x.file)inner=`<div class="card ${m[0]}" data-i="${i}"><div class="cd-t"><i><svg class="i"><use href="#doc"/></svg></i><div><b>${esc(x.file.n)}</b><small>${esc(x.file.s)}</small></div></div><p>文件</p></div>`;
+  else if(x.img)inner=`<div class="bb pic ${m[0]}" data-i="${i}"><img src="${x.img}"></div>`;
+  else{const tr=x.tr&&(g.tr.mode==='auto'||x.trOpen)?`<div class="trn"><span>译</span>${esc(x.tr)}</div>`:'';
+   inner=`<div class="bb ${m[0]} ${tail} ${m[4]?'stk':''}" data-i="${i}">${m[4]?`<img class="stkm" src="${m[4]}">`:esc(m[1])}${tr}</div>`}
+  const xs=m[0]==='th'&&x.xs&&g.xs?`<button class="xs" onclick="this.classList.toggle('on')"><span>心声</span><em>${esc(x.xs)}</em></button>`:'';
+  const tm=g.show.time&&last?`<div class="tm ${m[0]}">${esc(m[2])}</div>`:'';
+  h+=`<div class="ln ${m[0]} ${showAv?'wav':''}">${showAv?(last?AVC(c,m[0]==='me'):'<div class="mav sp"></div>'):''}<div class="col">${inner}${xs}${tm}</div></div>`});
+ if(ch.typing)h+=`<div class="ln th ${g.show.avatar!=='none'?'wav':''}">${g.show.avatar!=='none'?AVC(c):''}<div class="col"><div class="bb th tail typing"><i></i><i></i><i></i></div></div></div>`;
+ else if(ms.length&&ms[ms.length-1][0]==='me')h+=`<div class="im-st">${g.show.read?'已读 '+ms[ms.length-1][2]:'已送达'}</div>`;
  return h}
-function tapTf(i){const m=S.chats[CUR].msgs[i],t=m[5].tf;if(t.st==='done')return toast(t.kind==='hb'?'红包已领取':'已收款');if(m[0]==='me')return toast('等待对方收款');
- openSheet(`<div class="grab"></div><div class="tfs"><i><svg class="i"><use href="#${t.kind==='hb'?'gift':'tx'}"/></svg></i><p>${esc(C(CUR).name)} ${t.kind==='hb'?'发来的红包':'向你转账'}</p><b>${money(t.amt)}</b><small>${esc(t.note||'')}</small><button class="save" onclick="recvTf(${i})">${t.kind==='hb'?'领取':'确认收款'}</button></div>`)}
+function tapTf(i){const m=S.chats[CUR].msgs[i],t=m[5].tf;if(t.st==='done')return toast('已收款');if(m[0]==='me')return toast('等待对方收款');
+ openSheet(`<div class="grab"></div><div class="tfs"><i><svg class="i"><use href="#tx"/></svg></i><p>${esc(nm(C(CUR)))} 向你转账</p><b>${money(t.amt)}</b><small>${esc(t.note||'')}</small><button class="save" onclick="recvTf(${i})">确认收款</button></div>`)}
 function recvTf(i){S.chats[CUR].msgs[i][5].tf.st='done';save();closeSheet();refreshIm();toast('已存入钱包')}
-function openTf(kind){togPanel(null);const hb=kind==='hb';
- openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">${hb?'Red Packet':'Transfer'}</p><h3>${hb?'发红包':'转账给 '+esc(C(CUR).name)}</h3></div><button onclick="closeSheet()">取消</button></div>
- <div class="tfin"><span>¥</span><input id="tfA" type="number" inputmode="decimal" placeholder="0.00"></div>
- <input class="tfn" id="tfN" placeholder="${hb?'恭喜发财':'添加转账说明'}"><p class="tfb">银行卡 尾号0907 · 可用 ${money(52018.36)}</p>
- <button class="save" style="margin:18px 0 0;width:100%" onclick="sendTf('${kind}')">${hb?'塞钱进红包':'转账'}</button>`);setTimeout(()=>$('#tfA').focus(),300)}
-function sendTf(kind){const a=parseFloat($('#tfA').value);if(!(a>0))return toast('请输入金额');S.chats[CUR].msgs.push(['me','',hm(),QUOTE,null,{tf:{amt:a,note:$('#tfN').value.trim(),st:'wait',kind}}]);clearQuote();save();closeSheet();refreshIm()}
-function clearQuote(){QUOTE=null;const q=$('#imQ');if(q)q.innerHTML=''}
-function openChat(id){CUR=id;QUOTE=null;PANEL=null;const c=C(id),ch=S.chats[id];ch.unread=0;save();renderList();const total=Object.values(S.chats).reduce((a,b)=>a+b.unread,0);
+function pushMe(text,extra){S.chats[CUR].msgs.push(['me',text,hm(),QUOTE,null,extra]);clearQuote();save();togPanel(null);refreshIm()}
+function openTf(){togPanel(null);openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">Transfer</p><h3>转账给 ${esc(nm(C(CUR)))}</h3></div><button onclick="closeSheet()">取消</button></div>
+ <div class="tfin"><span>¥</span><input id="tfA" type="number" inputmode="decimal" placeholder="0.00"></div><input class="tfn" id="tfN" placeholder="添加转账说明"><p class="tfb">银行卡 尾号0907 · 可用 ${money(52018.36)}</p>
+ <button class="save" style="margin:18px 0 0;width:100%" onclick="sendTf()">转账</button>`)}
+function sendTf(){const a=parseFloat($('#tfA').value);if(!(a>0))return toast('请输入金额');closeSheet();pushMe('',{tf:{amt:a,note:$('#tfN').value.trim(),st:'wait'}})}
+const GIFTS=[['白玫瑰','52.00'],['香水','680.00'],['手写信','0.00'],['星空投影灯','199.00'],['蛋糕','168.00'],['围巾','299.00']];
+function openGift(){togPanel(null);openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">Gift</p><h3>送礼物</h3></div><button onclick="closeSheet()">取消</button></div>
+ <div class="gg">${GIFTS.map((g,i)=>`<button onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on');window._gift=${i}"><i><svg class="i"><use href="#gift"/></svg></i><b>${g[0]}</b><small>¥${g[1]}</small></button>`).join('')}</div>
+ <input class="tfn" id="gN" placeholder="附一句话（可不填）"><button class="save" style="margin:16px 0 0;width:100%" onclick="if(window._gift==null)return toast('先选一份礼物');closeSheet();pushMe('',{gift:{n:GIFTS[window._gift][0],note:$('#gN').value.trim()}});window._gift=null">送出</button>`)}
+function sendLoc(){pushMe('',{loc:{n:'青秀区 · 新天地',a:'广西壮族自治区南宁市',lat:22.82,lon:108.41}})}
+function pickFile(kind){const f=document.createElement('input');f.type='file';if(kind==='img')f.accept='image/*';
+ f.onchange=()=>{const x=f.files[0];if(!x)return;if(kind==='img')readImg(x,d=>pushMe('',{img:d}));else pushMe('',{file:{n:x.name,s:(x.size>1048576?(x.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(x.size/1024))+' KB')}})};f.click()}
+function openChat(id){CUR=id;QUOTE=null;PANEL=null;VOICE=false;const c=C(id),ch=S.chats[id],g=cfg(id);ch.unread=0;ch.typing=0;save();renderList();const total=Object.values(S.chats).reduce((a,b)=>a+b.unread,0);
  const wall=(S.chatWall||{})[id];
- push('chatPage',`<div class="im-wall">${wall?`<div style="position:absolute;inset:0;background:url('${wall}') center/cover"></div>`:DM('tree',{cell:3,fit:'contain',pos:[.5,.62],gain:1,alpha:.18},'dm')}</div>
- <div class="im-nav"><button class="im-back" onclick="pop('chatPage')"><svg class="i"><use href="#back"/></svg>${total?`<span>${total}</span>`:''}</button>
-  <div class="im-who" onclick="openMore()">${av(c)}<b>${esc(c.name)}<svg class="i"><use href="#chev"/></svg></b></div>
+ push('chatPage',`<div class="im-wall">${wall?`<div style="position:absolute;inset:0;background:url('${wall}') center/cover"></div>`:DM('tree',{cell:3,fit:'contain',pos:[.5,.62],gain:1,alpha:.16},'dm')}</div>
+ <div class="im-nav"><button class="im-back" onclick="stopGen();pop('chatPage')"><svg class="i"><use href="#back"/></svg>${total?`<span>${total}</span>`:''}</button>
+  <div class="im-who" onclick="openMore()">${av(c)}<b>${esc(nm(c))}<svg class="i"><use href="#chev"/></svg></b></div>
   <div class="im-r"><button onclick="openCall()" aria-label="视频通话"><svg class="i"><use href="#vid"/></svg></button><button onclick="openMore()" aria-label="更多设置"><svg class="i"><use href="#dots"/></svg></button></div></div>
- <div class="im-body" id="imb">${imBody(id)}</div>
- <div class="im-dock"><div class="im-q" id="imQ"></div>
- <div class="im-in"><button class="im-plus" id="kExp" onclick="togPanel('exp')" aria-label="展开"><svg class="i"><use href="#plus"/></svg></button>
-  <div class="im-f"><input id="imI" placeholder="iMessage" oninput="$('#imS').classList.toggle('go',!!this.value.trim())" onfocus="togPanel(null)" onkeydown="if(event.key==='Enter')sendIm()"><button class="ik" id="kStk" onclick="togPanel('stk')" aria-label="表情包"><svg class="i"><use href="#smile"/></svg></button></div>
-  <button class="im-rp" onclick="askReply()" aria-label="回复"><svg class="i"><use href="#reply"/></svg></button>
+ <div class="im-body" id="imb">${g.blocked?'':imBody(id)}</div>
+ <div class="im-dock">${g.blocked?`<p class="blk">已将 ${esc(nm(c))} 拉黑，对方的消息不会再出现。<button onclick="cfg().blocked=false;save();openChat(CUR)">解除</button></p>`:''}<div class="im-q" id="imQ"></div>
+ <div class="im-in"><button class="im-plus" id="kExp" onclick="togPanel('exp')" aria-label="更多"><svg class="i"><use href="#plus"/></svg></button>
+  <div class="im-f" id="imF"><input id="imI" placeholder="iMessage" oninput="$('#imS').classList.toggle('go',!!this.value.trim())" onfocus="togPanel(null)" onkeydown="if(event.key==='Enter')sendIm()"><button class="hold" id="imH">按住 说话</button>
+   <button class="ik" id="kMic" onclick="togVoice()" aria-label="语音输入"><svg class="i"><use href="#mic"/></svg></button><button class="ik" id="kStk" onclick="togPanel('stk')" aria-label="表情包"><svg class="i"><use href="#smile"/></svg></button></div>
+  <button class="im-rp" id="kGen" onclick="GEN?stopGen():askReply()" aria-label="生成对话"><svg class="i"><use href="#spark"/></svg></button>
   <button class="snd" id="imS" onclick="sendIm()" aria-label="发送"><svg class="i"><use href="#up"/></svg></button></div>
  <div class="im-pn" id="imP"></div></div>`,'im');
- bindBubbles();setTimeout(scrollIm,50)}
+ applyBubble();bindBubbles();setTimeout(()=>{paintAll($('#imb'));scrollIm()},60)}
+function togVoice(){VOICE=!VOICE;$('#imF').classList.toggle('vo',VOICE);$('#kMic').innerHTML=`<svg class="i"><use href="#${VOICE?'kb':'mic'}"/></svg>`;if(!VOICE)$('#imI').focus()}
 function scrollIm(){const b=$('#imb');if(b)b.scrollTop=b.scrollHeight}
-function refreshIm(){$('#imb').innerHTML=imBody(CUR);bindBubbles();scrollIm()}
-function bindBubbles(){document.querySelectorAll('#imb .bb[data-i]').forEach(b=>{let t;const go=()=>bubbleMenu(b);
+function refreshIm(){if(!$('#imb'))return;$('#imb').innerHTML=cfg().blocked?'':imBody(CUR);bindBubbles();paintAll($('#imb'));scrollIm()}
+function bindBubbles(){document.querySelectorAll('#imb [data-i]').forEach(b=>{let t;const go=()=>bubbleMenu(b);
  b.addEventListener('touchstart',()=>{t=setTimeout(go,420)},{passive:true});b.addEventListener('touchend',()=>clearTimeout(t));b.addEventListener('touchmove',()=>clearTimeout(t),{passive:true});
- b.addEventListener('contextmenu',e=>{e.preventDefault();go()});b.addEventListener('dblclick',go)})}
-function bubbleMenu(b){document.querySelectorAll('.bmenu').forEach(x=>x.remove());const i=+b.dataset.i,m=S.chats[CUR].msgs[i];
- const mn=document.createElement('div');mn.className='bmenu '+m[0];mn.innerHTML=`<button onclick="setQuote(${i})"><svg class="i"><use href="#quote"/></svg>引用</button>${m[1]&&!(m[5]||{}).tf?`<button onclick="trMsg(${i})"><svg class="i"><use href="#tr"/></svg>${(m[5]||{}).tr?'收起翻译':'翻译'}</button>`:''}<button onclick="navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(m[1]).replace(/"/g,'&quot;')});toast('已复制');this.parentNode.remove()"><svg class="i"><use href="#copy"/></svg>复制</button><button onclick="delMsg(${i})"><svg class="i"><use href="#x"/></svg>删除</button>`;
- b.after(mn);setTimeout(()=>document.addEventListener('click',function f(e){if(!mn.contains(e.target)){mn.remove();document.removeEventListener('click',f)}}),10)}
-function setQuote(i){QUOTE=qOf(S.chats[CUR].msgs[i],i);document.querySelectorAll('.bmenu').forEach(x=>x.remove());
- $('#imQ').innerHTML=`<div class="cq"><p>回复 ${esc(QUOTE.who)}</p><span class="rqb ${QUOTE.side}">${esc(QUOTE.text)}</span><button onclick="clearQuote()"><svg class="i"><use href="#x"/></svg></button></div>`;$('#imI').focus()}
+ b.addEventListener('contextmenu',e=>{e.preventDefault();go()})})}
+function bubbleMenu(b){document.querySelectorAll('.bmenu').forEach(x=>x.remove());const i=+b.dataset.i,m=S.chats[CUR].msgs[i],x=m[5]||{},txt=m[1]&&!x.tf&&!x.th&&!m[4];
+ const mn=document.createElement('div');mn.className='bmenu '+m[0];
+ mn.innerHTML=`<button onclick="setQuote(${i})"><svg class="i"><use href="#quote"/></svg>引用</button>${txt?`<button onclick="trMsg(${i})"><svg class="i"><use href="#tr"/></svg>${x.tr&&(x.trOpen||cfg().tr.mode==='auto')?'收起':'翻译'}</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(S.chats[CUR].msgs[${i}][1]);toast('已复制');this.parentNode.remove()"><svg class="i"><use href="#copy"/></svg>复制</button>`:''}<button onclick="delMsg(${i})"><svg class="i"><use href="#x"/></svg>删除</button>`;
+ (b.closest('.ln')||b).after(mn);setTimeout(()=>document.addEventListener('click',function f(e){if(!mn.contains(e.target)){mn.remove();document.removeEventListener('click',f)}}),10)}
+function setQuote(i){QUOTE=qOf(S.chats[CUR].msgs[i]);document.querySelectorAll('.bmenu').forEach(x=>x.remove());
+ $('#imQ').innerHTML=`<div class="cq"><p>回复 ${esc(QUOTE.who)}</p><span class="rqb ${QUOTE.side}">${esc(QUOTE.text)}</span><button onclick="clearQuote()"><svg class="i"><use href="#x"/></svg></button></div>`;if(VOICE)togVoice();$('#imI').focus()}
+function clearQuote(){QUOTE=null;const q=$('#imQ');if(q)q.innerHTML=''}
 const TR={'今天路过那棵白树，花又落了一地。':'Walked past the white tree today. Petals all over the ground again.','那你有没有替我捡一朵？':'Did you pick one up for me?','收到了，谢谢':'Got it, thank you.'};
-function trMsg(i){const m=S.chats[CUR].msgs[i];m[5]=m[5]||{};if(m[5].tr)delete m[5].tr;else m[5].tr=TR[m[1]]||(/[\u4e00-\u9fa5]/.test(m[1])?'(Translation will be generated by the API)':'（译文将由接口生成）');save();document.querySelectorAll('.bmenu').forEach(x=>x.remove());refreshIm()}
+const mockTr=t=>TR[t]||(/[\u4e00-\u9fa5]/.test(t)?'(Translation will be generated by the API)':'（译文将由接口生成）');
+function trMsg(i){const m=S.chats[CUR].msgs[i];m[5]=m[5]||{};if(!m[5].tr)m[5].tr=mockTr(m[1]);m[5].trOpen=!(m[5].trOpen||cfg().tr.mode==='auto');if(cfg().tr.mode==='auto'&&!m[5].trOpen){m[5].trOpen=false}save();document.querySelectorAll('.bmenu').forEach(x=>x.remove());refreshIm()}
 function delMsg(i){S.chats[CUR].msgs.splice(i,1);save();refreshIm()}
 function togPanel(k){PANEL=PANEL===k?null:k;const P=$('#imP');if(!P)return;$('#kExp').classList.toggle('on',PANEL==='exp');$('#kStk').classList.toggle('on',PANEL==='stk');
  if(!PANEL){P.innerHTML='';P.classList.remove('on');return}
- if(PANEL==='exp')P.innerHTML=`<div class="pg">${[['img','照片'],['cam','拍摄'],['tx','转账'],['gift','红包'],['phone','语音通话'],['vid','视频通话'],['loc','位置'],['bm','收藏']].map(x=>`<button onclick="${x[0]==='vid'?'openCall()':x[0]==='tx'?`openTf('tf')`:x[0]==='gift'?`openTf('hb')`:`toast('${x[1]}')`}"><i><svg class="i"><use href="#${x[0]}"/></svg></i>${x[1]}</button>`).join('')}</div>`;
+ if(PANEL==='exp')P.innerHTML=`<div class="pg">${[['tx','转账','openTf()'],['loc','定位','sendLoc()'],['img','图片',"pickFile('img')"],['gift','礼物','openGift()'],['doc','文件',"pickFile('file')"]].map(x=>`<button onclick="${x[2]}"><i><svg class="i"><use href="#${x[0]}"/></svg></i>${x[1]}</button>`).join('')}</div>`;
  else{const cats=Object.keys(S.stickers),all=cats.flatMap(c=>S.stickers[c]);P.innerHTML=`<div class="sk">${all.length?all.map(u=>`<button onclick="sendStk('${u}')" style="background-image:url('${u}')"></button>`).join(''):`<p class="empty">还没有表情包，去「我的 → 表情包」导入</p>`}</div><div class="skc">${cats.map(c=>`<span>${c}</span>`).join('')}<span onclick="openStk()">管理</span></div>`}
  P.classList.add('on');setTimeout(scrollIm,30)}
 function sendStk(u){S.chats[CUR].msgs.push(['me','[表情]',hm(),QUOTE,u]);clearQuote();save();togPanel(null);refreshIm()}
 function sendIm(){const v=$('#imI').value.trim();if(!v)return;S.chats[CUR].msgs.push(['me',v,hm(),QUOTE]);clearQuote();$('#imI').value='';$('#imS').classList.remove('go');save();refreshIm()}
-function askReply(){const v=$('#imI').value.trim();if(v)sendIm();const id=CUR,ch=S.chats[id];if(ch.typing)return;ch.typing=1;refreshIm();
- setTimeout(()=>{ch.typing=0;ch.msgs.forEach(m=>{if(m[0]==='me'&&m[5]&&m[5].tf)m[5].tf.st='done'});ch.msgs.push(['th',REPLIES[(ch.msgs.length)%REPLIES.length],hm()]);save();if(CUR===id&&$('#imb'))refreshIm()},1400)}
-function openMore(){const c=C(CUR),ch=S.chats[CUR];
- push('morePage',`${navb('morePage','聊天设置','Settings')}
- <div class="mo-h">${av(c,'av big')}<b>${esc(c.name)}</b><small>${esc(c.wx)}</small></div>
- <div class="mo-g"><label><span>更换对方头像</span><input type="file" accept="image/*" onchange="readImg(this.files[0],d=>{S.avatars=S.avatars||{};S.avatars['${CUR}']=d;save();renderList();renderCt();openMore();openChat('${CUR}');openMore()},400)"><em>›</em></label>
- <label><span>聊天背景</span><input type="file" accept="image/*" onchange="readImg(this.files[0],d=>{S.chatWall=S.chatWall||{};S.chatWall['${CUR}']=d;save();toast('已设置')})"><em>›</em></label>
- <button onclick="toast('角色设定')"><span>角色设定</span><em>›</em></button><button onclick="toast('记忆')"><span>记忆</span><em>›</em></button></div>
- <div class="mo-g"><button onclick="S.chats['${CUR}'].pin=!S.chats['${CUR}'].pin;save();renderList();openMore()"><span>置顶聊天</span><i class="sw ${ch.pin?'on':''}"></i></button>
- <button onclick="S.chats['${CUR}'].mute=!S.chats['${CUR}'].mute;save();openMore()"><span>消息免打扰</span><i class="sw ${ch.mute?'on':''}"></i></button>
- <button onclick="S.chats['${CUR}'].auto=!S.chats['${CUR}'].auto;save();openMore()"><span>发送后自动回复</span><i class="sw ${ch.auto?'on':''}"></i></button></div>
- <div class="mo-g"><button onclick="if(confirm('清空与 ${esc(c.name)} 的聊天记录？')){S.chats['${CUR}'].msgs=[];save();renderList();pop('morePage');refreshIm()}"><span style="color:#d0453b">清空聊天记录</span></button></div>`)}
+function setGen(on){const b=$('#kGen');if(b){b.classList.toggle('stop',on);b.innerHTML=`<svg class="i"><use href="#${on?'stop':'spark'}"/></svg>`}}
+function stopGen(){if(!GEN)return;clearTimeout(GEN.t);const ch=S.chats[GEN.id];ch.typing=0;GEN=null;setGen(false);refreshIm();toast('已停止生成')}
+function askReply(){const v=$('#imI').value.trim();if(v)sendIm();const id=CUR,ch=S.chats[id],g=cfg(id);if(g.blocked)return toast('对方已被拉黑');ch.typing=1;setGen(true);refreshIm();
+ GEN={id,t:setTimeout(()=>{ch.typing=0;GEN=null;setGen(false);ch.msgs.forEach(m=>{if(m[0]==='me'&&m[5]&&m[5].tf)m[5].tf.st='done'});
+  const t=REPLIES[ch.msgs.length%REPLIES.length],x={};if(g.xs)x.xs=XS[ch.msgs.length%XS.length];if(g.tr.on)x.tr=mockTr(t);
+  ch.msgs.push(['th',t,hm(),null,null,x]);save();if(CUR===id)refreshIm()},1600)}}
+const STYLES=['日常','校园','古风','悬疑','奇幻','都市','末日','童话'];
+const THS={日常:['周日早晨','窗帘没拉严，光落在他睫毛上。他装睡，听你在厨房把咖啡豆磨了三遍。'],古风:['灯下','他替你研墨，墨未浓，人先醉了。'],校园:['晚自习','他把写满答案的草稿纸推过来，背面画着一棵小树。'],悬疑:['第七通电话','凌晨三点，电话那头只有雨声，和一句：别开门。'],奇幻:['星之树','树上每片叶子都记着一个名字，最高那片是你的。'],都市:['末班地铁','车厢空了，他把外套搭在你肩上，说再坐一站。'],末日:['最后的广播','城市停电第十天，他在屋顶点亮了一盏灯，只为让你找到。'],童话:['不睡觉的熊','小熊答应守夜，却在你身边先睡着了。']};
+function sendTheater(){const g=cfg(),ss=g.theater.styles.length?g.theater.styles:['日常'],st=ss[Math.floor(Math.random()*ss.length)],t=THS[st];
+ S.chats[CUR].msgs.push(['th','',hm(),null,null,{th:{style:st,t:t[0],b:t[1]},nomem:true}]);save();pop('morePage');refreshIm()}
+/* ---------- 聊天设置 ---------- */
+const sw=(on,fn)=>`<i class="sw ${on?'on':''}" onclick="event.stopPropagation();${fn};save();openMore()"></i>`;
+const row=(label,right,fn='',cls='')=>`<button class="${cls}" ${fn?`onclick="${fn}"`:''}><span>${label}</span>${right}</button>`;
+const AP=[['0.5-1','30分钟–1小时'],['1-2','1–2小时'],['2-4','2–4小时'],['6-12','6–12小时'],['custom','自定义']];
+function openMore(){const c=C(CUR),ch=S.chats[CUR],g=cfg(),y=($('#morePage')||{}).scrollTop||0;const n=ch.msgs.length,mem=ch.msgs.filter(m=>!(m[5]&&m[5].nomem)).length;
+ const p=push('morePage',`${navb('morePage','聊天设置','Settings')}
+ <div class="mo-h">${AVC(c)}<b>${esc(nm(c))}</b><small>${esc(c.wx)}${g.remark?' · '+esc(c.name):''}</small></div>
+ <div class="mo-g">${row('查看角色卡','<em>›</em>','openCard()')}${row('备注',`<em>${esc(g.remark||'未设置')} ›</em>`,"editRemark()")}${row('好友分组',`<em>${esc(g.group)} ›</em>`,'pickGroup()')}</div>
+ <p class="mo-k">主动发起对话</p><div class="mo-g">${row('开启',sw(g.active.on,'cfg().active.on=!cfg().active.on'))}
+  ${g.active.on?`<div class="chipz">${AP.map(a=>`<button class="${g.active.p===a[0]?'on':''}" onclick="cfg().active.p='${a[0]}';save();openMore()">${a[1]}</button>`).join('')}</div>
+  ${g.active.p==='custom'?`<div class="rng">每隔 <input type="number" min="1" max="72" value="${g.active.a}" onchange="cfg().active.a=Math.max(1,+this.value);save()"> – <input type="number" min="1" max="72" value="${g.active.b}" onchange="cfg().active.b=Math.max(1,+this.value);save()"> 小时随机发一条</div>`:''}`:''}</div>
+ <div class="mo-g">${row('心声',sw(g.xs,'cfg().xs=!cfg().xs'))}${row('小剧场',sw(g.theater.on,'cfg().theater.on=!cfg().theater.on'))}
+  ${g.theater.on?`<div class="chipz">${STYLES.map(s=>`<button class="${g.theater.styles.includes(s)?'on':''}" onclick="const a=cfg().theater.styles,i=a.indexOf('${s}');i<0?a.push('${s}'):a.splice(i,1);save();openMore()">${s}</button>`).join('')}</div><button class="mo-act" onclick="sendTheater()">现在来一场</button>`:''}
+  ${row('世界书',sw(g.wb.on,'cfg().wb.on=!cfg().wb.on'))}${g.wb.on?row('选择世界书',`<em>${esc(g.wb.sel||'未选择')} ›</em>`,'pickWb()'):''}</div>
+ <p class="mo-k">美化</p><div class="mo-g"><label><span>头像框</span><input type="file" accept="image/*" onchange="readImg(this.files[0],d=>{cfg().frame=d;save();openMore();refreshIm()},400)"><em>${g.frame?'已设置':'导入图片'} ›</em></label>
+  ${g.frame?row('移除头像框','','cfg().frame=\'\';save();openMore();refreshIm()'):''}
+  <label><span>聊天界面美化</span><input type="file" accept="image/*" onchange="readImg(this.files[0],d=>{S.chatWall=S.chatWall||{};S.chatWall[CUR]=d;save();toast('背景已更换')})"><em>背景图 ›</em></label>${row('气泡美化','<em>›</em>','openBubble()')}</div>
+ <div class="mo-g">${row('已读',sw(g.show.read,'cfg().show.read=!cfg().show.read'))}${row('发送时间',sw(g.show.time,'cfg().show.time=!cfg().show.time'))}
+  <div class="seg2"><span>头像显示</span><div>${[['none','不显示'],['single','单人'],['both','双方']].map(a=>`<button class="${g.show.avatar===a[0]?'on':''}" onclick="cfg().show.avatar='${a[0]}';save();openMore()">${a[1]}</button>`).join('')}</div></div></div>
+ <p class="mo-k">时间感知</p><div class="mo-g">${row('开启',sw(g.tz.on,'cfg().tz.on=!cfg().tz.on'))}
+  ${g.tz.on?row('我的时区',`<em>${g.tz.me.auto?'自动定位 · '+tzLabel(myZone()):esc(g.tz.me.city)} ›</em>`,"openMap('me')")+row(esc(c.name)+' 的时区',`<em>${esc(g.tz.th.city)} · ${cityTime(g.tz.th.city)} ›</em>`,"openMap('th')"):''}</div>
+ <p class="mo-k">翻译</p><div class="mo-g">${row('开启',sw(g.tr.on,'cfg().tr.on=!cfg().tr.on'))}
+  ${g.tr.on?`<div class="trsel"><select onchange="cfg().tr.from=this.value;save()">${['自动检测','中文','English','日本語','한국어','Français','Deutsch','Español','Italiano','Latina'].map(l=>`<option ${g.tr.from===l?'selected':''}>${l}</option>`).join('')}</select><svg class="i"><use href="#flip"/></svg><select onchange="cfg().tr.to=this.value;save()">${['中文','English','日本語','한국어','Français','Deutsch','Español','Italiano'].map(l=>`<option ${g.tr.to===l?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="seg2"><span>译文展开</span><div>${[['auto','自动'],['manual','手动']].map(a=>`<button class="${g.tr.mode===a[0]?'on':''}" onclick="cfg().tr.mode='${a[0]}';save();openMore()">${a[1]}</button>`).join('')}</div></div>`:''}</div>
+ <p class="mo-k">记忆</p><div class="mo-g">${row('总消息数',`<em>${n} 条${n-mem?' · 其中小剧场 '+(n-mem)+' 条不计入':''}</em>`)}
+  <div class="num"><span>总结层数</span><div><button onclick="cfg().mem.layers=Math.max(1,cfg().mem.layers-1);save();openMore()">−</button><b>${g.mem.layers}</b><button onclick="cfg().mem.layers=Math.min(10,cfg().mem.layers+1);save();openMore()">+</button></div></div>
+  ${row('自动总结',sw(g.mem.auto,'cfg().mem.auto=!cfg().mem.auto'))}
+  ${g.mem.auto?`<div class="num"><span>自动总结阈值</span><div><button onclick="cfg().mem.th=Math.max(10,cfg().mem.th-10);save();openMore()">−</button><b>${g.mem.th} 条</b><button onclick="cfg().mem.th=Math.min(500,cfg().mem.th+10);save();openMore()">+</button></div></div>`:''}
+  ${row('立即总结','<em>›</em>',"toast('已提交总结')")}</div>
+ <p class="mo-k">聊天记录</p><div class="mo-g">${row('导出聊天记录','<em>JSON ›</em>','exportChat()')}<label><span>导入聊天记录</span><input type="file" accept=".json,application/json" onchange="importChat(this.files[0])"><em>›</em></label></div>
+ <div class="mo-g">${row(g.blocked?'解除拉黑':'拉黑','',"toggleBlock()",'warn')}${row('删除好友','',"delFriend()",'warn')}</div><div style="height:30px"></div>`);
+ requestAnimationFrame(()=>{p.scrollTop=y})}
+function editRemark(){const v=prompt('备注名',cfg().remark||'');if(v===null)return;cfg().remark=v.trim();save();openMore();renderList()}
+function pickGroup(){const gs=S.groups=S.groups||['默认','家人','朋友','特别关心'];openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">Group</p><h3>好友分组</h3></div><button onclick="closeSheet()">完成</button></div><div class="opts">${gs.map(x=>`<button class="${cfg().group===x?'on':''}" onclick="cfg().group='${x}';save();closeSheet();openMore()">${x}</button>`).join('')}<button onclick="const n=prompt('新分组');if(n){S.groups.push(n);cfg().group=n;save();closeSheet();openMore()}">＋ 新建分组</button></div>`)}
+function pickWb(){const ws=['郁闭层 · 主线','南宁 · 现代都市','白树传说'];openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">World Book</p><h3>选择世界书</h3></div><button onclick="closeSheet()">完成</button></div><div class="opts">${ws.map(x=>`<button class="${cfg().wb.sel===x?'on':''}" onclick="cfg().wb.sel='${x}';save();closeSheet();openMore()">${x}</button>`).join('')}</div>`)}
+function openCard(){const c=C(CUR);openSheet(`<div class="grab"></div><div class="rc2">${AVC(c)}<b>${esc(c.name)}</b><small>${esc(c.en)} · ${esc(c.wx)}</small>
+ <div class="rc2-g"><p class="k">签名</p><p>${esc(c.sign)}</p><p class="k">设定</p><p>角色卡内容来自「档案」，接入主程序后在这里显示完整设定、开场白和示例对话。</p></div></div>`)}
+function openBubble(){const g=cfg();g.bubble=g.bubble||{me:'#4a4a4e',th:'#e9e9eb'};const sw2=['#4a4a4e','#2c2c2e','#6e6e73','#8e8e93','#c7c7cc','#e9e9eb','#f2f2f7','#ffffff'];
+ openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">Bubble</p><h3>气泡美化</h3></div><button onclick="closeSheet()">完成</button></div>
+ ${['me','th'].map(k=>`<p class="mo-k" style="margin-left:2px">${k==='me'?'我的气泡':'对方气泡'}</p><div class="swt">${sw2.map(c=>`<button style="background:${c}" class="${g.bubble[k]===c?'on':''}" onclick="cfg().bubble.${k}='${c}';save();applyBubble();openBubble()"></button>`).join('')}</div>`).join('')}
+ <button class="mo-act" style="margin:16px 0 0" onclick="delete cfg().bubble;save();applyBubble();closeSheet()">恢复默认</button>`)}
+function applyBubble(){let st=document.getElementById('bbcss');if(!st){st=document.createElement('style');st.id='bbcss';document.head.appendChild(st)}const b=(S.chats[CUR]||{}).cfg&&S.chats[CUR].cfg.bubble;
+ const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)};
+ st.textContent=b?`.im{--me:${b.me}!important;--met:${lum(b.me)>150?'#000':'#fff'}!important;--th:${b.th}!important;--tht:${lum(b.th)>150?'#000':'#fff'}!important}`:''}
+function exportChat(){const c=C(CUR),d={character:c.name,wx:c.wx,exported:new Date().toISOString(),messages:S.chats[CUR].msgs};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=`${c.name}-聊天记录.json`;a.click();toast('已导出')}
+function importChat(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result),ms=d.messages||d;if(!Array.isArray(ms))throw 0;S.chats[CUR].msgs=ms;save();openMore();refreshIm();renderList();toast(`已导入 ${ms.length} 条`)}catch(e){toast('文件格式不对')}};r.readAsText(f)}
+function toggleBlock(){const g=cfg();if(!g.blocked&&!confirm('拉黑后将不再收到对方消息，确定？'))return;g.blocked=!g.blocked;save();openMore();openChat(CUR);openMore()}
+function delFriend(){const c=C(CUR);if(!confirm(`删除好友「${c.name}」？聊天记录将一并删除。`))return;S.contacts=S.contacts.filter(x=>x!==CUR);delete S.chats[CUR];save();pop('morePage');pop('chatPage');renderList();renderCt();toast('已删除')}
+/* ---------- 时区地图 ---------- */
+const LAND='0000000007ff07fe00000000000000000000000000003fffffff80074010000700000000000000107f9fffff000680000000c0000000000000799f00ffff00000003801ff801c000000003fdef803ffe0000000608ffffe0c00001fe0a7e67f83ffe0000f0001fffffffff00c3fffffffe3c1fe00003ff7fffffffffffff67fffffffe7e1f01c00fbcffffffffffffff03ffffffe00c0e00003effffffffffffffff03fbffffc0700200003e7ffffffffffffce000603fffe07e0000060e7fffffffffff018000001ffffeff00000718fffffffffffe038000000ffffeffc0000f3fffffffffffff8300000007ffffff400003ffffffffffffffc000000003fffffce00003ffffffffffffff0000000003fffffe000001fff5effffffffe0000000003fffff000000fcde0e7fffffff8c000000003ffffe000000f12fff7fffffff08000000001ffffc000000f049ff7ffffffb10000000001ffffc0000007f003ffffffff3700000000007fff0000000ffc83ffffffff8800000000001fff0000000fffffffffffff8000000000003f810000001ffffff7ffffff0000000000001f810000003ffffdfaffffff00000000000007800000007fffffff1ffffc80000000000003884000007ffffefe07e7e000000000000001f80000007ffffe7c0783e0800000000000001e0000007fffff780701f080000000000000060000007fffffc00301f000000000000000023f00003ffffff003002040000000000000017f00001ffffff000810060000000000000007fe0000f3fffe000028200000000000000007ff000000fffe00001ce0000000000000000fff000000fff8000009e0000000000000000fffc00000fff000000ce8700000000000001ffff80000fff0000004003c8000000000000ffffc00007ff0000003801e0000000000000ffffc00007ff0000000000100000000000007fff800007ff100000000e000000000000003fff000007ff100000003ec00000000000001fff000007fe700000007fc00000000000000fff000007fc30000001ffe00000000000000ffe000007fc60000007fff00000000000000ff8000003fc20000007fff80000000000001ff8000003f800000007fff80000000000001ff0000001f000000003fff80000000000001fe0000001e000000003e7f80000000000001fc0000000000000000301f00000000000003f80000000000000000000f00200000000003e00000000000000000000000200000000003c00000000000000000000200800000000003c00000000000000000000001800000000003c000000000000000000000000000000000038000000000000000000000000000000000038000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000';const LC=144,LR=57;
+const CITIES=[['上海','Asia/Shanghai',31.23,121.47],['南宁','Asia/Shanghai',22.82,108.37],['北京','Asia/Shanghai',39.9,116.4],['香港','Asia/Hong_Kong',22.32,114.17],['台北','Asia/Taipei',25.03,121.56],['东京','Asia/Tokyo',35.68,139.69],['首尔','Asia/Seoul',37.57,126.98],['新加坡','Asia/Singapore',1.35,103.82],['曼谷','Asia/Bangkok',13.76,100.5],['新德里','Asia/Kolkata',28.61,77.21],['迪拜','Asia/Dubai',25.2,55.27],['莫斯科','Europe/Moscow',55.76,37.62],['伊斯坦布尔','Europe/Istanbul',41.01,28.98],['开罗','Africa/Cairo',30.04,31.24],['罗马','Europe/Rome',41.9,12.5],['雅典','Europe/Athens',37.98,23.73],['巴黎','Europe/Paris',48.86,2.35],['柏林','Europe/Berlin',52.52,13.4],['伦敦','Europe/London',51.51,-0.13],['雷克雅未克','Atlantic/Reykjavik',64.15,-21.94],['开普敦','Africa/Johannesburg',-33.92,18.42],['内罗毕','Africa/Nairobi',-1.29,36.82],['拉各斯','Africa/Lagos',6.52,3.38],['纽约','America/New_York',40.71,-74.01],['多伦多','America/Toronto',43.65,-79.38],['芝加哥','America/Chicago',41.88,-87.63],['丹佛','America/Denver',39.74,-104.99],['洛杉矶','America/Los_Angeles',34.05,-118.24],['温哥华','America/Vancouver',49.28,-123.12],['安克雷奇','America/Anchorage',61.22,-149.9],['檀香山','Pacific/Honolulu',21.31,-157.86],['墨西哥城','America/Mexico_City',19.43,-99.13],['圣保罗','America/Sao_Paulo',-23.55,-46.63],['布宜诺斯艾利斯','America/Argentina/Buenos_Aires',-34.6,-58.38],['利马','America/Lima',-12.05,-77.04],['悉尼','Australia/Sydney',-33.87,151.21],['珀斯','Australia/Perth',-31.95,115.86],['奥克兰','Pacific/Auckland',-36.85,174.76]];
+const CZ=n=>(CITIES.find(c=>c[0]===n)||CITIES[0]);
+const myZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Shanghai';
+const zt=z=>new Intl.DateTimeFormat('zh-CN',{timeZone:z,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
+const zoff=z=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:z,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName');return (p?p.value:'GMT').replace('GMT','UTC')};
+const tzLabel=z=>{const c=CITIES.find(c=>c[1]===z);return (c?c[0]:z.split('/').pop())+' '+zt(z)};
+const cityTime=n=>zt(CZ(n)[1]);
+let MAPK='th',MAPSEL=null;
+function openMap(k){MAPK=k;const g=cfg();MAPSEL=k==='me'?(g.tz.me.auto?null:g.tz.me.city):g.tz.th.city;
+ openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">Time Zone</p><h3>${k==='me'?'我的时区':esc(C(CUR).name)+' 的时区'}</h3></div><button onclick="closeSheet()">完成</button></div>
+ <div class="map"><canvas id="mapC"></canvas></div><div class="mapi" id="mapI"></div>
+ ${k==='me'?`<button class="mo-act" style="margin:12px 0 0" onclick="cfg().tz.me.auto=true;save();MAPSEL=null;drawMap();openMore()">自动定位（${tzLabel(myZone())}）</button>`:''}
+ <div class="cl">${CITIES.map(c=>`<button data-c="${c[0]}" onclick="selCity('${c[0]}')">${c[0]}</button>`).join('')}</div>`);setTimeout(drawMap,60)}
+function selCity(n){MAPSEL=n;const g=cfg();if(MAPK==='me'){g.tz.me.auto=false;g.tz.me.city=n}else g.tz.th.city=n;save();drawMap();openMore()}
+function drawMap(){const cv=$('#mapC');if(!cv)return;const w=cv.clientWidth,h=Math.round(w*LR/LC),dpr=Math.min(3,devicePixelRatio||1);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+ const cs=w/LC,day=document.documentElement.classList.contains('day');let bits='';for(const ch of LAND)bits+=parseInt(ch,16).toString(2).padStart(4,'0');
+ x.fillStyle=day?'rgba(20,20,20,.55)':'rgba(235,235,235,.5)';for(let r=0;r<LR;r++)for(let c=0;c<LC;c++)if(bits[r*LC+c]==='1'){x.beginPath();x.arc(c*cs+cs/2,r*cs+cs/2,cs*.32,0,6.283);x.fill()}
+ const P=(lat,lon)=>[(lon+180)/360*w,(84-lat)/142.5*h];const g=cfg(),other=MAPK==='me'?g.tz.th.city:(g.tz.me.auto?null:g.tz.me.city);
+ CITIES.forEach(c=>{const [px,py]=P(c[2],c[3]);const sel=c[0]===MAPSEL,oth=c[0]===other;x.beginPath();x.arc(px,py,sel?4.5:oth?3.5:1.8,0,6.283);x.fillStyle=sel?(day?'#111':'#fff'):oth?'#8e8e93':(day?'#111':'#eee');x.fill();
+  if(sel){x.beginPath();x.arc(px,py,9,0,6.283);x.strokeStyle=day?'#111':'#fff';x.lineWidth=1;x.stroke();x.font='500 11px -apple-system';x.fillStyle=day?'#111':'#fff';x.textAlign=px>w-70?'right':'left';x.fillText(c[0],px+(px>w-70?-13:13),py+4)}});
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=1e9;CITIES.forEach(c=>{const [px,py]=P(c[2],c[3]),d=(px-mx)**2+(py-my)**2;if(d<bd){bd=d;best=c}});if(best)selCity(best[0])};
+ document.querySelectorAll('.cl button').forEach(b=>b.classList.toggle('on',b.dataset.c===MAPSEL));
+ const z=MAPSEL?CZ(MAPSEL)[1]:myZone();$('#mapI').innerHTML=`<b>${MAPSEL||'自动定位'}</b><span>${zt(z)}</span><small>${z} · ${zoff(z)}</small>`}
+/* 位置卡片小地图 */
+function drawMini(cv,o){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dpr=Math.min(3,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+ let bits='';for(const ch of LAND)bits+=parseInt(ch,16).toString(2).padStart(4,'0');const z=5,cs=w/LC*z,cx=(o.lon+180)/360*LC,cy=(84-o.lat)/142.5*LR;
+ const day=document.documentElement.classList.contains('day');x.fillStyle=day?'rgba(20,20,20,.35)':'rgba(235,235,235,.35)';
+ for(let r=0;r<LR;r++)for(let c=0;c<LC;c++)if(bits[r*LC+c]==='1'){const px=(c-cx)*cs+w/2,py=(r-cy)*cs+h/2;if(px<-cs||py<-cs||px>w+cs||py>h+cs)continue;x.beginPath();x.arc(px+cs/2,py+cs/2,cs*.3,0,6.283);x.fill()}
+ x.fillStyle=day?'#111':'#fff';x.beginPath();x.arc(w/2,h/2,5,0,6.283);x.fill();x.beginPath();x.arc(w/2,h/2,11,0,6.283);x.strokeStyle=x.fillStyle;x.globalAlpha=.4;x.stroke();x.globalAlpha=1}
+
 function openCall(){const c=C(CUR);let p=document.getElementById('callPage');if(p)p.remove();p=document.createElement('section');p.id='callPage';p.className='call';
  p.innerHTML=`<div class="call-bg">${AV(c)?`<div style="position:absolute;inset:0;background:url('${AV(c)}') center/cover"></div>`:DM('eye',{cell:3,gain:1,alpha:.5,col:'237,237,237'},'dm')}</div>
  <div class="call-t">${av(c,'av big')}<b>${esc(c.name)}</b><small id="callS">正在等待对方接受邀请…</small></div>
@@ -983,7 +1181,7 @@ function openCall(){const c=C(CUR);let p=document.getElementById('callPage');if(
 
 
 /* 字形点阵（通讯录头像）*/
-const _paint=paintAll;paintAll=function(root=document){root.querySelectorAll('canvas[data-dm="_g"]').forEach(cv=>{if(cv._done||!cv.clientWidth)return;cv._done=1;dm(cv,null,JSON.parse(cv.dataset.o))});_paint(root)};
+const _paint=paintAll;paintAll=function(root=document){root.querySelectorAll('canvas[data-dm="_map"]').forEach(cv=>{if(cv._done||!cv.clientWidth)return;cv._done=1;drawMini(cv,JSON.parse(cv.dataset.o))});root.querySelectorAll('canvas[data-dm="_g"]').forEach(cv=>{if(cv._done||!cv.clientWidth)return;cv._done=1;dm(cv,null,JSON.parse(cv.dataset.o))});_paint(root)};
 renderList();renderCt();renderX();renderMe();paintAll();window._ready=1;
 dm($('#artList'),A.tree,{cell:2.2,fit:'contain',pos:[.5,1],gain:1,alpha:.6});dm($('#artCt'),A.lily,{cell:2.2,fit:'contain',gain:1.1,alpha:.6});
 const sp=new URLSearchParams(location.search).get('s');
@@ -991,5 +1189,5 @@ if(sp){if(['contacts','moments','me'].includes(sp))tab(sp);
  if(sp==='swipe'){const rc=document.querySelectorAll('#listBody .rc')[2];rc.style.transform='translateX(-216px)';rc._open=true}
  if(sp==='add'){openAdd();$('#aq').value='沈';renderAdd()}if(sp==='post')openPost('p1');if(sp==='edit'){tab('me');openEdit()}
  if(sp==='wallet'){tab('me');openWallet()}if(sp==='wallet3'){tab('me');S.wallet.card=2;openWallet()}
- if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='chatq'){openChat('c1');setQuote(0);$('#imI').value='留着';$('#imS').classList.add('go')}if(sp==='chattf'){openChat('c1');openTf('tf');$('#tfA').value='1314';$('#tfN').value='请你喝咖啡'}if(sp==='chatexp'){openChat('c1');togPanel('exp')}if(sp==='chatmore'){openChat('c1');openMore()}if(sp==='call'){openChat('c1');openCall()}if(sp==='search'){$('#q').value='白树';renderList()}}
+ if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='chatq'){openChat('c1');setQuote(0);$('#imI').value='留着';$('#imS').classList.add('go')}if(sp==='chattf'){openChat('c1');openTf('tf');$('#tfA').value='1314';$('#tfN').value='请你喝咖啡'}if(sp==='chatexp'){openChat('c1');togPanel('exp')}if(sp==='chatrich'){const g=cfg('c1');g.xs=true;g.show.avatar='both';g.show.time=true;const ms=S.chats.c1.msgs;ms[0][5]={xs:'她今天好像有点累。'};ms.push(['th','',"23:40",null,null,{th:{style:'古风',t:'灯下',b:'他替你研墨，墨未浓，人先醉了。'},nomem:true}]);ms.push(['me','',"23:41",null,null,{loc:{n:'青秀区 · 新天地',a:'广西壮族自治区南宁市',lat:22.82,lon:108.41}}]);openChat('c1');document.querySelector('.xs').classList.add('on');setGen(true)}if(sp==='xs'){const g=cfg('c1');g.xs=true;g.show.avatar='single';S.chats.c1.msgs[0][5]={xs:'她今天好像有点累。'};openChat('c1');document.querySelector('.xs').classList.add('on');$('#imb').scrollTop=0}if(sp==='more1'){openChat('c1');const g=cfg();g.active.on=true;g.active.p='custom';g.theater.on=true;g.wb.on=true;openMore()}if(sp==='more2'){openChat('c1');const g=cfg();g.tz.on=true;g.tr.on=true;openMore();setTimeout(()=>$('#morePage').scrollTop=820,300)}if(sp==='map'){openChat('c1');cfg().tz.on=true;openMore();openMap('th')}if(sp==='voice'){openChat('c1');togVoice();togPanel('exp')}if(sp==='chatmore'){openChat('c1');openMore()}if(sp==='call'){openChat('c1');openCall()}if(sp==='search'){$('#q').value='白树';renderList()}}
 </script></body></html>
