@@ -223,6 +223,7 @@ function bookMenu(bk){menu(bk.name,[
   {t:'发送顺序',sub:'第 '+sendPos(bk)+' 本 · 调整多本世界书发给 AI 的先后',fn:()=>orderSheet()},
   {t:'预览全文',fn:()=>previewSheet(bk)},
   {t:'导入词条到本书',sub:'可多选文件',fn:()=>doImport(bk)},
+  ...(window.SCCard?[{t:'导出为卡片',sub:'Stratum Clausum PNG 世界书卡，可直接导入',fn:()=>SCCard.exportWorldbook(bk.id)}]:[]),
   {t:'导出为 JSON',fn:()=>exportBook(bk)},
   {t:'删除世界书',red:1,fn:()=>confirmDo('删除世界书',`确定删除「${bk.name}」和里面的 ${entriesOf(bk.id).length} 条词条吗？删除后不能恢复。`,()=>{PD().worldbookEntries=PD().worldbookEntries.filter(e=>!(e&&e.book===bk.id));PD().worldbooks=PD().worldbooks.filter(b=>b!==bk);save();ST.v='home';rr();toast('已删除')})}])}
 
@@ -419,7 +420,10 @@ async function parseFile(f){const name=f.name||'导入',ext=(name.match(/\.([^.]
 const norm=x=>{const e={id:uid('wb_'),title:String(x.title||'').trim()||String(x.content||'').replace(/\s+/g,' ').slice(0,14)||'未命名词条',keywords:String(x.keywords||''),content:String(x.content||''),enabled:x.enabled!==false,trigger:x.trigger==='关键词'||x.trigger==='常驻'?x.trigger:(kws(x).length?'关键词':'常驻')};
   if(x.fmt==='doc')e.fmt='doc';
   if(typeof x.cat==='string'&&x.cat.trim()&&!OLD_CATS.includes(x.cat.trim())){e.cat=x.cat.trim().slice(0,60);e.catAuto=false}else{e.cat=autoCat(e);e.catAuto=true}return e};
-async function doImport(target){const files=await pickFiles();if(!files.length)return;toast(`正在读取 ${files.length} 个文件…`);
+async function doImport(target){let files=await pickFiles();if(!files.length)return;
+  /* 本手机的 PNG 卡片（sclausum）先识别：世界书卡进这本/新书，角色卡、主题卡也照样导入 */
+  if(window.SCCard){const rest=[];let hit=0;for(const f of files){let r=null;if(SCCard.isPng(f)){try{r=await SCCard.import(f,{from:'worldbook',target:target&&target.id})}catch(e){r={kind:'error'}}}if(r)hit++;else rest.push(f)}
+    if(hit){ST.q='';rr();if(!rest.length)return}files=rest}toast(`正在读取 ${files.length} 个文件…`);
   const ok=[],fail=[];for(const f of files){try{const r=await parseFile(f);r.entries=r.entries.filter(x=>x&&(String(x.title||'').trim()||String(x.content||'').trim())).map(norm);if(r.entries.length)ok.push(r);else fail.push(f.name)}catch(e){fail.push(f.name)}}
   const n=ok.reduce((a,r)=>a+r.entries.length,0);
   if(!ok.length)return toast(fail.length?`没有读到词条：${fail.slice(0,2).join('、')}`:'没有读到词条');

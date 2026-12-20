@@ -1,0 +1,62 @@
+/* Stratum Clausum 专属 PNG 卡片 · 导出弹层 / 提示 · 黑白灰 */
+#phoneViewport .scc-wrap,#phoneViewport .scc-alw,#phoneViewport .scc-toast{
+  --s-bg:#f2f2f7;--s-card:rgba(255,255,255,.9);--s-t:#111113;--s-t2:#6e6e73;--s-t3:#aeaeb2;--s-sep:rgba(60,60,67,.12);--s-fill:rgba(118,118,128,.12);--s-acc:#1c1c1e;--s-acct:#fff;
+  --s-sys:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;font-family:var(--s-sys);-webkit-tap-highlight-color:transparent}
+#phoneViewport.night-mode .scc-wrap,#phoneViewport.night-mode .scc-alw{--s-bg:#0b0b0c;--s-card:rgba(28,28,30,.9);--s-t:#f2f2f4;--s-t2:#98989e;--s-t3:#5a5a5f;--s-sep:rgba(255,255,255,.08);--s-fill:rgba(118,118,128,.24);--s-acc:#f2f2f4;--s-acct:#111113}
+.scc-wrap,.scc-alw{position:absolute;inset:0;z-index:9400;color:var(--s-t)}
+.scc-mask{position:absolute;inset:0;background:rgba(0,0,0,.32);opacity:0;transition:opacity .3s}
+.scc-wrap.on .scc-mask,.scc-alw.on .scc-mask{opacity:1}
+.scc-sheet{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sc-content-top,44px) + 6px);background:var(--s-bg);border-radius:14px 14px 0 0;display:flex;flex-direction:column;overflow:hidden;
+  transform:translateY(102%);transition:transform .38s cubic-bezier(.22,1,.36,1);box-shadow:0 -10px 40px -16px rgba(0,0,0,.3)}
+.scc-wrap.on .scc-sheet{transform:none}
+.scc-hd{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;padding:0 8px;background:color-mix(in srgb,var(--s-bg) 80%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);position:relative;z-index:2}
+.scc-hd b{font-size:16px;font-weight:600;letter-spacing:.2px}
+.scc-tb{justify-self:end;border:0;background:none;color:var(--s-t);font:600 16px var(--s-sys);padding:8px 10px;cursor:pointer}
+.scc-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 16px 20px}
+.scc-prev{display:flex;justify-content:center;padding:10px 0 4px}
+.scc-card{position:relative;width:min(62%,250px);aspect-ratio:3/4;border-radius:14px;background:var(--s-fill);box-shadow:0 22px 44px -18px rgba(0,0,0,.45),0 8px 18px -10px rgba(0,0,0,.25);transform:rotate(-1.2deg);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.scc-card:hover{transform:rotate(0) translateY(-2px)}
+.scc-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:14px;display:block}
+.scc-spin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid var(--s-t3);border-top-color:var(--s-t);animation:sccr .8s linear infinite}
+.scc-spin[hidden]{display:none}
+@keyframes sccr{to{transform:rotate(360deg)}}
+.scc-meta{text-align:center;font-size:12px;color:var(--s-t2);margin:12px 0 14px;letter-spacing:.2px}
+.scc-grp{background:var(--s-card);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -12px rgba(0,0,0,.12)}
+.scc-row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 14px;border:0;background:none;color:var(--s-t);text-align:left;font:15px var(--s-sys);cursor:pointer;position:relative}
+.scc-row[hidden]{display:none}
+.scc-row+.scc-row::before{content:"";position:absolute;left:14px;right:0;top:0;height:.5px;background:var(--s-sep)}
+.scc-row>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.scc-row b{font-weight:400}.scc-row small{font-size:12px;color:var(--s-t2)}
+.scc-i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+.scc-sw{flex:none;width:50px;height:30px;border-radius:15px;border:0;background:var(--s-fill);position:relative;cursor:pointer;transition:background .2s}
+.scc-sw::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.scc-sw.on{background:var(--s-acc)}.scc-sw.on::after{transform:translateX(20px)}
+#phoneViewport.night-mode .scc-sw.on::after{background:#111113}
+.scc-note{font-size:12px;line-height:1.55;color:var(--s-t2);margin:12px 4px 0}
+.scc-ft{flex:none;display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--s-bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.scc-btn{flex:1;height:48px;border-radius:14px;border:0;background:var(--s-fill);color:var(--s-t);font:600 15px var(--s-sys);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.scc-btn[hidden]{display:none}
+.scc-btn.b{background:var(--s-acc);color:var(--s-acct)}
+.scc-btn:disabled{opacity:.45}
+.scc-btn .scc-i{width:19px;height:19px;opacity:1}
+/* 确认弹窗 */
+.scc-alw{display:grid;place-items:center}
+.scc-al{position:relative;width:min(290px,82%);background:var(--s-card);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:16px;padding:20px 18px 0;text-align:center;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);transform:scale(1.06);opacity:0;transition:all .24s cubic-bezier(.22,1,.36,1)}
+.scc-alw.on .scc-al{transform:none;opacity:1}
+.scc-alk{width:44px;height:44px;margin:0 auto 10px;border-radius:12px;background:var(--s-fill);display:grid;place-items:center}
+.scc-al>b{display:block;font-size:16px;font-weight:600}
+.scc-al>p{font-size:13px;line-height:1.5;color:var(--s-t2);margin:6px 0 10px}
+.scc-chk{display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:13px;color:var(--s-t);margin:0 2px 12px;cursor:pointer}
+.scc-chk input{accent-color:#3a3a3c;margin-top:2px}
+.scc-abtn{display:flex;margin:0 -18px;border-top:.5px solid var(--s-sep)}
+.scc-abtn button{flex:1;height:46px;border:0;background:none;color:var(--s-t);font:16px var(--s-sys);cursor:pointer}
+.scc-abtn button+button{border-left:.5px solid var(--s-sep)}
+.scc-abtn .b{font-weight:600}
+/* 提示（盖在弹层之上） */
+#phoneViewport .scc-toast{position:absolute;left:50%;top:calc(10px + var(--sc-content-top,44px));z-index:9700;transform:translate(-50%,-10px);max-width:calc(100% - 40px);padding:9px 16px;border-radius:999px;
+  background:rgba(28,28,30,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;font-size:13px;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:all .24s ease;box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
+#phoneViewport .scc-toast.show{opacity:1;transform:translate(-50%,0)}
+#phoneViewport.night-mode .scc-toast{background:rgba(242,242,244,.92);color:#111113}
+/* 档案卡片页按钮 */
+.scc-arbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 14px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.scc-arbtn span{flex:1}.scc-arbtn small{font-size:12px;opacity:.5}

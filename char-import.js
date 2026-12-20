@@ -202,6 +202,7 @@ function open(id,opt){opt=opt||{};close(true);const c=id?chars().find(x=>x.id===
         <button type="button" class="cim-row" data-imp>${ic('doc','lead')}<span class="t"><b>文档导入</b><small>TXT · MD · DOCX，内容填进人设</small></span>${ic('chev','ch')}</button>
         <button type="button" class="cim-row" data-tav>${ic('card','lead')}<span class="t"><b>酒馆角色卡</b><small data-tavs>${unlocked()?'PNG / JSON 角色卡，自动拆分到各栏':'PNG / JSON · 需要找作者/管理员解锁'}</small></span><span class="cim-lock" data-lock>${ic(unlocked()?'unlock':'lock')}</span>${ic('chev','ch')}</button>
       </div>
+      ${c&&window.SCCard?`<div class="cim-grp cim-scg"><button type="button" class="cim-row" data-scexp>${ic('card','lead')}<span class="t"><b>导出为卡片</b><small>按已保存的资料生成 Stratum Clausum PNG 角色卡</small></span>${ic('chev','ch')}</button></div>`:''}
       <p class="cim-note" data-note hidden></p>
       <div class="cim-sec">基本资料</div>
       <div class="cim-grp">
@@ -284,7 +285,13 @@ function open(id,opt){opt=opt||{};close(true);const c=id?chars().find(x=>x.id===
   function cardRoute(files,extra){const f0=files[0],more=files.length>1?`（只读取了第一张，其余 ${files.length-1} 张请单独导入）`:'';
     if(!unlocked())return lockDialog(()=>{tavOn();loadCard(f0,more+(extra||''))},`「${f0.name}」是酒馆角色卡（PNG / JSON），不能当普通文档导入。`);
     loadCard(f0,more+(extra||''))}
-  $('[data-imp]').onclick=async()=>{const fs=await pickFiles('.txt,.md,.markdown,.text,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document',true);if(!fs.length)return;
+  /* 本手机自己的 PNG 卡片（sclausum）：不用解锁，直接按卡片种类导入 */
+  async function scTake(fs){if(!window.SCCard)return {rest:fs,got:null};const rest=[];let got=null;
+    for(const f of fs){let r=null;if(SCCard.isPng(f)){try{r=await SCCard.import(f,{from:'char'})}catch(e){r={kind:'error'}}}if(r){if(!got||r.kind==='character')got=r}else rest.push(f)}
+    if(got&&got.kind==='character'&&got.char){close(true);done(opt,got.char,[got.char])}return {rest,got}}
+  const scExp=$('[data-scexp]');if(scExp)scExp.onclick=()=>SCCard.exportCharacter(c.id);
+  $('[data-imp]').onclick=async()=>{let fs=await pickFiles('.txt,.md,.markdown,.text,.docx,.png,text/plain,text/markdown,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document',true);if(!fs.length)return;
+    const sc=await scTake(fs);if(sc.got&&(sc.got.kind==='character'||!sc.rest.length))return;fs=sc.rest;if(!fs.length)return;
     const cards=fs.filter(isCardFile),docs=fs.filter(x=>!isCardFile(x));
     const ok=[],fail=[];for(const f of docs){try{ok.push({...(await readDoc(f)),file:f.name})}catch(e){if(e.card)cards.push(f);else fail.push(f.name+'（'+(e.message||'读取失败')+'）')}}
     if(cards.length&&!ok.length){if(fail.length)toast('跳过 '+fail.length+' 个文件');return cardRoute(cards)}
@@ -295,8 +302,8 @@ function open(id,opt){opt=opt||{};close(true);const c=id?chars().find(x=>x.id===
     choose(`选了 ${ok.length} 个文件`,c?[['合并进这个角色的人设','m']]:[['每个文件一个角色','each'],['合并成一个角色','m']],v=>{
       if(v==='m'){fill(Object.assign({},...ok.slice().reverse(),{name:ok[0].name,persona:ok.map(x=>(ok.length>1?`【${x.file}】\n`:'')+x.persona).join('\n\n')}),c?'append':'replace');note(`已合并 ${ok.length} 个文件到人设${tail}`)}
       else{const made=ok.map(x=>commit(null,Object.assign({},x),opt));close(true);toast(`已新建 ${made.length} 个角色${tail}`);done(opt,made[made.length-1],made)}})};
-  $('[data-tav]').onclick=()=>{if(!unlocked())return lockDialog(()=>{tavOn();$('[data-tav]').click()});
-    pickFiles('.png,.json,image/png,application/json',false).then(fs=>{if(fs.length)loadCard(fs[0])})};
+  $('[data-tav]').onclick=async()=>{const fs=await pickFiles('.png,.json,image/png,application/json',false);if(!fs.length)return;
+    const sc=await scTake(fs);if(sc.got||!sc.rest.length)return;cardRoute(sc.rest)};
   $('[data-ok]').onclick=()=>{d.remark0=remark0;const nc=commit(c,d,opt);close();toast(c?'已保存':`已创建角色「${short(nc.name)}」`);done(opt,nc,[nc])};
   requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')));
   return w}
