@@ -7236,8 +7236,10 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 .phone-viewport.sc-desk-on.sc-on-desk .bottom-area .dock{display:none}
 .phone-viewport.sc-desk-on .bottom-area{display:none!important}
 .phone-viewport.sc-desk-on #pagesViewport{bottom:0!important;height:auto!important;flex:1 1 auto}
-#scDesk .dk-dock{z-index:6;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:18px;white-space:nowrap;background:color-mix(in srgb,var(--bg) 45%,transparent);border:.6px solid rgba(255,255,255,.6);box-shadow:0 8px 24px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);z-index:5}
-#scDesk .dk-dock span{padding:8px 12px;border-radius:14px;font:400 11.5px/1 var(--serif);color:var(--ink);cursor:pointer}
+#scDesk .dk-dock{z-index:6;position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-around;align-items:center;height:62px;padding:0 6px;border-radius:26px;white-space:nowrap;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 55%,rgba(255,255,255,.32));border:1px solid rgba(255,255,255,.75);box-shadow:0 0 0 .5px rgba(29,43,34,.14),0 14px 30px -12px rgba(29,43,34,.28),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -8px 16px -10px rgba(29,43,34,.12);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8)}
+.phone-viewport.night-mode #scDesk .dk-dock{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.18);box-shadow:0 0 0 .5px rgba(0,0,0,.4),0 14px 30px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+#scDesk .dk-dock span{flex:1;text-align:center;padding:9px 0 8px;border-radius:18px;font:400 12.5px/1 var(--serif);color:var(--ink);cursor:pointer;letter-spacing:1px}
+#scDesk .dk-dock span::after{content:attr(data-en);display:block;margin-top:5px;font:italic 400 8.5px/1 var(--serif);letter-spacing:.6px;opacity:.5}
 #scDesk .dk-dock span:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .phone-viewport.sc-desk-on .home-page.sc-desk-page{position:relative;padding:0!important;overflow:hidden}
 .phone-viewport.sc-desk-on .home-page.sc-desk-page>#homeWidgetsSlot,.phone-viewport.sc-desk-on .home-page.sc-desk-page>#gridPage1{display:none}
@@ -7306,7 +7308,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 #scDesk .dk-track{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 #scDesk .dk-pane{position:absolute;top:0;bottom:0;width:100%}
 #scDesk .dk-pane.p2{left:100%}
-#scDesk .dk-dots{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:7px;z-index:6}
+#scDesk .dk-dots{position:absolute;left:50%;bottom:79px;transform:translateX(-50%);display:flex;gap:7px;z-index:6}
 #scDesk .dk-dots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--ink);opacity:.45;transition:all .3s}
 #scDesk .dk-dots i.on{background:var(--ink);opacity:.9;width:16px;border-radius:4px}
 #scDesk .dk-g2{position:absolute;left:8%;right:8%;top:150px;display:grid;grid-template-columns:1fr 1fr;gap:28px 24px}
@@ -7417,7 +7419,7 @@ D.innerHTML=`<svg class="dk-deco" viewBox="0 0 390 760" preserveAspectRatio="non
 <g fill="currentColor" opacity=".75"><circle cx="36" cy="300" r="2.5"/><circle cx="330" cy="160" r="2.5"/><circle cx="210" cy="380" r="2.5"/><circle cx="300" cy="668" r="2.5"/></g>
 <text x="200" y="120" font-size="8" font-family="ui-monospace,Menlo" fill="currentColor" opacity=".5">01 / 05</text></svg>
 <div class="dk-title"><span class="dk-big" id="dkClk"></span><span class="dk-sub"><span class="dot"></span><span id="dkDt"></span></span></div>
-<div class="dk-dock"><span data-go="forum">论坛</span><span data-go="apps">应用</span><span data-go="peek">查手机</span><span data-go="worldbook">世界书</span></div>
+<div class="dk-dock"><span data-go="forum" data-en="Agora">论坛</span><span data-go="apps" data-en="Opera">应用</span><span data-go="peek" data-en="Speculum">查手机</span><span data-go="worldbook" data-en="Codex">世界书</span></div>
 <div class="dk-pills"><span class="on" data-go="chat">消息</span><span data-go="peek">相册</span><span data-go="archive">日记</span></div>
 <div class="dk-vtxt">PETAL · MOSS · BRANCH · TREE</div>
 <div class="dk-note"><span id="dkNote1">夜色很轻，我在听 · </span><span class="dk-typing" id="dkTyp"></span></div>
@@ -7597,13 +7599,13 @@ function drawFrame(f,T,dt){
 function layoutApps(W,H){const nt=$('.dk-note'),top0=Math.max(104,nt.offsetTop+nt.offsetHeight+16),lab=31,gap=14,oL=Math.min(56,H*.07);
  const idx=c=>APPS.map((a,i)=>i).filter(i=>APPS[i][4]===c),L=idx(0),R=idx(1);
  const need=col=>col.reduce((s,i)=>s+APPS[i][5]*W,0),fixed=col=>col.length*lab+(col.length-1)*gap;
- const sc=Math.min(1,(H-top0-62-oL-fixed(L))/need(L),(H-top0-62-fixed(R))/need(R));
+ const sc=Math.min(1,(H-top0-98-oL-fixed(L))/need(L),(H-top0-98-fixed(R))/need(R));
  const els=D.querySelectorAll('.dk-app');
- const place=(col,x,y0)=>{const spare=Math.max(0,(H-62-y0-fixed(col)-need(col)*sc)/col.length);let y=y0+spare*.35;
+ const place=(col,x,y0)=>{const spare=Math.max(0,(H-98-y0-fixed(col)-need(col)*sc)/col.length);let y=y0+spare*.35;
   col.forEach(i=>{const w=APPS[i][5]*W*sc;els[i].style.left=x+'px';els[i].style.top=y+'px';els[i].style.width=w+'px';y+=w+lab+gap+spare})};
  place(R,W*.53,top0);place(L,W*.08,top0+oL);
  const e1=$('#dkEn1');e1.style.left=(W*.08)+'px';e1.style.top=(top0-6)+'px';e1.style.display=oL>=48?'':'none';
- const e2=$('#dkEn2');e2.style.left=(W*.08)+'px';e2.style.bottom='60px'}
+ const e2=$('#dkEn2');e2.style.left=(W*.08)+'px';e2.style.bottom='86px'}
 
 // ===== 线条小鸟（只用细线勾的简笔）=====
 const Sw=(function(){
