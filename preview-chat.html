@@ -551,6 +551,75 @@ html:not(.day) .sw.on::after{background:#000}
 .call-b button.on i{background:#fff;color:#000}
 .call-b .end i{background:#e5484d}.call-b .end svg{transform:rotate(135deg)}
 .call-b svg{width:26px;height:26px;stroke-width:1.5}
+
+/* ================= 对话页 v4：灰阶气泡（iOS 比例）================= */
+.im{--me:#4a4a4e;--met:#fff;--th:#e9e9eb;--tht:#000}
+html:not(.day) .im{--me:#3a3a3c;--met:#f2f2f2;--th:#5d5d61;--tht:#fff}
+.bb{max-width:70%!important;padding:6px 11px 7px!important;margin:1px 16px!important;border-radius:17px!important;font:400 16px/1.27 var(--sys)!important;letter-spacing:-.01em}
+.bb.me{background:var(--me)!important;color:var(--met)!important}
+.bb.th{background:var(--th)!important;color:var(--tht)!important;backdrop-filter:none!important;box-shadow:none!important}
+html:not(.day) .bb.th{background:color-mix(in srgb,var(--th) 78%,transparent)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+.bb.tail{margin-bottom:7px!important;border-radius:17px!important}
+.bb.tail::before,.bb.tail::after{display:block!important}
+.bb.tail.me::before{content:"";position:absolute;bottom:0;right:-6px;height:17px;width:17px;background:var(--me)!important;border-bottom-left-radius:13px}
+.bb.tail.me::after,.bb.tail.th::after{content:"";position:absolute;bottom:0;width:9px;height:17px;background:var(--bg)!important}
+.bb.tail.me::after{right:-9px;border-bottom-left-radius:9px}
+.bb.tail.th::before{content:"";position:absolute;bottom:0;left:-6px;height:17px;width:17px;background:var(--th)!important;border-bottom-right-radius:13px}
+.bb.tail.th::after{left:-9px;border-bottom-right-radius:9px}
+html:not(.day) .bb.tail.th::before{background:color-mix(in srgb,var(--th) 78%,transparent)!important}
+.bb.stk{background:none!important;padding:0!important}.bb.stk::before,.bb.stk::after{display:none!important}
+.bb.typing{padding:10px 13px!important}
+/* 翻译 */
+.trn{margin-top:5px;padding-top:5px;font-size:14px;line-height:1.3;opacity:.72;position:relative}
+.trn::before{content:"";position:absolute;left:0;right:0;top:0;height:.5px;background:currentColor;opacity:.25}
+.trn span{display:inline-block;margin-right:5px;font-size:10px;line-height:15px;padding:0 4px;border-radius:4px;background:color-mix(in srgb,currentColor 16%,transparent);vertical-align:1px}
+/* 引用（iOS 内联回复） */
+.rq{position:relative;max-width:62%;margin:6px 16px 0}
+.rq.th{align-self:flex-start}.rq.me{align-self:flex-end}
+.rqb{display:inline-block;max-width:100%;padding:5px 10px;border-radius:14px;font:400 13.5px/1.25 var(--sys);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.5}
+.rq.th .rqb,.cq .rqb.th{background:var(--th);color:var(--tht)}
+.rq.me .rqb,.cq .rqb.me{background:var(--me);color:var(--met)}
+.rq::after{content:"";position:absolute;bottom:-9px;width:22px;height:14px;border:1.3px solid var(--t3);opacity:.55}
+.rq.th.to-me::after{left:50%;border-top:0;border-left:0;border-bottom-right-radius:12px;width:40%}
+.rq.me.to-th::after{right:50%;border-top:0;border-right:0;border-bottom-left-radius:12px;width:40%}
+.rq.th.to-th::after{left:14px;width:0;border-width:0 0 0 1.3px;height:9px}
+.rq.me.to-me::after{right:14px;width:0;border-width:0 1.3px 0 0;height:9px}
+.rq+.bb,.rq+.tfc{margin-top:8px!important}
+.cq{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:6px 6px 6px 12px;border-radius:18px;background:color-mix(in srgb,var(--p) 70%,transparent)}
+.cq p{flex:none;font:400 11.5px/1 var(--sys);color:var(--t3)}
+.cq .rqb{flex:1;min-width:0;opacity:.6;font-size:12.5px}
+.cq button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--t2);flex:none}.cq button svg{width:13px;height:13px;stroke-width:1.8}
+.im-q>div.cq{display:flex}
+.rq.th.to-me,.rq.me.to-th{align-self:stretch;max-width:none}
+.rq.me.to-th{text-align:right}
+.rq .rqb{max-width:62%}
+.rq.th.to-me::after{left:18px;right:64px;width:auto;height:13px;bottom:-11px;border-width:0 0 1.3px 1.3px;border-radius:0 0 0 12px}
+.rq.me.to-th::after{right:18px;left:64px;width:auto;height:13px;bottom:-11px;border-width:0 1.3px 1.3px 0;border-radius:0 0 12px 0}
+.rq.to-me+.bb,.rq.to-th+.bb,.rq.to-me+.tfc,.rq.to-th+.tfc{margin-top:4px!important}
+.tfin input::-webkit-outer-spin-button,.tfin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tfin input{-moz-appearance:textfield}
+/* 转账 / 红包 */
+.tfc{width:224px;margin:2px 16px 7px;border-radius:17px;overflow:hidden;cursor:pointer}
+.tfc.th{align-self:flex-start;background:var(--th);color:var(--tht)}
+.tfc.me{align-self:flex-end;background:var(--me);color:var(--met)}
+.tfc.done{opacity:.62}
+.tf-t{display:flex;align-items:center;gap:11px;padding:12px 14px 11px}
+.tf-t i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,currentColor 12%,transparent)}
+.tf-t svg{width:18px;height:18px;stroke-width:1.5}
+.tf-t b{display:block;font:500 17px/1.1 var(--sys);letter-spacing:-.01em}
+.tf-t small{display:block;margin-top:3px;font:400 12px/1.2 var(--sys);opacity:.7}
+.tfc p{padding:6px 14px 7px;font:400 10.5px/1 var(--sys);opacity:.55;background:color-mix(in srgb,currentColor 6%,transparent)}
+.tfs{display:flex;flex-direction:column;align-items:center;padding:10px 0 0;text-align:center}
+.tfs i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--p2)}.tfs i svg{width:24px;height:24px}
+.tfs p{margin-top:14px;font:300 13px/1 var(--sans);color:var(--t2)}
+.tfs b{margin-top:12px;font:300 36px/1 var(--sans);letter-spacing:-.02em}
+.tfs small{margin-top:8px;font:300 12px/1 var(--sans);color:var(--t3);min-height:12px}
+.tfs .save{margin:22px 0 0;width:100%}
+.tfin{display:flex;align-items:baseline;gap:6px;margin-top:22px;padding:6px 16px 10px;border-radius:18px;background:var(--p2)}
+.tfin span{font:300 26px/1 var(--sans)}
+.tfin input{flex:1;min-width:0;border:0;outline:0;background:none;font:300 40px/1.2 var(--sans);color:var(--t)}
+.tfn{display:block;width:100%;margin-top:10px;border:0;outline:0;border-radius:16px;background:var(--p2);padding:13px 16px;font:300 14px/1 var(--sans);color:var(--t)}
+.tfb{margin-top:12px;font:300 11.5px/1 var(--sans);color:var(--t3);padding-left:4px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -598,6 +667,7 @@ html:not(.day) .sw.on::after{background:#000}
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
 <symbol id="flip" viewBox="0 0 24 24"><path d="M4 9h13l-3-3M20 15H7l3 3"/></symbol>
 <symbol id="micoff" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V20M4 4l16 16"/></symbol>
+<symbol id="tr" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5 6.5M11 6c-.6 3-2.6 5.6-5.5 7M12.5 20l3.5-8.5 3.5 8.5M13.7 17.2h4.6"/></symbol>
 </defs></svg>
 
 <div class="app" id="app">
@@ -643,7 +713,7 @@ function paintAll(root=document){root.querySelectorAll('canvas[data-dm]').forEac
 const DM=(k,o={},cls='dm art')=>`<canvas class="${cls}" data-dm="${k}" data-o='${JSON.stringify(o)}'></canvas>`;
 
 /* ================= 数据 ================= */
-const KEY='sc-letters-proto-v2';
+const KEY='sc-letters-proto-v3';
 const ARCHIVE=[
  {id:'c1',name:'沈星回',wx:'shenxinghui_0907',sign:'白树下等你。',en:'Shen Xinghui'},
  {id:'c2',name:'黎深',wx:'lishen_md',sign:'按时吃饭。',en:'Li Shen'},
@@ -654,7 +724,7 @@ const ARCHIVE=[
 const DEF={
  me:{name:'ming',wx:'yubiceng_ming',sign:'',bio:'',avatar:'',cover:'',loc:'Nanning',joined:'2026年12月'},
  contacts:['c1','c2','c3','c4'],
- chats:{c1:{pin:true,unread:2,msgs:[['th','今天路过那棵白树，花又落了一地。','23:31'],['me','那你有没有替我捡一朵？','23:33'],['th','……捡了。等你回来给你看。','23:34']]},
+ chats:{c1:{pin:true,unread:2,msgs:[['th','今天路过那棵白树，花又落了一地。','23:31'],['me','那你有没有替我捡一朵？','23:33'],['th','Picked one up. I\'ll show you when you\'re back.','23:34',null,null,{tr:'捡了一朵，等你回来给你看。'}],['th','','23:35',null,null,{tf:{amt:520,note:'买花',st:'wait'}}],['me','收到了，谢谢','23:36',{who:'沈星回',text:'转账 ¥520.00',side:'th'}]]},
   c2:{pin:true,unread:0,msgs:[['th','明天降温，外套记得带。','21:02']]},
   c3:{pin:false,unread:1,msgs:[['th','给你画了一幅，猜猜是什么。','昨天']]},
   c4:{pin:false,unread:0,msgs:[['me','晚安。','周四'],['th','嗯。','周四']]}},
@@ -838,12 +908,27 @@ function startChat(id){if(!S.chats[id])S.chats[id]={pin:false,unread:0,msgs:[]};
 const REPLIES=['嗯，我在。','刚忙完，你呢？','好，听你的。','那今晚早点睡。','我看到了。','等我一下。'];
 let CUR=null,QUOTE=null,PANEL=null;
 const hm=()=>{const d=new Date();return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const money=n=>'¥'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function qOf(m,i){const who=m[0]==='me'?'我':C(CUR).name,x=m[5]||{};return {who,side:m[0],text:x.tf?(x.tf.kind==='hb'?'红包':'转账 ')+(x.tf.kind==='hb'?'':money(x.tf.amt)):m[4]?'[表情]':m[1]}}
 function imBody(id){const ch=S.chats[id],ms=ch.msgs;let h=`<div class="im-t">iMessage<br>今天 ${ms[0]&&/:/.test(ms[0][2])?ms[0][2]:''}</div>`;
- ms.forEach((m,i)=>{const nx=ms[i+1];const q=m[3]?`<div class="qt">${esc(m[3])}</div>`:'';
-  h+=`<div class="bb ${m[0]} ${!nx||nx[0]!==m[0]?'tail':''}" data-i="${i}">${q}${m[4]?`<img class="stkm" src="${m[4]}">`:esc(m[1])}</div>`});
+ ms.forEach((m,i)=>{const nx=ms[i+1],x=m[5]||{},tail=!nx||nx[0]!==m[0]||nx[3]?'tail':'';
+  if(m[3]){const q=typeof m[3]==='string'?{text:m[3],side:m[0]==='me'?'th':'me'}:m[3];h+=`<div class="rq ${q.side} to-${m[0]}"><div class="rqb">${esc(q.text)}</div></div>`}
+  if(x.tf){const t=x.tf,hb=t.kind==='hb';h+=`<div class="tfc ${m[0]} ${t.st==='done'?'done':''}" data-i="${i}" onclick="tapTf(${i})"><div class="tf-t"><i><svg class="i"><use href="#${hb?'gift':'tx'}"/></svg></i><div><b>${hb?esc(t.note||'恭喜发财'):money(t.amt)}</b><small>${hb?(t.st==='done'?'已领取':'领取红包'):(t.st==='done'?'已收款':esc(t.note||'转账'))}</small></div></div><p>${hb?'红包':'转账'}${t.st==='done'&&!hb?' · 已收款':''}</p></div>`;return}
+  const tr=x.tr?`<div class="trn"><span>译</span>${esc(x.tr)}</div>`:'';
+  h+=`<div class="bb ${m[0]} ${tail} ${m[4]?'stk':''}" data-i="${i}">${m[4]?`<img class="stkm" src="${m[4]}">`:esc(m[1])}${tr}</div>`});
  if(ch.typing)h+='<div class="bb th tail typing"><i></i><i></i><i></i></div>';
  else if(ms.length&&ms[ms.length-1][0]==='me')h+='<div class="im-st">已送达</div>';
  return h}
+function tapTf(i){const m=S.chats[CUR].msgs[i],t=m[5].tf;if(t.st==='done')return toast(t.kind==='hb'?'红包已领取':'已收款');if(m[0]==='me')return toast('等待对方收款');
+ openSheet(`<div class="grab"></div><div class="tfs"><i><svg class="i"><use href="#${t.kind==='hb'?'gift':'tx'}"/></svg></i><p>${esc(C(CUR).name)} ${t.kind==='hb'?'发来的红包':'向你转账'}</p><b>${money(t.amt)}</b><small>${esc(t.note||'')}</small><button class="save" onclick="recvTf(${i})">${t.kind==='hb'?'领取':'确认收款'}</button></div>`)}
+function recvTf(i){S.chats[CUR].msgs[i][5].tf.st='done';save();closeSheet();refreshIm();toast('已存入钱包')}
+function openTf(kind){togPanel(null);const hb=kind==='hb';
+ openSheet(`<div class="grab"></div><div class="sh-h"><div><p class="k">${hb?'Red Packet':'Transfer'}</p><h3>${hb?'发红包':'转账给 '+esc(C(CUR).name)}</h3></div><button onclick="closeSheet()">取消</button></div>
+ <div class="tfin"><span>¥</span><input id="tfA" type="number" inputmode="decimal" placeholder="0.00"></div>
+ <input class="tfn" id="tfN" placeholder="${hb?'恭喜发财':'添加转账说明'}"><p class="tfb">银行卡 尾号0907 · 可用 ${money(52018.36)}</p>
+ <button class="save" style="margin:18px 0 0;width:100%" onclick="sendTf('${kind}')">${hb?'塞钱进红包':'转账'}</button>`);setTimeout(()=>$('#tfA').focus(),300)}
+function sendTf(kind){const a=parseFloat($('#tfA').value);if(!(a>0))return toast('请输入金额');S.chats[CUR].msgs.push(['me','',hm(),QUOTE,null,{tf:{amt:a,note:$('#tfN').value.trim(),st:'wait',kind}}]);clearQuote();save();closeSheet();refreshIm()}
+function clearQuote(){QUOTE=null;const q=$('#imQ');if(q)q.innerHTML=''}
 function openChat(id){CUR=id;QUOTE=null;PANEL=null;const c=C(id),ch=S.chats[id];ch.unread=0;save();renderList();const total=Object.values(S.chats).reduce((a,b)=>a+b.unread,0);
  const wall=(S.chatWall||{})[id];
  push('chatPage',`<div class="im-wall">${wall?`<div style="position:absolute;inset:0;background:url('${wall}') center/cover"></div>`:DM('tree',{cell:3,fit:'contain',pos:[.5,.62],gain:1,alpha:.18},'dm')}</div>
@@ -864,20 +949,22 @@ function bindBubbles(){document.querySelectorAll('#imb .bb[data-i]').forEach(b=>
  b.addEventListener('touchstart',()=>{t=setTimeout(go,420)},{passive:true});b.addEventListener('touchend',()=>clearTimeout(t));b.addEventListener('touchmove',()=>clearTimeout(t),{passive:true});
  b.addEventListener('contextmenu',e=>{e.preventDefault();go()});b.addEventListener('dblclick',go)})}
 function bubbleMenu(b){document.querySelectorAll('.bmenu').forEach(x=>x.remove());const i=+b.dataset.i,m=S.chats[CUR].msgs[i];
- const mn=document.createElement('div');mn.className='bmenu '+m[0];mn.innerHTML=`<button onclick="setQuote(${i})"><svg class="i"><use href="#quote"/></svg>引用</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(m[1]).replace(/"/g,'&quot;')});toast('已复制');this.parentNode.remove()"><svg class="i"><use href="#copy"/></svg>复制</button><button onclick="delMsg(${i})"><svg class="i"><use href="#x"/></svg>删除</button>`;
+ const mn=document.createElement('div');mn.className='bmenu '+m[0];mn.innerHTML=`<button onclick="setQuote(${i})"><svg class="i"><use href="#quote"/></svg>引用</button>${m[1]&&!(m[5]||{}).tf?`<button onclick="trMsg(${i})"><svg class="i"><use href="#tr"/></svg>${(m[5]||{}).tr?'收起翻译':'翻译'}</button>`:''}<button onclick="navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(m[1]).replace(/"/g,'&quot;')});toast('已复制');this.parentNode.remove()"><svg class="i"><use href="#copy"/></svg>复制</button><button onclick="delMsg(${i})"><svg class="i"><use href="#x"/></svg>删除</button>`;
  b.after(mn);setTimeout(()=>document.addEventListener('click',function f(e){if(!mn.contains(e.target)){mn.remove();document.removeEventListener('click',f)}}),10)}
-function setQuote(i){const m=S.chats[CUR].msgs[i];QUOTE=(m[0]==='me'?'我':C(CUR).name)+'：'+(m[4]?'[表情]':m[1]);document.querySelectorAll('.bmenu').forEach(x=>x.remove());
- $('#imQ').innerHTML=`<div><svg class="i"><use href="#quote"/></svg><span>${esc(QUOTE)}</span><button onclick="QUOTE=null;$('#imQ').innerHTML=''"><svg class="i"><use href="#x"/></svg></button></div>`;$('#imI').focus()}
+function setQuote(i){QUOTE=qOf(S.chats[CUR].msgs[i],i);document.querySelectorAll('.bmenu').forEach(x=>x.remove());
+ $('#imQ').innerHTML=`<div class="cq"><p>回复 ${esc(QUOTE.who)}</p><span class="rqb ${QUOTE.side}">${esc(QUOTE.text)}</span><button onclick="clearQuote()"><svg class="i"><use href="#x"/></svg></button></div>`;$('#imI').focus()}
+const TR={'今天路过那棵白树，花又落了一地。':'Walked past the white tree today. Petals all over the ground again.','那你有没有替我捡一朵？':'Did you pick one up for me?','收到了，谢谢':'Got it, thank you.'};
+function trMsg(i){const m=S.chats[CUR].msgs[i];m[5]=m[5]||{};if(m[5].tr)delete m[5].tr;else m[5].tr=TR[m[1]]||(/[\u4e00-\u9fa5]/.test(m[1])?'(Translation will be generated by the API)':'（译文将由接口生成）');save();document.querySelectorAll('.bmenu').forEach(x=>x.remove());refreshIm()}
 function delMsg(i){S.chats[CUR].msgs.splice(i,1);save();refreshIm()}
 function togPanel(k){PANEL=PANEL===k?null:k;const P=$('#imP');if(!P)return;$('#kExp').classList.toggle('on',PANEL==='exp');$('#kStk').classList.toggle('on',PANEL==='stk');
  if(!PANEL){P.innerHTML='';P.classList.remove('on');return}
- if(PANEL==='exp')P.innerHTML=`<div class="pg">${[['img','照片'],['cam','拍摄'],['phone','语音通话'],['vid','视频通话'],['loc','位置'],['tx','转账'],['mic','语音'],['bm','收藏']].map(x=>`<button onclick="${x[0]==='vid'?'openCall()':`toast('${x[1]}')`}"><i><svg class="i"><use href="#${x[0]}"/></svg></i>${x[1]}</button>`).join('')}</div>`;
+ if(PANEL==='exp')P.innerHTML=`<div class="pg">${[['img','照片'],['cam','拍摄'],['tx','转账'],['gift','红包'],['phone','语音通话'],['vid','视频通话'],['loc','位置'],['bm','收藏']].map(x=>`<button onclick="${x[0]==='vid'?'openCall()':x[0]==='tx'?`openTf('tf')`:x[0]==='gift'?`openTf('hb')`:`toast('${x[1]}')`}"><i><svg class="i"><use href="#${x[0]}"/></svg></i>${x[1]}</button>`).join('')}</div>`;
  else{const cats=Object.keys(S.stickers),all=cats.flatMap(c=>S.stickers[c]);P.innerHTML=`<div class="sk">${all.length?all.map(u=>`<button onclick="sendStk('${u}')" style="background-image:url('${u}')"></button>`).join(''):`<p class="empty">还没有表情包，去「我的 → 表情包」导入</p>`}</div><div class="skc">${cats.map(c=>`<span>${c}</span>`).join('')}<span onclick="openStk()">管理</span></div>`}
  P.classList.add('on');setTimeout(scrollIm,30)}
-function sendStk(u){S.chats[CUR].msgs.push(['me','[表情]',hm(),QUOTE,u]);QUOTE=null;save();togPanel(null);$('#imQ').innerHTML='';refreshIm()}
-function sendIm(){const v=$('#imI').value.trim();if(!v)return;S.chats[CUR].msgs.push(['me',v,hm(),QUOTE]);QUOTE=null;$('#imQ').innerHTML='';$('#imI').value='';$('#imS').classList.remove('go');save();refreshIm()}
+function sendStk(u){S.chats[CUR].msgs.push(['me','[表情]',hm(),QUOTE,u]);clearQuote();save();togPanel(null);refreshIm()}
+function sendIm(){const v=$('#imI').value.trim();if(!v)return;S.chats[CUR].msgs.push(['me',v,hm(),QUOTE]);clearQuote();$('#imI').value='';$('#imS').classList.remove('go');save();refreshIm()}
 function askReply(){const v=$('#imI').value.trim();if(v)sendIm();const id=CUR,ch=S.chats[id];if(ch.typing)return;ch.typing=1;refreshIm();
- setTimeout(()=>{ch.typing=0;ch.msgs.push(['th',REPLIES[(ch.msgs.length)%REPLIES.length],hm()]);save();if(CUR===id&&$('#imb'))refreshIm()},1400)}
+ setTimeout(()=>{ch.typing=0;ch.msgs.forEach(m=>{if(m[0]==='me'&&m[5]&&m[5].tf)m[5].tf.st='done'});ch.msgs.push(['th',REPLIES[(ch.msgs.length)%REPLIES.length],hm()]);save();if(CUR===id&&$('#imb'))refreshIm()},1400)}
 function openMore(){const c=C(CUR),ch=S.chats[CUR];
  push('morePage',`${navb('morePage','聊天设置','Settings')}
  <div class="mo-h">${av(c,'av big')}<b>${esc(c.name)}</b><small>${esc(c.wx)}</small></div>
@@ -904,5 +991,5 @@ if(sp){if(['contacts','moments','me'].includes(sp))tab(sp);
  if(sp==='swipe'){const rc=document.querySelectorAll('#listBody .rc')[2];rc.style.transform='translateX(-216px)';rc._open=true}
  if(sp==='add'){openAdd();$('#aq').value='沈';renderAdd()}if(sp==='post')openPost('p1');if(sp==='edit'){tab('me');openEdit()}
  if(sp==='wallet'){tab('me');openWallet()}if(sp==='wallet3'){tab('me');S.wallet.card=2;openWallet()}
- if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='chatq'){openChat('c1');setQuote(0);$('#imI').value='嗯，留着';$('#imS').classList.add('go');askReply()}if(sp==='chatexp'){openChat('c1');togPanel('exp')}if(sp==='chatmore'){openChat('c1');openMore()}if(sp==='call'){openChat('c1');openCall()}if(sp==='search'){$('#q').value='白树';renderList()}}
+ if(sp==='stk'){tab('me');openStk();openImport()}if(sp==='beauty'){tab('me');openBeauty()}if(sp==='chat')openChat('c1');if(sp==='chatq'){openChat('c1');setQuote(0);$('#imI').value='留着';$('#imS').classList.add('go')}if(sp==='chattf'){openChat('c1');openTf('tf');$('#tfA').value='1314';$('#tfN').value='请你喝咖啡'}if(sp==='chatexp'){openChat('c1');togPanel('exp')}if(sp==='chatmore'){openChat('c1');openMore()}if(sp==='call'){openChat('c1');openCall()}if(sp==='search'){$('#q').value='白树';renderList()}}
 </script></body></html>
