@@ -261,3 +261,16 @@
 .arc-ps{margin:10px auto 0;max-width:320px;font:italic 400 12px/1.55 "Songti SC","Noto Serif SC",serif;color:var(--a-t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arc-ps:before{content:"— "}
 #moduleApp .arc-body[data-view="home"] .arc-stage{max-height:380px}
+
+/* v4 · 唱片墙留白里的幽灵字 + 回忆行 */
+.arc-ghost{position:absolute;inset:0;pointer-events:none;z-index:0}
+.arc-ghost b{position:absolute;left:-6px;right:-6px;top:4%;font:italic 500 clamp(64px,24vw,118px)/.9 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em;color:var(--a-t);opacity:.07;white-space:nowrap;overflow:hidden;text-align:center;transition:opacity .4s}
+.arc-ghost em{position:absolute;left:34px;top:calc(4% + clamp(64px,24vw,118px)*.92);font:400 13px/1 var(--a-serif,serif);font-style:normal;letter-spacing:.5em;color:var(--a-t3);opacity:.8}
+.arc-ghost .l,.arc-ghost .r{position:absolute;top:50%;font:500 8.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.32em;color:var(--a-t3);opacity:.75;white-space:nowrap}
+.arc-ghost .l{left:14px;transform:translateY(-50%) rotate(-90deg);transform-origin:0 0;top:62%}
+.arc-ghost .r{right:14px;transform:translateY(-50%) rotate(90deg);transform-origin:100% 0;top:38%}
+.arc-shelf,.arc-floor,.arc-caps{z-index:1}
+.arc-mem{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:10px 28px 0;font:400 12.5px/1.5 var(--a-serif,serif);color:var(--a-t2)}
+.arc-mem:empty{display:none}
+.arc-mem span{display:flex;align-items:baseline;gap:8px;max-width:100%}
+.arc-mem small{font:500 8.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.22em;color:var(--a-t3);flex:none}

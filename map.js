@@ -53,7 +53,7 @@ function load(){if(G.loading)return G.loading;
       G.rings.push(a);G.bbox.push([x0,y0,x1,y1])});
     G.cities=C.cities.map(r=>({zh:r[0],en:r[1],lat:r[2],lng:r[3],tz:r[4],pop:r[5],a3:r[6],zht:r[7]||''}));
     G.byLen=G.cities.slice().sort((a,b)=>b.zh.length-a.zh.length);
-    buildMask();buildDots();G.ready=true}).catch(e=>{G.loading=null;throw e});
+    buildMask();G.ready=true}).catch(e=>{G.loading=null;throw e});
   return G.loading}
 function drawRings(ctx,x0,y0,x1,y1,w,h){const sx=w/(x1-x0),sy=h/(y1-y0);ctx.beginPath();
   for(let k=0;k<G.rings.length;k++){const b=G.bbox[k];for(const off of [-360,0,360]){if(b[2]+off<x0||b[0]+off>x1||b[3]<y0||b[1]>y1)continue;
@@ -107,15 +107,21 @@ function collect(){const d=D(),L=d.layers,out=[];const me=d.me;
 /* ---------- 视图状态 ---------- */
 const V={clat:30,clng:108,s:1,vlat:0,vlng:0,anim:null,focus:null,pins:[],card:null,sheet:null,back:null,cvs:null,ctx:null,W:0,H:0,dpr:1,raf:0,dirty:true,lastT:0,tPins:0,
   ptrs:new Map(),drag:null,tap:null,lastTap:null,mode:'globe',sig:''};
-const S_L0=4,S_L1=5.6,S_MIN=.75,S_MAX=1500;
+const S_U0=1.45,S_U1=2.7,S_MIN=.75,S_MAX=160,S_L0=S_U0;
 const R0=()=>Math.min(V.W,V.H)*.4;
-const kmPx=()=>EARTH/(R0()*V.s);
-const tiltOf=s=>s<=S_L0?0:s<12?(s-S_L0)/(12-S_L0)*50:Math.min(60,50+(Math.log(s/12)/Math.log(6))*10);
+const kmPx=()=>(V.K?V.K.kp:EARTH/(R0()*V.s));
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const unf=s=>sm((s-S_U0)/(S_U1-S_U0));
+const tiltOf=s=>{const u=unf(s);return u*30+(s>S_U1?Math.min(24,7*Math.log2(s/S_U1)):0)};
+const slabOf=s=>{const u=unf(s);return u*Math.min(44,6+8.5*Math.log2(Math.max(1,s/S_U1)))};
 function lift(){const D_=D();V.layersSig=JSON.stringify(D_.layers)}
 
-/* ---------- 渲染 ---------- */
-function pal(){const n=isNight();return n?{bg:'#0b0b0c',dot:'233,233,236',ink:'#ececef',mute:'rgba(235,235,245,.42)',hi:'255,255,255',arc:'235,235,240'}:{bg:'#eeede8',dot:'24,24,27',ink:'#141416',mute:'rgba(40,40,44,.45)',hi:'0,0,0',arc:'28,28,30'}}
-function resize(){const r=box.getBoundingClientRect();V.W=r.width;V.H=r.height;V.dpr=Math.min(window.devicePixelRatio||1,1.6);
+/* ---------- 渲染：实心陆地 · 球 → 展开 → 抬高的地层 ---------- */
+function pal(){const n=isNight();return n?{bg:'#0a0a0b',dot:'236,236,240',ink:'#ececef',mute:'rgba(235,235,245,.42)',hi:'255,255,255',arc:'240,240,244',
+    land:'#ededf0',landFar:'#8d8d93',side0:'#18181b',side1:'#77777d',band:'rgba(255,255,255,.55)',sea0:'rgba(255,255,255,.05)',grid:'255,255,255',rim:'rgba(255,255,255,.22)',ghost:'rgba(255,255,255,.06)',line:'rgba(10,10,11,.55)'}
+  :{bg:'#eeede8',dot:'24,24,27',ink:'#141416',mute:'rgba(40,40,44,.45)',hi:'0,0,0',arc:'22,22,24',
+    land:'#1e1e21',landFar:'#77777b',side0:'#bdbcb6',side1:'#4a4a4e',band:'rgba(255,255,255,.35)',sea0:'rgba(0,0,0,.035)',grid:'20,20,22',rim:'rgba(0,0,0,.16)',ghost:'rgba(0,0,0,.055)',line:'rgba(238,237,232,.5)'}}
+function resize(){const r=box.getBoundingClientRect();V.W=r.width;V.H=r.height;V.dpr=Math.min(window.devicePixelRatio||1,2);
   if(V.cvs){V.cvs.width=Math.round(V.W*V.dpr);V.cvs.height=Math.round(V.H*V.dpr);V.cvs.style.width=V.W+'px';V.cvs.style.height=V.H+'px'}V.dirty=true}
 function basis(){const la=V.clat*D2R,lo=V.clng*D2R,sl=Math.sin(la),cl=Math.cos(la),so=Math.sin(lo),co=Math.cos(lo);
   return {e:[-so,co,0],n:[-sl*co,-sl*so,cl],v:[cl*co,cl*so,sl]}}
@@ -126,104 +132,176 @@ function frame(now){V.raf=0;if(!alive())return;
   const dt=Math.min(64,now-(V.lastT||now));V.lastT=now;let moving=false;
   if(V.anim){const a=V.anim,t=clamp((now-a.t0)/a.dur,0,1),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     V.clat=a.la0+(a.la1-a.la0)*e;V.clng=a.lo0+a.dlo*e;V.s=Math.exp(a.ls0+(a.ls1-a.ls0)*e-a.bump*Math.sin(Math.PI*e));if(t>=1){V.anim=null;if(a.done)a.done()}moving=true}
-  else if(!V.drag&&(Math.abs(V.vlat)>.0005||Math.abs(V.vlng)>.0005)){const k=Math.pow(.92,dt/16);V.clat=clamp(V.clat+V.vlat*dt,-85,85);V.clng+=V.vlng*dt;V.vlat*=k;V.vlng*=k;moving=true;if(V.mode==='local')V.loc=null}
+  else if(!V.drag&&(Math.abs(V.vlat)>.0005||Math.abs(V.vlng)>.0005)){const k=Math.pow(.9,dt/16);V.clat=clamp(V.clat+V.vlat*dt,-80,80);V.clng+=V.vlng*dt;V.vlat*=k;V.vlng*=k;moving=true}
   V.clng=((V.clng+540)%360)-180;
   const night=isNight();if(night!==V.night){V.night=night;V.dirty=true;paintChrome()}
-  const live=V.pins.some(p=>p.live);const arcs=V.mode!=='local'&&D().layers.arcs&&D().me&&V.pins.some(p=>p.k==='char');
+  const live=V.pins.some(p=>p.live);const arcs=D().layers.arcs&&D().me&&V.pins.some(p=>p.k==='char');
   if(moving||V.dirty||arcs||(live&&now-V.tPins>4000)){if(live&&now-V.tPins>4000){refreshPins();V.tPins=now}draw(now);V.dirty=false}
   if(moving||arcs||live||V.drag)V.raf=requestAnimationFrame(frame)}
 function wake(){V.dirty=true;if(!V.raf&&alive())V.raf=requestAnimationFrame(frame)}
 const alive=()=>!!(V.cvs&&document.contains(V.cvs)&&appEl.classList.contains('open')&&appEl.classList.contains('mp-on')&&!document.hidden);
 
-function draw(now){const c=V.ctx,P=pal(),W=V.W,H=V.H;if(!c||!W)return;c.setTransform(V.dpr,0,0,V.dpr,0,0);c.fillStyle=P.bg;c.fillRect(0,0,W,H);if(!G.ready)return;
-  const s=V.s;const fade=s<=S_L0?0:s>=S_L1?1:(s-S_L0)/(S_L1-S_L0);V.mode=fade>=1?'local':fade>0?'mix':'globe';
-  if(fade<1)drawGlobe(c,P,1-fade,now);if(fade>0)drawLocal(c,P,fade);placePins();hud()}
+/* 相机：u=0 正射球面；u=1 倾斜平面（等距圆柱展开），中间逐点插值 = “展开” */
+const SP0=.46,SPK=Math.log(S_MAX/SP0)/Math.log(S_MAX/S_U1);
+const spOf=s=>s<=S_U1?SP0:SP0*Math.pow(s/S_U1,SPK);
+function cam(){const W=V.W,H=V.H,s=V.s,u=unf(s),R=R0()*s,kp=EARTH/(R0()*spOf(s)),t=tiltOf(s)*D2R,ct=Math.cos(t),st=Math.sin(t),f=H*1.05,Dk=kp*f;
+  const cx=W/2,cyG=H*.5,cyP=H*.5+H*.06*u,cosL=Math.max(.35,Math.cos(V.clat*D2R)),kx=111.32*cosL,ky=111.32;
+  const C1=-Dk*st,C2=Dk*ct;
+  const plane=(X,Y)=>{const vy=Y-C1,vz=-C2;let dep=vy*st-vz*ct;const bad=dep<Dk*.12;if(bad)dep=Dk*.12;return [cx+f*X/dep,cyP-f*(vy*ct+vz*st)/dep,dep,bad]};
+  const ground=(sx,sy)=>{const dx=(sx-cx)/f,dy=-(sy-cyP)/f;const d1=ct*dy+st,d2=st*dy-ct;if(d2>=-1e-4)return null;const l=-C2/d2;return [l*dx,C1+l*d1]};
+  return {W,H,s,u,R,kp,t,ct,st,f,Dk,cx,cyG,cyP,kx,ky,B:basis(),plane,ground,slab:slabOf(s)}}
+/* 一个经纬点在当前相机下的屏幕位置；off=经度偏移（平面上用于跨 180° 复制） */
+function P2(K,lat,lng,off){let gx=0,gy=0,gz=1;
+  if(K.u<1){const a=lat*D2R,b=lng*D2R,ca=Math.cos(a),p0=ca*Math.cos(b),p1=ca*Math.sin(b),p2=Math.sin(a),B=K.B;
+    let x=p0*B.e[0]+p1*B.e[1]+p2*B.e[2],y=p0*B.n[0]+p1*B.n[1]+p2*B.n[2];gz=p0*B.v[0]+p1*B.v[1]+p2*B.v[2];
+    gx=K.cx+K.R*x;gy=K.cyG-K.R*y;if(K.u<=0)return [gx,gy,gz]}
+  let dl=lng+(off||0)-V.clng;if(off==null)dl=((dl+540)%360)-180;
+  const q=K.plane(dl*K.kx,(lat-V.clat)*K.ky);if(K.u>=1)return q;
+  const e=K.u;return [gx+(q[0]-gx)*e,gy+(q[1]-gy)*e,gz,q[3]]}
 
-function drawGlobe(c,P,A,now){const W=V.W,H=V.H,cx=W/2,cy=H*.5,R=R0()*V.s,B=basis();
-  // 球体底与边缘光
-  c.save();c.globalAlpha=A;const gr=c.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.08);
-  if(V.night){gr.addColorStop(0,'rgba(255,255,255,.035)');gr.addColorStop(.92,'rgba(255,255,255,.02)');gr.addColorStop(1,'rgba(255,255,255,0)')}else{gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.9,'rgba(0,0,0,.025)');gr.addColorStop(1,'rgba(0,0,0,0)')}
-  c.fillStyle=gr;c.beginPath();c.arc(cx,cy,R*1.08,0,7);c.fill();
-  c.strokeStyle=`rgba(${P.dot},.14)`;c.lineWidth=.6;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
-  const pts=(arr,size,alpha,bins)=>{const n=arr.length/3,ex=B.e,ny=B.n,vz=B.v;const paths=[];for(let b=0;b<bins;b++)paths.push(new Path2D());
-    const m=size*2;for(let i=0;i<n;i++){const x=arr[3*i],y=arr[3*i+1],z=arr[3*i+2];const d=x*vz[0]+y*vz[1]+z*vz[2];if(d<=0.02)continue;
-      const X=cx+R*(x*ex[0]+y*ex[1]+z*ex[2]),Y=cy-R*(x*ny[0]+y*ny[1]+z*ny[2]);if(X<-m||Y<-m||X>W+m||Y>H+m)continue;
-      const b=Math.min(bins-1,(d*bins)|0);const sz=size*(.55+.45*d);paths[b].rect(X-sz/2,Y-sz/2,sz,sz)}
-    for(let b=0;b<bins;b++){c.fillStyle=`rgba(${P.dot},${(alpha*(.28+.72*((b+.6)/bins))).toFixed(3)})`;c.fill(paths[b])}};
-  pts(G.grat,Math.max(.8,Math.min(1.3,R*.004)),.16,2);
-  pts(G.ocean,Math.max(.9,Math.min(1.6,R*.005)),.22,2);
-  const hi=V.s>=1.7,arr=hi?G.land.hi:G.land.lo,spacing=R*(hi?.0102:.0198);pts(arr,clamp(spacing*.44,1,2.7),.92,4);
-  // 城市标注
-  if(D().layers.labels&&V.s>1.4&&A>.5){const n=V.s<2.2?14:V.s<3.2?34:70;c.font=`500 ${8.5}px ui-monospace,SFMono-Regular,Menlo,monospace`;c.textBaseline='middle';let k=0;
-    const bx0=[];for(const ct of G.cities){if(k>=n)break;k++;const p=gProj(xyz(ct.lat,ct.lng),B,R,cx,cy);if(p[2]<.25||p[0]<0||p[1]<H*.14||p[0]>W-20||p[1]>H-80)continue;const bb=[p[0]-3,p[1]-6,p[0]+8+ct.zh.length*9,p[1]+6];if(bx0.some(b=>!(bb[2]<b[0]||bb[0]>b[2]||bb[3]<b[1]||bb[1]>b[3])))continue;bx0.push(bb);
-      c.fillStyle=`rgba(${P.dot},${(.75*p[2]).toFixed(2)})`;c.fillRect(p[0]-1.5,p[1]-1.5,3,3);c.fillStyle=`rgba(${P.dot},${(.5*p[2]).toFixed(2)})`;c.fillText(ct.zh,p[0]+5,p[1])}}
-  // 大圆弧：我 → 角色
-  const me=D().me;if(me&&D().layers.arcs){const a0=xyz(me.lat,me.lng);V.pins.filter(p=>p.k==='char').forEach((p,pi)=>{const a1=xyz(p.lat,p.lng);
-      const om=Math.acos(clamp(a0[0]*a1[0]+a0[1]*a1[1]+a0[2]*a1[2],-1,1));if(om<.004)return;const so=Math.sin(om),N=Math.max(10,Math.round(om*R/4.2));
-      const flow=((now||0)/2400+pi*.37)%1;let lx=-99,ly=-99;for(let i=0;i<=N;i++){const t=i/N,k1=Math.sin((1-t)*om)/so,k2=Math.sin(t*om)/so,h=1+Math.sin(Math.PI*t)*Math.min(.32,om*.16);
-        const q=[(a0[0]*k1+a1[0]*k2)*h,(a0[1]*k1+a1[1]*k2)*h,(a0[2]*k1+a1[2]*k2)*h];const pr=gProj(q,B,R,cx,cy);
-        if(pr[2]<0&&Math.hypot(pr[0]-cx,pr[1]-cy)<R)continue;const near=Math.abs(t-flow)<.035;if(!near&&Math.abs(pr[0]-lx)+Math.abs(pr[1]-ly)<3.2)continue;lx=pr[0];ly=pr[1];
-        c.fillStyle=`rgba(${P.arc},${near?.95:.5})`;const z=near?2.6:1.5;c.fillRect(pr[0]-z/2,pr[1]-z/2,z,z)}})}
+function grainPat(c){if(V.grain)return V.grain;const n=document.createElement('canvas');n.width=n.height=160;const x=n.getContext('2d'),im=x.createImageData(160,160);
+  for(let i=0;i<im.data.length;i+=4){const v=h2(i,7,3)*255|0,w=h2(i>>9,(i>>2)%160>>3,5)*60|0;im.data[i]=im.data[i+1]=im.data[i+2]=v>128?255:0;im.data[i+3]=(Math.abs(v-128)/128*38+w*.2)|0}
+  x.putImageData(im,0,0);V.grain=c.createPattern(n,'repeat');return V.grain}
+
+/* 球面：在 3D 里按可见半球裁剪每个环，再沿球缘按逆时针接回（避免背面多边形把整个球涂满） */
+const RING_CCW=[];
+function ringCCW(k){if(RING_CCW[k]!=null)return RING_CCW[k];const a=G.rings[k];let A=0;for(let i=0;i<a.length;i+=2){const j=(i+2)%a.length;A+=a[i]*a[j+1]-a[j]*a[i+1]}return RING_CCW[k]=A>0}
+function globePath(K){const p=new Path2D(),B=K.B,R=K.R,cx=K.cx,cy=K.cyG,TAU=Math.PI*2;
+  const pr=(x,y)=>[cx+R*x,cy-R*y];
+  for(let k=0;k<G.rings.length;k++){const a=G.rings[k],n=a.length/2,ccw=ringCCW(k);const P=new Array(n);let nf=0;
+    for(let ii=0;ii<n;ii++){const i=ccw?ii:n-1-ii;const la=a[2*i+1]*D2R,lo=a[2*i]*D2R,ca=Math.cos(la),q0=ca*Math.cos(lo),q1=ca*Math.sin(lo),q2=Math.sin(la);
+      const z=q0*B.v[0]+q1*B.v[1]+q2*B.v[2];P[ii]=[q0*B.e[0]+q1*B.e[1]+q2*B.e[2],q0*B.n[0]+q1*B.n[1]+q2*B.n[2],z];if(z>0)nf++}
+    if(!nf)continue;
+    if(nf===n){let lx=-9,ly=-9,f=true;for(const q of P){const s=pr(q[0],q[1]);if(!f&&Math.abs(s[0]-lx)+Math.abs(s[1]-ly)<.8)continue;f?p.moveTo(s[0],s[1]):p.lineTo(s[0],s[1]);f=false;lx=s[0];ly=s[1]}p.closePath();continue}
+    // 从一个背面点开始，切出可见段
+    let st=0;while(P[st][2]>0)st++;const segs=[];let cur=null;
+    for(let m=1;m<=n;m++){const A_=P[(st+m-1)%n],Q=P[(st+m)%n];
+      if((A_[2]>0)!==(Q[2]>0)){const t=A_[2]/(A_[2]-Q[2]);let x=A_[0]+(Q[0]-A_[0])*t,y=A_[1]+(Q[1]-A_[1])*t;const l=Math.hypot(x,y)||1;x/=l;y/=l;
+        if(Q[2]>0){cur={pts:[[x,y]],ae:Math.atan2(y,x)};segs.push(cur)}else if(cur){cur.pts.push([x,y]);cur.ax=Math.atan2(y,x);cur=null}}
+      if(Q[2]>0&&cur)cur.pts.push([Q[0],Q[1]])}
+    const used=new Set();
+    for(let s0=0;s0<segs.length;s0++){if(used.has(s0)||segs[s0].ax==null)continue;let si=s0,first=true,guard=0;
+      while(!used.has(si)&&guard++<500){used.add(si);const S=segs[si];let lx=-9,ly=-9;
+        for(const q of S.pts){const s=pr(q[0],q[1]);if(Math.abs(s[0]-lx)+Math.abs(s[1]-ly)<.8)continue;first?p.moveTo(s[0],s[1]):p.lineTo(s[0],s[1]);first=false;lx=s[0];ly=s[1]}
+        let best=-1,bd=1e9;for(let j=0;j<segs.length;j++){if(segs[j].ax==null)continue;let d=segs[j].ae-S.ax;d=((d%TAU)+TAU)%TAU;if(d<1e-9)d=TAU;if(d<bd){bd=d;best=j}}
+        if(best<0)break;const steps=Math.max(2,Math.ceil(bd/0.05));for(let i=1;i<=steps;i++){const an=S.ax+bd*i/steps;const s=pr(Math.cos(an),Math.sin(an));p.lineTo(s[0],s[1])}
+        si=best}
+      p.closePath()}}
+  return p}
+
+function landPath(K,clip){const p=new Path2D(),W=K.W,H=K.H;const offs=K.u>=1?[-360,0,360]:[null];
+  const half=K.u>=1?(()=>{const a=K.ground(0,0),b=K.ground(W,K.H);let w=180;if(a)w=Math.max(Math.abs(a[0]),Math.abs(b?b[0]:0))/K.kx;return Math.min(200,w*1.4+6)})():999;
+  for(let k=0;k<G.rings.length;k++){const a=G.rings[k],bb=G.bbox[k];
+    for(const off of offs){let o=off;if(o===null){const mid=(bb[0]+bb[2])/2;o=Math.round((V.clng-mid)/360)*360}
+      else if(bb[2]+o<V.clng-half||bb[0]+o>V.clng+half)continue;
+      if(K.u>=1&&(bb[3]<V.clat-half*1.2-10||bb[1]>V.clat+90))continue;
+      let lx=-1e9,ly=-1e9,n=0,front=K.u>0,minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;const pts=[];
+      for(let i=0;i<a.length;i+=2){const q=P2(K,a[i+1],a[i],o);if(q[2]>0)front=true;
+        if(Math.abs(q[0]-lx)+Math.abs(q[1]-ly)<.9&&i<a.length-2)continue;lx=q[0];ly=q[1];pts.push(q[0],q[1]);if(q[0]<minx)minx=q[0];if(q[0]>maxx)maxx=q[0];if(q[1]<miny)miny=q[1];if(q[1]>maxy)maxy=q[1]}
+      if(!front||pts.length<6||maxx<-60||minx>W+60||maxy<-60||miny>H+80)continue;
+      p.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)p.lineTo(pts[i],pts[i+1]);p.closePath()}}
+  return p}
+
+function draw(now){const c=V.ctx,Pl=pal(),W=V.W,H=V.H;if(!c||!W)return;c.setTransform(V.dpr,0,0,V.dpr,0,0);c.fillStyle=Pl.bg;c.fillRect(0,0,W,H);if(!G.ready)return;
+  const K=cam();V.K=K;V.mode=K.u>=1?'local':K.u>0?'mix':'globe';
+  ghost(c,Pl,K);
+  if(K.u<1)globeBack(c,Pl,K);
+  if(K.u>0)planeGrid(c,Pl,K);
+  if(K.u<1){c.save();c.globalAlpha=1-sm(K.u/.65);landGlobe(c,Pl,K,globePath(K));c.restore()}
+  if(K.u>0){const lp=landPath(K);if(K.u<1){c.save();c.globalAlpha=sm((K.u-.2)/.6);landPlane(c,Pl,K,lp,K.u<.7);c.restore()}else landPlane(c,Pl,K,lp)}
+  if(K.u>0)horizon(c,Pl,K);
+  labels(c,Pl,K);arcs(c,Pl,K,now);placePins();hud()}
+
+function ghost(c,Pl,K){const n=nearestCity(V.clat,V.clng);const zoomed=K.s>7;const txt=zoomed&&n&&n.d<900?n.c.en.toUpperCase():'TERRA';const sub=zoomed&&n&&n.d<900?(n.c.a3||'')+' · SECTOR':'CLAUSA';
+  c.save();c.fillStyle=Pl.ghost;c.textBaseline='alphabetic';let fs=Math.min(132,W_(K)*1.35/Math.max(3,txt.length)*1.6);c.font=`600 ${fs}px "Cormorant Garamond",Georgia,serif`;
+  let tw=c.measureText(txt).width;if(tw>K.W*.9){fs*=K.W*.9/tw;c.font=`600 ${fs}px "Cormorant Garamond",Georgia,serif`;tw=c.measureText(txt).width}
+  c.fillText(txt,K.W-tw-14,K.H*.2+fs*.72);c.font=`italic 500 ${fs*.46}px "Cormorant Garamond",Georgia,serif`;c.fillText(sub,K.W-c.measureText(sub).width-18,K.H*.2+fs*1.22);c.restore()}
+const W_=K=>K.W;
+
+function globeBack(c,Pl,K){const A=1-sm(K.u/.65),cx=K.cx,cy=K.cyG,R=K.R;c.save();c.globalAlpha=A;
+  const g=c.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R*1.02);
+  if(V.night){g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.85,'rgba(255,255,255,.025)');g.addColorStop(1,'rgba(255,255,255,0)')}else{g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(.8,'rgba(0,0,0,.03)');g.addColorStop(1,'rgba(0,0,0,.06)')}
+  c.fillStyle=g;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();
+  // 经纬线：细线，只画正面
+  c.strokeStyle=`rgba(${Pl.grid},${V.night?.1:.12})`;c.lineWidth=.6;c.beginPath();
+  const seg=(la,lo)=>{const q=gProj(xyz(la,lo),K.B,R,cx,cy);return q};
+  for(let la=-60;la<=60;la+=30){let pen=false;for(let lo=-180;lo<=180;lo+=3){const q=seg(la,lo);if(q[2]<=0){pen=false;continue}pen?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);pen=true}}
+  for(let lo=-180;lo<180;lo+=30){let pen=false;for(let la=-84;la<=84;la+=3){const q=seg(la,lo);if(q[2]<=0){pen=false;continue}pen?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);pen=true}}
+  c.stroke();
+  // 外圈 + 刻度
+  c.strokeStyle=Pl.rim;c.lineWidth=.8;c.beginPath();c.arc(cx,cy,R+.5,0,7);c.stroke();
+  c.lineWidth=.6;c.beginPath();c.arc(cx,cy,R+14,-.9,.9);c.stroke();
+  for(let i=0;i<=36;i++){const a=-.9+1.8*i/36,l=i%6?3:7;c.moveTo(cx+Math.cos(a)*(R+14),cy+Math.sin(a)*(R+14));c.lineTo(cx+Math.cos(a)*(R+14+l),cy+Math.sin(a)*(R+14+l))}c.stroke();
   c.restore()}
 
-/* 局部陆地掩膜：在需要的经纬范围内用 50m 多边形重栅格 */
-const LM={c:null,x:null,d:null,b:null,res:0};
-function localMask(la0,lo0,la1,lo1,res){const b=LM.b;if(b&&la0>=b[0]&&lo0>=b[1]&&la1<=b[2]&&lo1<=b[3]&&res>=LM.res*.45&&res<=LM.res*2.2)return;
-  const mla=(la1-la0)*.45,mlo=(lo1-lo0)*.45;const B=[Math.max(-90,la0-mla),lo0-mlo,Math.min(90,la1+mla),lo1+mlo];const N=640;
-  if(!LM.c){LM.c=document.createElement('canvas');LM.c.width=LM.c.height=N;LM.x=LM.c.getContext('2d',{willReadFrequently:true})}
-  const x=LM.x;x.clearRect(0,0,N,N);x.fillStyle='#000';drawRings(x,B[1],B[0],B[3],B[2],N,N);const d=x.getImageData(0,0,N,N).data;LM.d=new Uint8Array(N*N);for(let i=0;i<N*N;i++)LM.d[i]=d[i*4+3]>110?1:0;LM.b=B;LM.res=res;LM.N=N}
-function landL(lat,lng){const b=LM.b;if(!b)return landG(lat,lng);const N=LM.N;const x=((lng-b[1])/(b[3]-b[1])*N)|0,y=((b[2]-lat)/(b[2]-b[0])*N)|0;if(x<0||y<0||x>=N||y>=N)return landG(lat,lng);return LM.d[y*N+x]}
-function vnoise(x,y,seed){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
-  const a=h2(xi,yi,seed),b=h2(xi+1,yi,seed),c=h2(xi,yi+1,seed),d=h2(xi+1,yi+1,seed);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-function terrain(lat,lng){let h=0,amp=1,f=.18,tot=0;for(let o=0;o<5;o++){h+=vnoise(lng*f,lat*f,o+11)*amp;tot+=amp;amp*=.5;f*=2.7}h/=tot;return Math.max(0,h-.38)/.62}
-function drawLocal(c,P,A){const W=V.W,H=V.H,cx=W/2,cy=H*.56,f=H*1.05,t=tiltOf(V.s)*D2R,kp=kmPx(),Dk=kp*f;
-  const ct=Math.cos(t),st=Math.sin(t);const C=[0,-Dk*st,Dk*ct],F=[0,st,-ct],U=[0,ct,st];
-  const proj=(X,Y,Z)=>{const vx=X-C[0],vy=Y-C[1],vz=Z-C[2];const dep=vy*F[1]+vz*F[2];if(dep<=Dk*.08)return null;return [cx+f*vx/dep,cy-f*(vy*U[1]+vz*U[2])/dep,dep]};
-  const ground=(sx,sy)=>{const dx=(sx-cx)/f,dy=-(sy-cy)/f;const dir=[dx,U[1]*dy+F[1],U[2]*dy+F[2]];if(dir[2]>=-1e-4)return null;const l=-C[2]/dir[2];return [C[0]+l*dir[0],C[1]+l*dir[1]]};
-  const farY=Dk*(.9+st*1.9);let nb=ground(0,H)||[-W*kp/2,-H*kp/2],nf=ground(0,0);const yNear=nb[1],xNear=Math.abs(nb[0]);let yFar,xFar;
-  if(!nf||nf[1]>farY){const k=(farY-C[1]);yFar=farY;xFar=(W/2)/f*Math.hypot(k,C[2])}else{yFar=nf[1];xFar=Math.abs(nf[0])}
-  const cosL=Math.cos(V.clat*D2R),kx=111.32*cosL,ky=111.32;
-  const viewW=W*kp,lv=Math.log2(viewW/46),gl=Math.floor(lv),frac=lv-gl,g=Math.pow(2,gl);
-  const la0=V.clat+yNear/ky,la1=V.clat+yFar/ky,lo0=V.clng-xFar/kx,lo1=V.clng+xFar/kx;localMask(Math.min(la0,la1),lo0,Math.max(la0,la1),lo1,g);
-  const j0=Math.floor((V.clat*ky+yNear)/g)-1,j1=Math.ceil((V.clat*ky+yFar)/g)+1;const city=g<2.5;const exag=Math.max(1,Math.min(60,g*8));
-  const near=city?G.cities.filter(q=>Math.abs(q.lat-V.clat)<(yFar/ky+1)&&Math.abs(q.lng-V.clng)<(xFar/kx+1.5)):[];
-  const bins=4,paths=[],fpaths=[],bpaths=[],opath=new Path2D();for(let b=0;b<bins;b++){paths.push(new Path2D());fpaths.push(new Path2D());bpaths.push(new Path2D())}const fa=1-frac;
-  const maxDep=Math.hypot(yFar-C[1],C[2]);let lastRow=null;
-  c.save();c.globalAlpha=A;
-  for(let j=j1;j>=j0;j--){const Yabs=j*g,Y=Yabs-V.clat*ky;if(Y<yNear-g||Y>yFar+g)continue;const tt=(Y-yNear)/((yFar-yNear)||1);const half=(xNear+(xFar-xNear)*clamp(tt,0,1))*1.08+g;
-    const rp=proj(0,Y,0),rq=proj(0,Y+g,0);if(rp&&rq){const gap=rp[1]-rq[1];const st_=gap>=1.7?1:gap>=.85?2:gap>=.42?4:8;if(j%st_)continue}
-    const lat=Yabs/ky;const i0=Math.floor((V.clng*kx-half)/g),i1=Math.ceil((V.clng*kx+half)/g);
-    for(let i=i0;i<=i1;i++){const Xabs=i*g,X=Xabs-V.clng*kx,lng=Xabs/kx;const fine=(i&1)||(j&1);if(fine&&fa<.04)continue;
-      const L=landL(lat,lng);
-      if(!L){if((i%2)||(j%2))continue;const p=proj(X,Y,0);if(!p)continue;const sz=clamp(1.1*Dk/p[2],.5,2.2);opath.rect(p[0]-sz/2,p[1]-sz/2,sz,sz);continue}
-      let h=terrain(lat,lng)*.9;const coast=!landL(lat+g/ky,lng)||!landL(lat-g/ky,lng)||!landL(lat,lng+g/kx)||!landL(lat,lng-g/kx);if(coast)h*=.25;
-      let Z=h*g*(city?1.6:2.4);let bh=0;
-      if(city&&near.length){for(const q of near){const dk=Math.hypot((lng-q.lng)*kx,(lat-q.lat)*ky),rc=2+Math.sqrt(q.pop)*.13;if(dk<rc&&(((i%3)+3)%3)&&(((j%3)+3)%3)){const w=1-dk/rc,bi=Math.floor(i/3),bj=Math.floor(j/3),r=h2(bi,bj,5)*.7+h2(i,j,6)*.3;
-            if(r<w*w*.85+.04){bh=Math.max(bh,(.3+h2(bi,bj,9)*h2(bi,bj,4)*1.5+h2(i,j,4)*.25)*(.35+w*1.1)*(q.pop>8000?1.5:q.pop>2000?1.15:.8))}}}}
-      const p=proj(X,Y,Z);if(!p)continue;const sc=Dk/p[2];const sz=clamp(1.9*sc,.6,4.2)*(coast?1.15:1);
-      const fog=clamp(1-(p[2]-Dk*.6)/(maxDep-Dk*.6+1),0,1);const b=Math.min(bins-1,Math.floor(fog*bins*.999));
-      if(p[0]<-8||p[0]>W+8||p[1]<-40||p[1]>H+8)continue;(fine?fpaths:paths)[b].rect(p[0]-sz/2,p[1]-sz/2,sz,sz);
-      if(bh>0&&!(fine&&fa<.5)){const top=bh*g*4.2,qt=proj(X,Y,Z+top);if(qt){const s2=clamp(1.8*Dk/qt[2],.7,3.8),hp=p[1]-qt[1],n=hp<s2*1.2?0:Math.min(12,Math.max(1,Math.floor(hp/(s2*1.9))));for(let k=1;k<=n;k++){const yy=p[1]-hp*k/n,xx=p[0]+(qt[0]-p[0])*k/n;bpaths[b].rect(xx-s2/2,yy-s2/2,s2,s2)}if(n>=1)bpaths[b].rect(qt[0]-s2*.7,qt[1]-s2*.7,s2*1.4,s2*1.4)}}}}
-  c.fillStyle=`rgba(${P.dot},.2)`;c.fill(opath);
-  for(let b=0;b<bins;b++){const a=.16+.8*(b+1)/bins;c.fillStyle=`rgba(${P.dot},${a.toFixed(3)})`;c.fill(paths[b]);c.fillStyle=`rgba(${P.dot},${(a*fa).toFixed(3)})`;c.fill(fpaths[b]);c.fillStyle=`rgba(${P.hi},${(.62+.38*(b+1)/bins).toFixed(3)})`;c.fill(bpaths[b])}
-  // 地平线淡出
-  const hz=proj(0,yFar,0);if(hz){const gr=c.createLinearGradient(0,Math.max(0,hz[1]-30),0,hz[1]+70);gr.addColorStop(0,P.bg);gr.addColorStop(1,V.night?'rgba(11,11,12,0)':'rgba(238,237,232,0)');c.fillStyle=gr;c.fillRect(0,0,W,hz[1]+70)}
-  // 城市标注
-  if(D().layers.labels&&A>=.5){c.textBaseline='middle';const boxes=V.pins.map(p=>{const s=toScreenL(p.lat,p.lng,proj,kx,ky);return s?[s[0]-26,s[1]-24,s[0]+26,s[1]+30]:null}).filter(Boolean);let k=0;
-    for(const q of G.cities){if(k>=12)break;const X=(q.lng-V.clng)*kx,Y=(q.lat-V.clat)*ky;if(Y<yNear||Y>yFar*.8||Math.abs(X)>xFar*1.1)continue;const p=proj(X,Y,0);if(!p||p[0]<0||p[0]>W-30||p[1]<H*.2||p[1]>H-90)continue;
-      const big=p[2]<Dk*1.3,txt=big?q.zh+'  '+q.en.toUpperCase():q.zh;c.font=`500 ${big?9.5:8.5}px ui-monospace,SFMono-Regular,Menlo,monospace`;const tw=c.measureText(txt).width;const bx=[p[0]-3,p[1]-14,p[0]+tw+10,p[1]+4];
-      if(boxes.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3])))continue;boxes.push(bx);k++;
-      c.fillStyle=`rgba(${P.dot},.9)`;c.fillRect(p[0]-2,p[1]-2,4,4);c.fillStyle=`rgba(${P.dot},${big?.8:.55})`;c.fillText(txt,p[0]+6,p[1]-7)}}
-  c.restore();V.L={proj,ground,kx,ky,cx,cy,f,yNear,yFar,xFar}}
+function landGlobe(c,Pl,K,lp){const A=c.globalAlpha,cx=K.cx,cy=K.cyG,R=K.R;c.save();
+  c.fillStyle=Pl.land;c.fill(lp,'evenodd');
+  // 球面明暗：近边缘变暗 / 变淡
+  c.save();c.clip(lp,'evenodd');const g=c.createRadialGradient(cx-R*.28,cy-R*.32,R*.05,cx,cy,R);
+  if(V.night){g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(10,10,11,.18)');g.addColorStop(1,'rgba(10,10,11,.72)')}else{g.addColorStop(0,'rgba(238,237,232,.1)');g.addColorStop(.7,'rgba(238,237,232,.05)');g.addColorStop(1,'rgba(238,237,232,.55)')}
+  c.fillStyle=g;c.fillRect(cx-R,cy-R,R*2,R*2);c.globalAlpha=A*.5;c.fillStyle=grainPat(c);c.fillRect(cx-R,cy-R,R*2,R*2);c.restore();
+  c.strokeStyle=Pl.line;c.lineWidth=.5;c.stroke(lp);c.restore()}
 
-function toScreenL(lat,lng,proj,kx,ky){const p=proj((lng-V.clng)*kx,(lat-V.clat)*ky,0);return p}
+function planeGrid(c,Pl,K){const u=K.u;c.save();c.globalAlpha=u;const kp=K.kp;const stepKm=niceStep(kp*70),step=Math.max(.05,stepKm/111.32);
+  const st=step>=10?15:step>=4?5:step>=1.6?2:step>=.8?1:step>=.4?.5:step>=.2?.25:.1;
+  const far=K.ground(K.W/2,K.H*.08)||[0,K.Dk*3],near=K.ground(K.W/2,K.H)||[0,-K.Dk];
+  const la0=Math.max(-85,V.clat+near[1]/K.ky-st),la1=Math.min(85,V.clat+far[1]/K.ky+st);const wx=(K.ground(0,K.H*.08)||[K.Dk*2])[0];const halfL=Math.min(190,Math.abs(wx)/K.kx*1.2+st*2);
+  c.lineWidth=.6;c.strokeStyle=`rgba(${Pl.grid},${V.night?.13:.13})`;c.beginPath();
+  const L0=Math.floor((V.clng-halfL)/st)*st,L1=V.clng+halfL;
+  for(let la=Math.ceil(la0/st)*st;la<=la1;la+=st){let pen=false;for(let lo=L0;lo<=L1;lo+=Math.max(st/2,(L1-L0)/60)){const q=K.plane((lo-V.clng)*K.kx,(la-V.clat)*K.ky);if(q[3]){pen=false;continue}pen?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);pen=true}}
+  for(let lo=L0;lo<=L1;lo+=st){let pen=false;for(let la=la0;la<=la1;la+=Math.max(st/2,(la1-la0)/40)){const q=K.plane((lo-V.clng)*K.kx,(la-V.clat)*K.ky);if(q[3]){pen=false;continue}pen?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);pen=true}}
+  c.stroke();
+  // 交叉点小十字
+  c.strokeStyle=`rgba(${Pl.grid},${V.night?.32:.3})`;c.beginPath();const st2=st*(K.s<4?2:1);
+  for(let la=Math.ceil(la0/st2)*st2;la<=la1;la+=st2)for(let lo=Math.ceil(L0/st2)*st2;lo<=L1;lo+=st2){const q=K.plane((lo-V.clng)*K.kx,(la-V.clat)*K.ky);if(q[3]||q[0]<0||q[0]>K.W||q[1]<0||q[1]>K.H)continue;const z=2.4*K.Dk/q[2];c.moveTo(q[0]-z,q[1]);c.lineTo(q[0]+z,q[1]);c.moveTo(q[0],q[1]-z);c.lineTo(q[0],q[1]+z)}
+  c.stroke();c.restore()}
+
+function landPlane(c,Pl,K,lp,ghostMode){const S=K.slab;const n=S<4?2:Math.max(3,Math.min(16,Math.round(S/2.6)));
+  // 侧壁：逐层上移叠印，形成一层一层的地层
+  if(!ghostMode){for(let k=0;k<n;k++){const t=k/n,y=-S*t;c.save();c.translate(0,y);
+      c.fillStyle=mix(Pl.side0,Pl.side1,Math.pow(t,.8));c.fill(lp,'evenodd');
+      if(k%2===1&&S>10){c.strokeStyle=Pl.band;c.globalAlpha=.35+.5*t;c.lineWidth=.7;c.stroke(lp)}c.restore()}}
+  // 顶面
+  c.save();c.translate(0,-S);const g=c.createLinearGradient(0,K.H*.12,0,K.H*.95);g.addColorStop(0,Pl.landFar);g.addColorStop(.55,Pl.land);g.addColorStop(1,Pl.land);
+  c.fillStyle=g;c.fill(lp,'evenodd');c.save();c.clip(lp,'evenodd');c.globalAlpha=.55;c.fillStyle=grainPat(c);c.fillRect(-10,-10,K.W+20,K.H+S+20);c.restore();
+  c.strokeStyle=Pl.line;c.lineWidth=.6;c.stroke(lp);c.restore()}
+function mix(a,b,t){const p=x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)];const A=p(a),B=p(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
+
+function horizon(c,Pl,K){const far=K.plane(0,K.Dk*6);const y=far[1];const g=c.createLinearGradient(0,Math.max(0,y-40),0,y+K.H*.22);const bg=V.night?'10,10,11':'238,237,232';
+  g.addColorStop(0,`rgba(${bg},${K.u})`);g.addColorStop(1,`rgba(${bg},0)`);c.fillStyle=g;c.fillRect(0,0,K.W,y+K.H*.22)}
+
+function labels(c,Pl,K){if(!D().layers.labels||K.s<1.35)return;const n=K.s<2.2?12:K.s<4?26:K.s<12?50:90;c.save();c.textBaseline='middle';
+  const boxes=[];V.pins.forEach(p=>{const s=toScreen(p.lat,p.lng);if(s&&s.vis)boxes.push([s.x-24,s.y-30,s.x+24,s.y+26])});let k=0,shown=0;
+  for(const ct of G.cities){if(k>=n*3||shown>=n)break;k++;const q=P2(K,ct.lat,ct.lng);if(K.u<.5&&q[2]<.25)continue;if(q[3])continue;
+    const lifted=K.u>0?-K.slab*(K.u):0;const x=q[0],y=q[1]+lifted;if(x<8||y<K.H*.16||x>K.W-30||y>K.H-110)continue;
+    const big=K.u>=1&&K.s>8&&shown<4;const zh=ct.zh,en=ct.en.toUpperCase();c.font=`500 ${big?10:9}px ui-monospace,SFMono-Regular,Menlo,monospace`;const tw=Math.max(c.measureText(zh).width*1.1,big?c.measureText(en).width*.8:0);
+    const bb=[x-3,y-16,x+tw+12,y+6];if(boxes.some(b=>!(bb[2]<b[0]||bb[0]>b[2]||bb[3]<b[1]||bb[1]>b[3])))continue;boxes.push(bb);shown++;
+    const ink=K.u>=.6?(V.night?'10,10,11':'238,237,232'):Pl.dot;const onLand=landG(ct.lat,ct.lng);const col=onLand&&K.u>=.6?ink:Pl.dot;
+    c.strokeStyle=`rgba(${col},.7)`;c.lineWidth=.6;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-9);c.lineTo(x+4,y-13);c.stroke();
+    c.fillStyle=`rgba(${col},.9)`;c.fillRect(x-1.5,y-1.5,3,3);c.fillText(zh,x+6,y-13);if(big){c.font='500 7px ui-monospace,Menlo,monospace';c.fillStyle=`rgba(${col},.6)`;c.fillText(en,x+6,y-3.5)}}
+  c.restore()}
+
+function arcs(c,Pl,K,now){const me=D().me;if(!me||!D().layers.arcs)return;const a0=xyz(me.lat,me.lng);c.save();
+  V.pins.filter(p=>p.k==='char').forEach((p,pi)=>{const a1=xyz(p.lat,p.lng);const om=Math.acos(clamp(a0[0]*a1[0]+a0[1]*a1[1]+a0[2]*a1[2],-1,1));if(om<.002)return;const so=Math.sin(om),N=Math.max(24,Math.round(om*60));
+    const pts=[];for(let i=0;i<=N;i++){const t=i/N,k1=Math.sin((1-t)*om)/so,k2=Math.sin(t*om)/so;const q=[a0[0]*k1+a1[0]*k2,a0[1]*k1+a1[1]*k2,a0[2]*k1+a1[2]*k2];
+      const la=Math.asin(clamp(q[2],-1,1))*R2D,lo=Math.atan2(q[1],q[0])*R2D;const h=Math.sin(Math.PI*t);let s;
+      if(K.u<=0){const g=gProj(q.map(v=>v*(1+h*Math.min(.3,om*.15))),K.B,K.R,K.cx,K.cyG);if(g[2]<0&&Math.hypot(g[0]-K.cx,g[1]-K.cyG)<K.R){pts.push(null);continue}s=[g[0],g[1]]}
+      else{let lo2=lo;if(pts.length&&pts[pts.length-1]&&pts[pts.length-1].lo!=null){while(lo2-pts[pts.length-1].lo>180)lo2-=360;while(lo2-pts[pts.length-1].lo<-180)lo2+=360}
+        const q2=P2(K,la,lo2,K.u>=1?Math.round((V.clng-lo2)/360)*360:null);if(q2[3]){pts.push(null);continue}s=[q2[0],q2[1]-K.slab*K.u-h*Math.min(140,K.H*.16*Math.min(1,om*2))];s.lo=lo2}
+      pts.push(s)}
+    c.strokeStyle=`rgba(${Pl.arc},.55)`;c.lineWidth=.9;c.setLineDash([3,4]);c.lineDashOffset=-((now||0)/60%7);c.beginPath();let pen=false;
+    pts.forEach(s=>{if(!s){pen=false;return}pen?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1]);pen=true});c.stroke();c.setLineDash([]);
+    const ti=Math.floor((((now||0)/2600+pi*.37)%1)*N),hd=pts[ti];if(hd){c.fillStyle=`rgba(${Pl.arc},.95)`;c.beginPath();c.arc(hd[0],hd[1],2.2,0,7);c.fill()}});
+  c.restore()}
+
 /* ---------- 屏幕 ↔ 地理 ---------- */
-function toScreen(lat,lng){const s=V.s,fade=s<=S_L0?0:s>=S_L1?1:(s-S_L0)/(S_L1-S_L0);
-  if(fade>=.5&&V.L){const X=(lng-V.clng)*V.L.kx,Y=(lat-V.clat)*V.L.ky;if(Y<V.L.yNear-50||Y>V.L.yFar)return null;const p=V.L.proj(X,Y,0);return p?{x:p[0],y:p[1],vis:1}:null}
-  const B=basis(),R=R0()*V.s,p=gProj(xyz(lat,lng),B,R,V.W/2,V.H*.5);return {x:p[0],y:p[1],vis:p[2]>0?1:0,z:p[2]}}
-function fromScreen(sx,sy){if(V.mode==='local'&&V.L){const g=V.L.ground(sx,sy);if(!g)return null;return {lat:V.clat+g[1]/V.L.ky,lng:V.clng+g[0]/V.L.kx}}
-  const R=R0()*V.s,x=(sx-V.W/2)/R,y=-(sy-V.H*.5)/R,r2=x*x+y*y;if(r2>1)return null;const z=Math.sqrt(1-r2),B=basis();
+function toScreen(lat,lng){const K=V.K||cam();const q=P2(K,lat,lng);if(q[3])return null;let y=q[1];
+  if(K.u>0)y-=K.slab*K.u*(landG(lat,lng)?1:.15);const vis=K.u>=.5?1:(q[2]>0?1:0);return {x:q[0],y,vis,z:q[2]}}
+function fromScreen(sx,sy){const K=V.K||cam();
+  if(K.u>=.5){const g=K.ground(sx,sy+K.slab);if(!g)return null;return {lat:clamp(V.clat+g[1]/K.ky,-85,85),lng:V.clng+g[0]/K.kx}}
+  const R=K.R,x=(sx-K.cx)/R,y=-(sy-K.cyG)/R,r2=x*x+y*y;if(r2>1)return null;const z=Math.sqrt(1-r2),B=K.B;
   const p=[B.e[0]*x+B.n[0]*y+B.v[0]*z,B.e[1]*x+B.n[1]*y+B.v[1]*z,B.e[2]*x+B.n[2]*y+B.v[2]*z];return {lat:Math.asin(clamp(p[2],-1,1))*R2D,lng:Math.atan2(p[1],p[0])*R2D}}
+
 function flyTo(lat,lng,s,dur,done){let dlo=((lng-V.clng+540)%360)-180;const ang=hav(V.clat,V.clng,lat,lng)/EARTH;const ls0=Math.log(V.s),ls1=Math.log(clamp(s,S_MIN,S_MAX));
   const bump=Math.max(0,Math.min(ls0,ls1)-Math.log(1.1))*Math.min(1,ang*3);
   V.vlat=V.vlng=0;V.anim={t0:performance.now(),dur:dur||Math.min(2200,900+ang*700+Math.abs(ls1-ls0)*60),la0:V.clat,la1:clamp(lat,-85,85),lo0:V.clng,dlo,ls0,ls1,bump,done};wake()}
@@ -247,11 +325,13 @@ function placePins(){const L=box.querySelector('.mp-pins');if(!L)return;V.pins.f
 
 /* ---------- HUD ---------- */
 function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n>=5?5:n>=2?2:1)*p}
-function hud(){const h=box.querySelector('.mp-hud');if(!h)return;const kp=kmPx();const d=niceStep(kp*84),w=d/kp;
-  h.querySelector('.ll').textContent=`${fmtLat(V.clat)}  ${fmtLng(V.clng)}`;
-  h.querySelector('.zm').textContent=V.mode==='local'?`TILT ${Math.round(tiltOf(V.s))}°  ·  ${V.s.toFixed(V.s<10?1:0)}×`:`ORTHO  ·  ${V.s.toFixed(1)}×`;
+function hud(){const h=box.querySelector('.mp-hud');if(!h)return;const K=V.K||cam();const kp=K.kp;const d=niceStep(kp*72),w=d/kp;
+  const n=G.ready?nearestCity(V.clat,V.clng):null;const st=K.u<=0?'GLOBE':K.u<1?'UNFOLD':'STRATA';
+  h.querySelector('[data-st]').textContent=st;h.querySelector('[data-co]').textContent=`${Math.abs(V.clat).toFixed(1)}°${V.clat>=0?'N':'S'} / ${Math.abs(((V.clng+540)%360)-180).toFixed(1)}°${V.clng>=0?'E':'W'}`;
+  h.querySelector('[data-lc]').textContent=n&&n.d<(K.s<2?2500:600)?n.c.zh:(K.s<2?'全境':'旷野');
+  h.querySelector('[data-zm]').textContent=K.u>=1?`TILT ${Math.round(tiltOf(K.s))}° · ×${K.s.toFixed(K.s<10?1:0)}`:`ORTHO · ×${K.s.toFixed(1)}`;
   const sb=h.querySelector('.sb');sb.style.width=w.toFixed(1)+'px';sb.querySelector('b').textContent=fmtKm(d).replace('.0 ',' ');
-  const t=box.querySelector('[data-mode]');if(t)t.textContent=V.mode==='local'?'球':'3D'}
+  const t=box.querySelector('[data-mode]');if(t)t.textContent=K.u>=.5?'球':'展开'}
 
 /* ---------- 界面 ---------- */
 const IC={back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',layers:'<path d="M12 4 3 9l9 5 9-5-9-5z"/><path d="m3 14 9 5 9-5"/>',
@@ -261,10 +341,10 @@ const ic=k=>`<svg class="mp-i" viewBox="0 0 24 24">${IC[k]}</svg>`;
 function shell(){box.innerHTML=`<div class="mp-app">
   <canvas class="mp-cv" aria-label="数码格点地图，拖动旋转，双指缩放，双击聚焦"></canvas><div class="mp-pins"></div>
   <div class="mp-top"><button type="button" class="mp-b glass" data-back aria-label="返回">${ic('back')}</button>
-    <div class="mp-ttl"><b>地图</b><small>DOT · MATRIX · NE 1:50M</small></div>
+    <div class="mp-ttl"><b>地图</b><small>TERRA · CLAUSA · NE 1:50M</small></div>
     <div class="r"><button type="button" class="mp-b glass" data-search aria-label="搜索地点">${ic('search')}</button><button type="button" class="mp-b glass" data-layers aria-label="图层">${ic('layers')}</button></div></div>
-  <div class="mp-side"><button type="button" class="mp-b glass" data-me aria-label="我的位置">${ic('loc')}</button><button type="button" class="mp-b glass txt" data-mode aria-label="切换球面/3D">3D</button></div>
-  <div class="mp-hud"><div class="ll"></div><div class="zm"></div><div class="sb"><b></b></div></div>
+  <div class="mp-side"><button type="button" class="mp-b glass" data-me aria-label="我的位置">${ic('loc')}</button><button type="button" class="mp-b glass txt" data-mode aria-label="切换球面/3D">展开</button></div>
+  <div class="mp-hud"><div class="c"><small>STATUS</small><b data-st></b></div><div class="c"><small>COORDINATES</small><b data-co></b></div><div class="c"><small>LOCATION</small><b data-lc></b></div><div class="ft"><i data-zm></i><div class="sb"><b></b></div></div></div>
   <div class="mp-load">载入地理数据…</div>
   <div class="mp-card glass" hidden></div><div class="mp-sheet" hidden></div></div>`;
   V.cvs=box.querySelector('.mp-cv');V.ctx=V.cvs.getContext('2d');resize();bind();paintChrome()}
@@ -324,8 +404,8 @@ function sheetLayers(){const L=D().layers;const row=(k,t,d)=>`<label class="tg">
 /* ---------- 交互 ---------- */
 function bind(){const cv=V.cvs,root=box.querySelector('.mp-app');
   root.querySelector('[data-back]').onclick=goBack;root.querySelector('[data-search]').onclick=()=>G.ready&&sheetSearch();root.querySelector('[data-layers]').onclick=()=>G.ready&&sheetLayers();
-  root.querySelector('[data-me]').onclick=()=>{const m=D().me;if(!m)return sheetLocate();flyTo(m.lat,m.lng,V.mode==='local'?Math.max(V.s,30):Math.max(1.8,V.s))};
-  root.querySelector('[data-mode]').onclick=()=>{if(V.mode==='local'||V.s>S_L0)flyTo(V.clat,V.clng,1.25,1100);else flyTo(V.clat,V.clng,34,1400)};
+  root.querySelector('[data-me]').onclick=()=>{const m=D().me;if(!m)return sheetLocate();flyTo(m.lat,m.lng,V.s>2?Math.max(V.s,14):Math.max(1.8,V.s))};
+  root.querySelector('[data-mode]').onclick=()=>{if(V.s>2)flyTo(V.clat,V.clng,1.15,1300);else flyTo(V.clat,V.clng,3.4,1500)};
   box.querySelector('.mp-pins').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(!b)return;const p=V.pins.find(x=>x.id===b.dataset.pid);if(!p)return;
     if(V.lastPinTap&&V.lastPinTap.id===p.id&&performance.now()-V.lastPinTap.t<320){flyTo(p.lat,p.lng,Math.max(V.s*2.4,p.k==='char'||p.k==='me'?26:30))}V.lastPinTap={id:p.id,t:performance.now()};showCard(p)});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);V.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});V.anim=null;V.vlat=V.vlng=0;
@@ -342,8 +422,8 @@ function bind(){const cv=V.cvs,root=box.querySelector('.mp-app');
   cv.addEventListener('wheel',e=>{e.preventDefault();V.anim=null;V.s=clamp(V.s*Math.exp(-e.deltaY*.0018),S_MIN,S_MAX);wake()},{passive:false});
   cv.addEventListener('dblclick',e=>e.preventDefault())}
 const pdist=()=>{const a=[...V.ptrs.values()];return Math.max(10,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))};
-function pan(dx,dy){if(V.mode==='local'){const kp=kmPx(),t=tiltOf(V.s)*D2R;const kx=111.32*Math.cos(V.clat*D2R);V.clng-=dx*kp/kx;V.clat=clamp(V.clat+dy*kp/Math.max(.45,Math.cos(t))/111.32,-85,85)}
-  else{const R=R0()*V.s;V.clng-=dx/R*R2D/Math.max(.2,Math.cos(V.clat*D2R))*.92;V.clat=clamp(V.clat+dy/R*R2D,-85,85)}}
+function pan(dx,dy){const K=V.K||cam();if(K.u>=.5){const kp=K.kp,t=K.t;const kx=K.kx;V.clng-=dx*kp/kx;V.clat=clamp(V.clat+dy*kp/Math.max(.45,Math.cos(t))/111.32,-80,80)}
+  else{const R=K.R;V.clng-=dx/R*R2D/Math.max(.2,Math.cos(V.clat*D2R))*.92;V.clat=clamp(V.clat+dy/R*R2D,-80,80)}}
 
 /* ---------- 打开 / 返回 / 外部入口 ---------- */
 function applyPending(){const o=V.pending;if(!o)return;V.pending=null;let g=null;

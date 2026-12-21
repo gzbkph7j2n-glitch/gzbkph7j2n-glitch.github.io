@@ -81,8 +81,8 @@ function home(o){const L=list(),all=chars();
   const b=page('home','',`
     <div class="arc-head"><div><h1>档案</h1><p>${all.length} 张唱片 · Archive</p></div></div>
     <div class="arc-sbar${ST.search?' on':''}"><label>${ic('search')}<input type="search" placeholder="搜索名字、身份、关系" value="${E(ST.q)}" aria-label="搜索档案"></label><button type="button" class="arc-sx">取消</button></div>
-    <div class="arc-stage" tabindex="0" aria-label="角色唱片墙，左右滑动浏览"><div class="arc-floor"></div><div class="arc-shelf"></div><div class="arc-caps"></div></div>
-    <div class="arc-now"><div class="arc-hk"></div><div class="arc-nm"></div><div class="arc-tg"></div><div class="arc-meta"></div><div class="arc-ps"></div></div>
+    <div class="arc-stage" tabindex="0" aria-label="角色唱片墙，左右滑动浏览"><div class="arc-ghost" aria-hidden="true"><b></b><em></em><span class="l"></span><span class="r"></span></div><div class="arc-floor"></div><div class="arc-shelf"></div><div class="arc-caps"></div></div>
+    <div class="arc-now"><div class="arc-hk"></div><div class="arc-nm"></div><div class="arc-tg"></div><div class="arc-meta"></div><div class="arc-ps"></div><div class="arc-mem"></div></div>
     <div class="arc-scrub"><span class="arc-pg"></span><div class="arc-track"><i></i></div><span class="arc-hint">轻触唱片打开</span></div>
     <div class="arc-strip"></div>`);
   titleEl.textContent='';
@@ -127,7 +127,11 @@ function home(o){const L=list(),all=chars();
     const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
     mt.innerHTML=`<dl class="arc-kv">${kv('RELATION',E(c.relation||c.tag||'—'))}${kv('AFFINITY',`${aff}<s><b style="width:${aff}%"></b></s>`)}${kv('BIRTH',bp?bp.m+'.'+String(bp.d).padStart(2,'0')+(z?' '+E(z):''):'—')}${kv('MBTI',E(c.mbti||'—'))}</dl>`;
     ps.textContent=String(c.persona||c.desc||'').replace(/\s+/g,' ').slice(0,60)||'—';
-    [nm,tg,mt,hk,ps].forEach(x=>{x.classList.remove('in');void x.offsetWidth;x.classList.add('in')});
+    {const gh=b.querySelector('.arc-ghost');if(gh){const lt=latin(c.name)||String(c.tag||'')||'Archive';gh.querySelector('b').textContent=lt;gh.querySelector('em').textContent=short(c.name);
+      gh.querySelector('.l').textContent='ARCHIVE · N°'+String(ci+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');gh.querySelector('.r').textContent=(c.city?String(c.city).toUpperCase()+' · ':'')+'WHERE LEAVES CLOSE'}}
+    {const me=b.querySelector('.arc-mem');if(me){const M=Array.isArray(c.memories)?c.memories.filter(Boolean):[];const last=M.length?String(M[M.length-1].text||M[M.length-1]).replace(/\s+/g,' '):'';
+      const dd=daysToBday(c);me.innerHTML=(last?`<span><small>MEMORY · ${String(M.length).padStart(2,'0')}</small>${E(last.slice(0,34))}${last.length>34?'…':''}</span>`:'')+(dd!=null?`<span><small>BIRTHDAY</small>${dd===0?'就是今天':'还有 '+dd+' 天'}</span>`:'')}}
+    [nm,tg,mt,hk,ps,b.querySelector('.arc-mem')].filter(Boolean).forEach(x=>{x.classList.remove('in');void x.offsetWidth;x.classList.add('in')});
     b.querySelectorAll('.arc-strip [data-j]').forEach(x=>x.classList.toggle('on',+x.dataset.j===ci))}
   SH.layout=layout;
   /* —— 动画 —— */
@@ -141,17 +145,17 @@ function home(o){const L=list(),all=chars();
   stage.addEventListener('pointerdown',e=>{if(e.button>0||!SH.L.length)return;cancelAnimationFrame(anim);dn={x:e.clientX,y:e.clientY,p:SH.pos,t:performance.now(),moved:false,hist:[[performance.now(),e.clientX]],id:e.pointerId,tgt:e.target};});
   stage.addEventListener('pointermove',e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;
     if(!dn.moved){if(Math.abs(dx)<6)return;if(Math.abs(dy)>Math.abs(dx)*1.2){dn=null;return}dn.moved=true;stage.classList.add('drag');try{stage.setPointerCapture(e.pointerId)}catch(_){}}
-    const n=SH.L.length,PX=SH.S*1.15;let p=dn.p-dx/PX;if(p<0)p=p/ (1+(-p)*1.6);if(p>n-1)p=n-1+(p-n+1)/(1+(p-n+1)*1.6);SH.pos=p;layout();
+    const n=SH.L.length,PX=SH.S*1.7;let p=dn.p-dx/PX;const lo=Math.max(0,Math.round(dn.p)-1),hi=Math.min(n-1,Math.round(dn.p)+1);if(p<lo)p=lo-(lo-p)/(1+(lo-p)*2.4);if(p>hi)p=hi+(p-hi)/(1+(p-hi)*2.4);SH.pos=p;layout();
     const now=performance.now();dn.hist.push([now,e.clientX]);while(dn.hist.length>2&&now-dn.hist[0][0]>100)dn.hist.shift();e.preventDefault()});
   const up=e=>{if(!dn||(e.pointerId!=null&&e.pointerId!==dn.id))return;const d=dn;dn=null;stage.classList.remove('drag');
     if(!d.moved){if(e.type==='pointercancel')return;const sl=d.tgt&&d.tgt.closest&&d.tgt.closest('.arc-sl');if(!sl)return;const i=+sl.dataset.i;
       if(i===Math.round(SH.pos)&&Math.abs(SH.pos-i)<.2)openCard(i);else glide(i);return}
     const h=d.hist,a=h[0],z=h[h.length-1];const dt=Math.max(16,z[0]-a[0]);const vx=(z[1]-a[1])/dt;/* px/ms */
-    const PX=SH.S*1.15;const v=-vx/PX;/* 项/ms */const base=Math.round(d.p);let proj=SH.pos+v*120;const fast=Math.abs(vx)>1.4?2:1;
-    let t=Math.round(proj);t=clamp(t,base-fast,base+fast);if(t===base&&Math.abs(vx)>.35&&Math.abs(SH.pos-d.p)>.12)t=base+(vx<0?1:-1);glide(t,clamp(420+Math.abs(t-SH.pos)*120,420,760))};
+    const base=Math.round(d.p);/* 一次只走一张：拖过半张或明显甩动才换 */let t=base;const moved=SH.pos-d.p;if(Math.abs(moved)>.5)t=base+Math.sign(moved);else if(Math.abs(vx)>.5&&Math.abs(moved)>.15)t=base+(vx<0?1:-1);
+    t=clamp(t,0,SH.L.length-1);glide(t,clamp(460+Math.abs(t-SH.pos)*140,460,780))};
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
   let wt=0;stage.addEventListener('wheel',e=>{if(!SH.L.length)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;e.preventDefault();cancelAnimationFrame(anim);
-    const n=SH.L.length;SH.pos=clamp(SH.pos+d/(SH.S*2),0,n-1);layout();clearTimeout(wt);wt=setTimeout(()=>glide(Math.round(SH.pos)),120)},{passive:false});
+    const n=SH.L.length;SH.pos=clamp(SH.pos+d/(SH.S*3.2),0,n-1);layout();clearTimeout(wt);wt=setTimeout(()=>glide(Math.round(SH.pos)),140)},{passive:false});
   stage.addEventListener('keydown',e=>{if(e.key==='ArrowRight')glide(Math.round(SH.pos)+1);else if(e.key==='ArrowLeft')glide(Math.round(SH.pos)-1);else if(e.key==='Enter')openCard(Math.round(SH.pos))});
   build();
   if(o&&o.from)backFlip(o.from);

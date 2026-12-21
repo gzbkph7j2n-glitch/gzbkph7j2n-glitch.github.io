@@ -242,48 +242,88 @@ async function drawTicket(t){const [cv,ctx]=newCanvas();{const g=ctx.createRadia
 
 /* ---------- 档案卡（黑底 · 灰阶肖像 · 衬线大名 · HUD 键值） ---------- */
 /* d: {label,no,subj,img,glyph,name,nameSub,status,kv:[[k,v]x6],para,paraLab,tags,seed,portrait(ctx,x,y,w,h)} */
-async function drawDossier(d){const [cv,ctx]=newCanvas();ctx.fillStyle='#0b0b0c';ctx.fillRect(0,0,W,H);
-  const L=72,R=W-72,CW=R-L,WH='#f2f2f0',G1='rgba(242,242,240,.62)',G2='rgba(242,242,240,.36)',HL='rgba(242,242,240,.14)';
-  const hair=y=>{ctx.fillStyle=HL;ctx.fillRect(L,y,CW,1.5)};ctx.textBaseline='alphabetic';
-  // 顶栏
-  ctx.font=`500 20px ${MONO}`;ctx.fillStyle=G1;spaced(ctx,'STRATUM CLAUSUM',L,92,6);ctx.fillStyle=G2;spaced(ctx,d.label,L,124,5);
-  ctx.fillStyle=WH;ctx.font=`500 22px ${MONO}`;spaced(ctx,'SUBJECT. '+d.subj,R,92,5,'right');ctx.fillStyle=G2;ctx.font=`500 18px ${MONO}`;spaced(ctx,'NO. '+d.no,R,124,4,'right');hair(150);
-  // 肖像区
-  const PX=L,PY=176,PW=CW,PH=590;ctx.save();rr(ctx,PX,PY,PW,PH,28);ctx.clip();
-  {const g=ctx.createLinearGradient(0,PY,0,PY+PH);g.addColorStop(0,'#1c1c1e');g.addColorStop(1,'#0f0f10');ctx.fillStyle=g;ctx.fillRect(PX,PY,PW,PH)}
-  if(d.portrait)await d.portrait(ctx,PX,PY,PW,PH);
-  else if(d.img){ctx.filter='grayscale(1) contrast(1.1) brightness(.92)';cover(ctx,d.img,PX,PY,PW,PH,.28);ctx.filter='none'}
-  else{dots(ctx,PX,PY,PW,PH,22,'rgba(242,242,240,.07)');ctx.fillStyle='rgba(242,242,240,.9)';ctx.textAlign='center';ctx.font=`500 340px ${SERIF}`;ctx.fillText(d.glyph||'?',PX+PW/2,PY+PH*.64);ctx.textAlign='left'}
-  {const g=ctx.createLinearGradient(0,PY+PH*.5,0,PY+PH);g.addColorStop(0,'rgba(11,11,12,0)');g.addColorStop(1,'rgba(11,11,12,.92)');ctx.fillStyle=g;ctx.fillRect(PX,PY,PW,PH)}
+/* ---------- 档案 / 介绍卡（v3 · 纸本拼贴：叠纸 + 撕边肖像 + 网点枝条 + 微型双语排版 + 苔绿底带） ---------- */
+const ASSET=(()=>{const s=document.querySelector('script[src*="sccard.js"]');return s?s.src.replace(/sccard\.js.*$/,''):''})();
+async function fontsReady(){try{await Promise.race([Promise.all([document.fonts.load('italic 500 80px "Cormorant Garamond"'),document.fonts.load('500 80px "Cormorant Garamond"')]),new Promise(r=>setTimeout(r,1200))])}catch(e){}}
+const CG='"Cormorant Garamond",Georgia,"Times New Roman",serif';
+function tornPath(ctx,x,y,w,h,seed,edges){let r=seed||3;const rnd=()=>(r=(Math.imul(r,1103515245)+12345)>>>0)/4294967296;const j=(a)=>(rnd()-.5)*a;
+  ctx.beginPath();ctx.moveTo(x,y);
+  if(edges.t){for(let xx=x;xx<=x+w;xx+=7)ctx.lineTo(xx,y+j(9))}else ctx.lineTo(x+w,y);
+  if(edges.r){for(let yy=y;yy<=y+h;yy+=7)ctx.lineTo(x+w+j(9),yy)}else ctx.lineTo(x+w,y+h);
+  if(edges.b){for(let xx=x+w;xx>=x;xx-=6)ctx.lineTo(xx,y+h+j(14)+Math.sin(xx*.021)*5)}else ctx.lineTo(x,y+h);
+  if(edges.l){for(let yy=y+h;yy>=y;yy-=7)ctx.lineTo(x+j(9),yy)}ctx.closePath()}
+function tape(ctx,cx,cy,w,h,rot,col){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-w/2,-h/2);
+  for(let y=-h/2;y<=h/2;y+=5)ctx.lineTo(-w/2+((y*7)%3),y);for(let y=h/2;y>=-h/2;y-=5)ctx.lineTo(w/2-((y*5)%3),y);ctx.closePath();ctx.fill();ctx.restore()}
+function vText(ctx,t,x,y,size,gap){[...String(t)].forEach((ch,i)=>ctx.fillText(ch,x,y+i*(size+gap)));return [...String(t)].length*(size+gap)}
+async function drawDossier(d){const [cv,ctx]=newCanvas();await fontsReady();
+  const PAPER='#ecebe4',INKc='#1a1c19',I2='rgba(26,28,25,.62)',I3='rgba(26,28,25,.4)',I4='rgba(26,28,25,.14)',MOSS='#2f6233',MOSS2='rgba(47,98,51,.75)';
+  const seed=d.seed||1;ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  // 纸底 + 纤维颗粒
+  ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);
+  {const g=ctx.createRadialGradient(W*.35,H*.3,80,W*.5,H*.5,1100);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  ctx.save();ctx.globalAlpha=.45;ctx.fillStyle=noisePat(ctx,seed);ctx.fillRect(0,0,W,H);ctx.restore();
+  // 巨大的拉丁名（压在最底层，出血）
+  const latin=String(d.latin||d.nameSub||'').split('·')[0].trim()||'DOSSIER';
+  ctx.save();ctx.fillStyle='rgba(47,98,51,.09)';let fs=fit(ctx,latin,W*1.25,250,120,`italic 500 $px ${CG}`);ctx.font=`italic 500 ${fs}px ${CG}`;ctx.fillText(latin,-14,H-138);ctx.restore();
+  // 顶部微型排版
+  ctx.font=`500 17px ${MONO}`;ctx.fillStyle=I2;spaced(ctx,'STRATUM CLAUSUM',72,92,5);ctx.fillStyle=I3;spaced(ctx,'郁闭层 · '+d.label,72,120,4);
+  ctx.textAlign='left';ctx.font=`italic 500 30px ${CG}`;ctx.fillStyle=INKc;const nTxt='N°'+String(d.subj||'01');ctx.fillText(nTxt,W-72-ctx.measureText(nTxt).width,100);
+  ctx.font=`500 15px ${MONO}`;ctx.fillStyle=I3;spaced(ctx,'NO. '+d.no,W-72,124,3,'right');
+  ctx.fillStyle=I4;ctx.fillRect(72,140,190,1.2);
+  // 叠纸：后面一张灰纸，略转
+  const PX=84,PY=188,PW=560,PH=720;
+  ctx.save();ctx.translate(PX+PW/2,PY+PH/2);ctx.rotate(.035);ctx.shadowColor='rgba(0,0,0,.10)';ctx.shadowBlur=24;ctx.shadowOffsetY=10;ctx.fillStyle='#dcdbd3';ctx.fillRect(-PW/2+26,-PH/2-14,PW,PH);ctx.restore();
+  // 肖像纸：白色衬纸 + 撕边下沿
+  ctx.save();ctx.translate(PX+PW/2,PY+PH/2);ctx.rotate(-.022);ctx.translate(-PW/2,-PH/2);
+  ctx.shadowColor='rgba(0,0,0,.16)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;tornPath(ctx,0,0,PW,PH,seed,{b:1});ctx.fillStyle='#f7f6f1';ctx.fill();ctx.shadowColor='transparent';
+  const ix=22,iy=22,iw=PW-44,ih=PH-110;ctx.save();ctx.beginPath();ctx.rect(ix,iy,iw,ih);ctx.clip();ctx.fillStyle='#cfcec6';ctx.fillRect(ix,iy,iw,ih);
+  if(d.img){ctx.filter='grayscale(1) contrast(1.08) brightness(1.02)';cover(ctx,d.img,ix,iy,iw,ih,.3);ctx.filter='none';
+    ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgba(205,214,200,.35)';ctx.fillRect(ix,iy,iw,ih);ctx.globalCompositeOperation='source-over'}
+  else{dots(ctx,ix,iy,iw,ih,12,'rgba(26,28,25,.16)',(xx,yy)=>{const dx=(xx-ix-iw*.5)/iw,dy=(yy-iy-ih*.45)/ih;return Math.max(0,2.6-Math.hypot(dx,dy)*5.2)});
+    ctx.fillStyle='rgba(26,28,25,.86)';ctx.textAlign='center';ctx.font=`400 330px ${SERIF}`;ctx.fillText(d.glyph||'?',ix+iw/2,iy+ih*.66);ctx.textAlign='left'}
+  ctx.fillStyle=noisePat(ctx,seed+3);ctx.fillRect(ix,iy,iw,ih);ctx.restore();
+  ctx.font=`500 14px ${MONO}`;ctx.fillStyle=I3;spaced(ctx,'FIG. '+String(d.subj||'01')+' — '+(d.fig||'PORTRAIT'),ix,iy+ih+38,3);
+  ctx.font=`italic 500 24px ${CG}`;ctx.fillStyle=I2;const cap=d.status==='ACTIVE'?'currently in your keeping':'kept beneath the leaves';ctx.fillText(cap,ix+iw-ctx.measureText(cap).width,iy+ih+40);
   ctx.restore();
-  // 角标括号 + 点阵
-  ctx.strokeStyle='rgba(242,242,240,.55)';ctx.lineWidth=2;const br=(x,y,sx,sy)=>{ctx.beginPath();ctx.moveTo(x,y+sy*26);ctx.lineTo(x,y);ctx.lineTo(x+sx*26,y);ctx.stroke()};
-  br(PX+18,PY+18,1,1);br(PX+PW-18,PY+18,-1,1);br(PX+18,PY+PH-18,1,-1);br(PX+PW-18,PY+PH-18,-1,-1);
-  dots(ctx,PX+PW-150,PY+44,110,70,14,'rgba(242,242,240,.5)',(xx,yy)=>((hash(d.seed+''+Math.round(xx)+Math.round(yy))%5)>1?2.2:0));
-  ctx.font=`500 17px ${MONO}`;ctx.fillStyle='rgba(242,242,240,.7)';spaced(ctx,'FIG. '+d.subj+' — '+(d.fig||'PORTRAIT'),PX+44,PY+62,4);
-  if(d.status){ctx.font=`500 18px ${MONO}`;const t='STATUS · '+d.status;const tw=ctx.measureText(t).width+String(t).length*3+40;rr(ctx,PX+PW-tw-36,PY+PH-74,tw,40,20);ctx.fillStyle='rgba(242,242,240,.14)';ctx.fill();ctx.fillStyle=WH;spaced(ctx,t,PX+PW-36-tw/2,PY+PH-48,3,'center')}
-  // 名字
-  ctx.font=`500 18px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,'NAME',L,PY+PH+50,6);
-  ctx.fillStyle=WH;fit(ctx,d.name,CW,104,48,`600 $px ${SERIF}`);ctx.fillText(ell(ctx,d.name,CW),L,PY+PH+150);
-  ctx.font=`500 22px ${MONO}`;ctx.fillStyle=G1;spaced(ctx,ell(ctx,String(d.nameSub||'').toUpperCase(),CW-120),L,PY+PH+196,4);
-  // 键值
-  const ky=1044;hair(ky-36);const kv=(d.kv||[]).slice(0,6),cw=CW/3;
-  kv.forEach(([k,v],i)=>{const x=L+(i%3)*cw,y=ky+Math.floor(i/3)*112;if(i%3)ctx.fillStyle=HL,ctx.fillRect(x-1,y-22,1.5,82);const ix=x+(i%3?28:0);
-    ctx.font=`500 17px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,k,ix,y,4);ctx.fillStyle=WH;fit(ctx,String(v),cw-44,40,22,`500 $px ${SERIF}`);ctx.fillText(ell(ctx,String(v),cw-44),ix,y+50)});
-  // 人设
-  const py=ky+(kv.length>3?224:112);hair(py-30);ctx.font=`500 17px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,d.paraLab||'PERSONA',L,py+6,5);
-  ctx.font=`400 25px ${SERIF}`;ctx.fillStyle=G1;const lines=wrap(ctx,d.para||'——',CW-200,2);lines.forEach((l,i)=>ctx.fillText(l,L+180,py+8+i*38));
-  // 页脚
-  hair(H-104);ctx.font=`500 16px ${MONO}`;ctx.fillStyle=G2;spaced(ctx,'SC-'+String(d.seed%100000000).padStart(8,'0')+' · 仅供本手机导入',L,H-66,3);
-  barcode(ctx,R-200,H-86,200,26,d.seed,'rgba(242,242,240,.45)');
+  tape(ctx,PX+70,PY+6,150,40,-.32,'rgba(236,235,228,.78)');tape(ctx,PX+PW-18,PY+PH*.55,120,34,1.2,'rgba(220,226,214,.72)');
+  // 网点枝条：从右上越过肖像
+  const br=await loadImg(ASSET+'assets/sc-leaf/branch-ht.webp');if(br){ctx.save();ctx.globalAlpha=.92;ctx.translate(560,120);ctx.rotate(.18);ctx.drawImage(br,0,0,340,393);ctx.restore()}
+  // 右栏：竖排中文名 + 细线
+  const RX=W-150;ctx.fillStyle=INKc;const nm=String(d.name||'').slice(0,6);const ns=nm.length<=2?118:nm.length<=3?98:nm.length<=4?82:64;
+  ctx.font=`600 ${ns}px ${SERIF}`;ctx.textAlign='center';const vh=vText(ctx,nm,RX,560,ns,10);ctx.textAlign='left';
+  ctx.fillStyle=MOSS;ctx.fillRect(RX+ns*.62,560-ns*.8,2,vh);
+  ctx.save();ctx.translate(RX+ns*.62+30,560-ns*.78);ctx.rotate(Math.PI/2);ctx.font=`500 16px ${MONO}`;ctx.fillStyle=MOSS2;spaced(ctx,ell(ctx,String(d.nameSub||'').toUpperCase(),vh*.9),0,0,4);ctx.restore();
+  // 状态小签
+  if(d.status){ctx.font=`500 14px ${MONO}`;ctx.fillStyle=MOSS;spaced(ctx,'● '+d.status,RX-ns*.5,560-ns-26,3)}
+  // 资料：带圈序号，散排，不加框
+  const items=(d.kv||[]).filter(x=>x&&x[1]!=null&&String(x[1])!=='—'&&String(x[1])!=='').slice(0,6);const CIR='①②③④⑤⑥';
+  let ky=1000;const col=[[72,0],[420,0],[760,0]];
+  ctx.fillStyle=I4;ctx.fillRect(72,ky-58,W-144,1.2);ctx.font=`italic 500 26px ${CG}`;ctx.fillStyle=INKc;ctx.fillText('Profile —',72,ky-74);
+  ctx.font=`500 14px ${MONO}`;ctx.fillStyle=I3;spaced(ctx,'资料 · '+(items.length||0)+' FIELDS',W-72,ky-74,3,'right');
+  items.forEach(([k,v],i)=>{const cx=col[i%3][0]+(i%3===1?0:0),cy=ky+Math.floor(i/3)*104+(i%3===1?18:0);const [kc,ke]=String(k).split(/\s+(?=[A-Z])/);
+    ctx.font=`500 22px ${SERIF}`;ctx.fillStyle=MOSS;ctx.fillText(CIR[i],cx,cy);ctx.font=`500 14px ${MONO}`;ctx.fillStyle=I3;const kw=spaced(ctx,(ke||kc).toUpperCase(),cx+34,cy-4,3);
+    ctx.fillStyle=INKc;fit(ctx,String(v),290,38,22,`500 $px ${SERIF}`);ctx.fillText(ell(ctx,String(v),290),cx,cy+48);
+    if(ke&&kc){ctx.font=`400 16px ${SERIF}`;ctx.fillStyle=I3;ctx.fillText(kc,cx+34+kw+12,cy-4)}});
+  // 人设：大引号 + 衬线段落，偏右错位
+  const py=ky+(items.length>3?236:130);ctx.font=`italic 500 120px ${CG}`;ctx.fillStyle='rgba(47,98,51,.22)';ctx.fillText('“',72,py+62);
+  ctx.font=`400 27px ${SERIF}`;ctx.fillStyle=I2;const lines=wrap(ctx,d.para||'——',W-72-170,items.length>3?2:4);lines.forEach((l,i)=>ctx.fillText(l,170,py+i*44));
+  ctx.font=`500 13px ${MONO}`;ctx.fillStyle=I3;spaced(ctx,d.paraLab||'PERSONA',170,py-38,4);
+  // 花瓣小贴纸
+  const pt=await loadImg(ASSET+'assets/sc-leaf/petal-ht.webp');if(pt){ctx.save();ctx.globalAlpha=.9;ctx.translate(W-215,770);ctx.rotate(-.3);ctx.drawImage(pt,0,0,120,124);ctx.restore()}
+  // 苔绿底带
+  const by=H-118;ctx.fillStyle=MOSS;ctx.fillRect(0,by,W,118);ctx.fillStyle=noisePat(ctx,seed+9);ctx.fillRect(0,by,W,118);
+  ctx.font=`italic 500 34px ${CG}`;ctx.fillStyle='rgba(240,240,232,.95)';ctx.fillText('Stratum Clausum',72,by+66);
+  ctx.font=`500 13px ${MONO}`;ctx.fillStyle='rgba(240,240,232,.6)';spaced(ctx,'SC-'+String(seed%100000000).padStart(8,'0')+' · 仅供本手机导入',72,by+94,3);
+  barcode(ctx,W-72-190,by+44,190,30,seed,'rgba(240,240,232,.7)');ctx.font=`500 12px ${MONO}`;spaced(ctx,'WHERE LEAVES CLOSE OVER THE LIGHT',W-72,by+98,3,'right');
   ctx.restore();return cv}
+function spacedW(ctx,t,size,sp){const a=[...String(t)];return a.reduce((s,ch)=>s+ctx.measureText(ch).width,0)+sp*(a.length-1)}
 
 /* ---------- 角色卡 ---------- */
 async function drawCharacter(c,data,coverSrc){coverSrc=coverSrc||(typeof c.cover==='string'&&/^data:image/.test(c.cover)?c.cover:'');const img=await loadImg(coverSrc)||await loadImg(realAvatar(c));
   const live=chars().find(x=>x.id===data.srcId)||c,seed=hash(data.srcId||c.name),nm=short(c.name),sub=String(c.name||'').includes('·')?String(c.name).split('·').slice(1).join('·').trim():'';
   const bd=bdOf(c.birthday);let z='';try{z=window.charImport&&charImport.zodiac&&c.birthday?charImport.zodiac(c.birthday):''}catch(e){}
   const idx=Math.max(0,chars().findIndex(x=>x.id===data.srcId));const aff=live.affinity!=null?Math.round(+live.affinity||0):null;
-  return drawDossier({label:'DOSSIER · 角色档案',seed,no:tno(seed),subj:String(idx+1).padStart(2,'0'),img,glyph:(nm.trim()[0]||'?').toUpperCase(),name:nm,
+  return drawDossier({label:'角色档案 · DOSSIER',latin:sub||String(c.tag||''),seed,no:tno(seed),subj:String(idx+1).padStart(2,'0'),img,glyph:(nm.trim()[0]||'?').toUpperCase(),name:nm,
     nameSub:[sub,c.tag,c.city].filter(Boolean).join(' · ')||'SUBJECT',status:live.id&&live.id===PD().activeCharId?'ACTIVE':'ARCHIVED',
     kv:[['MBTI',c.mbti||'—'],['身高 HEIGHT',c.height?(/^\d+(\.\d+)?$/.test(String(c.height))?c.height+' cm':c.height):'—'],['生日 BIRTH',bd?`${bd.m}.${String(bd.d).padStart(2,'0')}${z?' '+z:''}`:'—'],
       ['关系 RELATION',c.relation||c.tag||'—'],['好感度 AFFINITY',aff!=null?aff+' / 100':'—'],['记忆 MEMORY',Array.isArray(c.memories)?c.memories.length+' 条':'—']],
@@ -293,7 +333,7 @@ async function drawCharacter(c,data,coverSrc){coverSrc=coverSrc||(typeof c.cover
 async function drawWorldbook(pk,coverSrc){const bk=pk.book||{},L=pk.entries||[];const img=await loadImg(coverSrc);const nm=String(bk.name||'世界书');const seed=hash(nm+L.length);
   const nk=L.filter(e=>e.trigger==='关键词').length,nc=L.length-nk;let to='全局';if(bk.scope==='char'){const ch=chars().find(x=>x.id===bk.charId);to=ch?short(ch.name):'角色'}
   const cats=[];L.forEach(e=>{const k=String(e.cat||'').trim();if(k&&!cats.includes(k))cats.push(k)});
-  return drawDossier({label:'CODEX · 世界书',fig:'COVER',seed,no:tno(seed),subj:'WB',img,glyph:(nm.replace(/[《》【】\s]/g,'')[0]||'书'),name:nm,nameSub:'AUTHOR · '+(bk.author||'佚名')+' · V'+String(bk.version||'1.0').replace(/^v/i,''),
+  return drawDossier({label:'世界书 · CODEX',latin:'Codex',fig:'COVER',seed,no:tno(seed),subj:'WB',img,glyph:(nm.replace(/[《》【】\s]/g,'')[0]||'书'),name:nm,nameSub:'AUTHOR · '+(bk.author||'佚名')+' · V'+String(bk.version||'1.0').replace(/^v/i,''),
     status:bk.scope==='char'?'BOUND':'GLOBAL',kv:[['词条 ENTRIES',L.length+' 条'],['常驻 CONSTANT',nc],['关键词 KEYWORD',nk],['分类 SECTORS',cats.length||'—'],['作用 SCOPE',to],['版本 VERSION','V'+String(bk.version||'1.0').replace(/^v/i,'')]],
     paraLab:'ABSTRACT',para:bk.info||L.map(e=>e.title).filter(Boolean).join('、')})}
 

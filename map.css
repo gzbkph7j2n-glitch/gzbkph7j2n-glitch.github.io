@@ -21,19 +21,23 @@
 .mp-top>*{pointer-events:auto}
 .mp-top .r{display:flex;gap:8px}
 .mp-b{width:40px;height:40px;border-radius:20px;border:0;display:flex;align-items:center;justify-content:center;color:var(--ink);padding:0}
-.mp-b.txt{font:600 12px/1 var(--mono);letter-spacing:.04em}
+.mp-b.txt{font:600 12px/1 var(--sys);letter-spacing:.04em}
 .mp-b:active{transform:scale(.94)}
 .mp-ttl{display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .mp-ttl b{font:600 17px/1.1 var(--sys);letter-spacing:.01em}
 .mp-ttl small{font:500 7.5px/1 var(--mono);letter-spacing:.24em;color:var(--ink3);margin-top:4px}
-.mp-side{position:absolute;z-index:20;right:14px;bottom:calc(118px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.mp-side{position:absolute;z-index:20;right:14px;bottom:calc(132px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 
 /* HUD */
-.mp-hud{position:absolute;z-index:15;left:16px;right:16px;bottom:calc(26px + env(safe-area-inset-bottom,0px));pointer-events:none;font:500 9px/1.5 var(--mono);letter-spacing:.08em;color:var(--ink2);display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px}
-.mp-hud .ll{grid-column:1;color:var(--ink)}
-.mp-hud .zm{grid-column:1;color:var(--ink3)}
-.mp-hud .sb{grid-column:2;grid-row:1/3;align-self:end;height:6px;border:1px solid currentColor;border-top:0;position:relative;min-width:20px;color:var(--ink2)}
+.mp-hud{position:absolute;z-index:15;left:18px;right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px));pointer-events:none;color:var(--ink);display:grid;grid-template-columns:auto auto 1fr;column-gap:22px;row-gap:12px;padding-top:12px;border-top:.5px solid var(--sep)}
+.mp-hud .c{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mp-hud .c small{font:500 7.5px/1 var(--mono);letter-spacing:.26em;color:var(--ink3)}
+.mp-hud .c b{font:500 12px/1.1 "Cormorant Garamond",Georgia,"Songti SC","STSong",serif;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-hud .ft{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;font:500 7.5px/1 var(--mono);letter-spacing:.2em;color:var(--ink3)}
+.mp-hud .ft i{font-style:normal}
+.mp-hud .sb{height:5px;border:.8px solid currentColor;border-top:0;position:relative;min-width:20px;color:var(--ink2)}
 .mp-hud .sb b{position:absolute;right:0;bottom:8px;font-weight:500;white-space:nowrap;color:var(--ink2)}
+.mp-ttl small{letter-spacing:.32em}
 .mp-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 10px/1 var(--mono);letter-spacing:.2em;color:var(--ink3);z-index:5;animation:mp-bl 1.2s ease-in-out infinite alternate}
 @keyframes mp-bl{from{opacity:.35}to{opacity:1}}
 
