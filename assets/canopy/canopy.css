@@ -93,3 +93,18 @@
 #scDesk .can-motto{position:absolute;white-space:nowrap;font:500 7.5px/1 var(--face);letter-spacing:.42em;color:var(--forest);opacity:.32}
 #scDesk .can-motto span{display:block}
 #scDesk .can-motto .mir{transform:scaleY(-1);margin-top:1px;opacity:.28;mask-image:linear-gradient(transparent 25%,#000);-webkit-mask-image:linear-gradient(transparent 25%,#000);filter:blur(.4px)}
+
+/* v38 · 第二页接上第一页的苔绿：标号/中文名/引线/读数改绿，树影染一层绿，底纹换成同款点阵 */
+#scDesk .dk-pane.p2{--moss:#2f6233;--moss2:#2f623380;--mossbg:#2f62331f}
+#phoneViewport.night-mode #scDesk .dk-pane.p2{--moss:#8fbf97;--moss2:#8fbf9780;--mossbg:#8fbf971a}
+#scDesk .dk-pane.p2::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(var(--moss2) .8px,transparent .9px);background-size:14px 14px;opacity:.38;mask-image:linear-gradient(transparent 4%,#000 22%,#000 80%,transparent);-webkit-mask-image:linear-gradient(transparent 4%,#000 22%,#000 80%,transparent)}
+#scDesk .dk-pane.p2::before{background:radial-gradient(ellipse 70% 50% at 24% 48%,var(--mossbg),transparent 70%),radial-gradient(ellipse 80% 60% at 22% 45%,#ffffffb0,transparent 70%),linear-gradient(180deg,#eceee9 0%,#e5e8e3 100%)}
+.night-mode #scDesk .dk-pane.p2::before{background:radial-gradient(ellipse 70% 50% at 22% 45%,var(--mossbg),transparent 72%),linear-gradient(180deg,#0b0b0c,#060607)}
+#scDesk .can-page{z-index:1}
+#scDesk .can-link small,#scDesk .can-link em,#scDesk .can-title small,#scDesk .can-read,#scDesk .can-read b,#scDesk .can-hud,#scDesk .can-motto,#scDesk .can-lock,#scDesk .can-flight{color:var(--moss)}
+#scDesk .can-link i{color:var(--moss);background:linear-gradient(90deg,var(--moss),transparent)!important}
+#scDesk .can-link:active,#scDesk .can-link.chosen{color:var(--moss)}
+#scDesk .can-gl{filter:sepia(.7) hue-rotate(66deg) saturate(1.35) brightness(.8) contrast(1.08)}
+.night-mode #scDesk .can-gl{filter:sepia(.5) hue-rotate(62deg) saturate(1.3)}
+#scDesk .can-flat{filter:invert(.8) sepia(.5) hue-rotate(62deg) saturate(1.4)}
+#phoneViewport:not(.night-mode) #scDesk .can-pt>i{filter:brightness(.5) sepia(.6) hue-rotate(60deg) saturate(1.6) drop-shadow(0 6px 5px rgba(0,0,0,.18))}
