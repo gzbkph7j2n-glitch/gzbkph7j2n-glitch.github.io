@@ -176,7 +176,7 @@ function draw(toBottom){const el=V.el;if(!el)return;const list=el.querySelector(
     const tm=t&&!t.noDate?t.getTime():null;
     if(i===0||(tm&&last&&last.tm&&tm-last.tm>=15*60e3)||(tm&&last&&!last.tm)){h+=`<div class="scv-ts">${i===0?'<b>iMessage</b>':''}${dayLabel(t)} ${hhmm(t)}</div>`}
     last={tm:tm||(last&&last.tm)};
-    if(m.type==='system'){h+=`<div class="scv-sys">${E(m.text)}</div>`;return}
+    if(m.type==='system'){h+=`<div class="scv-sys${m.av?' av':''}">${m.av?`<span class="avt" style="background-image:url('${E(m.av)}')"></span>`:''}${E(m.text)}</div>`;return}
     if(m.type==='theater'){h+=theaterCard(m,i);return}
     const me=m.role==='user';const nx=M[i+1];const pv=M[i-1];
     const tail=!nx||nx.role!==m.role||nx.type==='theater'||nx.type==='system'||(msgTime(nx)&&t&&!t.noDate&&msgTime(nx).getTime&&msgTime(nx).getTime()-t.getTime()>=15*60e3);
@@ -459,15 +459,17 @@ ${stk.length?`[表情包:名称]  发表情包，名称只能从这些里选：$
     const M=msgsOf(id).filter(m=>m.t);if(M.length>1){const gapH=(Date.now()-M[M.length-1].t)/36e5;if(gapH>3)p+=`距离上一条消息已经过去约 ${Math.round(gapH)} 小时。`}}
   if(s.tr.on&&s.tr.from&&s.tr.from!=='自动')p+=`\n\n请全程用${s.tr.from}回复（心声除外）。`;
   if(mode==='proactive')p+=`\n\n现在是你主动给用户发消息（用户没有发新消息）。结合时间和你们的关系，自然地开启一个话题或表达想念，1 到 3 条。`;
+  try{p+=avPrompt(id,mode)}catch(e){}
   try{if(window.scSms&&window.scSms.promptAddon)p+=window.scSms.promptAddon(id,mode)||''}catch(e){}
   try{const X=window.scConvoExt||{};Object.keys(X).forEach(k=>{if(X[k]&&X[k].prompt)p+=X[k].prompt(id,mode)||''})}catch(e){}
   return p}
-function parseReply(txt){const out=[],sms=[],xc=[];let inner='',accept=false;const lines=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+function parseReply(txt){const out=[],sms=[],xc=[],av=[];let inner='',accept=false;const lines=String(txt||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
   let imgs=[];const flush=()=>{if(imgs.length){out.push({type:'image',images:imgs.map(d=>({d}))});imgs=[]}};
   for(let l of lines){l=l.replace(/^["“「]|["”」]$/g,'').replace(/^(?:\*\*)?[^\s:：]{1,12}[:：]\s*(?=\S)/,(mm)=>/^\[/.test(l)?mm:mm.length<8&&!/[\[\]]/.test(mm)?'':mm);
     let mt;
     if((mt=l.match(/^[\[【]\s*(图片|照片|photo|image)\s*[:：]\s*(.+?)[\]】]$/i))){imgs.push(mt[2]);continue}
     flush();
+    {const AVR=/[\[【]\s*换头像\s*[:：]\s*(用户|自己|你|我)\s*[|｜:：]\s*(.+?)\s*[\]】]/g;const hit=[...l.matchAll(AVR)];if(hit.length){hit.forEach(x=>av.push({who:/用户|你/.test(x[1])?'user':'self',ref:x[2]}));l=l.replace(AVR,'').trim();if(!l)continue}}
     if((mt=l.match(/^[\[【]\s*心声\s*[:：]\s*(.+?)[\]】]$/))){inner=mt[1];continue}
     if((mt=l.match(/^[\[【]\s*短信\s*[:：]\s*([^:：\]】]{1,20}?)\s*[:：]\s*(.+?)[\]】]$/))){sms.push({from:mt[1],text:mt[2]});continue}
     {let hit=null;const X=window.scConvoExt||{};for(const k of Object.keys(X)){if(X[k]&&X[k].parse){try{hit=X[k].parse(l)}catch(e){hit=null}if(hit)break}}if(hit){if(hit.ctl)xc.push(hit.ctl);else out.push(hit);continue}}
@@ -481,7 +483,7 @@ function parseReply(txt){const out=[],sms=[],xc=[];let inner='',accept=false;con
     if(im.length){const rest=l.replace(/[\[【]\s*(?:图片|照片)\s*[:：]\s*(.+?)[\]】]/g,'').trim();if(rest)out.push({type:'text',text:rest});im.forEach(x=>imgs.push(x[1]));continue}
     const inn=l.match(/[\[【]\s*心声\s*[:：]\s*(.+?)[\]】]/);if(inn){inner=inn[1];l=l.replace(inn[0],'').trim();if(!l)continue}
     out.push({type:'text',text:l})}
-  flush();return {items:out.slice(0,8),inner,accept,sms,xc}}
+  flush();return {items:out.slice(0,8),inner,accept,sms,xc,av}}
 const LOCAL_POOL=[t=>`嗯，我在听呢。你说「${t.slice(0,14)}」的时候，窗外刚好起了一点风。`,()=>'放心吧，无论什么时候我都会在这里。',()=>'今天辛苦了，先喝口温水歇一会好不好？',()=>'我刚好也在想你。',()=>'嗯……让我想一想怎么回答你。'];
 const PRO_POOL=['在忙吗？','刚刚路过一家花店，想起你了。','今天的风很轻，你那边呢？','睡了吗？','吃饭了没有？别又忘了。'];
 async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一段对话正在生成');return}
@@ -490,7 +492,7 @@ async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一�
   let ok=false;
   try{let txt='';
     if(apiOK()){const msgs=[{role:'system',content:sysPrompt(id,mode)},...contextLines(id,30)];if(mode==='proactive'&&(!msgs.length||msgs[msgs.length-1].role!=='user'))msgs.push({role:'user',content:'（用户暂时没有说话，请你主动发消息）'});
-      txt=await callAI(msgs,{signal:ctl.signal});if(!txt&&!ctl.signal.aborted)toast('生成失败，检查 API 设置或网络')}
+      txt=await callAI(msgs,{signal:ctl.signal});if(txt)avCommit(id);if(!txt&&!ctl.signal.aborted)toast('生成失败，检查 API 设置或网络')}
     if(!txt&&!ctl.signal.aborted){await sleep(700);const last=msgsOf(id).filter(m=>m.role==='user').pop();txt=mode==='proactive'?PRO_POOL[Math.floor(Math.random()*PRO_POOL.length)]:LOCAL_POOL[Math.floor(Math.random()*LOCAL_POOL.length)](last?(last.text||preview(last)):'')}
     if(ctl.signal.aborted)throw {name:'AbortError'};
     const r=parseReply(txt);if(!r.items.length&&r.inner)r.items.push({type:'text',text:'……'});
@@ -502,6 +504,7 @@ async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一�
       const m=newMsg(id,'peer',Object.assign({text:''},it));if(k===r.items.length-1&&r.inner)m.inner=r.inner;made.push(m);{const x=EXT(m.type);if(x&&x.made)try{x.made(m,id)}catch(e){}}save();fire('sc-convo-change',{charId:id});
       if(isOpen()&&V.id===id)draw(true);else if(k===0)addUnread(id)}
     if(r.inner&&made.length&&!made[made.length-1].inner){made[made.length-1].inner=r.inner;save()}
+    if(r.av&&r.av.length&&!ctl.signal.aborted){try{await avApply(id,r.av)}catch(e){console.warn('[scv] avatar',e)}}
     ok=made.length>0;
     const s=S(id);
     if(ok&&s.tr.on&&s.tr.mode==='auto')translateBatch(made.filter(m=>(m.type||'text')==='text'));
@@ -544,6 +547,67 @@ async function proactiveTick(){const pd=PD();if(!pd.chatConvo)return;const now=D
     if(now>=s.proactive.next&&!V.gen&&!isBlocked(id)){scheduleNext(id,now);await generate(id,'proactive');}}}
 setTimeout(proactiveTick,4000);setInterval(proactiveTick,30000);
 
+/* ---------- 头像：手动更换 / 角色换头像 / 角色察觉变化 ----------
+   权限在 appData.rolePerms[charId].avatar（role-perms.js）；没加载该文件时：察觉开、换头像关。
+   PD().avatarDesc[sig]=描述：记住每张换上的头像是什么，提示词里用；chatConvo[id].avSeen 记上次交给模型时的头像签名。 */
+const AV_DEF={notice:true,changeUser:false,changeSelf:false};
+function avPerm(id){const r=window.scRolePerms;if(r&&r.get){try{return r.get(id,'avatar')}catch(e){}}const s=S(id);return Object.assign({},AV_DEF,s.avPerm||{})}
+function avPermSet(id,k,v){const r=window.scRolePerms;if(r&&r.set){try{r.set(id,'avatar.'+k,v);return}catch(e){}}const s=S(id);s.avPerm=Object.assign({},s.avPerm||{},{[k]:!!v});save()}
+const avSig=u=>u?String(u).length+':'+String(u).slice(-28):'';
+function avDescSet(u,desc){if(!u)return;const pd=PD();const m=pd.avatarDesc&&typeof pd.avatarDesc==='object'?pd.avatarDesc:(pd.avatarDesc={});const k=avSig(u);delete m[k];m[k]=String(desc||'').slice(0,40);const ks=Object.keys(m);if(ks.length>24)ks.slice(0,ks.length-24).forEach(x=>delete m[x])}
+const avDescOf=u=>u?((PD().avatarDesc||{})[avSig(u)]||'一张新图片'):'默认头像';
+function charAv(id){return (chars().find(x=>x.id===id)||{}).avatar||''}
+function setMyAv(u,desc){avDescSet(u,desc);const d=shellData();if(d&&d.profile){d.profile.avatar=u;shellSave('profile')}else{(appData.account||(appData.account={})).avatar=u;save()}}
+function setCharAv(id,u,desc){const c=chars().find(x=>x.id===id);if(!c)return false;avDescSet(u,desc);c.avatar=u;if(u)c.avatarAuto=false;save();fire('sc-convo-change',{charId:id});fire('ccs:change',{key:'avatar'});return true}
+const shortName=id=>String(displayName(id)||'对方').split('·')[0].trim()||'对方';
+function whenStr(t){if(!t)return '';const d=t instanceof Date?t:new Date(t);if(d.noDate)return `${pad(d.h)}:${pad(d.mi)}`;if(isNaN(d))return '';return `${d.getMonth()+1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+/* 可用图片：聊天照片 P#、相册 A#、表情包 S#。lim=12 时给模型看的精简表 */
+function avSources(id,lim){const P=[],A=[],St=[];
+  msgsOf(id).slice().reverse().forEach(m=>{if(m.type!=='image')return;(m.images||[]).forEach(x=>{const ds=(x&&typeof x==='object'&&(x.d||x.caption))||m.caption||'';P.push({kind:'chat',label:m.role==='user'?'你发的照片':'对方发的照片',src:x,desc:String(ds||('图片 '+whenStr(msgTime(m)))).slice(0,24)})})});
+  const d=shellData();((d&&d.moments)||[]).forEach(p=>(p.imgs||[]).forEach(u=>{if(u)A.push({kind:'album',label:'相册',src:u,desc:String(String(p.text||'').trim()||('图片 '+whenStr(p.ts))).slice(0,20)})}));
+  stickerList().slice().reverse().forEach(x=>{const u=x.src||x.url;if(u)St.push({kind:'sticker',label:'表情包',src:u,desc:String(x.name||'表情包').slice(0,20)})});
+  let pick;if(lim){const q=[[P,5],[A,3],[St,4]];pick=q.map(([L,n])=>L.slice(0,n));let left=lim-pick.reduce((a,L)=>a+L.length,0);
+    q.forEach(([L,n],i)=>{if(left>0){const more=L.slice(n,n+left);pick[i]=pick[i].concat(more);left-=more.length}})}else pick=[P.slice(0,60),A.slice(0,60),St.slice(0,80)];
+  const out=[];['P','A','S'].forEach((pre,i)=>pick[i].forEach((x,k)=>out.push(Object.assign(x,{id:pre+(k+1)}))));return out}
+async function avRealSrc(x){if(!x)return '';if(typeof x==='object')return x.d?descImg(x.d):(x.u||'');const s=String(x);if(s.startsWith('idb:'))return (await MEDIA.get(s.slice(4)))||'';return s}
+function avShrink(u,max){return new Promise(res=>{if(!u)return res('');if(/^data:image\/svg/.test(u)&&u.length<3e5)return res(u);const im=new Image();if(!/^data:/.test(u))im.crossOrigin='anonymous';
+  im.onload=()=>{try{const w0=im.naturalWidth||max,h0=im.naturalHeight||max,sz=Math.min(max,Math.min(w0,h0));const cv=document.createElement('canvas');cv.width=cv.height=sz;const sc=sz/Math.min(w0,h0);const cx=cv.getContext('2d');cx.drawImage(im,(sz-w0*sc)/2,(sz-h0*sc)/2,w0*sc,h0*sc);res(cv.toDataURL('image/jpeg',.86))}catch(e){res(u)}};
+  im.onerror=()=>res(/^data:/.test(u)?u:'');im.src=u})}
+/* 提示词：tags 只在开关打开时出现；察觉 = 自上次交给模型以来头像签名变了 */
+function avPrompt(id,mode){if(mode==='sms')return '';const pm=avPerm(id);let p='';
+  if(pm.changeUser||pm.changeSelf){const L=avSources(id,12);V.avList=V.avList||{};V.avList[id]=L;
+    if(L.length){p+=`\n\n换头像（偶尔、合情合理时才用，单独一行）：`;
+      if(pm.changeUser)p+=`\n[换头像：用户|编号]  把用户（${myName()}）的头像换成下面某张图`;
+      if(pm.changeSelf)p+=`\n[换头像：自己|编号]  把你自己的头像换成下面某张图`;
+      p+=`\n可用的图片（编号：来源 · 描述）：\n${L.map(x=>`${x.id}：${x.label} · ${x.desc}`).join('\n')}`}}
+  const s=S(id),me=myAvatar(),th=charAv(id),now={me:avSig(me),them:avSig(th)};V.avPend=V.avPend||{};V.avPend[id]=now;
+  if(!s.avSeen){s.avSeen=now;save();return p}
+  if(pm.notice){const n=[];if(now.me!==s.avSeen.me)n.push(`[头像变更：用户 把自己的头像换成了 ${avDescOf(me)}]`);if(now.them!==s.avSeen.them)n.push(`[头像变更：用户 把你的头像换成了 ${avDescOf(th)}]`);
+    if(n.length)p+=`\n\n刚刚发生的事（只在这次回复里自然地反应一下，也可以不提）：\n${n.join('\n')}`}
+  return p}
+function avCommit(id){const s=S(id),n=V.avPend&&V.avPend[id];if(n){s.avSeen=n;delete V.avPend[id];save()}}
+/* 角色输出的 [换头像：用户|P2] / [换头像：自己|S1] */
+async function avApply(id,list){const pm=avPerm(id);const L=(V.avList&&V.avList[id])||avSources(id,12);
+  for(const a of list){const toMe=a.who==='user';if(toMe?!pm.changeUser:!pm.changeSelf)continue;
+    const ref=String(a.ref||'').trim().replace(/^[「『"“]|[」』"”]$/g,'');const R=ref.toUpperCase();
+    const x=L.find(y=>y.id===R)||L.find(y=>y.desc&&(y.desc===ref||(ref.length>1&&(y.desc.includes(ref)||ref.includes(y.desc)))));if(!x)continue;
+    const big=await avShrink(await avRealSrc(x.src),360);if(!big)continue;const th=await avShrink(big,72);
+    if(toMe)setMyAv(big,x.desc);else setCharAv(id,big,x.desc);
+    const s=S(id);s.avSeen=Object.assign({},s.avSeen||{},toMe?{me:avSig(big)}:{them:avSig(big)});
+    newMsg(id,'peer',{type:'system',sys:'avatar',text:`${shortName(id)} ${toMe?'把你的头像换成了':'把自己的头像换成了'} ${x.desc}`,av:th,noMem:true});save();fire('sc-convo-change',{charId:id});
+    if(isOpen()&&V.id===id){drawHead();draw(true)}}}
+/* 手动更换：本机 / 相册 / 聊天照片 / 表情包 */
+function avPicker(id,who){const isMe=who==='me';const cur=isMe?myAvatar():charAv(id);const L=avSources(id);
+  const sec=(k,t,empty)=>{const xs=L.filter(x=>x.kind===k);return `<div class="scv-gh">${t}</div><div class="scv-grp"><div class="scv-avg">${xs.length?xs.map(x=>`<button type="button" data-k="${x.id}" title="${E(x.desc)}">${imgTag(x.src)}<span>${E(x.desc)}</span></button>`).join(''):`<div class="scv-empty">${empty}</div>`}</div></div>`};
+  const sh=sheet(isMe?'我的头像':'对方的头像',`<div class="scv-hero scv-avhero">${avHTML(cur,isMe?(myName()[0]||'我'):(baseName(charOf(id))[0]||'·'),isMe?S(id).myFrame:S(id).frame)}<small>${E(cur?avDescOf(cur):'默认头像')}</small></div>
+   <div class="scv-f" style="padding:0 0 4px"><button class="scv-btn" type="button" data-up>${I('upl')} 从本机上传</button>${cur?`<button class="scv-btn sec" type="button" data-clr>恢复默认</button>`:''}</div>
+   ${sec('album','相册','相册里还没有照片')}${sec('chat','聊天里的照片','这段聊天里还没有照片')}${sec('sticker','表情包','还没有表情包')}<div style="height:10px"></div>`);
+  hydrate(sh);
+  const done=(u,desc)=>{if(isMe)setMyAv(u,desc);else setCharAv(id,u,desc);closeSheet();toast(u?'头像已更换':'已恢复默认头像');if(V.el&&V.el.querySelector('.scv-set'))renderSetPage();drawHead();draw()};
+  sh.querySelector('[data-up]').onclick=async()=>{const f=(await pickFiles('image/*',false))[0];if(!f)return;const d=await compress(f,360,.88);if(!d)return;done(await avShrink(d,360),String(f.name||'').replace(/\.[a-z0-9]+$/i,'').slice(0,20)||('图片 '+whenStr(Date.now())))};
+  const cl=sh.querySelector('[data-clr]');if(cl)cl.onclick=()=>done('','');
+  sh.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const x=L.find(y=>y.id===b.dataset.k);if(!x)return;const u=await avShrink(await avRealSrc(x.src),360);if(!u)return toast('这张图片读不出来');done(u,x.desc)})}
+
 /* ---------- 设置页 ---------- */
 function openSettings(){if(!V.el)return;closeFx();V.pages=['main'];renderSetPage(true)}
 function setNav(title,backLabel,right){return `<div class="snav"><button type="button" data-back><svg viewBox="0 0 11 19"><path d="M9.5 1.5L2 9.5l7.5 8"/></svg>${E(backLabel)}</button><b>${E(title)}</b>${right?`<button type="button" class="r" data-right>${E(right)}</button>`:'<span></span>'}</div>`}
@@ -563,6 +627,7 @@ function renderSetPage(first){const el=V.el;if(!el)return;let set=el.querySelect
   if(p.bind)p.bind(set,id,s)}
 function closeSettings(){const set=V.el&&V.el.querySelector('.scv-set');if(!set)return;set.classList.add('out');setTimeout(()=>{set.remove();if(V.el){applyLook();drawHead();drawBar();draw()}},240)}
 function setKey(id,k,v){const s=S(id);const path=k.split('.');let o=s;
+  if(k.startsWith('rp.')){avPermSet(id,k.slice(3),v);fire('sc-convo-change',{charId:id});return}
   if(k==='blocked'){setBlocked(id,v);if(v)stopGen();toast(v?'已拉黑':'已解除拉黑');return}
   for(let i=0;i<path.length-1;i++)o=o[path[i]];o[path[path.length-1]]=v;
   if(k==='proactive.on'&&v)scheduleNext(id);
@@ -585,12 +650,18 @@ PAGES.main=(id,s)=>{const c=charOf(id);const nm=displayName(id);const cnt=msgsOf
    ${grp('联系人',[it({ic:'pen',t:'备注',v:getRemark(id)||'未设置',act:'remark',chev:1}),it({ic:'tag',t:'好友分组',v:gn.join('、')||'未分组',act:'group',chev:1}),it({ic:'user',t:'查看角色卡',act:'card',chev:1})])}
    ${grp('对话<em>conversation</em>',[it({ic:'chat',t:'主动发起对话',v:proLabel(s),go:'pro'}),it({ic:'heart',t:'心声',sub:'在对方的回复下显示没说出口的想法',sw:s.inner,key:'inner'}),it({ic:'mask',t:'小剧场',v:s.theater.on?s.theater.style:'关闭',go:'theater'}),
      it({ic:'book',t:'世界书',v:!s.wb.on?'关闭':Array.isArray(s.wb.ids)?`已选 ${s.wb.ids.length} 条`:'按关键词',go:'wb'}),it({ic:'clock',t:'时间感知',v:s.tz.on?tzName(themTz(s)):'关闭',go:'tz'}),it({ic:'tr',t:'翻译',v:s.tr.on?`${s.tr.from} → ${s.tr.to}`:'关闭',go:'tr'})])}
+   ${grp('头像<em>portrait</em>',[avRow(id,'them'),avRow(id,'me'),it({ic:'selc',t:'头像权限',v:avPermLabel(id),go:'avperm'})])}
    ${grp('外观<em>ornament</em>',[it({ic:'frame',t:'头像框',v:s.frame||s.myFrame?'已设置':'无',go:'frame'}),it({ic:'brush',t:'美化',sub:'背景 · 气泡 · 已读 · 时间 · 头像',go:'look'})])}
    ${grp('记录<em>archive</em>',[it({ic:'hash',t:'总共消息数',v:String(cnt)}),it({ic:'brain',t:'记忆总结',v:s.mem.auto?`自动 · ${s.mem.list.length} 条`:`${s.mem.list.length} 条`,go:'mem'}),it({ic:'upl',t:'导出聊天记录',act:'export',chev:1}),it({ic:'down',t:'导入聊天记录',act:'import',chev:1})])}
    ${grp('',[it({ic:'block',t:'拉黑',sub:'拉黑后对方不会再回复或主动找你',sw:isBlocked(id),key:'blocked'})])}
    <div style="height:12px"></div>${grp('',[it({t:'删除好友',red:1,act:'delete'})],'noic')}<div class="scv-foot" style="text-align:center;margin-top:14px">Hoc tempus nostrum est.</div>`;
   return {title:'详细信息',html,right:'完成',onRight:closeSettings,
-    bind(set){set.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>ACT[b.dataset.act](id,s))},after(k){if(k==='blocked'||k==='inner')renderSetPage()}}};
+    bind(set){set.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>ACT[b.dataset.act](id,s));const hv=set.querySelector('.scv-hero .scv-av');if(hv){hv.style.cursor='pointer';hv.onclick=()=>avPicker(id,'them')}},after(k){if(k==='blocked'||k==='inner')renderSetPage()}}};
+function avRow(id,who){const me=who==='me';const u=me?myAvatar():charAv(id);return `<button type="button" class="scv-it scv-avit" data-act="${me?'avMe':'avThem'}"><span class="ic">${I('user')}</span><span class="lb">${me?'我的头像':'对方的头像'}<small>本机 · 相册 · 聊天照片 · 表情包</small></span>${avHTML(u,me?(myName()[0]||'我'):(baseName(charOf(id))[0]||'·'),'')}${CH}</button>`}
+function avPermLabel(id){const p=avPerm(id);const n=[p.notice?'察觉':'',p.changeUser||p.changeSelf?'可换':''].filter(Boolean);return n.join(' · ')||'关闭'}
+PAGES.avperm=(id)=>{const p=avPerm(id);const nm=shortName(id);const html=`${grp('',[it({t:'察觉头像变化',sub:`你换了自己或${nm}的头像，${nm}下一次回复时会知道，只提一次`,sw:p.notice,key:'rp.notice'}),it({t:`允许${nm}换你的头像`,sub:'从相册、聊天照片、表情包里挑一张给你换上',sw:p.changeUser,key:'rp.changeUser'}),it({t:`允许${nm}换自己的头像`,sub:'同样从这些图片里挑',sw:p.changeSelf,key:'rp.changeSelf'})],'noic')}
+   <div class="scv-foot">换头像时聊天里会出现一行灰色提示。给 AI 看的只是图片的编号和简短描述（相册配文、表情包名、照片描述），不会发送图片本身。</div>`;
+  return {title:'头像权限',html,after(){renderSetPage()}}};
 const ACT={
   remark:(id)=>prompt2('设置备注',getRemark(id),v=>{setRemark(id,v);toast(v?'备注已保存':'已清除备注');renderSetPage();drawHead()},baseName(charOf(id)),'只有你自己能看到'),
   group:(id)=>{const gs=groupsAll();const cur=new Set(gs.filter(g=>(g.members||[]).includes(id)).map(g=>g.id));
@@ -598,6 +669,7 @@ const ACT={
     sh.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(!shell()){cur.clear();sh.querySelectorAll('.gk').forEach(x=>x.textContent='')}cur.has(g)?cur.delete(g):cur.add(g);b.querySelector('.gk').textContent=cur.has(g)?'✓':''});
     sh.querySelector('[data-new]').onclick=()=>prompt2('新建分组','',v=>{if(!v)return;const gid=addGroup(v);closeSheet();cur.add(gid);setGroups(id,[...cur]);toast('已加入「'+v+'」');renderSetPage()},'分组名称')},
   card:(id)=>{V.pages.push('card');renderSetPage()},
+  avThem:(id)=>avPicker(id,'them'),avMe:(id)=>avPicker(id,'me'),
   search:()=>{closeSettings();setTimeout(()=>{V.sel=new Set();draw()},260)},
   theaterNow:(id)=>{toast('小剧场写作中…');closeSettings();theater(id,true)},
   export:(id)=>{const pack={app:'郁闭层·聊天',v:1,exportedAt:fmt(new Date()),charId:id,name:baseName(charOf(id)),settings:S(id),messages:msgsOf(id)};
@@ -734,7 +806,7 @@ window.scConvo={__v:1,
   isOpen,charId:()=>V.id,settings:S,remark:{get:getRemark,set:setRemark},messages:msgsOf,displayName,lastPreview:id=>preview(msgsOf(id).filter(m=>m.type!=='system').pop()),
   generate:id=>generate(id||V.id),stop:stopGen,theater:id=>theater(id||V.id,true),_parse:parseReply,_media:MEDIA,
   _redraw:()=>{if(isOpen()){applyLook();drawHead();drawBar();draw()}}};
-Object.assign(window.scConvo,{_sys:sysPrompt,_ctx:contextLines,_call:callAI});
+Object.assign(window.scConvo,{_sys:sysPrompt,_ctx:contextLines,_call:callAI,avatar:{sources:avSources,pick:(id,who)=>{if(isOpen())avPicker(id||V.id,who||'them')},perm:avPerm,setPerm:avPermSet,setMine:setMyAv,setChar:setCharAv}});
 Object.assign(window.scConvo,{_add:(id,role,o)=>{const m=newMsg(id,role,o||{});save();fire('sc-convo-change',{charId:id});if(isOpen()&&V.id===id){drawBar();draw(true)}else if(role!=='user')addUnread(id);return m},_draw:()=>{if(isOpen())draw()},busy:id=>!!(V.gen&&(!id||V.genId===id))});
 window.addEventListener('ccs:change',()=>{if(isOpen()&&!V.el.querySelector('.scv-set'))drawHead()});
 /* 夜间模式切换时重画（图片占位、背景） */

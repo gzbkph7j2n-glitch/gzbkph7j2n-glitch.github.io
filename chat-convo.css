@@ -368,3 +368,16 @@
 .scv,.scv-fx,.scv-fx *,.scv-tbk,.scv-tbk button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .scv textarea,.scv input,.scv [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .scv.sel .scv-who{visibility:hidden}
+/* 头像：系统提示行缩略图 / 头像选择网格 / 设置行 */
+.scv-sys.av{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;background:var(--fill)}
+.scv-sys .avt{flex:none;width:20px;height:20px;border-radius:50%;background:var(--fill) center/cover}
+.scv-avit .scv-av{width:32px;height:32px;font-size:13px;margin-left:auto}
+.scv-avit .lb{flex:1}
+.scv-avg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}
+.scv-avg button{position:relative;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.scv-avg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;background:var(--fill);display:block}
+.scv-avg span{font:400 10.5px/1.25 var(--sys);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.scv-avg .scv-empty{grid-column:1/-1}
+.scv-avhero{padding:2px 0 10px;gap:6px}
+.scv-avhero .scv-av{width:64px;height:64px;font-size:26px}
+.scv-sheet .hd button[hidden]{display:block;visibility:hidden}
