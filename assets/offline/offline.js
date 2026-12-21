@@ -4,7 +4,7 @@
    数据存在 appData.offline（随主存档一起保存）。 */
 (function(){
  const VP=()=>document.getElementById('phoneViewport')
- const AD=()=>{try{return appData}catch(e){return window.__offMock||(window.__offMock={partitionsData:{archiveProfiles:[{id:'ar_1',name:'星野'}],worldbookEntries:[]},chatApi:{}})}}
+ const AD=()=>{try{return appData}catch(e){return window.__offMock||(window.__offMock={partitionsData:{archiveProfiles:[],worldbookEntries:[]},chatApi:{}})}}
  const save=()=>{try{savePersistent()}catch(e){}}
  const STYLES={'白描':'用白描手法，句子短，少形容词，靠动作和对白推进。','细腻':'细腻描写神态、动作和环境，节奏舒缓，心理活动点到为止。','口语':'口语化、生活化，对白自然，像日常相处。','古风':'古风文笔，用词典雅，对白带古韵，但不要堆砌辞藻。','电影感':'像电影镜头一样写：画面、声音、动作，切换清楚，少直接写心理。','自定义':''}
  const DEF={charId:'',userName:'我',userPersona:'',style:'细腻',styleCustom:'',person:'第三人称',quote:'「」',minLen:300,maxLen:600,noSpeak:true,temp:.85,model:'',
@@ -31,7 +31,7 @@
   root.innerHTML=`<div class="vw xoff-tw"></div><div class="vw xoff-ch out"></div><div class="vw xoff-st out"></div>`
   tower();requestAnimationFrame(()=>root.classList.add('on'))
   if(view==='chat')openChat(D().sessions[D().sessions.length-1])
-  if(view==='set'){openChat(D().sessions[D().sessions.length-1]);openSet()}
+  if(view==='set'){const ls=D().sessions[D().sessions.length-1];if(ls||chars().length){openChat(ls);openSet()}else toast('还没有角色，先去档案里创建一个')}
  }
  function close(){if(!root)return;root.classList.remove('on');const r=root;root=null;stopTower&&stopTower();setTimeout(()=>r.remove(),380)}
  function toast(t){const e=document.createElement('div');e.className='toast glass';e.textContent=t;root.appendChild(e);setTimeout(()=>e.remove(),1800)}
@@ -48,10 +48,10 @@
    <div class="stat"><div><small>累计回复</small><em>${totalReplies()}<i>条</i></em></div><div><small>线下次数</small><em>${ss.length}<i>次 · ${ss.length} 阶</i></em></div>${last?`<div class="sm"><small>最近一次</small><em>${last.start.slice(0,10)}</em></div>`:''}</div>
    <div class="lbl"><span>${last?`第 ${ss.length} 次`:'第一阶'}</span><small>${last?replies(last)+' 条':'待开始'}</small></div>
    <div class="card glass"></div>
-   <div class="bar glass"><button class="pill ghost who"><span class="dot"></span>和 ${esc(ch.name)}</button>${last?'<button class="pill ghost cont">继续</button>':''}<button class="pill main nw">新的一次</button></div>`
+   <div class="bar glass"><button class="pill ghost who"><span class="dot"></span>${chars().length?'和 '+esc(ch.name):'还没有角色'}</button>${last?'<button class="pill ghost cont">继续</button>':''}<button class="pill main nw">新的一次</button></div>`
   el.querySelector('.bk').onclick=close
-  el.querySelector('.gs').onclick=()=>{if(!last)newSession(false);else openChat(last,true);openSet()}
-  el.querySelector('.nw').onclick=()=>newSession(true)
+  el.querySelector('.gs').onclick=()=>{if(!last&&!chars().length){toast('还没有角色，先去档案里创建一个');return}if(!last)newSession(false);else openChat(last,true);openSet()}
+  el.querySelector('.nw').onclick=()=>{if(!chars().length){toast('还没有角色，先去档案里创建一个');return}newSession(true)}
   const ct=el.querySelector('.cont');if(ct)ct.onclick=()=>openChat(last)
   el.querySelector('.who').onclick=e=>pickChar(e.currentTarget)
   const isO={bg:1,focus:1,scale:1.9,cx:.6,cy:.84,pitch:1.15,yaw:1.35};if(window.mountTerrain)window.mountTerrain(el.querySelector('.isle'),VP(),isO)
@@ -168,7 +168,7 @@
 
  /* ================= 对话 ================= */
  let cur=null,busy=false
- function openChat(s,silent){if(!s)s=newSession(false);cur=s;renderChat();if(!silent)show('ch');else show('ch')}
+ function openChat(s,silent){if(!s&&!chars().length){toast('还没有角色，先去档案里创建一个');return}if(!s)s=newSession(false);cur=s;renderChat();if(!silent)show('ch');else show('ch')}
  function renderChat(){const el=root.querySelector('.xoff-ch'),s=cur,st=S(),c=charOf(s.charId),idx=D().sessions.indexOf(s)+1
   el.className=`vw xoff-ch${st.hl?' hl':''}${st.showTs?' st':''}${el.classList.contains('out')?' out':''}${el.classList.contains('back')?' back':''}`
   el.style.setProperty('--off-fs',st.fs+'px');el.style.setProperty('--off-lh',st.lh);el.style.setProperty('--off-font',st.font==='宋体'?'"Songti SC","Noto Serif SC",serif':'-apple-system,"PingFang SC",sans-serif')

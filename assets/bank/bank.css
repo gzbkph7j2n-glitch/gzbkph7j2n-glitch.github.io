@@ -320,3 +320,28 @@
 .xbk .msgs .tx{min-height:62px}
 .night-mode .xbk .cd.blk{box-shadow:inset 0 .6px 0 #ffffff2e,0 0 0 .5px #ffffff17,0 12px 30px -10px #000}
 .night-mode .xbk .cd.wht{box-shadow:0 12px 30px -10px #000}
+
+/* 亲属卡：申请 / 开通入口、申请中、开卡动画 */
+.xbk .kinbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.xbk .kinbar button{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:16px;background:var(--blk);font-size:12.5px;color:var(--ink);text-align:left}
+.xbk .kinbar i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--blk2);flex:none}
+.xbk .kinbar svg{width:16px;height:16px}
+.xbk .kinrow{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:13px 16px;font-size:12.5px;color:var(--t2);text-align:left}
+.xbk .kdots{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+.xbk .kdots i{width:4px;height:4px;border-radius:50%;background:var(--g);animation:xbkdot 1.2s infinite ease-in-out}
+.xbk .kdots i:nth-child(2){animation-delay:.18s}.xbk .kdots i:nth-child(3){animation-delay:.36s}
+@keyframes xbkdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.xbk-sheet .kinp{text-align:center;padding:10px 0 4px}
+.xbk-sheet .kinp .kc{display:grid;place-items:center;height:110px}
+.xbk-sheet .kinp .ghost-cd{position:relative;width:150px;height:94px;border-radius:12px;border:1.2px dashed var(--t3);display:block;animation:xbkbreath 1.8s infinite ease-in-out}
+.xbk-sheet .kinp .ghost-cd b{position:absolute;left:14px;height:5px;border-radius:3px;background:var(--blk)}
+.xbk-sheet .kinp .ghost-cd b:first-child{top:16px;width:40px}.xbk-sheet .kinp .ghost-cd b:last-child{bottom:16px;width:76px}
+@keyframes xbkbreath{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+.xbk-sheet .kinp .kt{display:block;font-weight:500;font-size:15px;margin-top:4px}
+.xbk-sheet .kinp .ks{color:var(--t2);font-size:12px;margin:8px 0 4px}
+.xbk-sheet .kinp .kn{color:var(--t2);font-size:12px;margin:6px 16px 4px;line-height:1.6}
+.xbk-sheet .done .rq{color:var(--ink);font-size:13.5px;line-height:1.6;margin:10px 18px 4px}
+.xbk-sheet .done .big small{font-size:13px;color:var(--t2)}
+.xbk .cd .born-shine{position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);pointer-events:none;z-index:5}
+.xbk .cd .born-tag{position:absolute;right:12px;top:12px;z-index:6;padding:6px 11px;border-radius:14px;font-size:11px;color:var(--ink);transition:opacity .45s}
+.xbk .cd .born-tag.off{opacity:0}

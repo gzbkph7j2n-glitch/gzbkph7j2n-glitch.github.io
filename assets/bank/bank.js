@@ -1,10 +1,11 @@
 /* 银行：第二页桌面的「银行」应用。
    首页 = 总资产 + 卡片堆叠 + 功能宫格 + 收支明细；卡片详情（共享元素旋转转场）；冻结/解冻（结冰 · 冰裂融化）；
    大额刷卡终端；理财 8 项；通知横幅；设置。数据存在 appData.bank（随主存档一起保存）。
-   对外：window.scOpenBank(view) / window.scBank = {freezeByRole, unfreeze, pay, transfer, roleSpend, state} */
+   对外：window.scOpenBank(view) / window.scBank = {freezeByRole, unfreeze, pay, transfer, roleSpend, openKinCard, requestKinCard, state}
+   新用户：只有一张 ¥0 储蓄卡、没有任何明细；亲属卡只在「申请 → 角色同意」或「给 TA 开通」之后才出现。 */
 (function(){
  const VP=()=>document.getElementById('phoneViewport')
- const AD=()=>{try{return appData}catch(e){return window.__bkMock||(window.__bkMock={partitionsData:{archiveProfiles:[{id:'ar_1',name:'星野'}],activeCharId:'ar_1'},chatApi:{},account:{}})}}
+ const AD=()=>{try{return appData}catch(e){return window.__bkMock||(window.__bkMock={partitionsData:{archiveProfiles:[],activeCharId:''},chatApi:{},account:{}})}}
  const save=()=>{try{savePersistent()}catch(e){}}
  const HR=3600e3,DAY=86400e3,YEAR=365*DAY
  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
@@ -39,41 +40,30 @@
   {c:'F04',n:'科技成长股票',k:'EQUITY',kz:'股票',base:0.986,vol:.019,dr:.0004}]
  const GOLD={c:'AU',base:586,vol:.0075,dr:.0004}
  const perm=cid=>{const b=B();return {...PERM,...(b.set.perm[cid]||{})}}
- const allowOf=cid=>{const b=B();return {...ALLOW,...(b.set.allow[cid]||{})}}
+ /* 新银行（kinV≥2）零花钱默认不发放，需要在零花钱页里手动开启；老存档保持原来的默认（发放中） */
+ const allowOf=cid=>{const b=B();return {...ALLOW,...(b.set.allowOff?{on:false}:{}),...(b.set.allow[cid]||{})}}
 
  function tailOf(seed){return String(1000+hash(seed)%9000)}
- function mkKin(cid,i){return [
-  {id:'in_'+cid,type:'in',charId:cid,pre:'6230',tail:tailOf('in'+cid),motif:i%2?'shell':'flower',face:'wht',used:0,month:monthKey(),fz:null},
-  {id:'out_'+cid,type:'out',charId:cid,pre:'6214',tail:tailOf('out'+cid),motif:i%2?'moon':'tree',face:'blk',used:0,month:monthKey(),fz:null,cool:0}]}
- function blank(){const now=Date.now();return {v:1,hide:false,set:{...SET},cards:[{id:'my',type:'my',pre:'4514',tail:'9385',motif:'column',face:'blk',bal:0,fz:null}],
+ /* 亲属卡不再按角色自动生成：只有申请成功 / 主动给角色开通后才出现 */
+ function mkKinCard(cid,dir,limit){const n=B().cards.filter(c=>c.type!=='my').length
+  const c=dir==='in'?{id:'in_'+cid,type:'in',charId:cid,pre:'6230',tail:tailOf('in'+cid),motif:n%2?'shell':'flower',face:'wht',used:0,month:monthKey(),fz:null}
+   :{id:'out_'+cid,type:'out',charId:cid,pre:'6214',tail:tailOf('out'+cid),motif:n%2?'moon':'tree',face:'blk',used:0,month:monthKey(),fz:null,cool:0}
+  c.limit=Math.round(+limit>0?+limit:ALLOW.kinLimit);c.opened=Date.now();return c}
+ function blank(){const now=Date.now();return {v:1,kinV:2,hide:false,set:{...SET,perm:{},allow:{},allowOff:true},kinReq:[],cards:[{id:'my',type:'my',pre:'4514',tail:'9385',motif:'column',face:'blk',bal:0,fz:null}],
   tx:[],demand:{bal:0,last:now},terms:[],co:[],funds:{hold:{},log:[],lastRole:now},gold:{g:0,cost:0},loans:[],allowLast:{},scratch:{},inbox:[],lastTick:now}}
- function seed(){const now=Date.now(),b=blank(),cs=chars(),c1=(cs[0]||{}).id||'ar_1',c2=(cs[1]||cs[0]||{}).id||c1,n1=cname(c1)
-  b.cards[0].bal=86420.5
-  const T=(d,h,card,title,amt,cat)=>b.tx.push({id:uid(),ts:now-d*DAY-h*HR,card,title,amt,cat})
-  T(0,2,'my','便利店',-23.5,'shop');T(0,6,'my','地铁',-4,'trip');T(1,1,'my','咖啡',-28,'food');T(1,5,'my',n1+' 转入',520,'role');
-  T(2,3,'in_'+c1,'书店 · 亲属卡',-86,'shop');T(3,2,'my','外卖',-46.8,'food');T(4,1,'out_'+c1,n1+' 用亲属卡 · 花店',-129,'role');
-  T(5,4,'my','电费',-188.6,'home');T(7,2,'my','工资',18000,'pay');T(8,3,'my','房租',-4200,'home');T(9,1,'my','超市',-312.4,'shop');T(2,0,'my','零花钱 · '+n1,200,'role');T(9,0,'my','零花钱 · '+n1,200,'role');T(16,0,'my','零花钱 · '+n1,200,'role');T(4,3,'my','存入零钱活期',-2000,'inner');T(6,1,'dm','6 个月定期到期 · 本息转入零钱',10102.5,'inner');T(13,2,'dm','刮刮卡奖励 · 存入零钱',5.2,'inner');T(15,4,'my','零钱活期取出',800,'inner');T(11,5,'my','电影票',-90,'fun')
-  b.cards.forEach(()=>{})
-  b.demand={bal:12680.42,last:now}
-  b.terms=[{id:uid(),amt:50000,m:12,rate:RATE.t12,start:now-120*DAY},{id:uid(),amt:20000,m:3,rate:RATE.t3,start:addMonths(now,-3)+9*DAY}]
-  b.co=[{id:uid(),charId:c1,name:'一起去看极光',target:30000,list:[{who:'me',amt:3000,ts:now-40*DAY},{who:c1,amt:5200,ts:now-31*DAY},{who:'me',amt:2000,ts:now-12*DAY},{who:c1,amt:1314,ts:now-3*DAY}],lastAuto:now-3*DAY}]
-  b.funds.hold={F01:{u:3200,cost:+(price(FUNDS[0],40)*.99).toFixed(4)},F03:{u:1500,cost:+(price(FUNDS[2],25)*.97).toFixed(4)}};b.funds.log=[{ts:now-6*DAY,c:'F03',amt:1000,by:c1}]
-  b.gold={g:12.5,cost:571.2}
-  b.loans=[{id:uid(),charId:c1,amt:2000,ts:now-20*DAY,due:now+4*DAY,status:'open',note:'换相机镜头'},{id:uid(),charId:c2,amt:600,ts:now-60*DAY,due:now-30*DAY,status:'forgiven',note:'打车'}]
-  b.allowLast={[c1]:now-2*DAY}
-  b.inbox=[{id:uid(),ts:now-1*DAY-HR,title:n1+' 给你转账 ¥520.00',text:'备注：今天的奶茶',go:'card:my',read:true},{id:uid(),ts:now-3*DAY,title:'共同储蓄 · '+n1+' 存入 ¥1,314.00',text:'一起去看极光 · 已完成 38%',go:'co',read:true}]
-  b.tx.sort((x,y)=>y.ts-x.ts);ensure(b);b.cards.find(c=>c.id==='out_'+c1).used=1260;b.cards.find(c=>c.id==='in_'+c1).used=86
-  return b}
- function ensure(b){b.cards.forEach(c=>{if(c.motif==='eye')c.motif='moon'});const ids=new Set(b.cards.map(c=>c.id));chars().forEach((c,i)=>{mkKin(c.id,i).forEach(k=>{if(!ids.has(k.id))b.cards.push(k)})})
+ function ensure(b){b.cards.forEach(c=>{if(c.motif==='eye')c.motif='moon'})
+  if(!Array.isArray(b.kinReq))b.kinReq=[]
+  /* 老存档迁移（只做一次）：旧版按角色自动生成的亲属卡，没用过的（无明细、已用 0、没冻结、没冷却）悄悄去掉；用过的保留 */
+  if(!(b.kinV>=2)){const used=new Set((b.tx||[]).map(t=>t.card));b.cards=b.cards.filter(c=>c.type==='my'||used.has(c.id)||(+c.used>0)||c.fz||(c.cool>0)||c.opened);b.kinV=2}
   if(!b.set)b.set={};for(const k in SET)if(b.set[k]===undefined)b.set[k]=k==='perm'||k==='allow'?{}:SET[k];return b}
- function B(){const a=AD();if(!a.bank||!a.bank.cards){a.bank=seed();save()}return ensure(a.bank)}
+ function B(){const a=AD();if(!a.bank||!a.bank.cards){a.bank=blank();save()}return ensure(a.bank)}
  const card=id=>B().cards.find(c=>c.id===id)
  const cardsShown=()=>{const b=B(),live=new Set(chars().map(c=>c.id));return b.cards.filter(c=>c.type==='my'||live.has(c.charId))}
  function addTx(card,title,amt,cat){B().tx.unshift({id:uid(),ts:Date.now(),card,title,amt:+amt.toFixed(2),cat});B().tx.length>400&&(B().tx.length=400)}
  const cardLabel=c=>c.type==='my'?'储蓄卡':c.type==='in'?`亲属卡 · ${cname(c.charId)}给我`:`亲属卡 · 我给${cname(c.charId)}`
  const cardSub=c=>c.type==='my'?'DEBIT':c.type==='in'?'FAMILY · IN':'FAMILY · OUT'
  const holder=c=>c.type==='out'?cname(c.charId):me()
- const kinLimit=c=>allowOf(c.charId).kinLimit
+ const kinLimit=c=>c.limit>0?c.limit:allowOf(c.charId).kinLimit
  const avail=c=>c.type==='my'?c.bal:Math.max(0,kinLimit(c)-c.used)
 
  /* ---- 价格 ---- */
@@ -107,7 +97,9 @@
   forgive:['那笔钱就算了，不用还了。','别还了，本来就想给你的。'],
   co:['我往里面又放了一点。','离目标又近一点了。'],
   fund:['看这只最近不错，帮你买了一点。','顺手帮你补了一点仓。'],
-  allow:['这周的零花钱，省着点花。','给你的，买点喜欢的。']}
+  allow:['这周的零花钱，省着点花。','给你的，买点喜欢的。'],
+  kinIn:['开好了，想买什么就刷吧。','给你开了，别不舍得用。','好，额度不够再跟我说。'],
+  kinOut:['收到了……谢谢你。','你给我开的？那我会好好用的。','嗯，我收下了。']}
  const pick=a=>a[Math.floor(Math.random()*a.length)]
  async function roleLine(cid,situation,kind){const fb=pick(CANNED[kind]||['嗯。']);const a=AD().chatApi||{};if(!a.baseUrl||!a.apiKey)return fb
   const c=charOf(cid);try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),9000)
@@ -150,6 +142,7 @@
   b.loans.forEach(l=>{if(l.status!=='open')return;const p=perm(l.charId)
    if(p.remind&&!l.reminded&&l.due-now<2*DAY){l.reminded=1;notify(`借款将于 ${fdc(l.due)} 到期`,`${cname(l.charId)}：${pick(CANNED.remind)}`,'loan',quiet)}
    if(p.forgive&&now>l.due&&!l.fchk){l.fchk=1;if(Math.random()<.3){l.status='forgiven';notify(`${cname(l.charId)} 免除了 ¥${fm(l.amt)} 借款`,pick(CANNED.forgive),'loan',quiet)}}})
+  kinTick(quiet)
   b.lastTick=now;save()}
 
  /* ================= 资金动作 ================= */
@@ -296,7 +289,7 @@
   eyeOff:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><path d="M4 4l16 16"/></svg>',
   bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
   chev:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'}
- const GI={pay:'<path d="M4 9h14l-3.5-3.5M20 15H6l3.5 3.5"/>',wm:'<path d="M4 19V11m5.3 8V7m5.4 12v-6M20 19V4"/>',demand:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v4.5l3 2"/>',term:'<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+ const GI={kinReq:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M12 21v-3M9.5 2.8l2.5 2.4 2.5-2.4"/>',kinGive:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M14 14.5h3.5M15.8 12.8v3.4"/>',pay:'<path d="M4 9h14l-3.5-3.5M20 15H6l3.5 3.5"/>',wm:'<path d="M4 19V11m5.3 8V7m5.4 12v-6M20 19V4"/>',demand:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5v4.5l3 2"/>',term:'<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   fund:'<path d="M3 17l5-6 4 3 4-6 5 5"/>',gold:'<path d="M4 18l3-7h10l3 7Z M9 11l2-5h2l2 5"/>',co:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',allow:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M12 11v4"/>',
   loan:'<path d="M6 3.5h9l3 3V20.5H6Z"/><path d="M9 10h6M9 14h6M9 18h3"/>',scratch:'<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M7 14l3-3 2 2 4-4"/>'}
  const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`
@@ -336,6 +329,8 @@
     <div class="sub"><div><small>昨日收益</small><em>${hid?'**':sg(ys)}</em></div><div><small>本月支出</small><em>${hid?'**':fm(monthSpend())}</em></div><div><small>零钱活期</small><em data-live="demandS">${hid?'**':fm(demandLive())}</em></div></div></div>
    <div class="gh"><span>我的卡</span><span class="mono">CARDS · ${z(cs.length)}</span></div>
    <div class="stack" style="height:${(cs.length-1)*GAP+CH}px"></div>
+   <div class="kinbar"><button data-kin="req"><i>${svg(GI.kinReq)}</i><span>申请亲属卡</span></button><button data-kin="give"><i>${svg(GI.kinGive)}</i><span>给 TA 开通亲属卡</span></button></div>
+   ${kinPending().map(r=>`<button class="kinrow blk" data-kr="${esc(r.id)}"><span class="kdots"><i></i><i></i><i></i></span><span>亲属卡申请已发送 · 等待 ${esc(cname(r.charId))} 回复</span></button>`).join('')}
    <div class="grid blk">${grid.map(([k,n])=>`<button data-g="${k}"><i>${svg(GI[k])}</i><span>${n}</span></button>`).join('')}</div>
    <div class="gh"><span>收支明细</span><span class="mono">RECENT</span></div>
    <div class="list blk">${txRows(b.tx.slice(0,8))}</div><div class="foot mono">SC BANK · 仅为虚构 · ${fd(Date.now())}</div></div>`
@@ -343,7 +338,10 @@
   el.querySelector('.bk').onclick=close;el.querySelector('.gs').onclick=openSet;el.querySelector('.bell').onclick=openMsg
   el.querySelector('.eyeb').onclick=()=>{b.hide=!b.hide;save();home()}
   el.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{const k=x.dataset.g;if(k==='pay')paySheet();else if(k==='wm')openWealth(null);else openWealth(k,true)})
-  el.querySelector('.scr').scrollTop=st}
+  el.querySelectorAll('[data-kin]').forEach(x=>x.onclick=()=>x.dataset.kin==='req'?kinReqSheet():kinGiveSheet())
+  el.querySelectorAll('[data-kr]').forEach(x=>x.onclick=()=>{const r=B().kinReq.find(q=>q.id===x.dataset.kr);if(r)pendSheet(r)})
+  el.querySelector('.scr').scrollTop=st
+  if(!shOpen&&!stack.length){const nb=cs.filter(c=>c.born);if(nb.length){nb.forEach(c=>delete c.born);save();setTimeout(()=>nb.forEach(c=>bornFX(c.id)),80)}}}
  function live(){if(!root)return;const b=B();if(b.hide)return;root.querySelectorAll('[data-live]').forEach(e=>{const k=e.dataset.live;e.textContent=k==='total'?fm(total()):k==='demandS'?fm(demandLive()):k==='demand'?fm(demandLive(),4):k==='demandToday'?'+'+fm(B().demand.bal*RATE.demand/100*((Date.now()-new Date().setHours(0,0,0,0))/YEAR),4):e.textContent})}
 
  /* ================= 卡片详情（共享元素转场） ================= */
@@ -431,7 +429,7 @@
    if(!v.reason.trim())return '请填写冻结原因';c.fz={by:'me',reason:v.reason.trim(),at:Date.now(),until:Date.now()+v.h*HR};save();closeSheet()
    setTimeout(()=>{rerender();const s=detSlot(c.id);if(s){const cd=s.querySelector('.cd');cd.classList.remove('frz');frost(cd.querySelector('.ice'),0,0);s.classList.remove('frozen');icicles(s).classList.remove('on');freezeFX(s,true)}},420)
    const line=await roleLine(c.charId,`我把给你的亲属卡冻结了${v.h}小时，原因是：${v.reason}`,'myFreeze');if(c.fz){c.fz.reply=line;save();setTimeout(()=>{const s=detSlot(c.id);if(s)rerender()},2400)}})}
- function limitSheet(c){const al=allowOf(c.charId);form('修改亲属卡额度',`${cname(c.charId)} 每月可用额度，每月 1 日刷新`,[{k:'v',t:'amt',l:'每月额度（元）',v:al.kinLimit}],'保存',v=>{if(!(v.v>0))return '请输入额度';B().set.allow[c.charId]={...al,kinLimit:+v.v};save();closeSheet();rerender()})}
+ function limitSheet(c){form('修改亲属卡额度',`${cname(c.charId)} 每月可用额度，每月 1 日刷新`,[{k:'v',t:'amt',l:'每月额度（元）',v:kinLimit(c)}],'保存',v=>{if(!(v.v>0))return '请输入额度';c.limit=+v.v;save();closeSheet();rerender()})}
 
  /* ================= 底部弹层（背景缩放压暗，可下拉） ================= */
  let shOpen=false,onShClose=null
@@ -518,7 +516,7 @@
     ['co','共同储蓄',co?Math.round(co.list.reduce((s,x)=>s+x.amt,0)/co.target*100)+'%':'—',co?`和 ${cname(co.charId)} · ${co.name}`:'和角色一起攒钱'],
     ['fund','基金',fm(fundVal()),`${Object.keys(b.funds.hold).length} 只持有 · 昨日 ${sg(Object.entries(b.funds.hold).reduce((s,[c,h])=>s+h.u*(price(fundOf(c),1)-price(fundOf(c),2)),0))}`],
     ['gold','黄金积存',fm(b.gold.g,3)+' 克',`今日金价 ¥${fm(price(GOLD))}/克`],
-    ['allow','零花钱',fm(allowOf(ac.id).amt)+'/'+(allowOf(ac.id).cycle==='month'?'月':'周'),`${cname(ac.id)} 发放 · 亲属卡额度每月刷新`],
+    ['allow','零花钱',ac.id?(allowOf(ac.id).on?fm(allowOf(ac.id).amt)+'/'+(allowOf(ac.id).cycle==='month'?'月':'周'):'未开启'):'—',ac.id?`${cname(ac.id)} 发放 · 亲属卡额度每月刷新`:'还没有角色'],
     ['loan','借款',ln.length?fm(ln.reduce((s,l)=>s+l.amt,0)):'无',ln.length?`${ln.length} 笔未还 · 最近 ${fdc(Math.min(...ln.map(l=>l.due)))} 到期`:'向角色借钱，写一张借条'],
     ['scratch','每日刮刮卡',b.scratch.day===dayIdx()&&b.scratch.done?'已刮':'1 次',b.scratch.day===dayIdx()&&b.scratch.done?`今日奖励 ¥${fm(b.scratch.prize)}`:'每天一张，奖励存入零钱']]
    bd.innerHTML=`<div class="wtop"><small>理财资产（元）</small><div class="big">${hid?'****':fm(demandLive()+b.terms.reduce((s,t)=>s+termVal(t),0)+fundVal()+goldVal()+coMine())}</div><div class="sub"><span>昨日收益 ${hid?'**':sg(yday())}</span></div></div>
@@ -548,7 +546,7 @@
    bd.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{const t=b.terms.find(q=>q.id===x.dataset.x);const v=t.amt*(1+RATE.demand/100*(Date.now()-t.start)/YEAR)
     sheet(`<div class="shh"><b>提前支取</b><p>只按活期 ${RATE.demand}% 计息，可得 ¥${fm(v)}（到期可得 ¥${fm(t.amt*(1+t.rate/100*t.m/12))}）</p></div><button class="pill main wide ok">确认支取到零钱</button><button class="pill ghost wide no">再想想</button>`,sb=>{sb.querySelector('.no').onclick=()=>closeSheet()
      sb.querySelector('.ok').onclick=()=>{tick(true);b.terms=b.terms.filter(q=>q!==t);b.demand.bal+=v;save();closeSheet();toast('已支取到零钱');refresh()}})})})},
-  co(){push('共同储蓄',bd=>{const b=B();if(!b.co.length){const c=activeChar();b.co.push({id:uid(),charId:c.id,name:'一起攒的钱',target:10000,list:[],lastAuto:Date.now()})}
+  co(){push('共同储蓄',bd=>{const b=B();if(!b.co.length&&!chars().length){bd.innerHTML='<div class="empty blk">还没有角色，先在档案里创建一个角色再一起攒钱</div>';return}if(!b.co.length){const c=activeChar();b.co.push({id:uid(),charId:c.id,name:'一起攒的钱',target:10000,list:[],lastAuto:Date.now()})}
    bd.innerHTML=b.co.map(g=>{const got=g.list.reduce((s,x)=>s+x.amt,0),mine=g.list.filter(x=>x.who==='me').reduce((s,x)=>s+x.amt,0),p=Math.min(1,got/g.target)
     return `<div class="goal blk"><div class="r1"><b>${esc(g.name)}</b><span class="mono">WITH ${esc(cname(g.charId))}</span></div><div class="ring"><canvas data-p="${p}"></canvas><div><em>${Math.round(p*100)}%</em><small>¥${fm(got,0)} / ${fm(g.target,0)}</small></div></div>
      <div class="split"><div><small>我存入</small><b>¥${fm(mine)}</b></div><div><small>${esc(cname(g.charId))} 存入</small><b>¥${fm(got-mine)}</b></div></div>
@@ -559,12 +557,12 @@
    bd.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{const g=b.co.find(q=>q.id===x.dataset.e);form('修改目标','',[{k:'n',t:'text',l:'目标名称',v:g.name},{k:'t',t:'amt',l:'目标金额',v:g.target}],'保存',v=>{if(!v.n.trim()||!(v.t>0))return '请填写完整';g.name=v.n.trim();g.target=+v.t;save();closeSheet();refresh()})})})},
   fund(){push('基金',bd=>{const b=B(),ac=activeChar()
    bd.innerHTML=`<div class="wtop"><small>基金市值（元）</small><div class="big">${b.hide?'****':fm(fundVal())}</div><div class="sub"><span>持有收益 ${sg(Object.entries(b.funds.hold).reduce((s,[c,h])=>s+h.u*(price(fundOf(c))-h.cost),0))}</span></div></div>
-    <div class="blk tgl"><span>允许 ${esc(cname(ac.id))} 替我买入</span><button class="tg ${perm(ac.id).fund?'on':''}"></button></div>
+    ${ac.id?`<div class="blk tgl"><span>允许 ${esc(cname(ac.id))} 替我买入</span><button class="tg ${perm(ac.id).fund?'on':''}"></button></div>`:''}
     <div class="gh"><span>全部基金</span><span class="mono">NAV · DAILY</span></div>
     <div class="funds">${FUNDS.map(f=>{const p=price(f),ch=(p/price(f,1)-1)*100,h=b.funds.hold[f.c];return `<button class="fd blk" data-f="${f.c}"><div class="fn"><b>${f.n}</b><small><span class="mono">${f.c} · ${f.k}</span>${h?` · 持有 ¥${fm(h.u*p)}`:''}</small></div><canvas class="sp"></canvas><div class="fv"><b>${p.toFixed(4)}</b><small>${ch>=0?'+':''}${ch.toFixed(2)}%</small></div></button>`}).join('')}</div>
     <div class="gh"><span>交易记录</span></div><div class="list blk">${b.funds.log.slice(0,8).map(l=>`<div class="tx"><i class="ti">${l.by==='me'?'我':esc(cname(l.by).slice(0,1))}</i><div class="tm"><b>${l.by==='me'?'':esc(cname(l.by))+' 替你'}${l.amt>0?'买入':'卖出'} ${esc(fundOf(l.c).n)}</b><small>${ft(l.ts)}</small></div><em>${fm(Math.abs(l.amt))}</em></div>`).join('')||'<div class="empty">暂无</div>'}</div>`
    bd.querySelectorAll('.fd').forEach(x=>{spark(x.querySelector('canvas'),series(fundOf(x.dataset.f)).slice(-30));x.onclick=()=>openFund(x.dataset.f)})
-   bd.querySelector('.tg').onclick=()=>{b.set.perm[ac.id]={...perm(ac.id),fund:!perm(ac.id).fund};refresh()}})},
+   const tgb=bd.querySelector('.tg');if(tgb)tgb.onclick=()=>{b.set.perm[ac.id]={...perm(ac.id),fund:!perm(ac.id).fund};refresh()}})},
   gold(){push('黄金积存',bd=>{const b=B(),p=price(GOLD),ch=(p/price(GOLD,1)-1)*100,s=series(GOLD).slice(-60)
    bd.innerHTML=`<div class="wtop"><small>今日金价（元/克）</small><div class="big">${fm(p)}</div><div class="sub"><span>${ch>=0?'+':''}${ch.toFixed(2)}% 较昨日</span><span>60 日 ${fm(Math.min(...s))} – ${fm(Math.max(...s))}</span></div></div>
     <div class="blk chart"><canvas></canvas><div class="ax mono"><span>60 DAYS AGO</span><span>TODAY</span></div></div>
@@ -577,17 +575,18 @@
      else{if(b.gold.g<g)return '持有不足';b.gold.g-=g;my.bal+=amt;addTx('my',`卖出黄金 ${g} 克`,amt,'inner')}
      save();closeSheet();toast(buy?'已买入':'已卖出');refresh()})})})},
   allow(){push('零花钱',bd=>{const b=B(),now=Date.now()
+   if(!chars().length){bd.innerHTML='<div class="empty blk">还没有角色</div>';return}
    bd.innerHTML=chars().map(c=>{const al=allowOf(c.id),last=b.allowLast[c.id]||now,per=al.cycle==='month'?30*DAY:7*DAY,kin=card('in_'+c.id)
     return `<div class="alw blk"><div class="r1"><b>${esc(short(c.name))} 给我的零花钱</b><span class="mono">${al.cycle==='month'?'MONTHLY':'WEEKLY'}</span></div><div class="big">¥ ${fm(al.amt)}<small> / ${al.cycle==='month'?'月':'周'}</small></div>
      <div class="r2"><span>${al.on?'下次发放 '+fdc(last+per):'已暂停'}</span><span>上次 ${fdc(last)}</span></div>
-     ${kin?`<div class="kl"><div class="r2"><span>亲属卡 · 尾号 ${kin.tail} 本月已用 ¥${fm(kin.used)}</span><span>额度 ${fm(al.kinLimit,0)}</span></div><div class="bar"><i style="width:${Math.min(100,kin.used/al.kinLimit*100)}%"></i></div><small>每月 1 日刷新额度</small></div>`:''}
+     ${kin?`<div class="kl"><div class="r2"><span>亲属卡 · 尾号 ${kin.tail} 本月已用 ¥${fm(kin.used)}</span><span>额度 ${fm(kinLimit(kin),0)}</span></div><div class="bar"><i style="width:${Math.min(100,kin.used/kinLimit(kin)*100)}%"></i></div><small>每月 1 日刷新额度</small></div>`:''}
      <div class="acts"><button class="pill ghost" data-s="${c.id}">修改</button></div></div>`}).join('')+`<div class="gh"><span>发放记录</span></div><div class="list blk">${txRows(b.tx.filter(t=>/零花钱/.test(t.title)).slice(0,10))}</div>`
    bd.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>allowSheet(x.dataset.s))})},
   loan(){push('借款',bd=>{const b=B(),now=Date.now()
    bd.innerHTML=`<div class="acts"><button class="pill main nw">向角色借钱</button></div>${b.loans.slice().reverse().map(l=>{const left=Math.ceil((l.due-now)/DAY)
     return `<div class="iou ${l.status}"><div class="ih"><b>借条</b><span class="mono">IOU · ${l.id.slice(-5).toUpperCase()}</span></div><p>今借到 <u>${esc(cname(l.charId))}</u> 人民币 <u>¥ ${fm(l.amt)}</u>${l.note?'，用于'+esc(l.note):''}，约定于 <u>${fd(l.due)}</u> 前归还。</p>
      <div class="if"><span>借款人 ${esc(me())}</span><span>${fd(l.ts)}</span></div>${l.status==='open'?`<div class="ia"><span class="mono">${left>=0?'还有 '+left+' 天到期':'已逾期 '+(-left)+' 天'}</span><button class="pill main" data-r="${l.id}">还款</button></div>`:`<i class="stamp">${l.status==='paid'?'已还清':'已免除'}</i>`}</div>`}).join('')||'<div class="empty blk">没有借款</div>'}`
-   bd.querySelector('.nw').onclick=()=>{const cs=chars();form('向角色借钱','写一张借条，钱会转入储蓄卡',[{k:'c',t:'chips',l:'向谁借',opts:cs.map(c=>[c.id,short(c.name)]),v:activeChar().id},{k:'a',t:'amt',l:'金额',q:[500,1000,3000]},{k:'d',t:'seg',l:'借多久',opts:[[7,'7 天'],[14,'14 天'],[30,'30 天']],v:14},{k:'n',t:'line',l:'用途（选填）'}],'写借条',v=>{const a=+v.a;if(!(a>0))return '请输入金额'
+   bd.querySelector('.nw').onclick=()=>{const cs=chars();if(!cs.length){toast('还没有角色');return}form('向角色借钱','写一张借条，钱会转入储蓄卡',[{k:'c',t:'chips',l:'向谁借',opts:cs.map(c=>[c.id,short(c.name)]),v:activeChar().id},{k:'a',t:'amt',l:'金额',q:[500,1000,3000]},{k:'d',t:'seg',l:'借多久',opts:[[7,'7 天'],[14,'14 天'],[30,'30 天']],v:14},{k:'n',t:'line',l:'用途（选填）'}],'写借条',v=>{const a=+v.a;if(!(a>0))return '请输入金额'
     b.loans.push({id:uid(),charId:v.c,amt:a,ts:Date.now(),due:Date.now()+v.d*DAY,status:'open',note:v.n.trim()});card('my').bal+=a;addTx('my',`${cname(v.c)} 借给我`,a,'role');save();closeSheet();notify(`${cname(v.c)} 借给你 ¥${fm(a)}`,`${v.d} 天后到期`,'loan',true);toast('借条已生成');refresh()})}
    bd.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const l=b.loans.find(q=>q.id===x.dataset.r),my=card('my');sheet(`<div class="shh"><b>归还 ¥${fm(l.amt)}</b><p>从尾号 ${my.tail} 储蓄卡转给 ${esc(cname(l.charId))}</p></div><div class="err"></div><button class="pill main wide ok">确认还款</button>`,sb=>{sb.querySelector('.ok').onclick=()=>{const r=pay({amount:l.amt,cardId:'my',payee:cname(l.charId),note:'还款'});if(!r.ok){sb.querySelector('.err').textContent='还款失败：'+r.err;return}l.status='paid';save();closeSheet();toast('已还清');refresh()}})})})},
   scratch(){push('每日刮刮卡',bd=>{const b=B(),d=dayIdx();if(b.scratch.day!==d){const r=rng(hash('sc'+d)),P=[0.88,1.68,2.88,5.2,6.66,8.88,18.8,52];b.scratch={day:d,prize:P[Math.floor(r()*P.length)],done:false};save()}
@@ -609,8 +608,8 @@
  function ring(cv,p){const S=96,dpr=2;cv.width=cv.height=S*dpr;cv.style.width=cv.style.height=S+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);const nt=VP().classList.contains('night-mode')
   g.lineCap='round';g.lineWidth=5;g.strokeStyle=nt?'rgba(255,255,255,.1)':'rgba(0,0,0,.07)';g.beginPath();g.arc(S/2,S/2,40,0,6.283);g.stroke();g.strokeStyle=nt?'#e8e8e6':'#1f2120';g.beginPath();g.arc(S/2,S/2,40,-Math.PI/2,-Math.PI/2+6.283*p);g.stroke()
   const a=-Math.PI/2+6.283*p;g.fillStyle=nt?'#8fb59a':'#5f7f67';g.beginPath();g.arc(S/2+Math.cos(a)*40,S/2+Math.sin(a)*40,3.2,0,6.283);g.fill()}
- function allowSheet(cid){const al=allowOf(cid);form(`${cname(cid)} 的零花钱`,'由角色发放到你的储蓄卡',[{k:'cy',t:'seg',l:'发放周期',opts:[['week','每周'],['month','每月']],v:al.cycle},{k:'a',t:'amt',l:'每次金额',v:al.amt},{k:'k',t:'amt',l:'亲属卡每月额度',v:al.kinLimit},{k:'on',t:'seg',l:'状态',opts:[['1','发放中'],['0','暂停']],v:al.on?'1':'0'}],'保存',v=>{if(!(v.a>=0)||!(v.k>0))return '请填写金额'
-  B().set.allow[cid]={...al,cycle:v.cy,amt:+v.a,kinLimit:+v.k,on:String(v.on)==='1'};save();closeSheet();refresh()})}
+ function allowSheet(cid){const al=allowOf(cid);form(`${cname(cid)} 的零花钱`,'由角色发放到你的储蓄卡',[{k:'cy',t:'seg',l:'发放周期',opts:[['week','每周'],['month','每月']],v:al.cycle},{k:'a',t:'amt',l:'每次金额',v:al.amt},{k:'k',t:'amt',l:'亲属卡每月额度',v:card('in_'+cid)?kinLimit(card('in_'+cid)):al.kinLimit},{k:'on',t:'seg',l:'状态',opts:[['1','发放中'],['0','暂停']],v:al.on?'1':'0'}],'保存',v=>{if(!(v.a>=0)||!(v.k>0))return '请填写金额'
+  B().set.allow[cid]={...al,cycle:v.cy,amt:+v.a,kinLimit:+v.k,on:String(v.on)==='1'};const kc=card('in_'+cid);if(kc)kc.limit=+v.k;save();closeSheet();refresh()})}
  function scratchSetup(cv,s){const W=cv.clientWidth,H=cv.clientHeight,dpr=2;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);const nt=VP().classList.contains('night-mode')
   g.fillStyle=nt?'#2c2d2d':'#cfcdc6';g.fillRect(0,0,W,H);g.fillStyle=nt?'#3d3e3e':'#bdbbb3';const r=rng(5);for(let y=3;y<H;y+=6)for(let x=(y/6|0)%2?6:3;x<W;x+=6){const v=.5+.5*Math.sin(x*.05+y*.04);g.beginPath();g.arc(x,y,1.1+v*.9,0,6.283);g.fill()}
   g.fillStyle=nt?'#8e918f':'#7d7b74';g.font='500 15px -apple-system,"PingFang SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('刮 开',W/2,H/2-6);g.font='400 8px ui-monospace,Menlo,monospace';g.fillText('S C R A T C H',W/2,H/2+14)
@@ -628,14 +627,14 @@
  function openSet(){push('银行设置',bd=>{const b=B(),cs=chars();if(!setChar||!cs.find(c=>c.id===setChar))setChar=activeChar().id;const p=perm(setChar),s=b.set
   const tg=(k,n,sub)=>`<div class="row"><span>${n}${sub?`<small>${sub}</small>`:''}</span><button class="tg ${p[k]?'on':''}" data-p="${k}"></button></div>`
   const stp=(k,n,sub,u)=>`<div class="row"><span>${n}${sub?`<small>${sub}</small>`:''}</span><div class="step"><button data-s="${k}" data-d="-1">−</button><b>${s[k]}${u}</b><button data-s="${k}" data-d="1">+</button></div></div>`
-  bd.innerHTML=`<div class="gh"><span>角色权限</span><span class="mono">PERMISSIONS</span></div><div class="chips cs">${cs.map(c=>`<button data-c="${c.id}" class="${c.id===setChar?'on':''}">${esc(short(c.name))}</button>`).join('')}</div>
-   <div class="grp blk">${tg('freeze','可以冻结我的卡','储蓄卡和 TA 给我的亲属卡')}${tg('fund','可以替我买基金','不定期从储蓄卡买入')}${tg('remind','提醒我还款','借款到期前 2 天')}${tg('forgive','可以免除借款','逾期后可能直接免除')}</div>
+  bd.innerHTML=`${cs.length?'':'<div class="blk note">还没有角色。创建角色后，可以在这里设置 TA 的权限和零花钱。</div>'}${cs.length?`<div class="gh"><span>角色权限</span><span class="mono">PERMISSIONS</span></div><div class="chips cs">${cs.map(c=>`<button data-c="${c.id}" class="${c.id===setChar?'on':''}">${esc(short(c.name))}</button>`).join('')}</div>
+   <div class="grp blk">${tg('freeze','可以冻结我的卡','储蓄卡和 TA 给我的亲属卡')}${tg('fund','可以替我买基金','不定期从储蓄卡买入')}${tg('remind','提醒我还款','借款到期前 2 天')}${tg('forgive','可以免除借款','逾期后可能直接免除')}</div>`:''}
    <div class="gh"><span>冻结规则</span><span class="mono">FREEZE</span></div>
    <div class="grp blk">${stp('minFreezeH','我冻结角色 · 最短时长','冻结后这段时间内不能手动解冻',' 小时')}${stp('coolH','解冻后冷却','冷却期内不能再次冻结',' 小时')}${stp('autoUnH','角色冻结我 · 自动解冻','0 表示不自动解冻',' 小时')}</div>
    <div class="gh"><span>大额交易</span><span class="mono">LARGE AMOUNT</span></div>
    <div class="grp blk"><div class="row"><span>刷卡阈值<small>单笔达到该金额需刷卡输密码</small></span><div class="ai sm"><span>¥</span><input type="number" class="thr" value="${s.threshold}"></div></div><button class="row lk pinb"><span>修改支付密码<small>6 位数字</small></span>${ic.chev}</button></div>
-   <div class="gh"><span>零花钱</span><span class="mono">ALLOWANCE</span></div>
-   <div class="grp blk"><button class="row lk alb"><span>${esc(cname(setChar))} 的零花钱与亲属卡额度<small>${allowOf(setChar).cycle==='month'?'每月':'每周'} ¥${fm(allowOf(setChar).amt)} · 额度 ${fm(allowOf(setChar).kinLimit,0)}</small></span>${ic.chev}</button></div>
+   ${cs.length?`<div class="gh"><span>零花钱</span><span class="mono">ALLOWANCE</span></div>
+   <div class="grp blk"><button class="row lk alb"><span>${esc(cname(setChar))} 的零花钱与亲属卡额度<small>${allowOf(setChar).on?(allowOf(setChar).cycle==='month'?'每月':'每周')+' ¥'+fm(allowOf(setChar).amt):'零花钱未开启'} · 额度 ${fm(card('in_'+setChar)?kinLimit(card('in_'+setChar)):allowOf(setChar).kinLimit,0)}</small></span>${ic.chev}</button></div>`:''}
    <div class="gh"><span>数据</span><span class="mono">DATA</span></div>
    <div class="grp blk"><button class="row lk exp"><span>导出银行数据<small>JSON 文件</small></span>${ic.chev}</button><button class="row lk clr"><span>清除数据</span>${ic.chev}</button></div>
    <div class="foot mono">SC BANK · 所有数据只保存在本机</div>`
@@ -644,16 +643,82 @@
   bd.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const k=x.dataset.s,mn=k==='minFreezeH'?1:0;s[k]=Math.max(mn,Math.min(720,s[k]+ +x.dataset.d*(s[k]>=24&&k!=='minFreezeH'?12:1)));refresh()})
   bd.querySelector('.thr').onchange=e=>{const v=+e.target.value;if(v>0){s.threshold=v;save();toast('已保存')}else e.target.value=s.threshold}
   bd.querySelector('.pinb').onclick=()=>form('修改支付密码','',[{k:'o',t:'pin',l:'原密码'},{k:'n',t:'pin',l:'新密码'}],'保存',v=>{if(String(v.o)!==String(s.pin))return '原密码不正确';if(!/^\d{6}$/.test(v.n))return '新密码需为 6 位数字';s.pin=v.n;save();closeSheet();toast('支付密码已修改')})
-  bd.querySelector('.alb').onclick=()=>allowSheet(setChar)
+  const alb=bd.querySelector('.alb');if(alb)alb.onclick=()=>{if(!setChar){toast('还没有角色');return}allowSheet(setChar)}
   bd.querySelector('.exp').onclick=()=>{try{const bl=new Blob([JSON.stringify(b,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='bank-'+fd(Date.now())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('已导出')}catch(e){toast('导出失败')}}
   bd.querySelector('.clr').onclick=openClear})}
  function openClear(){push('清除数据',bd=>{bd.innerHTML=`<div class="blk note">将清除银行里的全部记录：卡片余额、收支明细、定期、基金、黄金、共同储蓄、借条、消息和设置。角色档案和聊天不受影响。清除后无法恢复，建议先导出。</div><div class="acts"><button class="pill main wide clrb">清除银行数据</button></div>`
   bd.querySelector('.clrb').onclick=()=>sheet(`<div class="shh"><b>确定清除？</b><p>清除后无法恢复</p></div><button class="pill main wide ok">确定清除</button><button class="pill ghost wide no">取消</button>`,sb=>{sb.querySelector('.no').onclick=()=>closeSheet();sb.querySelector('.ok').onclick=()=>{AD().bank=ensure(blank());save();closeSheet(true);while(stack.length)popNow();home();toast('已清除')}})})}
 
+ /* ================= 亲属卡：申请 / 开通 ================= */
+ const findChar=id=>chars().find(c=>String(c.id)===String(id))
+ const kinBusy=new Set()
+ function openKinCard(charId,o={}){const dir=o.dir==='out'?'out':'in',ch=findChar(charId);if(!ch)return {ok:false,err:'角色不存在'}
+  const b=B(),cid=ch.id,id=dir+'_'+cid;if(card(id))return {ok:false,err:'已经开通过了',cardId:id}
+  const c=mkKinCard(cid,dir,o.limit);c.born=1;b.cards.push(c)
+  b.kinReq.forEach(r=>{if(String(r.charId)===String(cid)&&r.dir===dir&&r.status==='pending'){r.status='done';r.done=Date.now()}})
+  save();const n=cname(cid)
+  notify(dir==='in'?`${n} 给你开通了亲属卡`:`已为 ${n} 开通亲属卡`,(o.reply?`${n}：${o.reply} · `:'')+`每月额度 ¥${fm(c.limit,0)}`,'card:'+c.id,!!o.silent)
+  if(root)rerender()
+  return {ok:true,cardId:c.id,limit:c.limit}}
+ /* 新开的卡：回到首页时从下方滑入 + 一道光扫过 */
+ function bornFX(id){if(!root)return;const e=stage.querySelector(`.home .cd[data-id="${id}"]`);if(!e)return
+  const sc=stage.querySelector('.home .scr');if(sc){const er=e.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(er.bottom>sr.bottom||er.top<sr.top+60)sc.scrollTop+=er.top-sr.top-120}
+  e.animate([{transform:'translateY(70px) scale(.88)',opacity:0,filter:'brightness(1.5)'},{transform:'translateY(-6px) scale(1.015)',opacity:1,offset:.62},{transform:'none',opacity:1,filter:'none'}],{duration:950,easing:'cubic-bezier(.25,.8,.25,1)'})
+  const sh=document.createElement('i');sh.className='born-shine';e.appendChild(sh);sh.animate([{transform:'translateX(-120%) skewX(-18deg)'},{transform:'translateX(260%) skewX(-18deg)'}],{duration:1100,delay:520,easing:'ease-in-out',fill:'both'}).onfinish=()=>sh.remove()
+  const tg=document.createElement('div');tg.className='born-tag glass';tg.textContent='新卡已开通';e.appendChild(tg);setTimeout(()=>{tg.classList.add('off');setTimeout(()=>tg.remove(),500)},2200)}
+ function kinPending(){return B().kinReq.filter(r=>r.status==='pending'&&findChar(r.charId))}
+ async function kinDecide(cid,note){const t0=Date.now(),fb={reply:pick(CANNED.kinIn),limit:ALLOW.kinLimit},a=AD().chatApi||{};let out=fb
+  if(a.baseUrl&&a.apiKey){const c=charOf(cid);try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000)
+    const r=await fetch(a.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.apiKey},
+     body:JSON.stringify({model:a.model||'gpt-4o-mini',temperature:.8,max_tokens:120,messages:[{role:'system',content:`你是${short(c.name)}。${c.persona?'人设：'+c.persona:''}现在在一个手机银行应用里，对方向你申请一张亲属卡（你付款，对方在每月额度内消费）。你同意了。只输出一行 JSON，不要别的内容：{"reply":"一句简短自然的中文口语回应，不超过30字，不要引号和动作描写","limit":每月额度（整数，单位元，按你的人设和经济状况决定，一般在 500 到 20000 之间）}`},{role:'user',content:'我想申请一张亲属卡。'+(note||'')}]})})
+    clearTimeout(tm);const j=await r.json();const txt=((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim()
+    let reply='',lim=0;const m=txt.match(/\{[\s\S]*\}/)
+    if(m){try{const o=JSON.parse(m[0]);reply=String(o.reply||'').trim();lim=+String(o.limit==null?'':o.limit).replace(/[^\d.]/g,'')}catch(e){}}
+    if(!reply&&txt&&!/[{}]/.test(txt))reply=txt.split('\n')[0]
+    if(!lim){const n=txt.match(/"?limit"?\s*[:：]\s*(\d{2,6})/);if(n)lim=+n[1]}
+    reply=reply.replace(/^["「“]|["」”]$/g,'').slice(0,60)
+    out={reply:reply||fb.reply,limit:lim>0?Math.round(Math.min(50000,Math.max(100,lim))):fb.limit}}catch(e){}}
+  const wait=2200+Math.random()*1200-(Date.now()-t0);if(wait>0)await sleep(wait)
+  return out}
+ function isPendOpen(r){return !!(root&&shOpen&&root.querySelector(`.xbk-sheet .kinp[data-req="${r.id}"]`))}
+ async function sendKinReq(charId,note){const ch=findChar(charId);if(!ch)return {ok:false,err:'角色不存在'};const cid=ch.id
+  if(card('in_'+cid))return {ok:false,err:'已经开通过了'};if(kinPending().some(r=>String(r.charId)===String(cid)&&r.dir==='in'))return {ok:false,err:'已经在等 TA 回复了'}
+  const b=B(),r={id:uid(),charId:cid,dir:'in',note:note||'',ts:Date.now(),status:'pending'};b.kinReq.unshift(r);b.kinReq.length>30&&(b.kinReq.length=30);save();kinBusy.add(r.id)
+  if(root){pendSheet(r);home()}
+  const d=await kinDecide(cid,note);kinBusy.delete(r.id);if(r.status!=='pending')return {ok:false,err:'已处理'}
+  const open=isPendOpen(r);r.reply=d.reply;r.limit=d.limit
+  const res=openKinCard(cid,{dir:'in',limit:d.limit,reply:d.reply,silent:open});r.status='done';r.done=Date.now();save()
+  if(open)doneSheet(r,res);return {...res,reply:d.reply}}
+ function pendSheet(r){const n=cname(r.charId)
+  sheet(`<div class="kinp" data-req="${esc(r.id)}"><div class="kc"><i class="ghost-cd"><b></b><b></b></i></div><b class="kt">申请已发送给 ${esc(n)}</b><p class="ks">等待 TA 回复<span class="kdots"><i></i><i></i><i></i></span></p>${r.note?`<p class="kn">“${esc(r.note)}”</p>`:''}<button class="pill ghost wide no">先关掉，等会儿再看</button></div>`,sb=>{sb.querySelector('.no').onclick=()=>closeSheet()},()=>rerender())}
+ function doneSheet(r,res){if(!res||!res.ok)return closeSheet();const n=cname(r.charId),c=card(res.cardId)
+  sheet(`<div class="done kind"><i class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>${esc(n)} 同意了</b>${r.reply?`<p class="rq">“${esc(r.reply)}”</p>`:''}<div class="big">¥ ${fm(c.limit,0)}<small> / 月</small></div><p>亲属卡 · 尾号 ${c.tail} · 每月 1 日刷新额度</p><button class="pill main wide go">查看卡片</button><button class="pill ghost wide ok">完成</button></div>`,sb=>{
+   sb.querySelector('.ok').onclick=()=>closeSheet();sb.querySelector('.go').onclick=()=>{closeSheet();setTimeout(()=>openCard(c.id),1300)}},()=>rerender())}
+ function kinReqSheet(){const cs=chars();if(!cs.length){toast('还没有角色，先去档案里创建一个');return}
+  const av=cs.filter(c=>!card('in_'+c.id));if(!av.length){toast('每个角色都已经给你开通过亲属卡了');return}
+  const pend=new Set(kinPending().filter(r=>r.dir==='in').map(r=>String(r.charId))),ac=activeChar(),v0=(av.find(c=>c.id===ac.id)||av[0]).id
+  form('申请亲属卡','向角色申请一张亲属卡：TA 付款，你在每月额度内消费。TA 同意后才会开通。',[
+   {k:'c',t:'chips',l:'向谁申请',opts:av.map(c=>[c.id,short(c.name)+(pend.has(String(c.id))?' · 申请中':'')]),v:v0},
+   {k:'n',t:'text',l:'想对 TA 说的话（选填）',ph:'比如：最近想自己买点小东西'}],'发送申请',v=>{
+   if(pend.has(String(v.c)))return '已经在等 TA 回复了';sendKinReq(v.c,String(v.n||'').trim())})}
+ function kinGiveSheet(){const cs=chars();if(!cs.length){toast('还没有角色，先去档案里创建一个');return}
+  const av=cs.filter(c=>!card('out_'+c.id));if(!av.length){toast('已经给每个角色都开通过了');return}
+  const ac=activeChar(),v0=(av.find(c=>c.id===ac.id)||av[0]).id
+  form('给 TA 开通亲属卡','你来付款，TA 每月在额度内消费，每月 1 日刷新额度',[
+   {k:'c',t:'chips',l:'给谁开通',opts:av.map(c=>[c.id,short(c.name)]),v:v0},
+   {k:'l',t:'amt',l:'每月额度（元）',v:3000,q:[1000,3000,5000,10000]}],'开通',async v=>{const lim=+v.l;if(!(lim>0))return '请填写每月额度'
+   const res=openKinCard(v.c,{dir:'out',limit:lim,silent:true});if(!res.ok)return res.err;const cid=findChar(v.c).id
+   closeSheet();setTimeout(()=>rerender(),320);toast(`已为 ${cname(cid)} 开通 · 每月 ¥${fm(lim,0)}`)
+   const line=await roleLine(cid,`我刚给你开通了一张亲属卡，每月额度${lim}元，由我付款。`,'kinOut');notify(`${cname(cid)} 收到了你开通的亲属卡`,`${cname(cid)}：${line}`,'card:'+res.cardId)})}
+ function kinTick(quiet){const b=B(),now=Date.now();b.kinReq.forEach(r=>{if(r.status!=='pending'||kinBusy.has(r.id))return;if(!findChar(r.charId)){r.status='gone';return}
+   if(now-r.ts>20e3){r.reply=pick(CANNED.kinIn);r.limit=ALLOW.kinLimit;r.status='done';r.done=now;openKinCard(r.charId,{dir:r.dir,limit:r.limit,reply:r.reply,silent:quiet})}})}
+
  /* ================= 对外 ================= */
  window.scBank={freezeByRole,unfreeze:(id,by)=>unfreeze(id||'my',by),pay,
   transfer(charId,amount,note){const c=card('my'),amt=+amount;if(!(amt>0))return {ok:false};c.bal+=amt;addTx('my',cname(charId)+' 转入'+(note?' · '+note:''),amt,'role');save();notify(`${amt>=5000?'大额入账 · ':''}${cname(charId)} 给你转账 ¥${fm(amt)}`,note?'备注：'+note:'','card:my');if(root)rerender();return {ok:true}},
   roleSpend(charId,amount,title){const c=card('out_'+charId),amt=+amount;if(!c)return {ok:false,err:'没有亲属卡'};if(c.fz)return {ok:false,err:'卡片已冻结'};if(kinLimit(c)-c.used<amt)return {ok:false,err:'额度不足'};c.used+=amt;addTx(c.id,`${cname(charId)} 用亲属卡 · ${title||'消费'}`,-amt,'role');save();if(root)rerender();return {ok:true,amount:amt}},
+  /* 亲属卡：openKinCard 直接开通（dir:'in' 角色给我 / 'out' 我给角色，limit 每月额度）；requestKinCard 走「申请 → 角色同意」流程 */
+  openKinCard:(charId,o)=>openKinCard(charId,o||{}),requestKinCard:(charId,note)=>sendKinReq(charId,note),
   terminal,notify,tick,get state(){return B()}}
  window.__bk={cardEl:(c)=>cardEl(c),term:()=>T,scratch:(pts)=>{const cv=root&&root.querySelector('.coat');if(!cv)return;const rc=cv.getBoundingClientRect();pts.forEach(([x,y])=>cv.__er({clientX:rc.left+x*rc.width,clientY:rc.top+y*rc.height}))},freezeFX:(id,on)=>freezeFX(detSlot(id),on),fx:(id,kind,p)=>{const sl=detSlot(id);if(!sl)return;const cd=sl.querySelector('.cd'),cv=cd.querySelector('.ice'),seed=hash(id),icl=icicles(sl),ics=[...icl.querySelectorAll('i')];sl.querySelectorAll('.drop').forEach(d=>d.remove())
   if(kind==='freeze'){cd.classList.add('frz');frost(cv,p,seed);icl.classList.add('on');ics.forEach((x,i)=>x.style.transform=`scaleY(${Math.max(0,Math.min(1,(p-.5)*2.2-i%4*.08))})`)}

@@ -34,24 +34,20 @@ function D(){
     chars().forEach(c=>{d.seen[c.id]=maxId(c.id)});
   }
   if(!d.profile){const nm=(appData.account&&appData.account.name)||'我';
-    d.profile={name:nm,wxid:'clausum_'+(hsh(nm+Date.now())%9000+1000),handle:'stratum_clausum',avatar:'',banner:'',bio:'where leaves close over the light.',location:'Stratum Clausum',link:'',joined:Date.now(),igBg:'',followers:128,cat:'守夜人'}}
+    d.profile={name:nm,wxid:'clausum_'+(hsh(nm+Date.now())%9000+1000),handle:'stratum_clausum',avatar:'',banner:'',bio:'',location:'',link:'',joined:Date.now(),igBg:'',followers:0,cat:''}}
   if(!d.moments){d.moments=[];seedMoments(d)}
   if(!d.wallet)d.wallet=seedWallet();
   return d;
 }
-function seedMoments(d){
-  const c=chars()[0];const now=Date.now();
-  d.moments.push({id:uid('p'),author:'me',text:'a canopy of small things, kept beneath the leaves.\n今天把小手机的聊天重新装修了一遍。',imgs:[],ts:now-2*3600e3,likes:12,reposts:2,quotes:0,views:318,liked:false,reposted:false,bookmarked:false,pinned:true,
-    replies:c?[{id:uid('r'),author:c.id,text:'新房间很安静，我喜欢。',ts:now-100*60e3,likes:3,liked:false}]:[]});
-}
+function seedMoments(d){/* 新用户：朋友圈从空开始，不放示例动态 */}
 function seedWallet(){
-  const c=chars()[0];const now=Date.now();
+  /* 新用户：余额 0、无账单、无明细；亲属卡不自动绑定角色 */
+  const now=Date.now();
   return {active:'debit',hide:false,cards:{
-    debit:{no:'6214 8301 '+(1000+hsh('d'+now)%9000)+' 0320',balance:8888.00},
-    credit:{no:'5187 2100 '+(1000+hsh('c'+now)%9000)+' 1119',limit:50000,used:1280.50,billDay:8,dueDay:26},
-    family:{no:'6214 8399 '+(1000+hsh('f'+now)%9000)+' 0614',from:c?c.id:'',limit:3000,used:0}},
-   txns:[{id:uid('t'),card:'debit',type:'topup',dir:1,amount:8888,peer:'初始存入',note:'开户',ts:now-3*86400e3},
-         {id:uid('t'),card:'credit',type:'shop',dir:-1,amount:1280.5,peer:'商城',note:'银杏书签等',ts:now-86400e3}]};
+    debit:{no:'6214 8301 '+(1000+hsh('d'+now)%9000)+' 0320',balance:0},
+    credit:{no:'5187 2100 '+(1000+hsh('c'+now)%9000)+' 1119',limit:0,used:0,billDay:8,dueDay:26},
+    family:{no:'6214 8399 '+(1000+hsh('f'+now)%9000)+' 0614',from:'',limit:0,used:0}},
+   txns:[]};
 }
 
 /* ---------- 角色 / 联系人 ---------- */

@@ -350,7 +350,7 @@ function shell(){box.innerHTML=`<div class="mp-app">
   V.cvs=box.querySelector('.mp-cv');V.ctx=V.cvs.getContext('2d');resize();bind();paintChrome()}
 function paintChrome(){const a=box.querySelector('.mp-app');if(a)a.classList.toggle('night',isNight())}
 function render(){appEl.classList.add('mp-on');appEl.dataset.axrv='map';if(!box.querySelector('.mp-app')||!V.cvs||!box.contains(V.cvs))shell();
-  load().then(()=>{const l=box.querySelector('.mp-load');l&&l.remove();applyPending();refreshPins();if(!D().me&&!V.asked&&!V.pending){V.asked=true;setTimeout(()=>sheetLocate(true),500)}wake()})
+  load().then(()=>{const l=box.querySelector('.mp-load');l&&l.remove();applyPending();refreshPins();if(!D().me&&!V.asked&&!V.pending){V.asked=true;setTimeout(()=>{if(box.querySelector('.mp-sheet'))sheetLocate(true)},500)}wake()})
     .catch(e=>{console.error('[map]',e);const l=box.querySelector('.mp-load');if(l)l.textContent='地理数据载入失败，检查网络后重开'});wake()}
 
 /* ---------- 卡片 ---------- */

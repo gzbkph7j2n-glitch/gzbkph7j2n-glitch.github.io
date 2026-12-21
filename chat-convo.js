@@ -74,7 +74,7 @@ function S(id){const pd=PD();if(!pd.chatConvo||typeof pd.chatConvo!=='object')pd
   return s}
 const chars=()=>PD().archiveProfiles||[];
 const charOf=id=>chars().find(c=>c.id===id)||(typeof getActiveChar==='function'?getActiveChar():{id,name:'对方'});
-const activeId=()=>PD().activeCharId||(chars()[0]||{}).id||'ar_1';
+const activeId=()=>PD().activeCharId||(chars()[0]||{}).id||'';
 const msgsOf=id=>(PD().chatHistory||(PD().chatHistory=[])).filter(m=>m.charId===id||(!m.charId&&id===activeId()));
 const shell=()=>window.scShell&&typeof window.scShell.data==='function'?window.scShell:null;
 const shellData=()=>{const s=shell();if(!s)return null;try{return s.data()}catch(e){return null}};

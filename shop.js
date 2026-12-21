@@ -128,7 +128,7 @@ const skuKey=sel=>(sel||[]).join('-');
 /* ---------- 数据 ---------- */
 function S(){const pd=PD();const s=pd.axsShop||(pd.axsShop={cart:[],orders:[],favs:[],checkin:''});
   ['cart','orders','favs','addrs','hist','qh'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});if(!s.rv||typeof s.rv!=='object')s.rv={};return s}
-const pts=()=>PD().shopPoints??320;
+const pts=()=>PD().shopPoints??0;
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const cartN=()=>S().cart.reduce((a,c)=>a+(pById(c.id)?c.qty:0),0);
 const W=()=>window.scWallet&&typeof scWallet.balance==='function'?scWallet:null;

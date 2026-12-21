@@ -15,7 +15,7 @@
   const short=n=>String(n||'').split('·')[0].trim()||String(n||'');
   const hsh=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
   const chars=()=>(PD().archiveProfiles||[]).filter(Boolean);
-  const activeChar=()=>{try{return getActiveChar()}catch(e){return chars()[0]||{id:'ar_1',name:'星野',persona:'',memories:[]}}};
+  const activeChar=()=>{try{return getActiveChar()}catch(e){return chars()[0]||{id:'',name:'',persona:'',memories:[]}}};
   const myName=()=>{const d=PD().chatShell;return (d&&d.profile&&d.profile.name)||(appData.account&&appData.account.name)||'你'};
   const isNight=()=>!!document.querySelector('#phoneViewport.night-mode');
   const hhmm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -355,6 +355,7 @@
   window.openModuleApp=function(id){if(id==='peek'){S.c=null;S.decoOpen=false;S.locked=true;S.app=null;S.sub=null;S.pickOpen=false}return prevOpen.apply(this,arguments)};
   window.renderModuleView=function(id){if(id!=='peek'){if(appEl.classList.contains('pp-on'))appEl.classList.remove('pp-on');return prevRender.apply(this,arguments)}
     try{cleanSamples()}catch(e){}
+    if(!chars().length){appEl.classList.remove('pp-on');titleEl.textContent='查手机';if(slot)slot.innerHTML='';box.innerHTML='<div class="pp-empty" style="padding-top:120px">还没有角色<br><small style="opacity:.7">先在「档案」里创建一个角色，再来看 TA 的手机</small></div>';return}
     try{if(!S.c||!chars().some(x=>x.id===S.c.id))S.c=activeChar();else S.c=chars().find(x=>x.id===S.c.id)||S.c;render();return}catch(e){console.error('[peek-phone]',e);appEl.classList.remove('pp-on');return prevRender.apply(this,arguments)}};
   new MutationObserver(()=>{if(!appEl.classList.contains('open')&&appEl.classList.contains('pp-on')){appEl.classList.remove('pp-on');S.pickOpen=false}}).observe(appEl,{attributes:true,attributeFilter:['class']});
   const pv=document.getElementById('phoneViewport');if(pv)new MutationObserver(()=>{const sc=root&&document.contains(root)&&root.querySelector('.pp-screen');if(sc&&S.c)sc.classList.toggle('dark',scrDark(S.c))}).observe(pv,{attributes:true,attributeFilter:['class']});

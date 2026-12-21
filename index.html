@@ -3415,22 +3415,14 @@ function createCanopyScene(canvas, night = false) {
       memoryApi: { enabled: true, baseUrl: 'https://api.openai.com/v1/embeddings', apiKey: '', model: 'text-embedding-3-small', topK: 5 },
       system: { backgroundGuard: false },
       partitionsData: {
-        activeCharId: 'ar_1',
-        shopPoints: 320,
-        chatHistory: [
-          { id: 1, charId: 'ar_1', role: 'peer', text: '今晚的风很轻，星轨刚好穿过窗沿。你忙完了吗？', ts: '2026-12-09 18:02' }
-        ],
+        activeCharId: '',
+        shopPoints: 0,
+        chatHistory: [],
         worldbookEntries: [],
-        archiveProfiles: [
-          { id: 'ar_1', name: '星野 · Hoshino', tag: '守夜观测者', persona: '温柔克制、说话带着诗意与微光感，习惯在深夜陪用户聊天、记录细碎情绪。', affinity: 68, memories: ['第一次在雨夜听见对方的心跳声', '一起看过希腊星象仪投影'] },
-          { id: 'ar_2', name: '塞勒涅 · Selene', tag: '静水祭司', persona: '清冷淡然却极其护短，说话简短精准，偶尔流露出微弱的偏爱。', affinity: 45, memories: ['在神殿长阶拾到一枚银杏叶'] }
-        ],
-        forumPosts: [
-          { id: 'fp_1', author: '匿名信号 #04', time: '12 分钟前', tag: '深夜电台', title: '今天雾散了一点，看到天平上的百合开了', body: '有人也在听今晚的风声吗？把心事留在这里吧。', likes: 14, liked: false, comments: ['刚下班路过，确实很安静。'] },
-          { id: 'fp_2', author: '观测站日志', time: '2 小时前', tag: '世界动态', title: '灰白街区第 19 次潮汐记录', body: '水面波纹持续了整整四秒，像是有什么落进了水里。', likes: 29, liked: false, comments: [] }
-        ],
+        archiveProfiles: [],
+        forumPosts: [],
         peekData: { memos: [], searches: [], footprints: [] },
-        ownedGifts: ['银杏书签']
+        ownedGifts: []
       }
     };
 
@@ -3764,7 +3756,7 @@ function createCanopyScene(canvas, night = false) {
 
     function getActiveChar() {
       const list = appData.partitionsData.archiveProfiles || [];
-      return list.find(c => c.id === appData.partitionsData.activeCharId) || list[0] || { id: 'ar_1', name: '星野', tag: '陪伴者', persona: '温柔克制的陪伴者', affinity: 60, memories: [] };
+      return list.find(c => c.id === appData.partitionsData.activeCharId) || list[0] || { id: '', name: '', tag: '', persona: '', affinity: 0, memories: [] };
     }
 
     function openModuleApp(appId) {
@@ -3985,7 +3977,7 @@ function createCanopyScene(canvas, night = false) {
         box.querySelectorAll('[data-go-chat]').forEach(b => b.addEventListener('click', () => openModuleApp('chat')));
         box.querySelectorAll('[data-del-char]').forEach(b => b.addEventListener('click', () => {
           appData.partitionsData.archiveProfiles.splice(Number(b.dataset.delChar), 1);
-          appData.partitionsData.activeCharId = appData.partitionsData.archiveProfiles[0].id;
+          appData.partitionsData.activeCharId = (appData.partitionsData.archiveProfiles[0] || {}).id || '';
           savePersistent(); renderModuleView('archive');
         }));
       }
@@ -4070,7 +4062,7 @@ function createCanopyScene(canvas, night = false) {
       else if (appId === 'shop') {
         titleEl.textContent = '商城';
         const ch = getActiveChar();
-        const pts = appData.partitionsData.shopPoints ?? 320;
+        const pts = appData.partitionsData.shopPoints ?? 0;
         const catalog = [
           { name: '白百合风干书签', price: 40, boost: 4, desc: '夹在世界书里的低饱和花瓣标本。' },
           { name: '星尘微光玻璃瓶', price: 85, boost: 8, desc: '摇晃后会浮起银白点阵微光。' },
@@ -6669,7 +6661,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
     return `<div class="axq-th ${cls}" style="background-image:url(assets/apps-skin/${P[0]}.webp);background-position:${P[1]}% ${P[2]}%;background-size:${P[3]}%"></div>`};
   const shop=()=>{const s=PD().axsShop||(PD().axsShop={cart:[],orders:[],favs:[],checkin:''});s.cart=s.cart||[];s.orders=s.orders||[];s.favs=s.favs||[];return s};
   const gById=id=>CAT.find(g=>g.id===id);
-  const pts=()=>PD().shopPoints??320;
+  const pts=()=>PD().shopPoints??0;
   const cartN=()=>shop().cart.reduce((a,c)=>a+c.qty,0);
   const price=(n,cls='')=>`<span class="axr-pp ${cls}"><small>✦</small><b>${n}</b></span>`;
   function shopBar(active){return `<nav class="axr-tab">${[['home','首页','home'],['cart','购物车','cart'],['orders','订单','list']].map(t=>`<button type="button" data-nav="${t[0]}" class="${active===t[0]?'on':''}"><span>${ic(t[2])}${t[0]==='cart'&&cartN()?`<em>${cartN()}</em>`:''}</span><i>${t[1]}</i></button>`).join('')}</nav>`}
@@ -6732,9 +6724,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
   /* ================= 查手机（iOS 自带 App 式） ================= */
   function peekSeed(c){const all=PD().axsPeek||(PD().axsPeek={});if(all[c.id])return all[c.id];
     const others=(PD().archiveProfiles||[]).filter(x=>x.id!==c.id).map(x=>short(x.name));const now=Date.now(),H=3600e3;
-    const d={photos:[{t:'p1',cap:'窗台上的花，忘了换水',ts:now-2*H},{t:'a2',cap:'旧书里夹着的玫瑰',ts:now-20*H},{t:'p3',cap:'路过的花店',ts:now-26*H},{t:'p2',cap:'雾散之前',ts:now-50*H},{t:'a1',cap:'图谱第 7 页',ts:now-74*H},{t:'p6',cap:'桌上的光',ts:now-98*H},{t:'p4',cap:'这张拍糊了',ts:now-150*H},{t:'a3',cap:'荆棘',ts:now-200*H},{t:'p7',cap:'凌晨两点',ts:now-260*H}],
-      calls:[{who:'你',type:'out',ts:now-3*H,dur:'12:41'},{who:'你',type:'miss',ts:now-27*H,dur:''},{who:others[0]||'旧友',type:'in',ts:now-52*H,dur:'03:05'},{who:'你',type:'in',ts:now-75*H,dur:'48:10'},{who:'未知号码',type:'miss',ts:now-120*H,dur:''}],
-      chats:[{who:others[0]||'旧友',last:'下次再一起去长廊吧。',ts:now-30*H},{who:'文件传输助手',last:'[图片]',ts:now-60*H},{who:'天文台值班群',last:'今晚云层太厚，观测取消。',ts:now-80*H}]};
+    const d={photos:[],calls:[],chats:[],ai:{},cleaned:1};
     all[c.id]=d;save();return d}
   const dayLbl=ts=>{const d=new Date(ts),n=new Date();const a=new Date(n.getFullYear(),n.getMonth(),n.getDate()),b=new Date(d.getFullYear(),d.getMonth(),d.getDate());const k=Math.round((a-b)/864e5);
     if(k===0)return `${pad(d.getHours())}:${pad(d.getMinutes())}`;if(k===1)return '昨天';if(k<7)return '星期'+WK[d.getDay()];return `${d.getFullYear()%100}/${d.getMonth()+1}/${d.getDate()}`};
@@ -6920,7 +6910,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
     const mi=b.querySelector('.add input'),addM=()=>{const v=mi.value.trim();if(!v)return;(c.memories=c.memories||[]).unshift(v);save();rr()};
     mi.onkeydown=e=>{if(e.key==='Enter')addM()};b.querySelector('.add .axr-rplus').onclick=addM;
     b.querySelectorAll('[data-mx]').forEach(x=>x.onclick=()=>{c.memories.splice(+x.dataset.mx,1);save();rr()});
-    const d=b.querySelector('#axqDelC');d&&(d.onclick=()=>confirmDo('删除档案',`确定删除「${c.name}」吗？聊天记录会保留。`,()=>{L.splice(L.indexOf(c),1);if(PD().activeCharId===c.id)PD().activeCharId=L[0].id;save();V.archive={v:'home'};rr();toast('已删除档案')}));
+    const d=b.querySelector('#axqDelC');d&&(d.onclick=()=>confirmDo('删除档案',`确定删除「${c.name}」吗？聊天记录会保留。`,()=>{L.splice(L.indexOf(c),1);if(PD().activeCharId===c.id)PD().activeCharId=(L[0]||{}).id||'';save();V.archive={v:'home'};rr();toast('已删除档案')}));
   }
   function arEdit(s){const L=chars(),c=s.id?L.find(x=>x.id===s.id):null,d=s.d||(s.d={name:c?c.name:'',tag:c?c.tag:'',persona:c?c.persona:''});
     const b=page(c?'':'新建档案','edit',`<div class="axr-cc sm">${av(c||{name:d.name||'?'},'xxl')}</div><div class="axr-group axr-form"><input class="axr-in" id="chNameIn" value="${E(d.name)}" placeholder="名字" aria-label="名字"><input class="axr-in" id="chTagIn" value="${E(d.tag)}" placeholder="身份标签（如：守夜人）" aria-label="身份标签"></div>
@@ -7354,7 +7344,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 <link rel="stylesheet" href="assets/canopy/canopy.css?v=birds3h">
 <script src="assets/canopy/birds.js?v=birds3"></script>
 <script src="assets/canopy/canopy.js?v=tko1apx1map1bk1"></script>
-<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o2"></script><link rel="stylesheet" href="assets/bank/bank.css?v=b1"><script src="assets/bank/bank.js?v=b2"></script>
+<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o3"></script><link rel="stylesheet" href="assets/bank/bank.css?v=b2"><script src="assets/bank/bank.js?v=b3"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7747,16 +7737,16 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 
 <!-- ===== 郁闭层 · 聊天外壳 v1 ===== -->
 <link rel="stylesheet" href="chat-shell.css?v=ct1">
-<script src="chat-shell.js?v=ct1cim2"></script>
+<script src="chat-shell.js?v=ct1cim2d1"></script>
 <!-- ===== /聊天外壳 v1 ===== -->
 <!-- ===== 郁闭层 · 对话页 v1 ===== -->
 <link rel="stylesheet" href="chat-convo.css?v=mono2">
 <script src="chat-convo-map.js?v=1"></script>
-<script src="chat-convo.js?v=sms1cim2tko1"></script>
+<script src="chat-convo.js?v=sms1cim2tko1d1"></script>
 <!-- ===== /对话页 v1 ===== -->
 <!-- ===== 查手机 · TA 的手机 ===== -->
 <link rel="stylesheet" href="peek-phone.css?v=pp2">
-<script src="peek-phone.js?v=pp2"></script>
+<script src="peek-phone.js?v=pp2d1"></script>
 <!-- ===== 世界书 v2 · 文件夹式 ===== -->
 <link rel="stylesheet" href="worldbook.css?v=wbk2">
 <script src="worldbook.js?v=wbk4sc"></script>
@@ -7770,13 +7760,13 @@ setTimeout(()=>{layout();requestAnimationFrame(loop)},60);setTimeout(()=>{ready=
 <script src="forum.js?v=fm3ic"></script>
 <!-- ===== 短信 v1 ===== -->
 <link rel="stylesheet" href="sms.css?v=sms1">
-<script src="sms.js?v=sms1"></script>
+<script src="sms.js?v=sms1d1"></script>
 <!-- ===== 地图 v1 ===== -->
 <link rel="stylesheet" href="map.css?v=map2">
-<script src="map.js?v=map2"></script>
+<script src="map.js?v=map2d1"></script>
 <!-- ===== 商城 v2 ===== -->
 <link rel="stylesheet" href="shop.css?v=sp1">
-<script src="shop.js?v=sp1"></script>
+<script src="shop.js?v=sp1d1"></script>
 <!-- ===== 外卖 v1 ===== -->
 <link rel="stylesheet" href="takeout.css?v=tko1">
 <script src="takeout.js?v=tko2"></script>

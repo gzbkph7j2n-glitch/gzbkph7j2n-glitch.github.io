@@ -53,9 +53,7 @@ const DEFSET={on:true,blocked:true,courier:true,spam:true,follow:true,banner:tru
 function D(){const pd=PD();let d=pd.smsData;if(!d||typeof d!=='object')d=pd.smsData={v:1};
   d.set=Object.assign({},DEFSET,d.set||{});if(!Array.isArray(d.threads))d.threads=[];if(!Array.isArray(d.pending))d.pending=[];
   ['blk','scan','aiAt','cAt'].forEach(k=>{if(!d[k]||typeof d[k]!=='object')d[k]={}});
-  if(!d.born){d.born=Date.now();d.nextSpam=Date.now()+rnd(20,50)*MIN;
-    const t=Date.now()-rnd(3,9)*HR;const th=thread({key:'n:10086',kind:'svc',name:'10086',num:'10086'});
-    th.msgs.push({id:uid(),t,role:'in',text:`【中国移动】尊敬的客户，截至${new Date(t).getMonth()+1}月${new Date(t).getDate()}日，您本月套餐内通用流量剩余 ${(rnd(3,28)).toFixed(1)}GB，语音剩余 ${ri(80,400)} 分钟。回复“CXLL”查询详情，回复“TD”退订提醒。`});th.unread=0}
+  if(!d.born){d.born=Date.now();d.nextSpam=Date.now()+rnd(20,50)*MIN}/* 新用户：短信列表从空开始，不预置示例短信 */
   if(d.shopN==null){const s=pd.axsShop;d.shopN=s&&Array.isArray(s.orders)?s.orders.length:0}
   return d}
 function thread(o){const d=PD().smsData;let th=d.threads.find(x=>x.key===o.key);
