@@ -92,7 +92,8 @@ window.CanopyBirds=function(scene,before){
  return {
    resize(w,h,d){
      W=w;H=h;dpr=d
-     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)
+     const cw=Math.round(W*dpr),ch=Math.round(H*dpr)
+     if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}else{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);ctx.restore()} // 尺寸没变不重分配
      if(!placed)place();else{B.x=clamp(B.x,10,W-10);B.y=clamp(B.y,10,H-10)}
      motto.style.cssText=`left:${(W*.06).toFixed(1)}px;top:${(H*.968).toFixed(1)}px`
    },

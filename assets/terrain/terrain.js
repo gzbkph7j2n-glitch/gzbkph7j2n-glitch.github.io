@@ -10,7 +10,8 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   ${APPS.map(([n,cn,en],k)=>`<button class="at-tag" data-k="${k}"><span>${cn}</span><small>${en}</small></button>`).join('')}
   <div class="at-hud"><div><small>STATUS</small><b class="st">ASSEMBLING</b></div><div><small>ROTATION</small><b class="ro">--</b></div><div><small>LAYERS</small><b>18</b></div></div>
  </section>`
- const $=s=>pane.querySelector(s),cv=$('.at-cv'),ctx=cv.getContext('2d'),tags=[...pane.querySelectorAll('.at-tag')],hit=$('.at-hit')
+ const $=s=>pane.querySelector(s),cv=$('.at-cv'),ctx0=cv.getContext('2d'),tags=[...pane.querySelectorAll('.at-tag')],hit=$('.at-hit')
+ let ctx=ctx0 /* 绘制目标：平时是屏幕画布；建岛缓存时临时指向离屏画布 */
  const night=()=>vp.classList.contains('night-mode')
  /* ---------- 噪声 ---------- */
  const hs=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
@@ -202,6 +203,35 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  /* ---------- 绘制 ---------- */
  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3)
  const TAG=[[-40,-70],[-10,-92],[24,-100],[24,-40],[20,70],[-40,62]] // 标签相对锚点的偏移（不规则）
+ let cap=null
+ /* 一块区域：part 0 = 分层 + 植被（第 4 块再接灯塔）；part 1 = 标签线 */
+ function pieceDraw(q,now,T,nt,dt,dz,ink,part,noLH){const i=q.i,t=ease((now-t0-i*170)/1300)
+   const dx=Math.cos(q.dir)*130*(1-t),dy=Math.sin(q.dir)*130*(1-t),lift=80*(1-t)
+   if(part===0){
+   q.layers.forEach((c,l)=>{for(let s=0;s<2;s++)plane(c,dx,dy,lift+(l+s*.5)*dz,.2+.8*t)})
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1
+   if(O.bg&&t>.6){grass(i,dx,dy,lift,dz,T,nt)}
+   else if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
+   if(O.bg)return t
+   if(i===3&&!noLH)drawLighthouse(dx,dy,lift,t,nt,dt)
+   return t}
+   if(O.bg)return t
+   ctx.setTransform(dpr,0,0,dpr,0,0) // 原流程此时已是这个变换；离屏画布需要显式设置
+   // 标签：悬在区域上方，细线垂下
+   const a=i===3&&LHtop?LHtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[i],[ox,oy]=TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
+   ctx.strokeStyle=ink;ctx.globalAlpha=.6*t;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0],ly);ctx.lineTo(lx,ly);ctx.stroke()
+   ctx.globalAlpha=t;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(a[0],a[1],1.8,0,7);ctx.fill();ctx.globalAlpha=1
+   const tf=`translate(${Math.round(lx)}px,${Math.round(ly)}px) translate(${ox<0?'-100%':'0'},-50%)`;if(tg.style.transform!==tf)tg.style.transform=tf;if(+tg.style.opacity!==t)tg.style.opacity=t
+   return t}
+ function buildCap(key,order,now,T,nt,dt,dz,ink){
+   const mk=old=>{const c=old||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=ctx0.imageSmoothingEnabled;g.imageSmoothingQuality=ctx0.imageSmoothingQuality;g.lineCap=ctx0.lineCap;g.lineJoin=ctx0.lineJoin;return c}
+   const A=mk(cap&&cap.A),B=mk(cap&&cap.B),main=ctx;let tgt=A
+   try{for(const {q} of order){ctx=tgt.getContext('2d');pieceDraw(q,now,T,nt,dt,dz,ink,0,true)
+     if(q.i===3){/* 灯塔每帧现画：先在主画布上算出 LHtop（标签锚点），此处不画 */tgt=B;ctx=tgt.getContext('2d');lhAnchor()}
+     ctx=tgt.getContext('2d');pieceDraw(q,now,T,nt,dt,dz,ink,1)}}
+   finally{ctx=main}
+   cap={key,A,B}}
+ function lhAnchor(){const [bx,by,bh]=LH,z0=bh*MAXH,HT=40,b=P(bx,by,z0);LHtop=P(bx,by,z0+HT+10);LHbox=[b[0],b[1],LHtop[1]]}
  function draw(now){
   const T=now/1000,dt=last?Math.min(.05,(now-last)/1000):.016;last=now,nt=night()
   if(builtFor!==nt){buildLayers(nt);builtFor=nt}
@@ -215,24 +245,37 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   const lk=ease((now-t0-900)/900);if(lk>0){water(T,nt);plane(lakeC,0,0,1.5,lk);waves(T,nt,lk)}
   const dz=MAXH/L,order=pieces.map(q=>({q,d:P(q.cx,q.cy,0)[2]})).sort((a,b)=>a.d-b.d)
   let done=true
-  for(const {q} of order){const i=q.i,t=ease((now-t0-i*170)/1300);if(t<1)done=false
-   const dx=Math.cos(q.dir)*130*(1-t),dy=Math.sin(q.dir)*130*(1-t),lift=80*(1-t)
-   q.layers.forEach((c,l)=>{for(let s=0;s<2;s++)plane(c,dx,dy,lift+(l+s*.5)*dz,.2+.8*t)})
-   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1
-   if(O.bg&&t>.6){grass(i,dx,dy,lift,dz,T,nt)}
-   else if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
-   if(O.bg)continue
-   if(i===3)drawLighthouse(dx,dy,lift,t,nt,dt)
-   // 标签：悬在区域上方，细线垂下
-   const a=i===3&&LHtop?LHtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[i],[ox,oy]=TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
-   ctx.strokeStyle=ink;ctx.globalAlpha=.6*t;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0],ly);ctx.lineTo(lx,ly);ctx.stroke()
-   ctx.globalAlpha=t;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(a[0],a[1],1.8,0,7);ctx.fill();ctx.globalAlpha=1
-   tg.style.transform=`translate(${Math.round(lx)}px,${Math.round(ly)}px) translate(${ox<0?'-100%':'0'},-50%)`;tg.style.opacity=t}
+  /* 可选：岛拼好、没在拖、角度已停稳时，岛的各层（不含灯塔光束）每帧都一样：
+     按原来的顺序分两段画进离屏画布（灯塔之前 / 之后），之后每帧只贴这两张，中间照常画会动的灯塔。 */
+  // 默认关闭：与逐层现画相比有约 0.02% 像素在边缘差 ≤10/255（合成顺序的取整），不是逐像素一致；window.scTerrainCache=true 打开
+  const still=window.scTerrainCache!==false&&!O.bg&&!drag&&!window.__terrNoCache&&Math.abs(tyaw-yaw)<1e-6&&Math.abs(tpitch-pitch)<1e-6&&pieces.every(q=>(now-t0-q.i*170)/1300>=1)
+  if(still){const key=[nt,cv.width,cv.height,dpr,S,W,H,tyaw,tpitch].join()
+   if(!cap||cap.key!==key)buildCap(key,order,now,T,nt,dt,dz,ink)
+   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(cap.A,0,0)
+   drawLighthouse(0,0,0,1,nt,dt)
+   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(cap.B,0,0)}
+  else{if(cap&&!O.bg)cap=null
+  for(const {q} of order){if(pieceDraw(q,now,T,nt,dt,dz,ink,0)<1)done=false;pieceDraw(q,now,T,nt,dt,dz,ink,1)}}
   if(O.bg){O.anchor=P(LH[0],LH[1],(Math.floor(LH[2]*L)+1)*dz);jumps(T,dt,nt);return}
   drawBirds(dt,nt)
-  $('.st').textContent=done?'ONLINE':'ASSEMBLING';$('.ro').textContent=`${(yaw*57.3)|0}° / ${(pitch*57.3)|0}°`}
- function loop(now){if(O.dead)return;if(!W)size();yaw+=(tyaw-yaw)*.12;pitch+=(tpitch-pitch)*.12;draw(now);requestAnimationFrame(loop)}
- requestAnimationFrame(loop)
+  const st=done?'ONLINE':'ASSEMBLING',ro=`${(yaw*57.3)|0}° / ${(pitch*57.3)|0}°`
+  if(st!==lastSt){lastSt=st;stEl.textContent=st}if(ro!==lastRo){lastRo=ro;roEl.textContent=ro}}
+ const stEl=$('.st'),roEl=$('.ro');let lastSt='ASSEMBLING',lastRo='--'
+ /* 只在第三页露出且桌面没被应用/开屏盖住时绘制；背景模式（线下应用里的灯塔岛）不受影响 */
+ let act=!!O.bg,raf=0
+ const runOK=()=>O.bg||act&&(!window.scDeskVisible||window.scDeskVisible())
+ function loop(now){raf=0;if(O.dead)return;if(!runOK()){last=0;return}if(!W)size();yaw+=(tyaw-yaw)*.12;pitch+=(tpitch-pitch)*.12;draw(now);raf=requestAnimationFrame(loop)}
+ function wake(){if(!raf&&!O.dead&&runOK())raf=requestAnimationFrame(loop)}
+ if(O.bg)raf=requestAnimationFrame(loop)
+ else{
+  // 第一次的分层画布在空闲时预先建好（原来在启动后第一帧建），进入第三页时不卡
+  const prebuild=()=>{if(O.dead||raf)return;const nt=night();if(builtFor!==nt){buildLayers(nt);builtFor=nt}if(!W)size()}
+  let pending=true
+  const tryPre=()=>{if(!pending||window.scDeskVisible&&!window.scDeskVisible())return;pending=false;setTimeout(prebuild,300)}
+  setTimeout(tryPre,700);addEventListener('scdeskvis',tryPre)
+  new MutationObserver(()=>{if(!act&&builtFor!==null&&builtFor!==night())setTimeout(prebuild,60)}).observe(vp,{attributes:true,attributeFilter:['class']})
+  addEventListener('scdeskvis',wake);document.addEventListener('visibilitychange',wake)
+ }
  /* ---------- 互动 ---------- */
  const openOff=()=>{window.scOpenOffline?window.scOpenOffline():null}
  tags[3].addEventListener('click',openOff)
@@ -248,5 +291,6 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  hit.addEventListener('mousedown',e=>start(e.clientX,e.clientY));addEventListener('mousemove',e=>move(e.clientX,e.clientY));addEventListener('mouseup',e=>end(e.clientX,e.clientY))
  addEventListener('resize',size)
  if(O.bg){pane.classList.add('at-bgmode');return}
- window.__eyeland={restart(){t0=performance.now()},ripple(){ripples.push({u:.2,v:-.1,t:performance.now()/1000})},rot(y,p){tyaw=y;tpitch=p}}
+ window.__eyeland={restart(){t0=performance.now()},ripple(){ripples.push({u:.2,v:-.1,t:performance.now()/1000})},rot(y,p){tyaw=y;tpitch=p},frame(n){last=n;draw(n)},cv}
+ return {active(on){on=!!on;if(on===act)return;act=on;if(on){last=0;wake()}else{cap=null;if(raf){cancelAnimationFrame(raf);raf=0}}}}
 }

@@ -140,7 +140,9 @@ window.mountCanopy=function(pane,vp,actions){
    orbit.style.cssText=`left:${trunkX-tw*.33}px;top:${TR.y+th*.42-tw*.33}px;width:${tw*.66}px;height:${tw*.66}px`
    fog.style.cssText=`top:${H*.48}px;height:${H*.6}px`
    const fl=rig.querySelector('.can-flat');if(fl)fl.style.cssText=`left:${TR.x}px;top:${TR.y}px;width:${tw}px`
-   if(gl&&canvas.isConnected){dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);gl.viewport(0,0,canvas.width,canvas.height)}
+   if(gl&&canvas.isConnected){dpr=Math.min(devicePixelRatio||1,1.6);const cw=Math.round(W*dpr),ch=Math.round(H*dpr)
+     // 尺寸没变就不重新分配 GL 画布（原来每次进第二页都重分配；WebKit 同尺寸赋值本来也保留上一帧）
+     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;gl.viewport(0,0,cw,ch)}}
    // 应用沿右侧弧线
    const n=links.length,top=H*.08,bot=H*.9;targets=[]
    links.forEach((el,k)=>{const t=k/(n-1),y=top+(bot-top)*t,x=W*(.47+.12*Math.sin(Math.PI*t))
@@ -198,7 +200,7 @@ window.mountCanopy=function(pane,vp,actions){
  function frame(now){
    raf=0
    if(!active||document.hidden)return
-   if(vp.querySelector('#moduleApp.open,.beautify-app.open,.ios-settings-app.open,.app-sheet.open,#ccsShell.on')||!vp.classList.contains('sc-on-desk')){last=0;return}
+   if(vp.querySelector('#moduleApp.open,.beautify-app.open,.ios-settings-app.open,.app-sheet.open,#ccsShell.on')||!vp.classList.contains('sc-on-desk')||(window.scDeskVisible&&!window.scDeskVisible())){last=0;return}
    const dt=last?Math.min(.05,(now-last)*.001):.016;last=now;frameN++
    const still=reduced.matches
    time+=dt;if(fade<1)fade=Math.min(1,fade+dt/1.1)
@@ -223,6 +225,7 @@ window.mountCanopy=function(pane,vp,actions){
    if(!still||fade<1||drag||Math.abs(vy)+Math.abs(vx)>.05||pulse[2]<3)wake()
  }
  document.addEventListener('visibilitychange',wake)
+ addEventListener('scdeskvis',wake)
  new MutationObserver(wake).observe(vp,{attributes:true,attributeFilter:['class']})
  const observe=new MutationObserver(wake)
  vp.querySelectorAll('#moduleApp,.beautify-app,.ios-settings-app,.app-sheet,#ccsShell').forEach(el=>observe.observe(el,{attributes:true,attributeFilter:['class','hidden']}))

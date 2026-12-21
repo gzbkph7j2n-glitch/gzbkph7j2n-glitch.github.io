@@ -246,12 +246,16 @@
   const k=.25,m=o.mask;m.fillStyle='#000';m.fillRect(0,0,o.mw,o.mh);for(const f of fish)drawFish(m,f,t,k)
   const d=m.getImageData(0,0,o.mw,o.mh).data,mw=o.mw,mh=o.mh
   dots(o.q,o.G,o.face,W,H,(x,y)=>{const xi=Math.min(mw-1,(x*k)|0),yi=Math.min(mh-1,(y*k)|0);return d[(yi*mw+xi)*4]/255})}
- function swimLoop(ts){swimRaf=0;const now=ts/1000,dt=Math.min(.05,swimLast?now-swimLast:.016);swimLast=now
-  for(const o of SWIM){if(!o.cv.isConnected){SWIM.delete(o);continue}if(o.frozen())continue;o.t+=dt;swimStep(o,o.t,dt)}
-  if(SWIM.size&&!(window.__bkStill))swimRaf=requestAnimationFrame(swimLoop);else swimLast=0}
+ /* 只画在屏幕上的卡；页面隐藏时整个循环停下，回来再续（各卡自己的时间 o.t 不跳） */
+ const swimIO=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{for(const e of es){const o=e.target.__swim;if(o)o.vis=e.isIntersecting}swimWake()}):null
+ function swimWake(){if(!swimRaf&&SWIM.size&&!window.__bkStill&&!document.hidden){swimLast=0;swimRaf=requestAnimationFrame(swimLoop)}}
+ document.addEventListener('visibilitychange',swimWake)
+ function swimLoop(ts){swimRaf=0;if(document.hidden){swimLast=0;return}const now=ts/1000,dt=Math.min(.05,swimLast?now-swimLast:.016);swimLast=now;let any=false
+  for(const o of SWIM){if(!o.cv.isConnected){SWIM.delete(o);if(swimIO)swimIO.unobserve(o.cv);continue}if(o.vis===false)continue;any=true;if(o.frozen())continue;o.t+=dt;swimStep(o,o.t,dt)}
+  if(any&&SWIM.size&&!(window.__bkStill))swimRaf=requestAnimationFrame(swimLoop);else swimLast=0}
  function addSwim(cv,c){const W=cv.width,H=cv.height,mw=Math.ceil(W*.25),mh=Math.ceil(H*.25),mc=document.createElement('canvas');mc.width=mw;mc.height=mh
   const o={cv,q:cv.getContext('2d'),G:grid('pond',W,H),face:c.face,W,H,mask:mc.getContext('2d',{willReadFrequently:true}),mw,mh,fish:mkFish(W,H,hash(c.id)),t:(hash(c.id)%100)/10,frozen:()=>cv.closest('.cd')?.classList.contains('frz')}
-  for(let i=0;i<40;i++)swimStep(o,o.t+=.05,.05);SWIM.add(o);if(!swimRaf&&!window.__bkStill)swimRaf=requestAnimationFrame(swimLoop)}
+  for(let i=0;i<40;i++)swimStep(o,o.t+=.05,.05);SWIM.add(o);if(swimIO){cv.__swim=o;swimIO.observe(cv)}if(!swimRaf&&!window.__bkStill)swimRaf=requestAnimationFrame(swimLoop)}
 
  /* ================= 卡片 DOM ================= */
  let CW=350,CH=220
