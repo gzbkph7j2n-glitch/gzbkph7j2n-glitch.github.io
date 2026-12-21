@@ -7353,8 +7353,8 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 <script src="desk-art.js?v=7"></script>
 <link rel="stylesheet" href="assets/canopy/canopy.css?v=birds3h">
 <script src="assets/canopy/birds.js?v=birds3"></script>
-<script src="assets/canopy/canopy.js?v=tko1apx1map1"></script>
-<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o2"></script>
+<script src="assets/canopy/canopy.js?v=tko1apx1map1bk1"></script>
+<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o2"></script><link rel="stylesheet" href="assets/bank/bank.css?v=b1"><script src="assets/bank/bank.js?v=b2"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7400,6 +7400,7 @@ const $=s=>D.querySelector(s);
  const p2=document.createElement('div');p2.className='dk-pane p2';tr.appendChild(p2);
  const canopy=window.mountCanopy(p2,vp,{
    launch(id,sub){
+     if(id==='bank'){window.scOpenBank&&window.scOpenBank();return;}
      openApp(id);
      if(sub) document.querySelector('#modContainer '+sub)?.click();
    },
