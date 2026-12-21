@@ -1,8 +1,8 @@
 /* 第三页样稿 v2：不规则的眼形地形（参考 mufy 东京分层地形 + Global Telemetry 平面网格）
    高度图 → 每块区域按高度切成多层薄片（离屏画布），逐层仿射投影叠起来，形成不规则台地和条纹断面。
    六块区域从四周飞入拼合；瞳孔是低洼的湖，水在流动；鱼群绕岛；拖动岛可转到侧面；带框标签=应用（占位）。 */
-window.mountTerrain=function(pane,vp){
- const APPS=[['07','待定','SLOT-07'],['08','待定','SLOT-08'],['09','待定','SLOT-09'],['10','待定','SLOT-10'],['11','待定','SLOT-11'],['12','待定','SLOT-12']]
+window.mountTerrain=function(pane,vp,O){O=O||{}
+ const APPS=[['07','待定','SLOT-07'],['08','待定','SLOT-08'],['09','待定','SLOT-09'],['10','线下','OFFLINE'],['11','待定','SLOT-11'],['12','待定','SLOT-12']]
  pane.innerHTML=`<section class="at tr">
   <div class="at-tags"><span>STRATUM CLAUSUM</span><span>OCULUS // 03</span></div>
   <div class="at-hd"><b>OCULUS</b><i>Terrain</i></div>
@@ -48,8 +48,10 @@ window.mountTerrain=function(pane,vp){
    const cl=fbm(i*.028+40,jj*.028+3),rate=cl>.56?.42:.075 // 一部分海岸是悬崖
    const ragged=Dist[k]*(.55+fbm(i*.09+d*3,jj*.09)*.9)*rate/.075
    Hm[k]=Math.min(TOP[d]+(fbm(i*.04,jj*.04)-.5)*.08,.08+ragged*.075)}}
+/* 灯塔：放在第 4 块（右侧）靠海的平顶上 */
+ const LH=(()=>{let best=null,bs=-1e9;for(let k=0;k<GW*GH;k++){if(Dm[k]!==3)continue;const i=k%GW,j=k/GW|0;if(Hm[k]<.9)continue;const s=(i-OX)*1+(j-OY)*.35;if(s>bs){bs=s;best=[i-OX-24,j-OY,Hm[k]]}}return best||[120,0,.9]})()
  /* 零散点阵植被（屏幕空间画小圆点，不随层堆叠） */
- const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(v>.6)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
+ const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(v>.6&&Math.hypot(i-OX-LH[0],j-OY-LH[1])>9)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
  /* 每块区域的分层画布 */
  const pieces=seeds.map((s,i)=>({i,cx:0,cy:0,n:0,layers:[],dir:Math.atan2(s[1],s[0]),top:0}))
  for(let k=0;k<GW*GH;k++){const d=Dm[k];if(d<0)continue;const q=pieces[d];q.cx+=k%GW-OX;q.cy+=(k/GW|0)-OY;q.n++;q.top=Math.max(q.top,Hm[k])}
@@ -113,12 +115,38 @@ window.mountTerrain=function(pane,vp){
    const fr=glide?7:Math.floor(b.ph)%7,x=b.x*W,y=b.y*H+Math.sin(T2*.8+b.ph*.1)*6
    ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.translate(x,y);ctx.scale(-1,1);ctx.globalAlpha=b.a
    ctx.drawImage(atl,fr*200,0,200,200,-b.s*.4,-b.s/2,b.s,b.s);ctx.restore()}}
+
+ /* ---------- 背景模式：草和小花随风摇；远处的鱼偶尔跃出水面 ---------- */
+ function grass(i,dx,dy,lift,dz,T,nt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round'
+  const gc=nt?'#7f9c88':'#5f7d67',fc=nt?'#d9dfd6':'#fbf8f0',fe=nt?'#9fb7a5':'#c9b9a0'
+  for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);if(p[0]<-20||p[0]>W+20||p[1]<-20||p[1]>H+20)continue
+   const f=800/(800-p[2]),sc=Math.min(1.6,S/3)*f,sw=Math.sin(T*1.5+x*.21+y*.13)*2.2*sc+Math.sin(T*3.7+x)*.5*sc,hs2=hs(x,y)
+   ctx.strokeStyle=gc;ctx.lineWidth=.7*sc;ctx.globalAlpha=v>.68?.95:.7
+   for(let b=-1;b<=1;b++){const len=(4+hs2*5+(b?0:2))*sc;ctx.beginPath();ctx.moveTo(p[0]+b*1.1*sc,p[1]);ctx.quadraticCurveTo(p[0]+b*1.6*sc+sw*.4,p[1]-len*.6,p[0]+b*2.2*sc+sw,p[1]-len);ctx.stroke()}
+   if(v>.7&&hs2>.45){const len=(9+hs2*4)*sc,tx=p[0]+sw*1.2,ty=p[1]-len;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.quadraticCurveTo(p[0]+sw*.5,p[1]-len*.6,tx,ty);ctx.stroke()
+    ctx.globalAlpha=1;ctx.fillStyle=fc;for(let k=0;k<5;k++){const a=k*1.2566+T*.2;ctx.beginPath();ctx.arc(tx+Math.cos(a)*1.5*sc,ty+Math.sin(a)*1.5*sc,1.05*sc,0,7);ctx.fill()}ctx.fillStyle=fe;ctx.beginPath();ctx.arc(tx,ty,.8*sc,0,7);ctx.fill()}}
+  ctx.globalAlpha=1}
+ const JM=[];let nextJ=1.5
+ function jumps(T,dt,nt){ctx.setTransform(dpr,0,0,dpr,0,0);nextJ-=dt
+  if(nextJ<=0){nextJ=2.5+Math.random()*4.5
+   for(let tries=0;tries<30;tries++){const x=LH[0]+(Math.random()-.5)*260,y=LH[1]-40-Math.random()*150,i=Math.round(x+OX),j=Math.round(y+OY)
+    const sea=i<0||j<0||i>=GW||j>=GH||Oc[i+j*GW];const p=P(x,y,0);if(!sea||p[0]<20||p[0]>W-20||p[1]<H*.12||p[1]>(O.anchor?O.anchor[1]-60:H*.6))continue
+    const a=Math.random()*6.28;JM.push({x,y,vx:Math.cos(a)*14,vy:Math.sin(a)*14,t:0,d:1.25+Math.random()*.4,s:.8+Math.random()*.5});break}}
+  for(let k=JM.length-1;k>=0;k--){const m=JM[k];m.t+=dt;const u=m.t/m.d
+   const ring=(cx,cy,age)=>{if(age<0||age>1.4)return;const p=P(cx,cy,0),rr=(3+age*14)*S/3;ctx.strokeStyle=nt?`rgba(210,230,215,${.5*(1-age/1.4)})`:`rgba(60,90,74,${.45*(1-age/1.4)})`;ctx.lineWidth=.8;ctx.setLineDash([1.2,2.4]);ctx.beginPath();ctx.ellipse(p[0],p[1],rr,rr*Math.cos(pitch),0,0,7);ctx.stroke();ctx.setLineDash([])}
+   ring(m.x,m.y,m.t);ring(m.x+m.vx,m.y+m.vy,m.t-m.d)
+   if(u<1){const z=Math.sin(Math.PI*u)*13,p=P(m.x+m.vx*u,m.y+m.vy*u,z),q=P(m.x+m.vx*(u+.02),m.y+m.vy*(u+.02),Math.sin(Math.PI*(u+.02))*13)
+    const an=Math.atan2(q[1]-p[1],q[0]-p[0]),ca=Math.cos(an),sa=Math.sin(an),cell=.55*m.s*Math.min(2.2,S/2.2)
+    ctx.fillStyle=nt?'#c9d6cc':'#33443a';ctx.globalAlpha=.85
+    for(const [lx,ly] of FPX){const X=lx*cell,Y=ly*cell;ctx.fillRect(p[0]+X*ca-Y*sa,p[1]+X*sa+Y*ca,cell*.85,cell*.85)}
+    ctx.globalAlpha=1;if(u<.15||u>.85){ctx.fillStyle=nt?'#dfe9e1':'#ffffff';const b=P(m.x+m.vx*(u<.5?0:1),m.y+m.vy*(u<.5?0:1),0);for(let d=0;d<6;d++){const a=d*1.05+u*9;ctx.fillRect(b[0]+Math.cos(a)*4,b[1]-Math.abs(Math.sin(a))*5*(1-Math.abs(u-.5)*1.6),1.2,1.2)}}}
+   if(m.t>m.d+1.5)JM.splice(k,1)}}
  /* ---------- 投影 ---------- */
- let W=0,H=0,dpr=1,S=1,yaw=-.22,pitch=.9,tyaw=yaw,tpitch=pitch,t0=performance.now(),last=0
- function P(x,y,z){const cx=x*Math.cos(yaw)-y*Math.sin(yaw),cy=x*Math.sin(yaw)+y*Math.cos(yaw)
-  const sy=cy*Math.cos(pitch)-z*Math.sin(pitch),d=cy*Math.sin(pitch)+z*Math.cos(pitch),f=800/(800-d)
-  return[W/2+cx*S*f,H*.5+sy*S*f,d]}
- function size(){const r=pane.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;S=W/390*1.02
+ let W=0,H=0,dpr=1,S=1,yaw=O.yaw!=null?O.yaw:-.22,pitch=O.pitch||.9,tyaw=yaw,tpitch=pitch,t0=performance.now()-(O.bg?6000:0),last=0
+ function P(x,y,z){if(O.focus){x-=LH[0];y-=LH[1]}const cx=x*Math.cos(yaw)-y*Math.sin(yaw),cy=x*Math.sin(yaw)+y*Math.cos(yaw)
+  const sy=cy*Math.cos(pitch)-z*Math.sin(pitch),d=cy*Math.sin(pitch)+z*Math.cos(pitch),f=O.bg?1:800/(800-d)
+  return[W*(O.cx||.5)+cx*S*f,H*(O.cy||.5)+sy*S*f,d]}
+ function size(){const r=pane.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;S=W/390*1.02*(O.scale||1)
   hit.style.cssText=`left:${W/2-170*S}px;top:${H*.5-110*S}px;width:${340*S}px;height:${220*S}px`}
  function plane(img,dx,dy,z,alpha){const o=P(-OX+dx,-OY+dy,z),a=P(-OX+dx+1,-OY+dy,z),b=P(-OX+dx,-OY+dy+1,z)
   ctx.setTransform(dpr*(a[0]-o[0]),dpr*(a[1]-o[1]),dpr*(b[0]-o[0]),dpr*(b[1]-o[1]),dpr*o[0],dpr*o[1]);ctx.globalAlpha=alpha;ctx.drawImage(img,0,0)}
@@ -134,14 +162,46 @@ window.mountTerrain=function(pane,vp){
  function drawFish(dt,nt){ctx.setTransform(dpr,0,0,dpr,0,0)
   for(const f of fish){f.boost=Math.max(0,f.boost-dt*.7);f.a+=f.sp*dt*(1+f.boost*3);f.ph+=dt*(6+f.boost*8)
    const [x,y]=fpos(f),p=P(x,y,-1),[x2,y2]=fpos({...f,a:f.a+f.sp*.2}),q=P(x2,y2,-1)
-   const an=Math.atan2(q[1]-p[1],q[0]-p[0]),ca=Math.cos(an),sa=Math.sin(an),cell=1.1*f.s*S
+   const an=Math.atan2(q[1]-p[1],q[0]-p[0]),ca=Math.cos(an),sa=Math.sin(an),cell=1.1*f.s*(O.bg?Math.min(S,1.4):S)
    ctx.fillStyle=nt?'#9fb4a6':'#33443a'
    for(const [lx,ly] of FPX){const t=Math.max(0,Math.min(1,(4-lx)/16)),side=Math.sin(f.ph-lx*.45)*1.4*t*t,X=lx*cell,Y=(ly+side)*cell
     ctx.globalAlpha=.4;ctx.fillRect(p[0]+X*ca-Y*sa,p[1]+X*sa+Y*ca,cell*.8,cell*.8)}}
   ctx.globalAlpha=1}
+ /* ---------- 灯塔：一层层薄圆片叠起来（和岛的分层一致），外侧一圈螺旋台阶，顶上灯室和扫过的光 ---------- */
+ let beam=0
+ function drawLighthouse(dx,dy,lift,t,nt,dt){if(t<=0)return
+  const [bx,by,bh]=LH,x=bx+dx,y=by+dy,z0=lift+bh*MAXH,HT=40,cp=Math.cos(pitch)
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=t
+  const g=n=>nt?`rgb(${n*.55|0},${n*.56|0},${n*.55|0})`:`rgb(${n},${n+2},${n})`
+  // 底座
+  for(let z=0;z<3;z+=.5){const p=P(x,y,z0+z);ctx.fillStyle=g(z<2.5?170:214);ctx.beginPath();ctx.ellipse(p[0],p[1],8.5*S,8.5*S*cp,0,0,7);ctx.fill()}
+  // 塔身：逐层收细，左亮右暗
+  for(let z=3;z<HT;z+=.5){const r=(7-(z/HT)*2.6)*S,p=P(x,y,z0+z),band=(Math.floor(z)%7===0)
+   const gr=ctx.createLinearGradient(p[0]-r,0,p[0]+r,0);gr.addColorStop(0,g(band?150:236));gr.addColorStop(.55,g(band?130:214));gr.addColorStop(1,g(band?110:168))
+   ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(p[0],p[1],r,r*cp,0,0,7);ctx.fill()}
+  // 螺旋台阶（细小，示意）
+  for(let k=0;k<18;k++){const a=k*.62-yaw,z=4+k*1.9;if(Math.sin(a)<-.1)continue;const r=7-(z/HT)*2.6+1.6,p=P(x+Math.cos(a)*r,y+Math.sin(a)*r,z0+z);ctx.fillStyle=nt?'#9a9c9b':'#55585a';ctx.globalAlpha=t*.75;ctx.fillRect(p[0]-1.1*S,p[1]-.5*S,2.2*S,1*S)}
+  ctx.globalAlpha=t
+  // 平台
+  {const p=P(x,y,z0+HT);ctx.fillStyle=g(120);ctx.beginPath();ctx.ellipse(p[0],p[1],6.4*S,6.4*S*cp,0,0,7);ctx.fill();const q=P(x,y,z0+HT+.6);ctx.fillStyle=g(200);ctx.beginPath();ctx.ellipse(q[0],q[1],6*S,6*S*cp,0,0,7);ctx.fill()}
+  // 灯室：细窗框 + 光
+  const L0=P(x,y,z0+HT+4);beam+=dt*.9
+  const glow=ctx.createRadialGradient(L0[0],L0[1],0,L0[0],L0[1],16*S);glow.addColorStop(0,nt?'#eef5eecc':'#ffffffcc');glow.addColorStop(1,'#ffffff00')
+  for(let z=.6;z<7;z+=.5){const p=P(x,y,z0+HT+z);ctx.fillStyle=z<6.4?(nt?'#dfe9e1':'#f4f6f2'):g(90);ctx.beginPath();ctx.ellipse(p[0],p[1],3.6*S,3.6*S*cp,0,0,7);ctx.fill()}
+  ctx.strokeStyle=nt?'#cfd3d0':'#3a3d3c';ctx.lineWidth=.5;for(let m=0;m<5;m++){const a=m*1.257+beam*.12,p1=P(x+Math.cos(a)*3.6,y+Math.sin(a)*3.6,z0+HT+.6),p2=P(x+Math.cos(a)*3.6,y+Math.sin(a)*3.6,z0+HT+6.4);if(Math.sin(a-yaw)<0)continue;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke()}
+  // 顶盖
+  for(let z=0;z<3;z+=.4){const p=P(x,y,z0+HT+7+z);ctx.fillStyle=g(nt?150:70);ctx.beginPath();ctx.ellipse(p[0],p[1],(3.9-z*1.2)*S,(3.9-z*1.2)*S*cp,0,0,7);ctx.fill()}
+  // 光束：慢慢转，白天很淡，夜里明显
+  const ba=beam,far=P(x+Math.cos(ba)*150,y+Math.sin(ba)*150,z0+HT+4),side=P(x+Math.cos(ba+.13)*150,y+Math.sin(ba+.13)*150,z0+HT+4),side2=P(x+Math.cos(ba-.13)*150,y+Math.sin(ba-.13)*150,z0+HT+4)
+  const bg=ctx.createLinearGradient(L0[0],L0[1],far[0],far[1]);bg.addColorStop(0,nt?'rgba(226,240,228,.38)':'rgba(255,255,255,.55)');bg.addColorStop(1,'rgba(255,255,255,0)')
+  ctx.globalCompositeOperation=nt?'lighter':'source-over';ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(L0[0],L0[1]);ctx.lineTo(side[0],side[1]);ctx.lineTo(side2[0],side2[1]);ctx.closePath();ctx.fill()
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(L0[0],L0[1],16*S,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'
+  ctx.fillStyle=nt?'#a9c7b0':'#5f7f67';ctx.beginPath();ctx.arc(L0[0],L0[1],1.3*S,0,7);ctx.fill() // 灯芯一点绿
+  ctx.globalAlpha=1;LHtop=P(x,y,z0+HT+10);LHbox=[P(x,y,z0)[0],P(x,y,z0)[1],LHtop[1]]}
+ let LHtop=null,LHbox=null
  /* ---------- 绘制 ---------- */
  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3)
- const TAG=[[-40,-70],[-10,-92],[24,-100],[40,-34],[20,70],[-40,62]] // 标签相对锚点的偏移（不规则）
+ const TAG=[[-40,-70],[-10,-92],[24,-100],[24,-40],[20,70],[-40,62]] // 标签相对锚点的偏移（不规则）
  function draw(now){
   const T=now/1000,dt=last?Math.min(.05,(now-last)/1000):.016;last=now,nt=night()
   if(builtFor!==nt){buildLayers(nt);builtFor=nt}
@@ -159,26 +219,34 @@ window.mountTerrain=function(pane,vp){
    const dx=Math.cos(q.dir)*130*(1-t),dy=Math.sin(q.dir)*130*(1-t),lift=80*(1-t)
    q.layers.forEach((c,l)=>{for(let s=0;s<2;s++)plane(c,dx,dy,lift+(l+s*.5)*dz,.2+.8*t)})
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1
-   if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
+   if(O.bg&&t>.6){grass(i,dx,dy,lift,dz,T,nt)}
+   else if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
+   if(O.bg)continue
+   if(i===3)drawLighthouse(dx,dy,lift,t,nt,dt)
    // 标签：悬在区域上方，细线垂下
-   const a=P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[i],[ox,oy]=TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
+   const a=i===3&&LHtop?LHtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[i],[ox,oy]=TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
    ctx.strokeStyle=ink;ctx.globalAlpha=.6*t;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0],ly);ctx.lineTo(lx,ly);ctx.stroke()
    ctx.globalAlpha=t;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(a[0],a[1],1.8,0,7);ctx.fill();ctx.globalAlpha=1
    tg.style.transform=`translate(${Math.round(lx)}px,${Math.round(ly)}px) translate(${ox<0?'-100%':'0'},-50%)`;tg.style.opacity=t}
+  if(O.bg){O.anchor=P(LH[0],LH[1],(Math.floor(LH[2]*L)+1)*dz);jumps(T,dt,nt);return}
   drawBirds(dt,nt)
   $('.st').textContent=done?'ONLINE':'ASSEMBLING';$('.ro').textContent=`${(yaw*57.3)|0}° / ${(pitch*57.3)|0}°`}
- function loop(now){if(!W)size();yaw+=(tyaw-yaw)*.12;pitch+=(tpitch-pitch)*.12;draw(now);requestAnimationFrame(loop)}
+ function loop(now){if(O.dead)return;if(!W)size();yaw+=(tyaw-yaw)*.12;pitch+=(tpitch-pitch)*.12;draw(now);requestAnimationFrame(loop)}
  requestAnimationFrame(loop)
  /* ---------- 互动 ---------- */
+ const openOff=()=>{window.scOpenOffline?window.scOpenOffline():null}
+ tags[3].addEventListener('click',openOff)
  let drag=null
  const start=(x,y)=>{drag={x,y,yaw:tyaw,p:tpitch,m:0}}
  const move=(x,y)=>{if(!drag)return;drag.m=Math.max(drag.m,Math.hypot(x-drag.x,y-drag.y));tyaw=drag.yaw+(x-drag.x)*.01;tpitch=Math.max(.35,Math.min(1.3,drag.p-(y-drag.y)*.007))}
- const end=(x,y)=>{if(drag&&drag.m<6){const r=pane.getBoundingClientRect(),o=P(0,0,1.5),d=Math.hypot(x-r.left-o[0],y-r.top-o[1])
+ const end=(x,y)=>{if(drag&&drag.m<6&&LHbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(Math.abs(lx-LHbox[0])<14*S&&ly<LHbox[1]+6&&ly>LHbox[2]-6){drag=null;return openOff()}}
+  if(drag&&drag.m<6){const r=pane.getBoundingClientRect(),o=P(0,0,1.5),d=Math.hypot(x-r.left-o[0],y-r.top-o[1])
    if(d<46*S)ripples.push({u:(x-r.left-o[0])/(54*S),v:(y-r.top-o[1])/(54*S*Math.cos(pitch)),t:performance.now()/1000});else fish.forEach(f=>f.boost=1)}drag=null}
  hit.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY)},{passive:true})
  hit.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY)},{passive:true})
  hit.addEventListener('touchend',e=>{const t=e.changedTouches[0];end(t.clientX,t.clientY)},{passive:true})
  hit.addEventListener('mousedown',e=>start(e.clientX,e.clientY));addEventListener('mousemove',e=>move(e.clientX,e.clientY));addEventListener('mouseup',e=>end(e.clientX,e.clientY))
  addEventListener('resize',size)
+ if(O.bg){pane.classList.add('at-bgmode');return}
  window.__eyeland={restart(){t0=performance.now()},ripple(){ripples.push({u:.2,v:-.1,t:performance.now()/1000})},rot(y,p){tyaw=y;tpitch=p}}
 }

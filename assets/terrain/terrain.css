@@ -13,3 +13,6 @@
 .at-hud{position:absolute;left:7%;right:7%;bottom:128px;display:flex;justify-content:space-between}.at-hud small{display:block;font:400 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.4px;color:var(--t2)}.at-hud b{display:block;margin-top:7px;font:400 12px/1 Georgia,serif;letter-spacing:.06em}
 .at-hit{position:absolute;z-index:2;touch-action:none}
 .at .at-cv{-webkit-mask-image:radial-gradient(ellipse 70% 42% at 50% 52%,#000 55%,transparent 100%)}
+
+.at-bgmode .at-tag,.at-bgmode .at-hud,.at-bgmode .at-tags,.at-bgmode .at-hd,.at-bgmode .at-hit{display:none!important}
+.at-bgmode .at{background:none!important;pointer-events:none}
