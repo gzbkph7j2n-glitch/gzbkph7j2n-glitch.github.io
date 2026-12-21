@@ -311,14 +311,69 @@ async function drawDossier(d){const [cv,ctx]=newCanvas();await fontsReady();
   barcode(ctx,W-92-150,H-98,150,24,seed,'rgba(29,31,27,.55)');
   ctx.restore();return cv}
 
+/* ---------- 版头卡（v40）：大字刊头 + 竖排中文名 + 细线网格，三种卡共用 ---------- */
+async function drawMast(d){const [cv,ctx]=newCanvas();await fontsReady();
+  const P='#eceee9',K='#1b1d1a',K2='rgba(27,29,26,.68)',K3='rgba(27,29,26,.42)',K4='rgba(27,29,26,.14)',G='#2f6233',seed=d.seed||1;
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillStyle=P;ctx.fillRect(0,0,W,H);{const g=ctx.createRadialGradient(W*.3,H*.35,120,W*.4,H*.5,1100);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(40,60,45,.06)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  ctx.save();ctx.globalAlpha=.28;ctx.fillStyle=noisePat(ctx,seed);ctx.fillRect(0,0,W,H);ctx.restore();
+  const L=72,R=W-72,CX=640,TOP=112,MID=1112;
+  // 网格细线
+  const hl=(x0,x1,y,c,w)=>{ctx.strokeStyle=c||K4;ctx.lineWidth=w||1.2;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()};
+  const vl=(x,y0,y1,c)=>{ctx.strokeStyle=c||K4;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke()};
+  hl(0,W,TOP);vl(L-24,TOP,H-70);vl(CX-28,TOP+300,MID);hl(0,W,MID,K3);hl(CX-28,W,TOP+300);
+  // 顶栏
+  ctx.font=`500 15px ${MONO}`;ctx.fillStyle=K3;spaced(ctx,'STRATUM CLAUSUM',L,70,5);spaced(ctx,'Nº '+String(d.no||'').slice(-4),W/2+40,70,5,'center');spaced(ctx,d.top||'郁闭层',R,70,5,'right');
+  ctx.fillStyle=G;ctx.fillRect(L-36,58,10,10);
+  // 刊头大字
+  const lat=String(d.latin||'Persona');ctx.fillStyle=K;const fs=fit(ctx,lat,R-L+20,230,110,`italic 500 $px ${CG}`);ctx.font=`italic 500 ${fs}px ${CG}`;
+  // 照片
+  const PX=L,PY=TOP+150,PW=CX-28-L-40,PH=MID-PY-92;
+  ctx.save();ctx.beginPath();ctx.rect(PX,PY,PW,PH);ctx.clip();ctx.fillStyle='#dcdfd8';ctx.fillRect(PX,PY,PW,PH);
+  if(d.portrait)await d.portrait(ctx,PX,PY,PW,PH);
+  else if(d.img){ctx.filter='grayscale(.85) contrast(1.06) brightness(1.02)';cover(ctx,d.img,PX,PY,PW,PH,.28);ctx.filter='none';
+    const g=ctx.createLinearGradient(0,PY+PH*.7,0,PY+PH);g.addColorStop(0,'rgba(236,238,233,0)');g.addColorStop(1,'rgba(236,238,233,.55)');ctx.fillStyle=g;ctx.fillRect(PX,PY,PW,PH)}
+  else{ctx.fillStyle='rgba(27,29,26,.10)';ctx.textAlign='center';ctx.font=`500 340px ${SERIF}`;ctx.fillText(d.glyph||'?',PX+PW/2,PY+PH*.64);ctx.textAlign='left'}
+  ctx.restore();
+  // 大字压在照片上缘
+  ctx.font=`italic 500 ${fs}px ${CG}`;ctx.fillStyle=K;ctx.fillText(lat,L-6,TOP+fs*.78+6);
+  ctx.font=`500 14px ${MONO}`;ctx.fillStyle=K3;spaced(ctx,(d.fig||'FIG. 01')+' — '+(d.figCn||''),PX,PY+PH+34,3);
+  // 竖排中文名（右栏顶部）
+  const nm=String(d.name||'').slice(0,6);const ns=nm.length>4?64:84;ctx.font=`600 ${ns}px ${SERIF}`;ctx.fillStyle=K;ctx.textAlign='center';
+  const nx=R-ns/2+4;[...nm].forEach((ch,i)=>ctx.fillText(ch,nx,TOP+300+ns*1.02*(i+1)));
+  ctx.textAlign='left';
+  ctx.fillStyle=G;ctx.fillRect(nx-ns/2-26,TOP+330,3,ns*1.02*nm.length-10);
+  // 右栏：标签 + 副标题
+  const CL=CX,CW=R-CL-ns-40;let y=TOP+354;
+  ctx.font=`500 14px ${MONO}`;ctx.fillStyle=G;spaced(ctx,d.tagEn||'PROFILE',CL,y,4);y+=40;
+  if(d.nameSub){ctx.font=`italic 500 30px ${CG}`;ctx.fillStyle=K2;wrap(ctx,d.nameSub,CW,2).forEach(l=>{ctx.fillText(l,CL,y);y+=38})}
+  y+=18;
+  // 字段
+  const kv=(d.kv||[]).slice(0,6);kv.forEach(([k,v])=>{const [cn,...en]=String(k).split(/\s+/);hl(CL,R-ns-30,y,K4);
+    ctx.font=`500 12px ${MONO}`;ctx.fillStyle=K3;spaced(ctx,(en.join(' ')||'').toUpperCase(),CL,y+28,2);ctx.font=`500 17px ${SERIF}`;ctx.fillStyle=K3;ctx.fillText(cn,CL,y+54);
+    const vs=String(v==null||v===''?'—':v);ctx.fillStyle=K;fit(ctx,vs,CW-120,30,18,`500 $px ${SERIF}`);ctx.textAlign='right';ctx.fillText(ell(ctx,vs,CW-110),R-ns-30,y+46);ctx.textAlign='left';y+=72});
+  hl(CL,R-ns-30,y,K4);
+  // 下半：01 段落（左）/ 02 列表（右）
+  const sec=(n,cn,en,x,yy)=>{ctx.font=`500 14px ${MONO}`;ctx.fillStyle=G;ctx.fillText(n,x,yy);ctx.font=`600 22px ${SERIF}`;ctx.fillStyle=K;ctx.fillText(cn,x+44,yy+1);const w=ctx.measureText(cn).width;ctx.font=`500 12px ${MONO}`;ctx.fillStyle=K3;spaced(ctx,en,x+44+w+14,yy,3)};
+  let by=MID+62;sec('01',d.paraCn||'人设',d.paraLab||'ABOUT',L,by);
+  ctx.font=`400 24px ${SERIF}`;ctx.fillStyle=K2;wrap(ctx,d.para||'——',CX-L-70,5).forEach((l,i)=>ctx.fillText(l,L,by+50+i*40));
+  sec('02',d.listCn||'记事',d.listLab||'NOTES',CX,by);const LI=(d.list||[]).filter(Boolean).slice(0,4);
+  if(!LI.length){ctx.font=`400 22px ${SERIF}`;ctx.fillStyle=K3;ctx.fillText('暂无',CX,by+50)}
+  LI.forEach((t,i)=>{const yy=by+50+i*44;ctx.font=`500 13px ${MONO}`;ctx.fillStyle=K3;ctx.fillText(String(i+1).padStart(2,'0'),CX,yy);ctx.font=`400 22px ${SERIF}`;ctx.fillStyle=K2;ctx.fillText(ell(ctx,String(t),R-CX-48),CX+40,yy)});
+  // 页脚
+  ctx.font=`italic 500 22px ${CG}`;ctx.fillStyle=K3;ctx.fillText('where leaves close over the light',L,H-46);
+  ctx.font=`500 13px ${MONO}`;ctx.fillStyle=K3;spaced(ctx,(d.kindEn||'CARD')+' · SC-'+String(seed%100000000).padStart(8,'0'),R,H-48,3,'right');
+  ctx.fillStyle=G;ctx.fillRect(R-6,H-110,6,40);
+  ctx.restore();return cv}
+
 /* ---------- 角色卡 ---------- */
 async function drawCharacter(c,data,coverSrc){coverSrc=coverSrc||(typeof c.cover==='string'&&/^data:image/.test(c.cover)?c.cover:'');const img=await loadImg(coverSrc)||await loadImg(realAvatar(c));
   const live=chars().find(x=>x.id===data.srcId)||c,seed=hash(data.srcId||c.name),nm=short(c.name),sub=String(c.name||'').includes('·')?String(c.name).split('·').slice(1).join('·').trim():'';
   const bd=bdOf(c.birthday);let z='';try{z=window.charImport&&charImport.zodiac&&c.birthday?charImport.zodiac(c.birthday):''}catch(e){}
   const idx=Math.max(0,chars().findIndex(x=>x.id===data.srcId));const aff=live.affinity!=null?Math.round(+live.affinity||0):null;
   const act=!!(live.id&&live.id===PD().activeCharId);const mem=(Array.isArray(c.memories)?c.memories:[]).map(m=>typeof m==='string'?m:(m&&m.text)||'').filter(Boolean).slice(-3).reverse();
-  return drawDossier({label:'郁闭学院 · 学籍档案',fig:'PHOTO',figCn:'照片',list:mem,listCn:'记事',listLab:'RECORDS',paraCn:'品行评语',paraLab:'CHARACTER',checks:[['在籍',act],['归档',!act]],seed,no:tno(seed),subj:String(idx+1).padStart(2,'0'),img,glyph:(nm.trim()[0]||'?').toUpperCase(),name:nm,
-    nameSub:[sub,c.tag,c.city].filter(Boolean).join(' · '),status:live.id&&live.id===PD().activeCharId?'ACTIVE':'ARCHIVED',
+  return drawMast({latin:sub||c.tag||'Persona',tagEn:'PROFILE · 人物',kindEn:'CHARACTER',fig:'FIG. '+String(idx+1).padStart(2,'0'),figCn:nm,list:mem,listCn:'记事',listLab:'NOTES',paraCn:'人设',paraLab:'ABOUT',checks:[['在籍',act],['归档',!act]],seed,no:tno(seed),subj:String(idx+1).padStart(2,'0'),img,glyph:(nm.trim()[0]||'?').toUpperCase(),name:nm,
+    nameSub:[c.tag,c.city].filter(Boolean).join(' · '),status:live.id&&live.id===PD().activeCharId?'ACTIVE':'ARCHIVED',
     kv:[['性格 MBTI',c.mbti||'—'],['身高 HEIGHT',c.height?(/^\d+(\.\d+)?$/.test(String(c.height))?c.height+' cm':c.height):'—'],['生日 BIRTH',bd?`${bd.m}.${String(bd.d).padStart(2,'0')}${z?' '+z:''}`:'—'],
       ['关系 RELATION',c.relation||c.tag||'—'],['好感度 AFFINITY',aff!=null?aff+' / 100':'—'],['记忆 MEMORY',Array.isArray(c.memories)?c.memories.length+' 条':'—']],
     para:String(c.persona||'').replace(/\s+/g,' ')})}
@@ -327,7 +382,7 @@ async function drawCharacter(c,data,coverSrc){coverSrc=coverSrc||(typeof c.cover
 async function drawWorldbook(pk,coverSrc){const bk=pk.book||{},L=pk.entries||[];const img=await loadImg(coverSrc);const nm=String(bk.name||'世界书');const seed=hash(nm+L.length);
   const nk=L.filter(e=>e.trigger==='关键词').length,nc=L.length-nk;let to='全局';if(bk.scope==='char'){const ch=chars().find(x=>x.id===bk.charId);to=ch?short(ch.name):'角色'}
   const cats=[];L.forEach(e=>{const k=String(e.cat||'').trim();if(k&&!cats.includes(k))cats.push(k)});
-  return drawDossier({label:'郁闭学院 · 藏书目录卡',figCn:'封面',nameLab:'书名',nameEn:'TITLE',list:L.map(e=>e.title).filter(Boolean),listCn:'目录',listLab:'CONTENTS',paraCn:'摘要',checks:[['全局',bk.scope!=='char'],['绑定',bk.scope==='char']],fig:'COVER',seed,no:tno(seed),subj:'WB',img,glyph:(nm.replace(/[《》【】\s]/g,'')[0]||'书'),name:nm,nameSub:'AUTHOR · '+(bk.author||'佚名')+' · V'+String(bk.version||'1.0').replace(/^v/i,''),
+  return drawMast({latin:/^[\x20-\x7e]+$/.test(nm)?nm:'Codex',tagEn:'WORLDBOOK · 世界书',kindEn:'WORLDBOOK',figCn:'封面',nameLab:'书名',nameEn:'TITLE',list:L.map(e=>e.title).filter(Boolean),listCn:'目录',listLab:'CONTENTS',paraCn:'摘要',checks:[['全局',bk.scope!=='char'],['绑定',bk.scope==='char']],fig:'COVER',seed,no:tno(seed),subj:'WB',img,glyph:(nm.replace(/[《》【】\s]/g,'')[0]||'书'),name:nm,nameSub:'AUTHOR · '+(bk.author||'佚名')+' · V'+String(bk.version||'1.0').replace(/^v/i,''),
     status:bk.scope==='char'?'BOUND':'GLOBAL',kv:[['词条 ENTRIES',L.length+' 条'],['常驻 CONSTANT',nc],['关键词 KEYWORD',nk],['分类 SECTORS',cats.length||'—'],['作用 SCOPE',to],['版本 VERSION','V'+String(bk.version||'1.0').replace(/^v/i,'')]],
     paraLab:'ABSTRACT',para:bk.info||L.map(e=>e.title).filter(Boolean).join('、')})}
 
@@ -360,7 +415,7 @@ async function drawPhone(ctx,x,y,w,h,wallSrc,dark,t,lock){const r=w*.16;ctx.save
   ctx.restore();rr(ctx,sx,sy,sw,sh,sr);ctx.strokeStyle='rgba(255,255,255,.08)';ctx.stroke()}
 async function drawTheme(d,coverSrc){const t=d.theme||{},dark=!!t.nightMode;const st=themeStats(t);const seed=hash(JSON.stringify(st)+(t.activeFont||''));const f=(t.fontPresets||[]).find(x=>x.name===t.activeFont);
   const ws=coverSrc||t.homeWallUrl;
-  return drawDossier({label:'郁闭学院 · 配色手册',fig:'PREVIEW',figCn:'预览',nameLab:'主题',nameEn:'THEME',list:st,listCn:'内容',listLab:'CONTENTS',paraCn:'说明',checks:[['日间',!dark],['夜间',dark]],seed,no:tno(seed),subj:'TH',name:'桌面主题',nameSub:d.peekFrom?'PEEK · '+d.peekFrom:'DESKTOP PACK',status:dark?'NIGHT':'DAY',
+  return drawMast({latin:dark?'Nocturne':'Daylight',tagEn:'THEME · 美化',kindEn:'THEME',fig:'PREVIEW',figCn:'预览',nameLab:'主题',nameEn:'THEME',list:st,listCn:'内容',listLab:'CONTENTS',paraCn:'说明',paraLab:'NOTE',checks:[['日间',!dark],['夜间',dark]],seed,no:tno(seed),subj:'TH',name:'桌面主题',nameSub:d.peekFrom?'PEEK · '+d.peekFrom:'DESKTOP PACK',status:dark?'NIGHT':'DAY',
     portrait:async(ctx,x,y,w,h)=>{const wall=await loadImg(ws);if(wall){ctx.save();ctx.filter='grayscale(.6) blur(14px) brightness(.9)';cover(ctx,wall,x-40,y-40,w+80,h+80);ctx.restore()}
       const ph=h-60,pw=ph*.48;await drawPhone(ctx,x+(w-pw)/2,y+30,pw,ph,ws,dark,t,false)},
     kv:[['模式 MODE',dark?'夜间':'日间'],['图标 ICONS',Object.keys(t.customIcons||{}).length||(t.iconTheme==='dark'?'墨曜':'浅瓷')],['字体 FONT',f&&f.family?f.name:'系统'],
