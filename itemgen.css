@@ -1,0 +1,56 @@
+/* 上新生成面板 + 换一批（商城 sp- / 外卖 tko- 共用；颜色取各自变量） */
+.ig{--ig-c:var(--s-card,var(--card,#fff));--ig-t:var(--s-t,var(--ink,#111));--ig-t2:var(--s-t2,var(--ink2,rgba(60,60,67,.62)));--ig-t3:var(--s-t3,var(--ink3,rgba(60,60,67,.36)));
+  --ig-f:var(--s-fill,var(--fill,rgba(118,118,128,.1)));--ig-f2:var(--s-fill2,var(--fill2,rgba(118,118,128,.18)));--ig-a:var(--s-acc,var(--acc,#111));--ig-at:var(--s-acc-t,var(--acct,#fff));
+  --ig-sh:var(--s-sh,var(--sh,0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.06)));
+  margin:10px 14px 0;padding:14px 14px 12px;border-radius:18px;background:var(--ig-c);box-shadow:var(--ig-sh);color:var(--ig-t);font-family:inherit;position:relative;overflow:hidden}
+.tko-app .ig{margin:0 14px 14px}
+.ig *{box-sizing:border-box}
+.ig button{border:0;background:none;padding:0;font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ig button:disabled{cursor:default}
+.ig-i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ig-h{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.ig-h b{font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap}
+.ig-h span{font-size:12px;color:var(--ig-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-in{display:flex;gap:8px}
+.ig-in input{flex:1;min-width:0;height:38px;border:0;border-radius:12px;background:var(--ig-f);color:var(--ig-t);font-size:15px;line-height:38px;padding:0 12px;outline:none;-webkit-appearance:none;appearance:none}
+.ig-in input::placeholder{color:var(--ig-t3)}
+.ig-in input:focus{background:var(--ig-f2)}
+.ig-in button{flex:none;height:38px;padding:0 16px;border-radius:12px;background:var(--ig-a)!important;color:var(--ig-at)!important;font-size:14px;font-weight:600;transition:opacity .2s,transform .15s}
+.ig-in button:active{transform:scale(.96)}
+.ig-in button:disabled{opacity:.35}
+.ig-seg{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ig-seg>span{font-size:12px;color:var(--ig-t2);flex:none}
+.ig-seg>div{flex:1;display:flex;padding:2px;border-radius:10px;background:var(--ig-f)}
+.ig-seg>div button{flex:1;height:28px;border-radius:8px;font-size:13px;color:var(--ig-t2);transition:background .2s,color .2s,box-shadow .2s}
+.ig-seg>div button.on{background:var(--ig-c);color:var(--ig-t);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ig-seg>div button:disabled:not(.on){opacity:.4}
+.ig-note{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--ig-t2)}
+.ig-note button{font-size:11.5px;color:var(--ig-t);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.ig-busy{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 10px;border-radius:12px;background:var(--ig-f);font-size:13px}
+.ig-busy span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ig-busy button{flex:none;font-size:13px;color:var(--ig-t2)}
+.ig-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--ig-f2);border-top-color:var(--ig-t);animation:igspin .8s linear infinite;flex:none}
+.ig.busy::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);background-size:220% 100%;animation:igshine 1.6s ease-in-out infinite}
+.ig-err{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--ig-f);font-size:12.5px;line-height:1.45;color:var(--ig-t)}
+.ig-err::before{content:"!";display:inline-grid;place-items:center;width:15px;height:15px;margin-right:6px;border-radius:50%;background:var(--ig-a);color:var(--ig-at);font:700 10px/1 -apple-system,sans-serif;vertical-align:1px}
+.ig-ok{margin:8px 0 0;font-size:12.5px;color:var(--ig-t2)}
+.ig-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;box-shadow:0 -.5px 0 var(--s-hair,var(--sep,rgba(60,60,67,.1)))}
+.ig-foot span{font-size:12px;color:var(--ig-t2)}
+.ig-foot button{font-size:12.5px;color:var(--ig-t2);padding:3px 10px;border-radius:10px;background:var(--ig-f)}
+@keyframes igspin{to{transform:rotate(360deg)}}
+@keyframes igshine{0%{background-position:120% 0}100%{background-position:-120% 0}}
+
+/* 换一批 */
+.ig-rf{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:4px 8px;border-radius:12px;font-size:12.5px;color:var(--s-t2,var(--ink2));cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.ig-rf .ig-i{width:15px;height:15px}
+.ig-rf.spin .ig-i{animation:igspin .6s cubic-bezier(.4,.1,.3,1)}
+.ig-new{animation:ignew .46s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k,0) * 34ms)}
+@keyframes ignew{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ig-new,.ig-rf.spin .ig-i,.ig.busy::after{animation:none}}
+#phoneViewport.night-mode .ig.busy::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.05) 50%,transparent 70%);background-size:220% 100%}
+/* 生成商品的「上新」小标 */
+.ig-badge{display:inline-block;margin-right:4px;padding:0 4px;border-radius:4px;background:var(--s-fill2,var(--fill2));font-size:10px;line-height:15px;font-weight:600;vertical-align:1px;color:var(--s-t,var(--ink))}
+.sp-ft{position:relative}
+.sp-ft .ig-rf{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:400}
+.tko-lh{display:flex;align-items:center;justify-content:space-between;margin:0 10px 8px 16px}
+.tko-lh b{font-weight:600;font-size:15px}

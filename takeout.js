@@ -27,7 +27,9 @@ const toast=t=>{try{showToast(t)}catch(e){}};
 const hhmm=d=>{d=new Date(d);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const fmtT=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${hhmm(d)}`};
 const money=n=>(Math.round((+n||0)*100)/100).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');
-const IMG=k=>`assets/takeout/${k}.webp`;
+const IMG0=k=>/^(data:|https?:|blob:|assets\/)/.test(k)?k:`assets/takeout/${k}.webp`;
+const IMG=k=>{k=String(k||'');if(k.startsWith('gic:')){const r=window.scItemGen?window.scItemGen.src(k):(k.split('|')[1]||'');return r?IMG0(r):''}return IMG0(k)};
+const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const sc=()=>window.scConvo&&window.scConvo.__v?window.scConvo:null;
 const chars=()=>(PD().archiveProfiles||[]).filter(Boolean);
 const charOf=id=>chars().find(c=>c.id===id);
@@ -84,6 +86,56 @@ function D(){const pd=PD();let d=pd.takeout;if(!d||typeof d!=='object')d=pd.take
   if(!Array.isArray(d.reds))d.reds=RED_DEF.map(r=>Object.assign({used:false,exp:Date.now()+7*864e5},r));
   if(!d.scan||typeof d.scan!=='object')d.scan={};if(!d.set||typeof d.set!=='object')d.set={};if(d.set.charOrder==null)d.set.charOrder=true;
   return d}
+
+/* ---------- AI 上新（itemgen.js · window.scItemGen）：生成的商家存 takeout.gen，和自带商家一样能点、能代付、能被角色下单 ---------- */
+const IG=window.scItemGen&&window.scItemGen.__v?window.scItemGen:null;
+const BASE_N=STORES.length;
+const GEN=()=>{const d=D();if(!Array.isArray(d.gen))d.gen=[];return d.gen};
+function genSync(){const ids=new Set(GEN().map(g=>g.id));for(let i=STORES.length-1;i>=BASE_N;i--)if(!ids.has(STORES[i].id)){delete S_BY[STORES[i].id];STORES.splice(i,1)}
+  GEN().forEach(g=>{const st=Object.assign({},g,{menu:g.menu.map(m=>Object.assign({},m,{store:g.id})),gen:1});st.sections=[...new Set(st.menu.map(x=>x.cat))];
+    const k=STORES.findIndex(x=>x.id===g.id);if(k<0)STORES.push(st);else STORES[k]=st;S_BY[g.id]=st})}
+const LIBPOOL=()=>{const L=[];STORES.slice(0,BASE_N).forEach(s=>s.menu.forEach(m=>L.push({src:m.img,text:m.name+' '+(m.desc||'')+' '+m.cat+' '+s.name+' '+s.cats.join(' '),cat:s.cats.join(',')})));return L};
+const CATN=CATS.map(c=>c[0]);
+const GSYS=`你是外卖平台的运营。根据用户给的关键词 / 品牌名 / 主题，生成 2–3 家附近真实可信的外卖商家（用户给了品牌就以该品牌的门店为主），每家 3–4 个菜品，菜品合计 8 个左右。只输出 JSON，不要解释，不要代码块。格式：
+{"shops":[{"name":"店名，可带分店名","cat":"${CATN.join('/')} 中选一个","rating":4.7,"mins":配送分钟数,"km":距离公里数,"min":起送价,"fee":配送费,"note":"店铺公告，一句话","tags":["标签1","标签2"],"dishes":[{"name":"菜品名","price":价格数字,"desc":"一句描述，不超过 20 字","section":"菜单分组，如 招牌/热菜/主食/饮品","en":"short English description of the dish for a food photo"}]}]}
+要求：价格是人民币，符合该品类外卖的真实价位；评分 4.3–4.9；配送 20–45 分钟。`;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function genNorm(arr,q){const out=[],seen=new Set(STORES.slice(0,BASE_N).map(x=>x.name));let n=0;
+  arr.forEach(r=>{if(!r||typeof r!=='object'||out.length>=4)return;const name=IG.str(r.name||r.shop||r.店名,22);if(!name||seen.has(name))return;seen.add(name);
+    const cr=String(r.cat||r.category||'').trim();const cat=CATN.includes(cr)?cr:(CATN.find(c=>cr.includes(c))||'美食');const h=IG.hsh(name+q);
+    const min=Math.round(clamp(IG.num(r.min??r.起送,20),0,60));const fl=Math.max(20,Math.ceil((min+10)/5)*5);
+    const id='tg_'+Date.now().toString(36)+h.toString(36).slice(0,4)+out.length;
+    const ds=(Array.isArray(r.dishes||r.menu||r.items)?(r.dishes||r.menu||r.items):[]).slice(0,6).map((x,i)=>{if(!x||typeof x!=='object')return null;const dn=IG.str(x.name||x.菜品,18);const pr=IG.num(x.price??x.价格,0);if(!dn||!(pr>0))return null;
+      return {id:id+'_d'+i,name:dn,price:Math.round(clamp(pr,.5,999)*10)/10,sold:[86,210,460,980,1600,2600][IG.hsh(dn)%6]+IG.hsh(dn)%90,desc:IG.str(x.desc||x.description,30),cat:IG.str(x.section||x.cat||'招牌',6)||'招牌',spec:null,en:IG.str(x.en||'',140)}}).filter(Boolean);
+    if(!ds.length)return;n+=ds.length;
+    out.push({id,name,cats:cat==='夜宵'?['夜宵','美食']:[cat],rate:Math.round(clamp(IG.num(r.rating??r.rate,4.7),4,5)*10)/10,sales:[380,860,1500,2600,4100,6800][h%6]+h%99,
+      mins:Math.round(clamp(IG.num(r.mins??r.time??r.配送时间,30),15,60)),km:Math.round(clamp(IG.num(r.km??r.distance,1.5),.3,6)*10)/10,min,fee:Math.round(clamp(IG.num(r.fee,2.5),0,9)*10)/10,
+      pack:/水果|便利店/.test(cat)?0:1,full:[[fl,Math.max(2,Math.round(fl*.15))],[fl*2,Math.max(5,Math.round(fl*.3))]],
+      tags:(Array.isArray(r.tags)?r.tags:[]).map(t=>IG.str(t,8)).filter(Boolean).slice(0,2),note:IG.str(r.note||r.公告,40)||'新店上线，欢迎品尝。',menu:ds,q,ts:Date.now()})});
+  return out}
+const GT=IG?IG.state():null;
+async function genRun(q,mode){if(!IG||GT.busy)return;GT.busy=true;GT.err='';GT.ok='';GT.step='正在找「'+q+'」相关的商家…';const ctl=new AbortController();GT.ctl=ctl;rr(true);
+  try{const txt=await IG.chat([{role:'system',content:GSYS},{role:'user',content:'关键词 / 品牌 / 主题：'+q}],{signal:ctl.signal});
+    const shops=genNorm(IG.arrOf(IG.json(txt),['shops','stores','商家']),q);if(!shops.length)throw new Error('模型返回的内容没法解析成商家和菜品，换个说法再试一次');
+    const pool=LIBPOOL(),used=new Set();const dishes=[];shops.forEach(s=>s.menu.forEach(m=>{m.lib=IG.lib(pool,m.name+' '+m.desc+' '+m.cat+' '+q,s.cats[0],used);m.img=m.lib;dishes.push([s,m])}));
+    let fail=0,cached=0,le='';
+    if(mode==='ai'){let done=0;IG.step('takeout',GT,`菜单已生成，正在配图 0/${dishes.length}`);
+      await IG.pool(dishes,2,async([s,m])=>{const key=IG.keyOf('takeout',m.name,s.name);
+        try{const r=await IG.draw(`Appetizing realistic food photograph of ${m.en||m.name} (${m.name}), Chinese takeaway dish from ${s.name}, served in a simple bowl or plate, 45-degree angle, soft natural daylight, plain light neutral table, shallow depth of field, true colors, no text, no watermark.`,key,{signal:ctl.signal});
+          m.img=IG.ref(key,m.lib);if(r.cached)cached++}catch(e){if(e&&e.name==='AbortError')throw e;fail++;le=e.message||''}
+        done++;IG.step('takeout',GT,`菜单已生成，正在配图 ${done}/${dishes.length}`)})}
+    shops.forEach(s=>{s.menu.forEach(m=>{delete m.en;delete m.lib});s.cover=s.menu[0].img});
+    const nm=new Set(shops.map(x=>x.name));const d0=D();d0.gen=GEN().filter(g=>!nm.has(g.name));const G=d0.gen;shops.slice().reverse().forEach(s=>G.unshift(s));if(G.length>24)G.length=24;genSync();save();
+    GT.ok=`已上新 ${shops.length} 家商家、${dishes.length} 个菜品${mode==='ai'?(fail?`；${fail} 张生图失败，已用照片库代替（${le}）`:cached?`；${cached} 张用了之前的缓存`:''):''}`;
+    if(mode==='ai'&&fail===dishes.length){GT.err='生图全部失败，已用照片库代替：'+le;GT.ok=`已上新 ${shops.length} 家商家、${dishes.length} 个菜品`}
+    UI.fresh=shops.map(s=>s.id);UI.anim=2;UI.cat=null;UI.sort='综合排序';GT.q=''}
+  catch(e){GT.err=e&&e.name==='AbortError'?'已取消生成':(e&&e.message)||'生成失败'}
+  GT.busy=false;GT.ctl=null;GT.step='';rr(true)}
+function genClear(){const n=GEN().length;if(!n)return;if(!confirm(`删除 ${n} 家 AI 上新的商家？购物车里它们的菜会一起清掉，已下的订单不受影响。`))return;
+  const ids=new Set(GEN().map(g=>g.id));D().gen=[];const c=cartOf();if(c.store&&ids.has(c.store)){c.items=[];c.store=null}genSync();try{IG.trim(12)}catch(e){}
+  UI.fresh=null;GT.ok='';GT.err='';save();toast('已清空上新商家');rr(true)}
+try{if(IG){genSync();IG.regRefs(()=>{const L=[];GEN().forEach(s=>s.menu.forEach(m=>{const k=IG.keyIn(m.img);if(k)L.push(k)}));return L})}}catch(e){console.warn('[takeout] gen',e)}
+window.addEventListener('sc-itemgen-cfg',()=>{if(UI.v==='home'||UI.v==='me')rr(true)});
 
 /* ---------- 状态 ---------- */
 const UI={v:'home',tab:'home',store:null,sec:null,cat:null,sort:'综合排序',q:'',order:null,sheet:null,sx:null,co:null,stack:[]};
@@ -194,14 +246,17 @@ function storeRow(s){return `<button type="button" class="tko-srow" data-store="
   <div class="picks">${s.menu.slice(0,3).map(m=>`<span>${img(m.img,m.name)}<i>¥${money(m.price)}</i></span>`).join('')}</div></div></button>`}
 function sorted(){let L=STORES.slice();if(UI.cat)L=L.filter(s=>s.cats.includes(UI.cat));
   const k=UI.sort;if(k==='销量最高')L.sort((a,b)=>b.sales-a.sales);else if(k==='距离最近')L.sort((a,b)=>a.km-b.km);else if(k==='评分最高')L.sort((a,b)=>b.rate-a.rate);else if(k==='起送最低')L.sort((a,b)=>a.min-b.min);
-  else L.sort((a,b)=>(b.rate*1000+b.sales/10-b.km*200)-(a.rate*1000+a.sales/10-a.km*200));return L}
+  else{const sd=UI.seed||0,fr=UI.fresh||[];const sc=x=>(fr.includes(x.id)?1e7-fr.indexOf(x.id):0)+x.rate*1000+x.sales/10-x.km*200+(sd?(hsh(x.id+'r'+sd)%1000)*2.4:0);L.sort((a,b)=>sc(b)-sc(a))}return L}
 function addrLine(){const a=D().addr;return a&&a.text?a.text:'添加收货地址'}
 function homeView(){const d=D();const active=d.orders.filter(o=>o.status>=0&&o.status<3&&(o.paid||o.payState==='pending'))[0];
   return `<div class="tko-top glass"><button type="button" class="tko-addr" data-addr>${I('pin')}<b>${E(addrLine())}</b>${I('down','sm')}</button><button type="button" class="tko-x" data-close aria-label="关闭">${I('close')}</button></div>
   <div class="tko-scroll" data-sc>
    <button type="button" class="tko-search" data-search>${I('search')}<span>搜索商家、菜品，如 牛肉面 奶茶</span></button>
    <div class="tko-cats">${CATS.map(([n,ic])=>`<button type="button" class="${UI.cat===n?'on':''}" data-cat="${n}"><span>${I(ic)}</span><em>${n}</em></button>`).join('')}</div>
-   <div class="tko-banner"><div><b>天冷了，来碗热汤面</b><small>老街牛肉面馆 · 满30减6</small></div>${img('noodle_nrm','牛肉面')}</div>
+   ${(()=>{const sd=UI.seed||0;const bs=sd?STORES[hsh('b'+sd)%STORES.length]:S_BY.noodle;const t=sd?['换个口味','今天吃点','附近好店','顺手来一份'][sd%4]+'：'+bs.name:'天冷了，来碗热汤面';
+     return `<div class="tko-banner ${UI.anim===1?'ig-new':''}" data-bstore="${bs.id}"><div><b>${E(t)}</b><small>${E(bs.name)}${bs.full&&bs.full[0]?' · 满'+bs.full[0][0]+'减'+bs.full[0][1]:''}</small></div>${img(bs.menu[0]?bs.menu[0].img:bs.cover,bs.name)}</div>`})()}
+   ${IG?IG.panel('takeout',GT,{count:GEN().length,unit:'家商家',ph:'如 川菜 火锅 / 圣诞 / 瑞幸',n:8}):''}
+   <div class="tko-lh" data-feed><b>附近商家</b><button type="button" class="ig-rf" data-rf aria-label="换一批">${IG?IG.svg('ref'):''}换一批</button></div>
    ${active?`<button type="button" class="tko-live" data-order="${active.id}">${I('ride')}<div><b>${active.status===0&&active.paid?'已支付，等待商家接单':active.status===0?(active.payState==='pending'?'等待 '+E(nameOf(active.payBy))+' 代付':'订单待支付'):active.status===1?'商家已接单，正在备餐':'骑手正在送餐'}</b><small>${E(active.storeName)}${active.tDone&&active.status>0?' · 预计 '+eta(active)+' 送达':''}</small></div>${I('chev','sm')}</button>`:''}
    <div class="tko-sorts">${['综合排序','销量最高','距离最近','评分最高','起送最低'].map(k=>`<button type="button" class="${UI.sort===k?'on':''}" data-sort="${k}">${k}</button>`).join('')}</div>
    ${UI.cat?`<div class="tko-catnote">${E(UI.cat)} · ${sorted().length} 家<button type="button" data-cat="${UI.cat}">清除筛选</button></div>`:''}
@@ -278,6 +333,7 @@ function meView(){const d=D();const cards=walletCards();const reds=d.reds.filter
    <div class="tko-card"><div class="tko-ch"><b>收货地址</b></div>${(d.addrs.length?d.addrs:[]).map((a,i)=>`<div class="tko-kv adr"><span><b>${E(a.text)}</b><small>${E(a.name||'')} ${E(a.phone||'')}${a.tag?' · '+E(a.tag):''}</small></span><b>${d.addr&&d.addr.text===a.text?'<em class="cur">当前</em>':`<button type="button" data-useaddr="${i}">使用</button>`}<button type="button" class="ic" data-deladdr="${i}" aria-label="删除">${I('trash')}</button></b></div>`).join('')}<button type="button" class="tko-kv btn" data-addr><span>${I('plus')} 新增 / 修改当前地址</span><b>${I('chev','sm')}</b></button></div>
    <div class="tko-card"><div class="tko-ch"><b>我的红包</b></div>${reds.length?reds.map(r=>`<div class="tko-red"><b>¥${r.amt}</b><div><span>${E(r.name)}</span><small>${r.min?'满'+r.min+'可用':'无门槛'}${r.night?' · 21点后可用':''} · ${E(r.src)}</small></div></div>`).join(''):'<div class="tko-kv"><span class="ph">暂无可用红包</span></div>'}</div>
    <div class="tko-card"><div class="tko-kv sw"><span>允许角色给我点外卖<small>聊天中角色可以用 [外卖:店名:商品] 给你下单，订单会出现在这里</small></span><button type="button" class="tko-sw ${d.set.charOrder?'on':''}" data-sw="charOrder" role="switch" aria-checked="${!!d.set.charOrder}"><i></i></button></div>
+    ${IG?`<button type="button" class="tko-kv sw" data-igm2><span>上新配图默认<small>首页「AI 上新」生成商家时的配图方式；AI 生图会按张消耗生图 API 额度</small></span><b>${IG.mode('takeout')==='ai'?'AI 生图':'真实照片库'}${I('chev','sm')}</b></button>`:''}
     <button type="button" class="tko-kv btn" data-clear><span class="danger">清空订单记录</span><b></b></button></div>
    <p class="tko-fine">菜品图片来自 Wikimedia Commons 等自由许可图库，作者与许可见 assets/takeout/CREDITS.txt。</p>
   </div>${tabbar()}`}
@@ -377,7 +433,13 @@ function bind(root){const q=s=>root.querySelector(s),qa=s=>root.querySelectorAll
   on('[data-cat]',b=>{UI.cat=UI.cat===b.dataset.cat?null:b.dataset.cat;render(true)});
   on('[data-sort]',b=>{UI.sort=b.dataset.sort;render(true)});
   on('[data-store]',b=>go('store',{store:b.dataset.store,sec:null}));
-  on('.tko-banner',()=>go('store',{store:'noodle',sec:null}));
+  on('.tko-banner',b=>go('store',{store:b.dataset.bstore||'noodle',sec:null}));
+  if(IG&&UI.v==='home')IG.bindPanel(root,'takeout',GT,{gen:genRun,clear:genClear,opt:()=>({count:GEN().length,unit:'家商家',n:8})});
+  on('[data-rf]',()=>{UI.seed=(UI.seed||0)+1+Math.floor(Math.random()*997);UI.fresh=null;UI.sort='综合排序';UI.anim=1;render(true)});
+  if(UI.anim&&UI.v==='home'){const a=UI.anim;UI.anim=0;const rf=q('[data-rf]');if(rf&&a===1)rf.classList.add('spin');
+    [...qa('.tko-slist .tko-srow')].slice(0,8).forEach((el,i)=>{el.style.setProperty('--k',i);el.classList.add('ig-new')});
+    if(a===2){const ft=q('[data-feed]'),sc2=q('[data-sc]');if(ft&&sc2)setTimeout(()=>{try{sc2.scrollTo({top:Math.max(0,ft.offsetTop-110),behavior:'smooth'})}catch(e){}},120)}}
+  on('[data-igm2]',()=>{if(!IG)return;if(IG.mode('takeout')==='ai'){IG.mode('takeout','lib');GT.mode=null;toast('上新配图默认：真实照片库');render(true)}else if(!IG.imgOK()){toast('先在 设置 › 生图 API 填好地址和密钥');IG.openSettings('imageApi')}else{IG.mode('takeout','ai');GT.mode=null;toast('上新配图默认：AI 生图（按张计费）');render(true)}});
   on('[data-hot]',b=>{UI.q=b.dataset.hot;render()});
   const si=q('.tko-sin input');if(si){si.oninput=()=>{UI.q=si.value;clearTimeout(si._t);si._t=setTimeout(()=>{const p=si.selectionStart;render();const n=box.querySelector('.tko-sin input');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},260)};if(!UI.q)setTimeout(()=>si.focus(),60)}
   on('.tko-dr[data-dish]',b=>{const m=DISH(b.dataset.dish);if(m)go('store',{store:m.store,sec:m.cat})});
@@ -486,7 +548,7 @@ function charOrder(id,storeName,itemsTxt,quiet){const d=D();if(!d.set.charOrder)
 const RX_TAKE=/(点了?|叫了?)(个|份)?外卖|给你点了|帮你点了|外卖.{0,6}(到|送)|奶茶.{0,4}(点|买)|(点|买)了.{0,4}(奶茶|咖啡|夜宵|宵夜)/;
 const RX_YES=/(帮你|给你|替你|已经?)(付|买单|代付)|付好了|付过了|已付|我来付|我付了|买单了/;
 const RX_NO=/不(帮你)?付|自己付|不给你付|没钱|拒绝|不行|别想/;
-function storeList(){return STORES.map(s=>`${s.name}（${s.menu.slice(0,2).map(m=>m.name).join('、')}）`).join('；')}
+function storeList(){return STORES.slice(0,BASE_N+6).map(s=>`${s.name}（${s.menu.slice(0,2).map(m=>m.name).join('、')}）`).join('；')}
 window.scConvoExt=window.scConvoExt||{};
 window.scConvoExt.takeout={
   preview:m=>m.kind==='payreq'?`[代付请求] ¥${money(m.total)}`:`[外卖] ${m.store||''}`,

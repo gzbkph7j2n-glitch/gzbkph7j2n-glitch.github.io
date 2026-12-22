@@ -60,6 +60,7 @@ const IC={search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
  lamp:'<path d="M8 4h8l3 7H5zM12 11v8M8 20h8"/>',book:'<path d="M5 4.5h5.5A2.5 2.5 0 0 1 13 7v13a2 2 0 0 0-2-2H5zM19 4.5h-3.5A2.5 2.5 0 0 0 13 7"/><path d="M19 4.5V18h-6"/>',
  sign:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 14.5l2 2 4-4"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.8" cy="6" r=".9" class="f"/><circle cx="4.8" cy="12" r=".9" class="f"/><circle cx="4.8" cy="18" r=".9" class="f"/>',
  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
+ spark:'<path d="M12 3.5l1.6 4.9 4.9 1.6-4.9 1.6L12 16.5l-1.6-4.9L5.5 10l4.9-1.6z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
  shield:'<path d="M12 3.5l7 2.8v5.2c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6.3z"/><path d="M9 12l2 2 4-4"/>',refund:'<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>'};
 const ic=(k,cls)=>`<svg class="sp-i ${cls||''}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 
@@ -139,6 +140,53 @@ const defAddr=()=>{const a=S().addrs;return a.find(x=>x.def)||a[0]||null};
 const oItems=o=>(o.items||[]).map(it=>Object.assign({},it,{p:pById(it.id)}));
 const oImg=o=>{const it=(o.items||[])[0];const p=it&&pById(it.id);return p?p.imgs[0]:''};
 const oTitle=o=>{const its=o.items||[];return its.length?its[0].name+(its.length>1?` 等${its.reduce((a,x)=>a+x.qty,0)}件`:its[0].qty>1?` ×${its[0].qty}`:''):'商品'};
+
+/* ---------- AI 上新（itemgen.js · window.scItemGen） ---------- */
+const IG=window.scItemGen&&window.scItemGen.__v?window.scItemGen:null;
+const GEN=()=>{const s=S();if(!Array.isArray(s.gen))s.gen=[];return s.gen};
+const BASE_N=P.length;
+const genP=g=>({id:g.id,name:g.name,cat:g.cat,price:g.price,orig:g.orig,boost:g.boost,sales:g.sales,desc:g.desc,imgs:[IG?IG.src(g.img):g.lib||IMG('g2')],sku:g.sku||[],tags:['上新'],store:g.store,gen:1,q:g.q||''});
+function genSync(){const ids=new Set(GEN().map(g=>g.id));for(let i=P.length-1;i>=BASE_N;i--)if(!ids.has(P[i].id))P.splice(i,1);
+  GEN().slice().reverse().forEach(g=>{const k=P.findIndex(p=>p.id===g.id);if(k<0)P.push(genP(g));else P[k]=genP(g)})}
+try{if(IG){genSync();IG.regRefs(()=>GEN().map(g=>IG.keyIn(g.img)).filter(Boolean))}}catch(e){console.warn('[shop] gen',e)}
+const LIBPOOL=()=>{const L=[];P.slice(0,BASE_N).forEach(p=>p.imgs.forEach(u=>L.push({src:u,text:p.name+' '+p.desc+' '+p.cat,cat:p.cat})));return L};
+const CATN=CATS.map(c=>c[0]);
+const GSYS=`你是国内电商平台的选品编辑。根据用户给的关键词 / 品牌名 / 主题，生成 8 件真实可信、能在淘宝京东买到的商品。只输出 JSON，不要解释，不要代码块。格式：
+{"items":[{"name":"商品名，像电商标题但简洁，不超过 20 字","brand":"品牌或店铺名（用户给了品牌就用这个品牌）","price":售价数字,"orig":划线原价数字,"cat":"${CATN.join('/')} 中选一个","desc":"一句卖点描述，不超过 40 字","specs":[{"name":"规格名","options":["选项1","选项2"]}],"en":"short English description of how the product looks, for a product photo"}]}
+要求：价格是人民币，符合该品牌和品类的真实价位；specs 0–2 组、每组 2–4 个选项；8 件之间不要重复；不写夸张功效。`;
+function genNorm(arr,q){const out=[],seen=new Set(P.slice(0,BASE_N).map(p=>p.name));
+  arr.forEach(r=>{if(!r||typeof r!=='object'||out.length>=10)return;const name=IG.str(r.name||r.title||r.商品名,30);if(!name||seen.has(name))return;seen.add(name);
+    let price=IG.num(r.price??r.售价,0);if(!(price>0))return;price=Math.min(99999,price<100?Math.round(price*10)/10:Math.round(price));
+    let orig=IG.num(r.orig??r.original_price??r.原价,0);if(!(orig>price))orig=Math.round(price*(1.15+(IG.hsh(name)%20)/100));
+    const cat=CATN.includes(String(r.cat||r.category||'').trim())?String(r.cat||r.category).trim():(CATN.find(c=>String(r.cat||r.category||'').includes(c))||'礼物');
+    const brand=IG.str(r.brand||r.shop||r.store||r.品牌,16);const store=!brand?catOf(cat)[3]:/店|铺|馆|社|坊|屋|旗舰|官方/.test(brand)?brand:brand+'官方旗舰店';
+    const sku=(Array.isArray(r.specs||r.sku)?(r.specs||r.sku):[]).slice(0,2).map(g=>[IG.str(g&&(g.name||g.规格),6)||'规格',(Array.isArray(g&&g.options)?g.options:[]).map(o=>IG.str(o,12).replace(/\|/g,'/')).filter(Boolean).slice(0,4)]).filter(g=>g[1].length>=2);
+    const h=IG.hsh(name+q);
+    out.push({id:'gx_'+Date.now().toString(36)+h.toString(36).slice(0,4)+out.length,name,brand,store,price,orig,cat,desc:IG.str(r.desc||r.description||r.描述,60)||name,sku,en:IG.str(r.en||r.english||'',160),
+      boost:Math.max(2,Math.min(40,Math.round(Math.sqrt(price)*.8))),sales:[60,180,420,960,2300,5200,12000][h%7]+h%97,q,ts:Date.now()})});
+  return out}
+const GS=IG?IG.state():null;let lastGenErr='';
+async function genRun(q,mode){if(!IG||GS.busy)return;GS.busy=true;GS.err='';GS.ok='';GS.step='正在挑选「'+q+'」相关的商品…';const ctl=new AbortController();GS.ctl=ctl;rr();
+  try{const txt=await IG.chat([{role:'system',content:GSYS},{role:'user',content:'关键词 / 品牌 / 主题：'+q}],{signal:ctl.signal});
+    const items=genNorm(IG.arrOf(IG.json(txt),['items','products','goods','商品']),q);
+    if(!items.length)throw new Error('模型返回的内容没法解析成商品，换个说法再试一次');
+    const pool=LIBPOOL(),used=new Set();items.forEach(it=>{it.lib=IG.lib(pool,it.name+' '+it.desc+' '+q,it.cat,used);it.img=it.lib});
+    let fail=0,cached=0;
+    if(mode==='ai'){let done=0;IG.step('shop',GS,`商品已生成，正在配图 0/${items.length}`);
+      await IG.pool(items,2,async it=>{const key=IG.keyOf('shop',it.name,it.brand);
+        try{const r=await IG.draw(`Professional e-commerce product photograph of ${it.en||it.name} (${it.name}${it.brand?', '+it.brand:''}). Single product centered, soft diffused studio lighting, clean light grey seamless background, realistic materials and true colors, sharp focus, high detail, square composition, no text, no watermark.`,key,{signal:ctl.signal});
+          it.img=IG.ref(key,it.lib);if(r.cached)cached++}catch(e){if(e&&e.name==='AbortError')throw e;fail++;lastGenErr=e.message||''}
+        done++;IG.step('shop',GS,`商品已生成，正在配图 ${done}/${items.length}`)})}
+    const nm=new Set(items.map(x=>x.name));const s0=S();s0.gen=GEN().filter(g=>!nm.has(g.name));const G=s0.gen;items.slice().reverse().forEach(it=>{delete it.en;G.unshift(it)});if(G.length>64)G.length=64;genSync();save();
+    GS.ok=`已上新 ${items.length} 件「${q}」${mode==='ai'?(fail?`；${fail} 张生图失败，已用照片库代替（${lastGenErr}）`:cached?`；${cached} 张用了之前的缓存`:''):''}`;
+    if(mode==='ai'&&fail===items.length){GS.err='生图全部失败，已用照片库代替：'+lastGenErr;GS.ok=`已上新 ${items.length} 件「${q}」`}
+    ST.fresh=items.map(x=>x.id);ST.anim=2;GS.q=''}
+  catch(e){GS.err=e&&e.name==='AbortError'?'已取消生成':(e&&e.message)||'生成失败'}
+  GS.busy=false;GS.ctl=null;GS.step='';rr()}
+function genClear(){const n=GEN().length;if(!n)return;confirmDo('清空 AI 上新',`删除 ${n} 件生成的商品？购物车和收藏里的会一起移除，已下的订单不受影响。`,()=>{
+  const ids=new Set(GEN().map(g=>g.id));const s=S();s.gen=[];s.cart=s.cart.filter(c=>!ids.has(c.id));s.favs=s.favs.filter(x=>!ids.has(x));s.hist=s.hist.filter(x=>!ids.has(x));
+  genSync();try{IG.trim(12)}catch(e){}ST.fresh=null;GS.ok='';GS.err='';save();toast('已清空上新商品');rr()})}
+window.addEventListener('sc-itemgen-cfg',()=>{if(ST.v==='home'||ST.v==='me')rr()});
 
 /* ---------- 物流 ---------- */
 const CARR=[{name:'顺丰速运',num:'95338',pre:'SF'},{name:'京东物流',num:'950616',pre:'JD'},{name:'中通快递',num:'95311',pre:'78'}];
@@ -291,17 +339,23 @@ function hist(id){const h=S().hist;const i=h.indexOf(id);if(i>-1)h.splice(i,1);h
 /* ---------- 首页 ---------- */
 const BANNERS=[{t:'冬日花礼',s:'满 199 减 30 · 当天配送',img:'lily',k:'鲜花'},{t:'送 TA 一点心意',s:'下单即送手写贺卡',img:'musicbox',k:'礼物'},{t:'数码好物季',s:'耳机 · 相机 · 阅读器',img:'headphones',k:'数码'},{t:'夜读时光',s:'诗集 · 钢笔 · 香薰',img:'g9',k:'书籍'}];
 function home(){const s=S(),signed=s.checkin===today(),bal=wBal();
-  const flash=['redrose','earbuds','macaron','scarf','perfume','teddy'].map(pById);
+  const sd=ST.seed||0;const flash=sd?P.filter(p=>p.price>=40).sort((a,b)=>hsh(a.id+'fl'+sd)%997-hsh(b.id+'fl'+sd)%997).slice(0,6):['redrose','earbuds','macaron','scarf','perfume','teddy'].map(pById);
   const end=new Date();end.setHours(24,0,0,0);
-  const feed=P.slice().sort((a,b)=>hsh(a.id+'f')%101-hsh(b.id+'f')%101);
+  const fr=(ST.fresh||[]).map(pById).filter(Boolean);const feed=fr.concat(P.filter(p=>!fr.includes(p)).sort((a,b)=>hsh(a.id+'f'+(sd||''))%101-hsh(b.id+'f'+(sd||''))%101));
   const b=page('home',`<div class="sp-hero"><button type="button" class="sp-sbar" data-search>${ic('search')}<span>搜索 玫瑰 / 耳机 / 围巾</span><b>搜索</b></button></div>
     <div class="sp-ban"><div class="sp-bt">${BANNERS.map(x=>`<button type="button" class="sp-bs" data-cat="${x.k}"><img src="${IMG(x.img)}" alt=""><span class="sp-bx"><b>${x.t}</b><i>${x.s}</i></span></button>`).join('')}</div><div class="sp-bd">${BANNERS.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
     <div class="sp-cats">${CATS.map(c=>`<button type="button" data-cat="${c[0]}"><span>${ic(c[2])}</span><i>${c[0]}</i></button>`).join('')}<button type="button" data-go="favs"><span>${ic('star')}</span><i>收藏</i></button><button type="button" data-go="orders"><span>${ic('box')}</span><i>订单</i></button></div>
     <div class="sp-strip"><button type="button" data-go="wallet"><i>${ic('wallet')}</i><span><b>${bal==null?'未接入':'¥'+money(bal)}</b><em>${bal==null?'钱包':wName()+'余额'}</em></span></button><button type="button" data-go="sign"><i>${ic('coin')}</i><span><b>${pts()}</b><em>星尘 · ${signed?'今日已签':'签到 +20'}</em></span></button></div>
+    ${IG?IG.panel('shop',GS,{count:GEN().length,ph:'如 无印良品 收纳 / 圣诞 / 露营',n:8}):''}
     <section class="sp-sec sp-flash"><div class="sp-sh2"><b>${ic('flame')}限时秒杀</b><span class="sp-cd" data-end="${end.getTime()}"></span><button type="button" data-cat="全部">更多 ${ic('chev')}</button></div>
       <div class="sp-hs">${flash.map(p=>`<button type="button" class="sp-fi" data-p="${p.id}"><img loading="lazy" src="${p.imgs[0]}" alt=""><b>${priceH(Math.round(p.price*.85))}</b><s>¥${yuan(p.price)}</s></button>`).join('')}</div></section>
-    <div class="sp-ft">${ic('heart')}猜你喜欢</div>${grid(feed)}<p class="sp-end">— 到底了 —</p>`,{tabs:1,title:'商城'});
+    <div class="sp-ft" data-feed>${ic('heart')}猜你喜欢<button type="button" class="ig-rf" data-rf aria-label="换一批">${IG?IG.svg('ref'):''}换一批</button></div>${grid(feed)}<p class="sp-end">— 到底了 —</p>`,{tabs:1,title:'商城'});
   cartNb();
+  if(IG)IG.bindPanel(b,'shop',GS,{gen:genRun,clear:genClear,opt:()=>({count:GEN().length,n:8})});
+  {const rf=b.querySelector('[data-rf]');rf.onclick=()=>{ST.seed=(ST.seed||0)+1+Math.floor(Math.random()*997);ST.fresh=null;ST.anim=1;rr()};
+   if(ST.anim){const a=ST.anim;ST.anim=0;if(a===1)b.querySelector('[data-rf]').classList.add('spin');
+     [...b.querySelectorAll('.sp-flash .sp-fi')].concat([...b.querySelectorAll('.sp-grid .sp-pc')].slice(0,12)).forEach((el,i)=>{el.style.setProperty('--k',i%12);el.classList.add('ig-new')});
+     if(a===2){const ft=b.querySelector('[data-feed]');if(ft)setTimeout(()=>{try{b.scrollTo({top:Math.max(0,ft.offsetTop-70),behavior:'smooth'})}catch(e){b.scrollTop=ft.offsetTop-70}},120)}}}
   b.querySelector('[data-search]').onclick=()=>go('search');
   b.querySelectorAll('[data-cat]').forEach(x=>x.onclick=()=>go('list',{cat:x.dataset.cat,q:'',sort:'all'}));
   b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g==='favs')go('favs');else if(g==='orders')go('orders',{ot:'all'});else if(g==='sign')sign();else if(g==='wallet'){const w=W();if(w&&w.open)w.open();else toast('在聊天「我的 › 钱包」里管理余额')}});
@@ -474,9 +528,9 @@ function me(){const s=S(),O=s.orders.map(oNorm),bal=wBal();const cnt=k=>O.filter
     <div class="sp-cd1 sp-ms"><button type="button" data-go="favs"><b>${s.favs.length}</b><i>收藏</i></button><button type="button" data-go="hist"><b>${s.hist.length}</b><i>足迹</i></button><button type="button" data-go="wallet"><b>${bal==null?'—':'¥'+yuan(bal)}</b><i>${bal==null?'钱包':wName()}</i></button><button type="button" data-go="sign"><b>${pts()}</b><i>星尘</i></button></div>
     <div class="sp-cd1 sp-mo"><div class="sp-sh2 sm"><b>我的订单</b><button type="button" data-ot="all">全部 ${ic('chev')}</button></div><div class="sp-moi">${[['unpaid','待付款','wallet'],['ship','待发货','box'],['recv','待收货','truck'],['done','已完成','check'],['gift','送礼','gift']].map(x=>{const n=x[0]==='gift'?0:cnt(x[0]);return `<button type="button" data-ot="${x[0]}"><span>${ic(x[2])}${n?`<em>${n}</em>`:''}</span><i>${x[1]}</i></button>`}).join('')}</div></div>
     ${O.filter(o=>o.mode==='char').length?`<div class="sp-cd1 sp-fromta" data-ot="char">${ic('gift')}<div><b>TA 给我买的</b><i>${E(O.filter(o=>o.mode==='char').slice(0,3).map(o=>cName(o.fromId)+'：'+oTitle(o)).join('；'))}</i></div>${ic('chev')}</div>`:''}
-    <div class="sp-cd1 sp-ml">${[['addr','pin','收货地址'],['favs','star','我的收藏'],['hist','eye','浏览足迹'],['sign','sign',s.checkin===today()?'今日已签到':'每日签到 +20 星尘'],['cs','headset','联系客服']].map(x=>`<button type="button" data-go="${x[0]}">${ic(x[1])}<span>${x[2]}</span>${ic('chev')}</button>`).join('')}</div>`,{title:'我的',tabs:1});
+    <div class="sp-cd1 sp-ml">${[['addr','pin','收货地址'],['favs','star','我的收藏'],['hist','eye','浏览足迹'],['sign','sign',s.checkin===today()?'今日已签到':'每日签到 +20 星尘'],['cs','headset','联系客服']].concat(IG?[['igm','spark','上新配图默认：'+(IG.mode('shop')==='ai'?'AI 生图':'真实照片库')]]:[]).map(x=>`<button type="button" data-go="${x[0]}">${ic(x[1])}<span>${x[2]}</span>${ic('chev')}</button>`).join('')}</div>`,{title:'我的',tabs:1});
   b.querySelectorAll('[data-ot]').forEach(x=>x.onclick=()=>go('orders',{ot:x.dataset.ot}));
-  b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g==='sign')sign();else if(g==='wallet'){const w=W();w&&w.open?w.open():toast('在聊天「我的 › 钱包」里管理余额')}else if(g==='cs')toast('客服：在的亲，有什么可以帮您？');else go(g)})}
+  b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g==='sign')sign();else if(g==='wallet'){const w=W();w&&w.open?w.open():toast('在聊天「我的 › 钱包」里管理余额')}else if(g==='cs')toast('客服：在的亲，有什么可以帮您？');else if(g==='igm'){if(IG.mode('shop')==='ai'){IG.mode('shop','lib');GS.mode=null;toast('上新配图默认：真实照片库');rr()}else if(!IG.imgOK()){toast('先在 设置 › 生图 API 填好地址和密钥');IG.openSettings('imageApi')}else{IG.mode('shop','ai');GS.mode=null;toast('上新配图默认：AI 生图（按张计费）');rr()}}else go(g)})}
 function orderCard(o){const st=stLabel(o),its=oItems(o),c=oCat(o);
   const btns=[];if(c==='unpaid'){btns.push(['cancel','取消订单'],['peer','找人代付'],['pay','去支付','pri'])}else if(c==='recv'||c==='ship'){btns.push(['track','查看物流']);if(o.mode!=='gift')btns.push(['recv','确认收货','pri'])}else if(c==='done'){if(o.status!=='cancel'&&o.mode!=='gift'&&!o.rated&&!o.legacy)btns.push(['rate','评价']);btns.push(['again','再次购买','pri'])}else if(c==='cancel')btns.push(['again','重新购买'],['delo','删除订单']);
   return `<div class="sp-cd1 sp-od" data-o="${o.id}"><div class="sp-odh">${ic('store')}<b>${E(o.store||'商城')}</b>${ic('chev')}<em class="${c}">${st}</em></div>
