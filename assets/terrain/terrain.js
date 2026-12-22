@@ -209,16 +209,18 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   ctx.fillStyle=nt?'#a9c7b0':'#5f7f67';ctx.beginPath();ctx.arc(L0[0],L0[1],1.3*S,0,7);ctx.fill() // 灯芯一点绿
   ctx.globalAlpha=1;LHtop=P(x,y,z0+HT+10);LHbox=[P(x,y,z0)[0],P(x,y,z0)[1],LHtop[1]]}
  let LHtop=null,LHbox=null
- /* ---------- 记忆水塘：WebGL 水 + 水草 + 海马 + 气泡 + 芦苇（assets/memory/pond.js） ---------- */
+ /* ---------- 记忆水塘：WebGL 水 + 水草 + 海螺 + 气泡 + 芦苇（assets/memory/pond.js） ---------- */
  let pond=null,PDtop=null,PDbox=null,pondLast=0
+ function pdAnchor(dx,dy,lift){const dz=MAXH/L,zw=PW.lw*dz-.12*dz+lift;PDtop=P(PW.x+dx,PW.y+dy,zw+10);const c=P(PW.x+dx,PW.y+dy,zw);PDbox=[c[0],c[1],PW.R*S,PW.R*S*Math.cos(pitch)];return c}
  function drawPond(dx,dy,lift,t,nt){if(!window.scPond||t<=0)return
   const dz=MAXH/L,zw=PW.lw*dz-.12*dz+lift
+  {const c=pdAnchor(dx,dy,lift),m=(PW.R+4)*S*1.3;if(c[0]<-m||c[0]>W+m||c[1]<-m||c[1]>H+m){pondLast=0;return}} // 水塘不在画面里：不画也不推进
   if(!pond){const N=O.pondN||(O.bg?160:96),R=PW.R+3
-   pond=scPond.make({R,N,dmax:6*dz,step:dz,seed:7,horse:O.bg?6.2:5.4,weeds:O.bg?9:6,reeds:O.bg?6:4,reedH:O.bg?6:4.5,hx:-PW.R*.15,hy:0,flip:0,peb:O.bg?.9:1.3,refr:O.bg?1:.7,
+   pond=scPond.make({R,N,dmax:6*dz,step:dz,seed:7,shell:PW.R*(O.bg?1.05:.9),th:Math.atan2(-Math.cos(yaw),-Math.sin(yaw))+.45,weeds:O.bg?9:6,reeds:O.bg?6:4,reedH:O.bg?6:4.5,hx:-PW.R*.15,hy:0,flip:0,peb:O.bg?.9:1.3,refr:O.bg?1:.7,
     depth:(u,v)=>{const i=Math.round(PW.ci+u),j=Math.round(PW.cj+v),k=i+j*GW;if(i<0||j<0||i>=GW||j>=GH||Dm[k]!==0)return 0;const h=Hm[k];if(h>=PW.lw/L)return 0;return (PW.lw-.12)*dz-(Math.floor(h*L)+.5)*dz}})}
   const now=performance.now();scPond.update(pond,pondLast?Math.min(.05,(now-pondLast)/1000):.016);pondLast=now
   scPond.draw(pond,ctx,{P:(u,v,z)=>P(PW.x+u+dx,PW.y+v+dy,zw+z),dpr,nt,yaw,pitch,alpha:t})
-  ctx.setTransform(dpr,0,0,dpr,0,0);PDtop=P(PW.x+dx,PW.y+dy,zw+10);const c=P(PW.x+dx,PW.y+dy,zw);PDbox=[c[0],c[1],PW.R*S,PW.R*S*Math.cos(pitch)]
+  ctx.setTransform(dpr,0,0,dpr,0,0);const c=pdAnchor(dx,dy,lift)
   if(O.onPond)O.onPond(pond,c)}
  /* ---------- 绘制 ---------- */
  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3)
@@ -228,7 +230,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  function pieceDraw(q,now,T,nt,dt,dz,ink,part,noLH){const i=q.i,t=ease((now-t0-i*170)/1300)
    const dx=Math.cos(q.dir)*130*(1-t),dy=Math.sin(q.dir)*130*(1-t),lift=80*(1-t)
    if(part===0){
-   q.layers.forEach((c,l)=>{for(let s=0;s<2;s++)plane(c,dx,dy,lift+(l+s*.5)*dz,.2+.8*t);if(i===0&&l===PW.lw-1)drawPond(dx,dy,lift,t,night())})
+   q.layers.forEach((c,l)=>{for(let s=0;s<2;s++)plane(c,dx,dy,lift+(l+s*.5)*dz,.2+.8*t);if(i===0&&l===PW.lw-1){if(capHook)capHook('pond');else drawPond(dx,dy,lift,t,night())}})
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1
    if(O.bg&&t>.6){grass(i,dx,dy,lift,dz,T,nt)}
    else if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
@@ -243,14 +245,21 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    ctx.globalAlpha=t;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(a[0],a[1],1.8,0,7);ctx.fill();ctx.globalAlpha=1
    const tf=`translate(${Math.round(lx)}px,${Math.round(ly)}px) translate(${ox<0?'-100%':'0'},-50%)`;if(tg.style.transform!==tf)tg.style.transform=tf;if(+tg.style.opacity!==t)tg.style.opacity=t
    return t}
+ let capHook=null
+ /* 静止时把岛各层烘进离屏画布：按原顺序切成几段，段与段之间是每帧现画的东西（水塘、灯塔） */
  function buildCap(key,order,now,T,nt,dt,dz,ink){
-   const mk=old=>{const c=old||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=ctx0.imageSmoothingEnabled;g.imageSmoothingQuality=ctx0.imageSmoothingQuality;g.lineCap=ctx0.lineCap;g.lineJoin=ctx0.lineJoin;return c}
-   const A=mk(cap&&cap.A),B=mk(cap&&cap.B),main=ctx;let tgt=A
-   try{for(const {q} of order){ctx=tgt.getContext('2d');pieceDraw(q,now,T,nt,dt,dz,ink,0,true)
-     if(q.i===3){/* 灯塔每帧现画：先在主画布上算出 LHtop（标签锚点），此处不画 */tgt=B;ctx=tgt.getContext('2d');lhAnchor()}
-     ctx=tgt.getContext('2d');pieceDraw(q,now,T,nt,dt,dz,ink,1)}}
-   finally{ctx=main}
-   cap={key,A,B}}
+   const pool=cap?cap.segs.filter(x=>x.c).map(x=>x.c):[]
+   const mk=()=>{const c=pool.shift()||document.createElement('canvas');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=ctx0.imageSmoothingEnabled;g.imageSmoothingQuality=ctx0.imageSmoothingQuality;g.lineCap=ctx0.lineCap;g.lineJoin=ctx0.lineJoin;return c}
+   const segs=[];let tgt=mk();const main=ctx
+   const cut=kind=>{segs.push({c:tgt},{live:kind});tgt=mk();ctx=tgt.getContext('2d')}
+   capHook=k=>{pdAnchor(0,0,0);cut(k)}
+   try{ctx=tgt.getContext('2d')
+     for(const {q} of order){pieceDraw(q,now,T,nt,dt,dz,ink,0,true)
+     if(q.i===3){lhAnchor();cut('lh')}
+     ctx=tgt.getContext('2d');pieceDraw(q,now,T,nt,dt,dz,ink,1)}
+     segs.push({c:tgt})}
+   finally{ctx=main;capHook=null}
+   cap={key,segs}}
  function lhAnchor(){const [bx,by,bh]=LH,z0=bh*MAXH,HT=40,b=P(bx,by,z0);LHtop=P(bx,by,z0+HT+10);LHbox=[b[0],b[1],LHtop[1]]}
  function draw(now){
   const T=now/1000,dt=last?Math.min(.05,(now-last)/1000):.016;last=now,nt=night()
@@ -267,13 +276,12 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   let done=true
   /* 可选：岛拼好、没在拖、角度已停稳时，岛的各层（不含灯塔光束）每帧都一样：
      按原来的顺序分两段画进离屏画布（灯塔之前 / 之后），之后每帧只贴这两张，中间照常画会动的灯塔。 */
-  // 默认关闭：与逐层现画相比有约 0.02% 像素在边缘差 ≤10/255（合成顺序的取整），不是逐像素一致；window.scTerrainCache=true 打开
-  const still=false&&window.scTerrainCache!==false&&!O.bg&&!drag&&!window.__terrNoCache&&Math.abs(tyaw-yaw)<1e-6&&Math.abs(tpitch-pitch)<1e-6&&pieces.every(q=>(now-t0-q.i*170)/1300>=1)
+  // 默认打开（window.scTerrainCache=false 关闭）：与逐层现画相比边缘约 0.02% 像素差 ≤10/255；水塘和灯塔在段之间每帧现画
+  const still=window.scTerrainCache!==false&&!O.bg&&!drag&&!window.__terrNoCache&&Math.abs(tyaw-yaw)<1e-6&&Math.abs(tpitch-pitch)<1e-6&&pieces.every(q=>(now-t0-q.i*170)/1300>=1)
   if(still){const key=[nt,cv.width,cv.height,dpr,S,W,H,tyaw,tpitch].join()
    if(!cap||cap.key!==key)buildCap(key,order,now,T,nt,dt,dz,ink)
-   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(cap.A,0,0)
-   drawLighthouse(0,0,0,1,nt,dt)
-   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(cap.B,0,0)}
+   for(const sg of cap.segs){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1
+    if(sg.c)ctx.drawImage(sg.c,0,0);else if(sg.live==='pond')drawPond(0,0,0,1,nt);else drawLighthouse(0,0,0,1,nt,dt)}}
   else{if(cap&&!O.bg)cap=null
   for(const {q} of order){if(pieceDraw(q,now,T,nt,dt,dz,ink,0)<1)done=false;pieceDraw(q,now,T,nt,dt,dz,ink,1)}}
   if(O.bg){O.anchor=P(LH[0],LH[1],(Math.floor(LH[2]*L)+1)*dz);jumps(T,dt,nt);return}

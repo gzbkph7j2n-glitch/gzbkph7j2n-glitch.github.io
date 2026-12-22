@@ -1,113 +1,123 @@
-/* 记忆 · HIPPOCAMPUS：纯黑底、灰阶、X 光海马 */
-.xmem{position:absolute;inset:0;z-index:60;--bg:#f2efe8;--ink:#1f2120;--t2:#80837f;--t3:#b4b6b1;--ln:#1f212033;--g:#5f7f67;
+/* 记忆 · HIPPOCAMPUS：灯塔应用的样式（白天纸色、夜里纯黑，灰阶 UI）；只有海螺是淡蓝绿 */
+.xmem{position:absolute;inset:0;z-index:60;--bg:#f2efe8;--ink:#1f2120;--t2:#80837f;--t3:#b4b6b1;--ln:#1f21201f;--g:#5f7f67;--sh:#3f8284;--shw:#4682821a;--glass:color-mix(in srgb,var(--bg) 58%,transparent);
  background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;overflow:hidden;
- opacity:0;transform:scale(1.03);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none}
+ opacity:0;transform:scale(1.03);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1),background-color .6s;-webkit-user-select:none;user-select:none}
+.night-mode .xmem{--bg:#000;--ink:#ececec;--t2:#8e918f;--t3:#4b4d4c;--ln:#ffffff24;--g:#8fb59a;--sh:#9fd8cf;--shw:#9fd8cf1c}
+.xmem.lv2{background:#eceee9}.night-mode .xmem.lv2{background:#0b0b0c}
+.xmem.lv2{--glass:color-mix(in srgb,#eceee9 55%,transparent)}.night-mode .xmem.lv2{--glass:color-mix(in srgb,#0b0b0c 55%,transparent)}
 .xmem.on{opacity:1;transform:none}
 .xmem button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .xmem .mn{font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.6px;color:var(--t2)}
-.xmem-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.xmem-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.xmem-ov path,.xmem-ov rect{fill:none;stroke:var(--ink);vector-effect:non-scaling-stroke}
+.xmem-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.xmem-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2;transition:opacity .4s}
+.xmem-ov .ln{fill:none;stroke:var(--ink);stroke-width:.6;opacity:.42}
+.xmem-ov .bx{fill:none;stroke:var(--ink);stroke-width:.6;opacity:.55}
+.xmem-ov .sq{fill:var(--ink);opacity:.8}
+.xmem.lv2 .xmem-ov .ln,.xmem.lv2 .xmem-ov .bx,.xmem.lv2 .xmem-ov .sq{stroke:var(--sh)}
+.xmem.lv2 .xmem-ov .sq{fill:var(--sh)}
 
 /* 顶部 */
 .xmem-top{position:absolute;left:16px;right:16px;top:calc(var(--sc-top,47px) + 6px);display:flex;justify-content:space-between;align-items:center;z-index:4}
-.xmem-top .rb{width:34px;height:34px;display:grid;place-items:center;border:.6px solid var(--ln)}
+.xmem .xmem-top .rb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 .5px 0 #ffffff60 inset,0 6px 24px #0000000f}
+.night-mode .xmem-top .rb{box-shadow:0 .5px 0 #ffffff14 inset,0 6px 24px #00000040}
 .xmem-top .rb svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .xmem-tags{display:flex;gap:6px}
-.xmem-tags span{padding:6px 8px;border:.6px solid var(--ln);font:400 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:var(--t2)}
-.xmem-hd{position:absolute;left:20px;top:calc(var(--sc-top,47px) + 54px);z-index:3;pointer-events:none}
+.xmem-tags span{padding:7px 9px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 4px 16px #0000000a;font:400 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:var(--t2)}
+.xmem-hd{position:absolute;left:20px;top:calc(var(--sc-top,47px) + 56px);z-index:3;pointer-events:none}
 .xmem-hd b{display:block;font:400 30px/1 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em}
 .xmem-hd i{display:block;margin-top:7px;font:italic 400 13px/1 Georgia,"Times New Roman",serif;color:var(--t2);letter-spacing:.04em}
-.xmem-who{position:absolute;right:16px;top:calc(var(--sc-top,47px) + 54px);z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-.xmem-who .sel{display:flex;align-items:center;gap:2px}
-.xmem-who .sel button{width:26px;height:26px;display:grid;place-items:center;color:var(--t2)}
-.xmem-who .sel button[disabled]{opacity:.25}
-.xmem-who .sel svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.xmem-who .nm{max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 14px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.06em;transition:opacity .25s}
-.xmem-who .dots{display:flex;gap:4px;margin-right:30px}
-.xmem-who .dots i{width:3px;height:3px;background:var(--t3)}
-.xmem-who .dots i.on{background:var(--ink)}
+.xmem-hd,.xmem-tags{transition:opacity .35s}
 
-/* 注释框 */
-.xmem-co{position:absolute;left:0;top:0;z-index:3;display:block;text-align:left;padding:4px 2px;opacity:0;transition:opacity .5s;will-change:transform}
+/* 注释框：毛玻璃、四角小方块，不描边 */
+.xmem-cos{position:absolute;inset:0;pointer-events:none;z-index:3}
+.xmem .xmem-co{position:absolute;left:0;top:0;display:block;text-align:left;padding:10px 12px 10px;opacity:0;transition:opacity .5s,background-color .9s,box-shadow .9s;pointer-events:auto;
+ background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 6px 22px #0000000c;max-width:128px}
+.night-mode .xmem-co{box-shadow:0 6px 22px #00000055}
 .xmem.ready .xmem-co{opacity:1}
-.xmem.zoom .xmem-co{opacity:0!important;pointer-events:none}
-.xmem-co .o{display:block;font:400 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.4px;color:var(--t2);font-style:normal;text-transform:lowercase}
-.xmem-co b{display:block;margin-top:5px;font:400 11px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.14em;font-weight:400;white-space:nowrap}
-.xmem-co em{display:block;margin-top:5px;font:300 19px/1 ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:.02em;white-space:nowrap}
+.xmem.holding .xmem-co,.xmem.shon .xmem-co{opacity:.25!important}
+.xmem-co s{position:absolute;width:3px;height:3px;background:var(--t2);opacity:.7;transition:background-color .9s}
+.xmem-co .c1{left:0;top:0}.xmem-co .c2{right:0;top:0}.xmem-co .c3{right:0;bottom:0}.xmem-co .c4{left:0;bottom:0}
+.xmem-co .o{display:block;font:400 7px/1 ui-monospace,Menlo,monospace;letter-spacing:1.3px;color:var(--t2);font-style:normal;text-transform:lowercase}
+.xmem-co b{display:block;margin-top:5px;font:400 11px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em;font-weight:400;white-space:nowrap;transition:color .9s}
+.xmem-co em{display:block;margin-top:5px;font:300 18px/1 ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:.02em;white-space:nowrap;transition:color .9s}
 .xmem-co em u{text-decoration:none;font:400 9px/1 "Songti SC",serif;margin-left:4px;color:var(--t2);letter-spacing:.1em}
-.xmem-co em.w{font:400 13px/1.15 "Songti SC","Noto Serif SC",serif;letter-spacing:.08em;max-width:118px;white-space:normal}
-.xmem-co small{display:block;margin-top:5px;font:400 7.5px/1.3 ui-monospace,Menlo,monospace;letter-spacing:1.3px;color:var(--t2);white-space:nowrap}
+.xmem-co em.d{font-size:14px;letter-spacing:.04em}
+.xmem-co em.w{font:400 12.5px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.08em;white-space:normal}
+.xmem-co small{display:block;margin-top:5px;font:400 7px/1.3 ui-monospace,Menlo,monospace;letter-spacing:1.2px;color:var(--t2);white-space:nowrap}
 .xmem-co.r{text-align:right}
+/* 显影：框里慢慢浸出海螺的青色 */
+.xmem .xmem-co.dev{background:color-mix(in srgb,var(--sh) 13%,var(--glass));box-shadow:0 8px 28px var(--shw)}
+.xmem-co.dev b,.xmem-co.dev em{color:var(--sh)}
+.xmem-co.dev s{background:var(--sh);opacity:1}
+.xmem-co.dev::after{content:"再点一次 · OPEN";display:block;margin-top:6px;font:400 6.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.3px;color:var(--sh)}
+
+/* 浮出的一行摘要 */
+.xmem-floats{position:absolute;inset:0;pointer-events:none;z-index:4}
+.xmem-floats .fl{position:absolute;left:0;top:0;padding:8px 11px;white-space:nowrap;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 26px #00000012;opacity:0;animation:xmemFl .6s ease forwards}
+.xmem-floats .fl i{display:block;font-style:normal;color:var(--sh)}
+.xmem-floats .fl span{display:block;margin-top:6px;font:400 12px/1.45 "Songti SC","Noto Serif SC",serif;letter-spacing:.04em}
+.xmem-floats .fl.out{transition:opacity .5s;opacity:0!important;animation:none}
+@keyframes xmemFl{to{opacity:1}}
 
 /* 底部 */
-.xmem-ft{position:absolute;left:20px;right:20px;bottom:calc(var(--sc-bot,20px) + 14px);z-index:3;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-.xmem-ft .mn{line-height:1.7}
+.xmem-ft{position:absolute;left:20px;right:20px;bottom:calc(var(--sc-bot,20px) + 14px);z-index:3;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;transition:opacity .35s}
+.xmem-ft .mn{line-height:1.75}
 .xmem-ft .mn b{font-weight:400;color:var(--ink)}
-.xmem-empty{position:absolute;left:0;right:0;top:50%;z-index:3;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s}
+.xmem-ft .dim{color:var(--t3)}
+.xmem-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;padding:14px 18px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 26px #00000010;white-space:nowrap}
 .xmem.ready .xmem-empty.on{opacity:1}
 .xmem-empty b{display:block;font:400 14px/1.6 "Songti SC","Noto Serif SC",serif;letter-spacing:.14em}
 .xmem-empty small{display:block;margin-top:8px}
 
-/* 列表页（纯黑白） */
-.xmem-sh{position:absolute;left:0;right:0;bottom:0;height:80%;z-index:8;background:var(--bg);border-top:.6px solid var(--ln);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0000001a;display:flex;flex-direction:column;
+/* 列表页 */
+.xmem-sh{position:absolute;left:0;right:0;bottom:0;height:80%;z-index:8;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px #0000001c;display:flex;flex-direction:column;
  transform:translateY(102%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.night-mode .xmem-sh{background:#0b0b0c;box-shadow:0 -12px 44px #000000aa}
 .xmem-sh.on{transform:none}
-.xmem-sh .hd{padding:16px 20px 12px;border-bottom:.6px solid var(--ln);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.xmem-sh .hd{padding:18px 20px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .xmem-sh .hd b{display:block;margin-top:8px;font:400 18px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em}
+.xmem-sh .hd .mn:first-child{color:var(--sh)}
 .xmem-sh .hd small{display:block;margin-top:7px}
-.xmem-sh .x{width:30px;height:30px;display:grid;place-items:center;border:.6px solid var(--ln);flex:none}
-.xmem-sh .x svg{width:12px;height:12px;stroke:var(--ink);fill:none;stroke-width:1.3}
+.xmem .xmem-sh .x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.xmem-sh .x svg{width:11px;height:11px;stroke:var(--ink);fill:none;stroke-width:1.3}
 .xmem-sh .ls{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px calc(var(--sc-bot,20px) + 20px);user-select:text;-webkit-user-select:text}
-.xmem-sh .it{padding:15px 0;border-bottom:.6px solid var(--ln)}
+.xmem-sh .it{padding:15px 0;box-shadow:0 .6px 0 var(--ln)}
 .xmem-sh .it .m{display:flex;justify-content:space-between;gap:10px}
 .xmem-sh .it p{margin:8px 0 0;font:400 13.5px/1.75 "Songti SC","Noto Serif SC",serif;color:var(--ink);white-space:pre-wrap;word-break:break-word}
 .xmem-sh .it p.u{color:var(--t2)}
 .xmem-sh .it .ac{display:flex;gap:16px;margin-top:10px}
 .xmem-sh .it .ac button{font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:var(--t2);padding:4px 0;border-bottom:.6px solid transparent}
-.xmem-sh .it .ac button.on{color:var(--g);border-bottom-color:var(--g)}
+.xmem-sh .it .ac button.on{color:var(--sh);border-bottom-color:var(--sh)}
 .xmem-sh .it .ac button.warn{color:#a8574a}
-.xmem-sh .it textarea{width:100%;box-sizing:border-box;margin-top:8px;min-height:110px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));color:var(--ink);border:.6px solid var(--ln);border-radius:0;padding:10px;font:400 13.5px/1.7 "Songti SC",serif;resize:vertical;outline:none}
+.xmem-sh .it textarea{width:100%;box-sizing:border-box;margin-top:8px;min-height:110px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);border:0;border-radius:6px;padding:10px;font:400 13.5px/1.7 "Songti SC",serif;resize:vertical;outline:none}
 .xmem-sh .none{padding:48px 0;text-align:center;font:400 13px/1.8 "Songti SC",serif;color:var(--t2);letter-spacing:.1em}
 .xmem-sh .chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 6px}
-.xmem-sh .chips button{padding:7px 10px;border:.6px solid var(--ln);font:400 12px/1 "Songti SC",serif;letter-spacing:.08em}
+.xmem .xmem-sh .chips button{padding:7px 11px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent);font:400 12px/1 "Songti SC",serif;letter-spacing:.08em}
 .xmem-sh .chips button i{font:400 8px/1 ui-monospace,Menlo,monospace;font-style:normal;color:var(--t2);margin-left:6px}
-.xmem-sh .chips button.on{background:var(--ink);color:var(--bg)}.xmem-sh .chips button.on i{color:var(--t3)}
+.xmem .xmem-sh .chips button.on{background:var(--sh);color:var(--bg)}.xmem-sh .chips button.on i{color:var(--bg);opacity:.7}
 .xmem-sh .sec{padding:18px 0 4px;font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.6px;color:var(--t2)}
-.xmem-scrim{position:absolute;inset:0;z-index:7;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .4s}
-.xmem.shon .xmem-scrim{opacity:.55;pointer-events:auto}
-.xmem-toast{position:absolute;left:50%;bottom:calc(var(--sc-bot,20px) + 60px);transform:translateX(-50%);z-index:9;padding:9px 14px;background:var(--ink);color:var(--bg);font:400 12px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.04em}
-@media (prefers-reduced-motion:reduce){.xmem,.xmem-sh,.xmem-co{transition:none!important}}
+.xmem-scrim{position:absolute;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
+.xmem.shon .xmem-scrim{opacity:.38;pointer-events:auto}
+.xmem-toast{position:absolute;left:50%;bottom:calc(var(--sc-bot,20px) + 60px);transform:translateX(-50%);z-index:9;padding:10px 15px;border-radius:99px;background:var(--ink);color:var(--bg);font:400 12px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.04em}
 
-/* 第一层：水洼 */
-.xmem-pond .pn-nm{font:400 22px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.16em;padding:0 40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 第一层：水塘 */
+.xmem-pond{position:absolute;left:0;right:0;bottom:calc(var(--sc-bot,20px) + 22px);z-index:3;text-align:center;transition:opacity .4s}
+.xmem-pond .pn-sel{display:flex;align-items:center;justify-content:center;gap:10px}
+.xmem-pond .pn-sel button{width:34px;height:34px;display:grid;place-items:center;color:var(--t2)}
+.xmem-pond .pn-sel button[disabled]{opacity:.2}
+.xmem-pond .pn-sel svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.xmem-pond .pn-nm{font:400 22px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.16em;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xmem-pond .pn-dots{display:flex;justify-content:center;gap:5px;margin-top:10px}
+.xmem-pond .pn-dots i{width:3px;height:3px;background:var(--t3)}.xmem-pond .pn-dots i.on{background:var(--ink)}
 .xmem-pond .pn-row{display:flex;justify-content:center;gap:34px;margin-top:18px}
 .xmem-pond .pn-row>div{text-align:left;min-width:96px}
 .xmem-pond .pn-row p{margin:8px 0 0;white-space:nowrap}
 .xmem-pond .pn-row b{font:300 18px/1 ui-monospace,Menlo,monospace;font-weight:300}
 .xmem-pond .pn-row u{text-decoration:none;font:400 9px/1 "Songti SC",serif;color:var(--t2);margin:0 6px 0 3px}
 .xmem-pond .pn-row span{color:var(--t3);margin-right:6px}
-.xmem-pond .pn-hint{display:block;margin-top:22px}
-.xmem-pond .pn-sw{display:block;margin-top:9px;color:var(--t3)}
+.xmem-pond .pn-led{display:block;margin-top:16px;color:var(--t2)}
+.xmem-pond .pn-led em{display:block;margin-top:6px;font-style:normal;color:var(--t3);letter-spacing:1.3px}
+.xmem-pond .pn-hint{display:block;margin-top:16px}
 .xmem.lv2 .xmem-pond{pointer-events:none}
-.xmem:not(.lv2) .xmem-who{display:none}
-.xmem-who .sel button,.xmem-who .dots{display:none}
-.xmem-pond .pn-sel{display:flex;align-items:center;justify-content:center;gap:10px}
-.xmem-pond .pn-sel button{width:34px;height:34px;display:grid;place-items:center;color:var(--t2)}
-.xmem-pond .pn-sel button[disabled]{opacity:.2}
-.xmem-pond .pn-sel svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.xmem-pond .pn-nm{padding:0;max-width:220px}
-.xmem-pond .pn-dots{display:flex;justify-content:center;gap:5px;margin-top:10px}
-.xmem-pond .pn-dots i{width:3px;height:3px;background:var(--t3)}.xmem-pond .pn-dots i.on{background:var(--ink)}
 
-.xmem-hd,.xmem-who,.xmem-tags{transition:opacity .35s}
-.xmem.zoom .xmem-hd,.xmem.zoom .xmem-who,.xmem.zoom .xmem-tags,.xmem.zoom .xmem-ft{opacity:.15}
-.xmem-ft{transition:opacity .35s}
-
-/* WIP：站点配色（白天纸色、夜里黑）+ 岛上水塘背景 */
-.night-mode .xmem{--bg:#000;--ink:#ececec;--t2:#8e918f;--t3:#4b4d4c;--ln:#ffffff2e;--g:#8fb59a}
-.xmem-isle{position:absolute;inset:0;pointer-events:none}
-.xmem:not(.night-mode *) .xmem-cv{}
-.phone-viewport:not(.night-mode) .xmem.lv2 .xmem-cv{filter:invert(1) contrast(1.1)}
-.xmem.lv2 .xmem-isle{opacity:0;transition:opacity .6s}
-.xmem-isle{transition:opacity .6s}
+@media (prefers-reduced-motion:reduce){.xmem,.xmem-sh,.xmem-co,.xmem-floats .fl{transition:none!important;animation:none!important}.xmem-floats .fl{opacity:1}}

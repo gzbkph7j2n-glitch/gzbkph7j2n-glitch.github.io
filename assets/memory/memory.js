@@ -1,12 +1,16 @@
 /* 记忆 · HIPPOCAMPUS（第三页 07）
-   第一层：地层剖面里的一个小水洼，一只海马用尾巴卷着水草歇着；水草摇、小气泡上升。这里切换角色、看两组概数。
-   第二层：轻点海马 → 放大成 X 光解剖图。躯干一节环 = 一层线上记忆，卷尾一节环 = 一层线下记忆；
-   六个注释框：头冠·铭记 / 眼·近期 / 躯干环节·线上 / 卷尾·线下 / 背鳍·关键词 / 腹袋·未总结，轻点打开黑白列表。
+   第一层：岛上那口分层台阶的小水塘近景，一只 X 光半透明的海螺平躺在塘底；水草摇、芦苇、气泡、焦散。这里切换角色、看线上/线下层数与条数。
+   第二层：轻点海螺 → 浮上来放大成 X 光解剖图（素材 assets/memory/shell_*.webp，来自用户照片）。
+     螺层 = 一层线上记忆（从螺尖往下）；前水管沟上的刻痕 = 一层线下记忆；被删掉的层是量环外的幽灵虚线环。
+     六个注释框：头冠·铭记 / 眼·近期 / 躯干环节·线上 / 卷尾·线下 / 背鳍·关键词 / 腹袋·未总结：
+       轻点一次 → 那里显影（镜头，可拖着当放大镜）；再点一次 → 打开列表（可铭记/编辑/删除）。
+     长按 → 慢扫描线 + 跳动读数；拖动 → 倾斜视差和一道光泽；轻点某一圈螺层 → 浮出这一层的一行摘要。
+     开场扫描逐层显现并计数；层数比上次多 →「巩固」：光沿螺轴爬上去，那一圈亮起来。
    数据只读写已有结构：
      线上消息 appData.partitionsData.chatHistory（charId）；线上记忆层 partitionsData.chatConvo[charId].mem.list（upTo = 已总结到的消息 id）
      线下 appData.offline.sessions（charId / msgs / sum：一次线下的摘要 = 一层）
      铭记 = 角色档案的 memories（记忆碎片）
-   上次看到的层数存在 localStorage scMemSeen，用来播放「巩固」。 */
+   localStorage：scMemSeen 上次看到的层数（播放巩固）；memLedger 历史总数（含已删除，只在本应用显示）。 */
 (function(){
 'use strict';
 const VP=()=>document.getElementById('phoneViewport');
@@ -48,109 +52,50 @@ function collect(id){
  let latest=null;mem.forEach((x,i)=>{if(!latest||(x.t||0)>=latest.t)latest={src:'on',t:x.t||0,text:x.text,count:x.count||0,n:i+1,ref:x}});
  off.forEach((s,i)=>{const t=tOff(s);if(!latest||t>latest.t)latest={src:'off',t,text:s.sum,count:(s.msgs||[]).length,n:i+1,ref:s}});
  const kw=keywords([...mem.map(x=>x.text),...off.map(s=>s.sum),...pins.map(p=>p.text)],[c.name,c.nickname,userName(),'对方']);
- return {c,id,name:c.name||'对方',on:mem,onMsgs:msgs.length,off,offAll:ss,offMsgs:ss.reduce((n,s)=>n+((s.msgs||[]).length),0),pins,
+ return {c,id,name:c.name||'对方',on:mem,onMsgs:msgs.length,onIds:msgs.map(m=>m.id),off,offAll:ss,offMsgs:ss.reduce((n,s)=>n+((s.msgs||[]).length),0),pins,
   pendOn:M.slice(k+1),pendOff:ss.filter(s=>!(s.sum&&String(s.sum).trim())).reduce((n,s)=>n+((s.msgs||[]).length),0),latest,kw,tOff}}
 const SEEN='scMemSeen';
 const seenGet=id=>{try{return (JSON.parse(localStorage.getItem(SEEN)||'{}')[id])||null}catch(e){return null}};
 const seenSet=(id,v)=>{try{const o=JSON.parse(localStorage.getItem(SEEN)||'{}');o[id]=v;localStorage.setItem(SEEN,JSON.stringify(o))}catch(e){}};
 
-/* ================= 海马几何（设计坐标，头朝左） ================= */
-// [x, y, 前侧宽(腹/下巴), 后侧宽(背/头顶)]
-const CP=[[11,35.5,2.3,2.3],[21,35.2,1.8,1.8],[32,34.6,2,2.1],[41.5,33.2,3.4,3.9],[50.5,30.6,6.2,8.2],[58.8,33.4,5.6,9.6],[64,44,5.8,6.8],[65,57,10.5,7.2],[62.6,71,15,8.2],[59.6,85,15.6,8.2],[59,98.5,11.6,7.4],[61.8,110.5,7,5.8],[66.6,124,4.6,4.4],[67.4,138,3.6,3.4],[62.4,150.4,2.8,2.7],[52.6,156,2.2,2.1],[44.6,151.2,1.8,1.7],[45.2,143.4,1.4,1.35],[52,141,1.05,1],[55.8,145.6,.72,.72]];
-const ST=16;
-const G=(function(){
- const P=[],n=CP.length;const at=i=>CP[Math.max(0,Math.min(n-1,i))];
- for(let s=0;s<n-1;s++)for(let q=0;q<ST;q++){const t=q/ST,t2=t*t,t3=t2*t,p0=at(s-1),p1=at(s),p2=at(s+1),p3=at(s+2);
-  const cr=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);
-  P.push({x:cr(0),y:cr(1),wf:Math.max(.3,cr(2)),wb:Math.max(.3,cr(3))})}
- P.push({x:at(n-1)[0],y:at(n-1)[1],wf:at(n-1)[2],wb:at(n-1)[3]});
- let a=0;P.forEach((p,i)=>{if(i)a+=Math.hypot(p.x-P[i-1].x,p.y-P[i-1].y);p.s=a});
- P.forEach((p,i)=>{const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)];let tx=B.x-A.x,ty=B.y-A.y,l=Math.hypot(tx,ty)||1;p.tx=tx/l;p.ty=ty/l;p.nx=-p.ty;p.ny=p.tx;
-  p.L={x:p.x+p.nx*p.wf,y:p.y+p.ny*p.wf};p.R={x:p.x-p.nx*p.wb,y:p.y-p.ny*p.wb};p.V={x:p.x-p.nx*p.wb*.42,y:p.y-p.ny*p.wb*.42}});
- const I=k=>Math.round(k*ST);
- const tS=I(6.6),tE=I(11),N=P.length-1;
- // 躯干 10 节等弧长；尾部按粗细递减
- const trunk=[];{const NT=10,s0=P[tS].s,s1=P[tE].s;let j=tS;for(let r=0;r<=NT;r++){const ss=s0+(s1-s0)*r/NT;while(j<tE&&P[j].s<ss)j++;trunk.push(j)}}
- const tail=[tE];{let j=tE;while(j<N-2){const w=P[j].wf+P[j].wb,target=P[j].s+Math.max(1.35,w*.72);while(j<N&&P[j].s<target)j++;if(N-j<3)j=N;tail.push(j)}}
- // 卷尾中心
- let cx=0,cy=0,cn=0;for(let i=I(14.6);i<=N;i++){cx+=P[i].x;cy+=P[i].y;cn++}
- const eyeP=P[I(4.35)],crownB=P[I(4.9)];
- return {P,I,tS,tE,N,trunk,tail,curl:{x:cx/cn,y:cy/cn},
-  eye:{x:eyeP.x-eyeP.nx*eyeP.wb*.12,y:eyeP.y-eyeP.ny*eyeP.wb*.12-.4},
-  crown:{x:crownB.R.x,y:crownB.R.y},bbox:[4,3,88,168]}})();
-const P=G.P;
-const CROWN=[[-.55,-1,5.2],[-.15,-1,6.6],[.25,-1,5.8],[.62,-.9,4.6],[.9,-.6,3.2]];
-const crownTip=()=>({x:G.crown.x+(-.15)*6.6*.62,y:G.crown.y-6.6*.86});
-function bodyPath(g,i0,i1){g.beginPath();g.moveTo(P[i0].L.x,P[i0].L.y);for(let i=i0+1;i<=i1;i++)g.lineTo(P[i].L.x,P[i].L.y);for(let i=i1;i>=i0;i--)g.lineTo(P[i].R.x,P[i].R.y);g.closePath()}
-function edge(g,i0,i1,side){g.beginPath();g.moveTo(P[i0][side].x,P[i0][side].y);for(let i=i0+1;i<=i1;i++)g.lineTo(P[i][side].x,P[i][side].y)}
-const W8=(a)=>`rgba(236,238,242,${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+/* ================= 账本：历史总数（含已删除），只在记忆应用里显示 =================
+   localStorage memLedger = {since, c:{[charId]:{m:[线上消息 id], s:{线下场次 id: 见过的最多条数}, L:[见过的记忆层 key]}}}
+   打开应用时把当前看到的并进去；已删除的 = 见过但现在没有了。 */
+const LEDGER='memLedger';
+function ledgerLoad(){try{const o=JSON.parse(localStorage.getItem(LEDGER)||'null');if(o&&o.c)return o}catch(e){}return {since:Date.now(),c:{}}}
+function ledgerSync(D){const led=ledgerLoad(),now={msgs:D.onMsgs+D.offMsgs,layers:D.on.length+D.off.length};
+ if(!D.c)return {...now,msgsHist:now.msgs,layersHist:now.layers,since:led.since};
+ const r=led.c[D.id]||(led.c[D.id]={m:[],s:{},L:[]});
+ const m=new Set(r.m);(D.onIds||[]).forEach(id=>{if(id!=null)m.add(String(id))});r.m=[...m];
+ D.offAll.forEach(s=>{const k=String(s.id),n=(s.msgs||[]).length;if(!(r.s[k]>=n))r.s[k]=n});
+ const L=new Set(r.L);D.on.forEach(x=>L.add('on:'+x.id));D.off.forEach(s=>L.add('off:'+s.id));r.L=[...L];
+ try{localStorage.setItem(LEDGER,JSON.stringify(led))}catch(e){}
+ const msgsHist=Math.max(now.msgs,m.size+Object.values(r.s).reduce((a,b)=>a+b,0));
+ return {...now,msgsHist,layersHist:Math.max(now.layers,L.size),since:led.since}}
 
-/* X 光：一段身体（不分节，头部用） */
-function xChunk(g,i0,i1,a){const m=P[(i0+i1)>>1],gr=g.createLinearGradient(m.L.x,m.L.y,m.R.x,m.R.y);
- gr.addColorStop(0,W8(a*.36));gr.addColorStop(.18,W8(a*.1));gr.addColorStop(.5,W8(a*.035));gr.addColorStop(.82,W8(a*.1));gr.addColorStop(1,W8(a*.4));
- bodyPath(g,i0,i1);g.fillStyle=gr;g.fill()}
-/* X 光：一节环（lit=是否代表一层记忆） */
-function xRing(g,i0,i1,a,u,trunk){
- xChunk(g,i0,i1,a);
- g.lineCap='round';
- for(const [lw,al] of [[2.6,.05],[1.2,.14],[.5,.55]]){g.lineWidth=lw*u*(.6+a*.4);g.strokeStyle=W8(al*a);edge(g,i0,i1,'L');g.stroke();edge(g,i0,i1,'R');g.stroke()}
- // 环节分界：向尾部微微鼓起的薄板
- const p=P[i0],w=p.wf+p.wb,bx=p.x+p.tx*w*.28,by=p.y+p.ty*w*.28;
- for(const [lw,al] of [[1.6,.08],[.55,.5]]){g.lineWidth=lw*u;g.strokeStyle=W8(al*a);g.beginPath();g.moveTo(p.L.x,p.L.y);g.quadraticCurveTo(bx,by,p.R.x,p.R.y);g.stroke()}
- // 二级纹：每节里两三道细弧（像贝壳 X 光的层纹）
- const steps=Math.max(1,Math.min(3,Math.round((i1-i0)/4)));for(let s=1;s<=steps;s++){const q=P[i0+Math.round((i1-i0)*s/(steps+1))],qw=q.wf+q.wb;g.lineWidth=.35*u;g.strokeStyle=W8(.16*a);g.beginPath();g.moveTo(q.L.x,q.L.y);g.quadraticCurveTo(q.x+q.tx*qw*.22,q.y+q.ty*qw*.22,q.R.x,q.R.y);g.stroke()}
- // 脊棱上的小突起和细刺
- for(const [side,sg] of [['L',1],['R',-1]]){const e=p[side],len=.55+w*.14;g.lineWidth=.45*u;g.strokeStyle=W8(.42*a);g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+(p.nx*sg*.8+p.tx*.6)*len,e.y+(p.ny*sg*.8+p.ty*.6)*len);g.stroke()
-  g.fillStyle=W8(.5*a);g.beginPath();g.arc(e.x,e.y,Math.max(.2,w*.017),0,7);g.fill()}
- // 椎骨
- const v0=P[i0+1].V,v1=P[Math.max(i0+1,i1-1)].V,vw=P[(i0+i1)>>1].wb*.34;g.lineWidth=vw;g.strokeStyle=W8(.1*a);g.beginPath();g.moveTo(v0.x,v0.y);g.lineTo(v1.x,v1.y);g.stroke()
- g.lineWidth=.4*u;g.strokeStyle=W8(.36*a);g.stroke()
- // 躯干里的肋弧
- if(trunk){const m=P[(i0+i1)>>1];g.lineWidth=.4*u;g.strokeStyle=W8(.13*a);g.beginPath();g.moveTo(m.V.x,m.V.y);g.quadraticCurveTo(m.x+m.tx*m.wf*.5+m.nx*m.wf*.2,m.y+m.ty*m.wf*.5+m.ny*m.wf*.2,m.L.x-m.nx*m.wf*.18,m.L.y-m.ny*m.wf*.18);g.stroke()}
-}
-function xHead(g,u){
- const end=G.tS;
- for(let i=0;i<end;i+=4)xChunk(g,i,Math.min(end,i+4),.9);
- g.lineCap='round';g.lineJoin='round';
- for(const [lw,al] of [[3,.05],[1.3,.14],[.55,.6]]){g.lineWidth=lw*u;g.strokeStyle=W8(al);edge(g,0,end,'L');g.stroke();edge(g,0,end,'R');g.stroke()}
- // 吻端开口
- g.lineWidth=.55*u;g.strokeStyle=W8(.5);g.beginPath();g.moveTo(P[0].L.x,P[0].L.y);g.quadraticCurveTo(P[0].x-1.2,P[0].y,P[0].R.x,P[0].R.y);g.stroke();
- // 吻管细环
- for(let i=3;i<G.I(3.2);i+=5){const p=P[i];g.lineWidth=.35*u;g.strokeStyle=W8(.22);g.beginPath();g.moveTo(p.L.x,p.L.y);g.lineTo(p.R.x,p.R.y);g.stroke()}
- // 头骨：鳃盖弧、额线
- const o=P[G.I(5.1)];g.lineWidth=.5*u;g.strokeStyle=W8(.32);g.beginPath();g.arc(o.x+o.nx*1.2,o.y+o.ny*1.2,5.2,-2.2,.9);g.stroke();
- g.lineWidth=.35*u;g.strokeStyle=W8(.18);g.beginPath();g.arc(o.x+o.nx*1.6,o.y+o.ny*1.6,3.4,-2.0,.6);g.stroke();
- const h=P[G.I(4)];g.strokeStyle=W8(.2);g.beginPath();g.moveTo(P[G.I(3)].x,P[G.I(3)].y-.6);g.quadraticCurveTo(h.x,h.y-3.2,G.eye.x+2.6,G.eye.y-3.4);g.stroke();
- // 颈椎
- g.strokeStyle=W8(.3);g.lineWidth=.4*u;g.beginPath();for(let i=G.I(5.2);i<=end;i++){const v=P[i].V;i===G.I(5.2)?g.moveTo(v.x,v.y):g.lineTo(v.x,v.y)}g.stroke();
- // 眼
- const e=G.eye;g.lineWidth=.5*u;g.strokeStyle=W8(.75);g.beginPath();g.arc(e.x,e.y,2.15,0,7);g.stroke();
- g.fillStyle=W8(.28);g.beginPath();g.arc(e.x,e.y,1.15,0,7);g.fill();g.fillStyle=W8(.95);g.beginPath();g.arc(e.x-.45,e.y-.45,.36,0,7);g.fill();
- g.setLineDash([.6,1]);g.lineWidth=.3*u;g.strokeStyle=W8(.3);g.beginPath();g.arc(e.x,e.y,3.4,0,7);g.stroke();g.setLineDash([]);
- // 头冠：几根细刺
- const c=G.crown;for(const [dx,dy,len] of CROWN){const tx=c.x+dx*len*.62,ty=c.y+dy*len*.86;
-  for(const [lw,al] of [[1.4,.08],[.5,.6]]){g.lineWidth=lw*u;g.strokeStyle=W8(al);g.beginPath();g.moveTo(c.x+dx*.8,c.y+.4);g.quadraticCurveTo(c.x+dx*len*.2,c.y-len*.4,tx,ty);g.stroke()}
-  g.fillStyle=W8(.85);g.beginPath();g.arc(tx,ty,.42,0,7);g.fill()}
- g.lineWidth=.45*u;g.strokeStyle=W8(.3);g.beginPath();g.moveTo(c.x-3.2,c.y+.6);g.quadraticCurveTo(c.x,c.y-1.6,c.x+3.6,c.y+.8);g.stroke();
-}
-/* 腹袋轮廓 */
-function xPouch(g,u,a){const i0=G.I(9.3),i1=G.I(10.7);g.lineWidth=.45*u;g.strokeStyle=W8(.3*a);g.setLineDash([.8,1.1]);g.beginPath();
- for(let i=i0;i<=i1;i++){const p=P[i],f=Math.sin((i-i0)/(i1-i0)*Math.PI),d=p.wf*(.92-.28*f);const x=p.x+p.nx*d,y=p.y+p.ny*d;i===i0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();g.setLineDash([])}
-const pouchPt=()=>{const p=P[G.I(10)];return {x:p.x+p.nx*p.wf*.75,y:p.y+p.ny*p.wf*.75}};
-const trunkPt=()=>{const p=P[G.I(8.4)];return {x:p.x+p.nx*p.wf*.35,y:p.y+p.ny*p.wf*.35}};
-/* 背鳍（实时画，会扇动） */
-const FIN0=G.I(8.25),FIN1=G.I(9.75),FINR=13;
-function finRay(k,t){const f=k/(FINR-1),i=Math.round(FIN0+(FIN1-FIN0)*f),p=P[i],len=(4.2+7.6*Math.sin(Math.PI*(.12+.82*f)))*(1-.12*f);
- const wv=RM()?0:Math.sin(t*4.4-k*.55)*.13,dx=-p.nx*.82+p.tx*.34,dy=-p.ny*.82+p.ty*.34,ca=Math.cos(wv),sa=Math.sin(wv);
- const rx=dx*ca-dy*sa,ry=dx*sa+dy*ca;return {b:p.R,tip:{x:p.R.x+rx*len,y:p.R.y+ry*len},mid:{x:p.R.x+rx*len*.5-p.tx*.4,y:p.R.y+ry*len*.5-p.ty*.4}}}
-function xFin(g,t,u,a){const R=[];for(let k=0;k<FINR;k++)R.push(finRay(k,t));
- g.beginPath();g.moveTo(R[0].b.x,R[0].b.y);R.forEach(r=>g.lineTo(r.tip.x,r.tip.y));for(let k=FINR-1;k>=0;k--)g.lineTo(R[k].b.x,R[k].b.y);g.closePath();g.fillStyle=W8(.06*a);g.fill();
- g.lineCap='round';R.forEach(r=>{g.lineWidth=.4*u;g.strokeStyle=W8(.34*a);g.beginPath();g.moveTo(r.b.x,r.b.y);g.quadraticCurveTo(r.mid.x,r.mid.y,r.tip.x,r.tip.y);g.stroke()});
- g.lineWidth=.3*u;g.strokeStyle=W8(.22*a);g.beginPath();R.forEach((r,k)=>k?g.lineTo(r.tip.x,r.tip.y):g.moveTo(r.tip.x,r.tip.y));g.stroke();
- const m=R[FINR>>1];return m.tip}
-function xPect(g,t,u,a){const p=P[G.I(6.2)],b={x:p.x-p.nx*p.wb*.1,y:p.y-p.ny*p.wb*.1};
- for(let k=0;k<6;k++){const an=Math.atan2(p.ty,p.tx)-.9+k*.2+(RM()?0:Math.sin(t*6-k*.8)*.12),len=3.4-Math.abs(k-2.5)*.35;
-  g.lineWidth=.32*u;g.strokeStyle=W8(.3*a);g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x+Math.cos(an)*len,b.y+Math.sin(an)*len);g.stroke()}}
+/* ================= 海螺（素材 assets/memory/shell_*.webp，572×760，坐标 0..1） ================= */
+const SA=572/760;
+// 螺层：从螺尖（最早）到体螺层；[u,v,半宽,半高]
+const WH=[[.475,.10,.026,.018],[.49,.135,.032,.022],[.465,.172,.038,.027],[.445,.226,.05,.035],[.552,.286,.062,.043],[.405,.336,.076,.052],[.566,.42,.086,.062],[.376,.506,.104,.078]];
+// 前水管沟（线下）：一节一道横刻
+const CANAL=[[.505,.735],[.503,.762],[.5,.789],[.497,.816],[.494,.843],[.491,.87],[.489,.897],[.487,.924]];
+// 巩固的光沿螺轴（内唇）爬上去
+const AXIS=[[.49,.95],[.49,.8],[.48,.66],[.47,.55],[.455,.44],[.47,.33],[.475,.22],[.477,.1]];
+const RC=[.484,.455]; // 量环中心
+// 六个注释：锚点（素材坐标）、标签放哪一侧、标签在海螺高度的哪里
+const CO=[
+ {k:'pin',o:'object (01)',t:'头冠 · 铭记',a:[.476,.06],side:'l',fy:.0},
+ {k:'kw',o:'object (03)',t:'背鳍 · 关键词',a:[.79,.40],side:'r',fy:.04},
+ {k:'eye',o:'object (02)',t:'眼 · 近期',a:[.63,.62],side:'r',fy:.22},
+ {k:'on',o:'object (04)',t:'躯干环节 · 线上',a:[.37,.47],side:'l',fy:.2},
+ {k:'pouch',o:'object (05)',t:'腹袋 · 未总结',a:[.505,.66],side:'l',fy:.79},
+ {k:'off',o:'object (06)',t:'卷尾 · 线下',a:[.495,.86],side:'r',fy:.83}];
+const shellIm=nt=>window.scPond?scPond.shellImg(nt):null;
+const night=()=>{const v=VP();return !!(v&&v.classList.contains('night-mode'))};
+const PAL=nt=>nt?{bg:'#0b0b0c',lc:[110,160,158],ink:[185,232,226],ink2:[110,180,176],glow:[60,130,130],cs:.16,fish:[159,184,176],fa:.42}
+ :{bg:'#eceee9',lc:[90,130,128],ink:[70,128,130],ink2:[120,170,166],glow:[150,195,190],cs:.22,fish:[52,72,70],fa:.34};
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+const rngF=seed=>{let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647};
 
 /* ================= 主体 ================= */
 let root=null,S=null;
@@ -158,297 +103,340 @@ window.scOpenMemory=function(){
  const vp=VP();if(!vp)return;if(root)root.remove();
  root=document.createElement('div');root.className='xmem';vp.appendChild(root);
  const ids=chars().map(c=>c.id);let idx=Math.max(0,ids.indexOf(activeId()));
- S={ids,idx,mode:'pond',tr:null,data:null,cache:null,cacheKey:'',scan:null,grow:null,zoom:null,sheet:null,raf:0,t0:performance.now(),bub:[],rip:[],dots:[],ascii:[],nextB:.6,swap:0};
- root.innerHTML=`<div class="xmem-isle"></div><canvas class="xmem-cv"></canvas><svg class="xmem-ov"><path class="ln" stroke-width=".6" opacity=".55"/><path class="bx" stroke-width=".7" opacity=".9"/><path class="sq" stroke-width=".6" opacity=".85"/></svg>
+ S={ids,idx,mode:'pond',tr:null,data:null,led:null,cos:null,dev:null,hold:null,intro:null,grow:null,floats:[],sheet:null,raf:0,t0:performance.now(),
+  tilt:{x:0,y:0,tx:0,ty:0,ox:0,oy:0},pond:null,terr:null,stat:null,caus:null,fish:[],specks:[],der:{},frame:0};
+ root.innerHTML=`<canvas class="xmem-cv"></canvas><svg class="xmem-ov"><path class="ln"/><path class="sq"/><path class="bx"/></svg>
   <div class="xmem-top"><button class="rb bk" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="xmem-tags"><span class="tg1">STRATUM CLAUSUM</span><span class="tg2">HIPPOCAMPUS // 07</span></div></div>
   <div class="xmem-hd"><b>记忆</b><i>Hippocampus</i></div>
-  <div class="xmem-who"><div class="sel"><button class="pv" aria-label="上一个"><svg viewBox="0 0 12 12"><path d="M8 2L4 6l4 4"/></svg></button><span class="nm"></span><button class="nx" aria-label="下一个"><svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg></button></div><div class="dots"></div></div>
   <div class="xmem-pond"></div>
   <div class="xmem-cos"></div>
+  <div class="xmem-floats"></div>
   <div class="xmem-empty"><b></b><small class="mn"></small></div>
   <div class="xmem-ft"></div>
   <div class="xmem-scrim"></div><div class="xmem-sh"></div>`;
  const $=s=>root.querySelector(s);
  S.cv=$('.xmem-cv');S.g=S.cv.getContext('2d');
- $('.bk').onclick=()=>{if(S.mode==='xray')toPond();else close()};
+ $('.bk').onclick=()=>{if(S.sheet)closeSheet();else if(S.mode==='xray')toPond();else close()};
  $('.xmem-scrim').onclick=()=>closeSheet();
- S.isO={bg:1,focus:'pond',scale:3.6,cx:.5,cy:.56,pitch:1.02,yaw:-.35,pondN:192,onPond:(pd,c)=>{S.pd=pd;S.pc=c}};if(window.mountTerrain)window.mountTerrain(root.querySelector('.xmem-isle'),VP(),S.isO);
  bindGestures();size();load(true);
  requestAnimationFrame(()=>root&&root.classList.add('on','ready'));
  S.raf=requestAnimationFrame(loop);
- addEventListener('resize',size);
+ addEventListener('resize',size);addEventListener('deviceorientation',onTiltDev);
 };
-function close(){if(!root)return;const r=root;root=null;if(S.isO)S.isO.dead=1;cancelAnimationFrame(S.raf);removeEventListener('resize',size);r.classList.remove('on');setTimeout(()=>{r.remove();window.scDeskRecheck&&window.scDeskRecheck()},380)}
+function close(){if(!root)return;const r=root;root=null;cancelAnimationFrame(S.raf);removeEventListener('resize',size);removeEventListener('deviceorientation',onTiltDev);r.classList.remove('on');setTimeout(()=>{r.remove();window.scDeskRecheck&&window.scDeskRecheck()},380)}
 function toast(t){if(!root)return;const e=document.createElement('div');e.className='xmem-toast';e.textContent=t;root.appendChild(e);setTimeout(()=>e.remove(),1700)}
 
-/* ---------- 尺寸与变换 ---------- */
-function size(){if(!root)return;const r=root.getBoundingClientRect();S.W=r.width||390;S.H=r.height||844;S.dpr=Math.min(devicePixelRatio||1,2);
+/* ---------- 尺寸 ---------- */
+function size(){if(!root)return;S.W=root.offsetWidth||390;S.H=root.offsetHeight||844; // 不用 getBoundingClientRect：进场时有 scale(1.03)
+ S.dpr=Math.min(devicePixelRatio||1,2);
  S.cv.width=Math.round(S.W*S.dpr);S.cv.height=Math.round(S.H*S.dpr);
  const cs=getComputedStyle(root);S.top=parseFloat(cs.getPropertyValue('--sc-top'))||47;S.bot=parseFloat(cs.getPropertyValue('--sc-bot'))||20;
- // X 光层：注释区在两侧，海马居中略偏右
- const hy0=S.top+116,hy1=S.H-S.bot-58;S.hero=[0,hy0,S.W,hy1];
- S.kx=Math.min((hy1-hy0)/170,S.W/112)*.86;
- // 水洼层
- S.pond={cx:S.W/2,sy:S.top+Math.max(150,S.H*.19),rw:Math.min(S.W*.42,168),rh:Math.min(S.H*.27,228)};
- S.kp=S.pond.rh*.8/150;
- S.stra=null;S.cache=null;S.cacheKey='';S.sil=null;S.dots=[];S.ascii=[];}
-const mat=(a,b,c,d,e,f)=>[a,b,c,d,e,f];
-const mul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
-const ap=(M,x,y)=>({x:M[0]*x+M[2]*y+M[4],y:M[1]*x+M[3]*y+M[5]});
-function fitM(k,cx,cy,dcx,dcy,rot){const c=Math.cos(rot),s=Math.sin(rot);return mul(mat(c*k,s*k,-s*k,c*k,cx,cy),mat(1,0,0,1,-dcx,-dcy))}
-function xrayM(t){const bob=RM()?0:Math.sin(t*.9)*3.2,rot=RM()?0:Math.sin(t*.55)*.012;const [,y0,,y1]=S.hero;
- return fitM(S.kx,S.W*.5,(y0+y1)/2+bob,46,85.5,rot)}
-function pondHold(t){const sw=pondSway(0,G.curl.y,t);return sw}
-function pondM(t){const p=S.pond,k=S.kp,bx=p.cx+p.rw*.08,by=p.sy+p.rh-6-(168-G.curl.y)*k-k*16;
- const sway=pondHold(t),bob=RM()?0:Math.sin(t*.7)*1.1;return fitM(k,bx+sway*k*.6,by+bob,G.curl.x,G.curl.y,RM()?0:Math.sin(t*.45)*.01)}
-function zoomM(M){if(!S.zoom)return M;const z=S.zoom,p=Math.min(1,(performance.now()-z.t0)/(z.dur||480)),e=eio(z.out?1-p:p);
- const s=1+1.6*e,a=ap(M,z.ax,z.ay),tx=(S.W*.5-a.x)*e,ty=(S.H*.115-a.y)*e;return mul(mat(s,0,0,s,a.x-s*a.x+tx,a.y-s*a.y+ty),M)}
-function setT(g,M){const d=S.dpr;g.setTransform(M[0]*d,M[1]*d,M[2]*d,M[3]*d,M[4]*d,M[5]*d)}
+ // 第二层：海螺居中，两侧留给注释
+ const y0=S.top+122,y1=S.H-S.bot-74,av=y1-y0,sh=Math.min(av*.92,S.W*.84/SA),sw=sh*SA;
+ S.hero={x:(S.W-sw)/2,y:y0+(av-sh)*.38,w:sw,h:sh};
+ // 第一层：水塘近景
+ S.pv={cx:S.W/2,cy:S.top+Math.max(250,S.H*.37),S:Math.min(S.W/31,(S.H*.5)/22),yaw:-.35,pitch:.8};
+ S.terr=null;S.stat=null;S.caus=null;S.fish=[];S.specks=[];
+ if(S.cos&&S.mode==='xray')placeCallouts()}
 
 /* ---------- 载入当前角色 ---------- */
 function curId(){return S.ids[S.idx]||''}
 function load(first){S.ids=chars().map(c=>c.id);if(S.idx>=S.ids.length)S.idx=Math.max(0,S.ids.length-1);
- S.data=collect(curId());const D=S.data;const sn=D.c?seenGet(D.id):null;
- S.prev=sn?{on:sn.on,off:sn.off}:{on:D.on.length,off:D.off.length};
- S.cacheKey='';renderWho();renderPondUI();if(S.mode==='xray'){renderCallouts();renderFoot()}}
-function renderWho(){const $=s=>root.querySelector(s),D=S.data,n=S.ids.length;
- $('.nm').textContent=D.c?D.name:'还没有角色';$('.pv').disabled=n<2;$('.nx').disabled=n<2;
- $('.dots').innerHTML=n>1?S.ids.slice(0,9).map((_,i)=>`<i class="${i===S.idx?'on':''}"></i>`).join(''):''}
+ S.data=collect(curId());const D=S.data;S.led=ledgerSync(D);const sn=D.c?seenGet(D.id):null;
+ S.prev=sn?{on:sn.on,off:sn.off}:{on:D.on.length,off:D.off.length};S.stat=null;
+ renderPondUI();if(S.mode==='xray'){renderCallouts();renderFoot()}}
 function switchChar(d){const n=S.ids.length;if(n<2)return;S.idx=(S.idx+d+n)%n;const nm=root.querySelector('.xmem-pond');nm.style.opacity=0;
- S.swap=performance.now();for(let i=0;i<4;i++)spawnBubble(true);
- setTimeout(()=>{if(!root)return;load();nm.style.opacity=1;if(S.mode==='xray')startScan()},200)}
+ if(S.pond&&S.pond.p){const p=S.pond.p;for(let k=0;k<3;k++)p.ripple((Math.random()-.5)*8,(Math.random()-.5)*8,.05)}
+ setTimeout(()=>{if(!root)return;load();nm.style.opacity=1},200)}
 
-/* ---------- 第一层：水洼 UI ---------- */
-function renderPondUI(){const el=root.querySelector('.xmem-pond'),D=S.data,p=S.pond;
- el.style.cssText=`position:absolute;left:0;right:0;bottom:calc(var(--sc-bottom,20px) + 22px);z-index:3;text-align:center;transition:opacity .4s`;
+/* ---------- 第一层：水塘 UI ---------- */
+function ledLine(){const L=S.led;if(!L||!S.data.c)return '';const del=L.msgsHist>L.msgs;
+ return `<small class="mn pn-led">${fmtN(L.msgs)} 条 · 历史 ${fmtN(L.msgsHist)}<em>自 ${fmtD(L.since)} 起计入已删除</em></small>`}
+function renderPondUI(){const el=root.querySelector('.xmem-pond'),D=S.data;
  const v=(a,b)=>D.c?`<b>${a}</b><u>层</u><span>·</span><b>${fmtN(b)}</b><u>条</u>`:'<b>—</b>';
  const n=S.ids.length;el.innerHTML=`<div class="pn-sel"><button class="pv"${n<2?' disabled':''} aria-label="上一个"><svg viewBox="0 0 12 12"><path d="M8 2L4 6l4 4"/></svg></button><div class="pn-nm">${D.c?E(D.name):'还没有角色'}</div><button class="nx"${n<2?' disabled':''} aria-label="下一个"><svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg></button></div>${n>1?`<div class="pn-dots">${S.ids.slice(0,12).map((_,i)=>`<i class="${i===S.idx?'on':''}"></i>`).join('')}</div>`:''}
   <div class="pn-row"><div><small class="mn">ONLINE · 线上</small><p>${v(D.on.length,D.onMsgs)}</p></div><div><small class="mn">OFFLINE · 线下</small><p>${v(D.off.length,D.offMsgs)}</p></div></div>
-  <small class="mn pn-hint">${D.c?'轻点海马 · TAP TO SCAN':'先去档案里创建一个角色'}</small>${n>1?'<small class="mn pn-sw">左右滑动换角色 · SWIPE</small>':''}`;
+  ${ledLine()}<small class="mn pn-hint">${D.c?'轻点海螺 · TAP THE SHELL':'先去档案里创建一个角色'}</small>`;
  el.querySelector('.pv').onclick=()=>switchChar(-1);el.querySelector('.nx').onclick=()=>switchChar(1)}
 
 /* ---------- 第二层：注释 ---------- */
-function coDefs(){const D=S.data,kw=D.kw;
- return [
-  {k:'pin',o:'object (01)',t:'头冠 · 铭记',a:crownTip(),side:'r',fy:.0,val:D.pins.length,unit:'条',sub:'PINNED'},
-  {k:'eye',o:'object (02)',t:'眼 · 近期',a:G.eye,side:'l',fy:.03,txt:D.latest?fmtD(D.latest.t):'—',sub:D.latest?`${D.latest.src==='on'?'ONLINE':'OFFLINE'} · L.${pad(D.latest.n)}`:'NO LAYER'},
-  {k:'kw',o:'object (03)',t:'背鳍 · 关键词',a:null,side:'r',fy:.3,txt:kw.length?kw.slice(0,2).map(x=>x[0]).join(' / '):'—',w:1,sub:`KEYWORDS × ${kw.length}`},
-  {k:'on',o:'object (04)',t:'躯干环节 · 线上',a:trunkPt(),side:'l',fy:.34,val:D.on.length,unit:'层',sub:`${fmtN(D.onMsgs)} MSG`},
-  {k:'pouch',o:'object (05)',t:'腹袋 · 未总结',a:pouchPt(),side:'l',fy:.6,val:D.pendOn.length+D.pendOff,unit:'条',sub:`ON ${fmtN(D.pendOn.length)} · OFF ${fmtN(D.pendOff)}`},
-  {k:'off',o:'object (06)',t:'卷尾 · 线下',a:G.curl,side:'r',fy:.72,val:D.off.length,unit:'层',sub:`${fmtN(D.offMsgs)} MSG`}]}
-function renderCallouts(){const box=root.querySelector('.xmem-cos');S.cos=coDefs();
- box.innerHTML=S.cos.map((c,i)=>`<button class="xmem-co ${c.side}" data-i="${i}"><i class="o">${c.o}</i><b>${c.t}</b>${c.txt!=null?`<em class="${c.w?'w':''}">${E(c.txt)}</em>`:`<em><span class="n">0</span><u>${c.unit}</u></em>`}<small>${E(c.sub)}</small></button>`).join('');
- box.querySelectorAll('.xmem-co').forEach(b=>b.onclick=e=>{e.stopPropagation();openCallout(+b.dataset.i)});
- const [,y0,,y1]=S.hero;S.cos.forEach((c,i)=>{const el=box.children[i];c.el=el;c.ly=y0+(y1-y0)*c.fy;el.style.top=c.ly+'px';
-  if(c.side==='l'){el.style.left='18px'}else{el.style.right='18px';el.style.left='auto'}})
+function coVals(){const D=S.data,kw=D.kw;return {
+ pin:{val:D.pins.length,unit:'条',sub:'PINNED'},
+ eye:{d:1,txt:D.latest?fmtD(D.latest.t):'—',sub:D.latest?`${D.latest.src==='on'?'ONLINE':'OFFLINE'} · L.${pad(D.latest.n)}`:'NO LAYER'},
+ kw:{txt:kw.length?kw.slice(0,2).map(x=>x[0]).join(' / '):'—',w:1,sub:`KEYWORDS × ${kw.length}`},
+ on:{val:D.on.length,unit:'层',sub:`${fmtN(D.onMsgs)} MSG`},
+ pouch:{val:D.pendOn.length+D.pendOff,unit:'条',sub:`ON ${fmtN(D.pendOn.length)} · OFF ${fmtN(D.pendOff)}`},
+ off:{val:D.off.length,unit:'层',sub:`${fmtN(D.offMsgs)} MSG`}}}
+function renderCallouts(){const box=root.querySelector('.xmem-cos'),V=coVals();S.cos=CO.map(c=>({...c,...V[c.k]}));
+ box.innerHTML=S.cos.map((c,i)=>`<button class="xmem-co ${c.side}${S.dev&&S.dev.i===i?' dev':''}" data-i="${i}" data-k="${c.k}"><i class="o">${c.o}</i><b>${c.t}</b>${c.txt!=null?`<em class="${c.w?'w':c.d?'d':''}">${E(c.txt)}</em>`:`<em><span class="n">0</span><u>${c.unit}</u></em>`}<small>${E(c.sub)}</small><s class="c1"></s><s class="c2"></s><s class="c3"></s><s class="c4"></s></button>`).join('');
+ box.querySelectorAll('.xmem-co').forEach(b=>b.onclick=e=>{e.stopPropagation();coTap(+b.dataset.i)});
+ S.cos.forEach((c,i)=>c.el=box.children[i]);placeCallouts();
  const D=S.data,emp=root.querySelector('.xmem-empty');const none=!D.c||(!D.on.length&&!D.off.length&&!D.pins.length);
- emp.classList.toggle('on',none);emp.style.top=(S.hero[1]-30)+'px';
- emp.querySelector('b').innerHTML=!D.c?'还没有角色':'还没有记忆层';emp.querySelector('small').textContent=!D.c?'NO SUBJECT · 先去档案里创建':'聊得久一点，海马会长出第一节';
- setCounts(1)}
+ emp.classList.toggle('on',none);emp.style.top=(S.hero.y+S.hero.h*.42)+'px';
+ emp.querySelector('b').innerHTML=!D.c?'还没有角色':'还没有记忆层';emp.querySelector('small').textContent=!D.c?'NO SUBJECT · 先去档案里创建':'聊得久一点，海螺会长出第一层';
+ setCounts(S.intro?0:1)}
+function placeCallouts(){const h=S.hero;S.cos.forEach(c=>{const el=c.el;if(!el)return;let y=h.y+h.h*c.fy;y=Math.max(S.top+118,Math.min(S.H-S.bot-128,y));c.ly=y;el.style.top=y+'px';
+ if(c.side==='l'){el.style.left='14px';el.style.right='auto'}else{el.style.right='14px';el.style.left='auto'}})}
 function setCounts(p){if(!S.cos)return;S.cos.forEach(c=>{if(c.val==null||!c.el)return;const n=c.el.querySelector('.n');if(n)n.textContent=fmtN(Math.round(c.val*ease(p)))})}
-function renderFoot(){const D=S.data,f=root.querySelector('.xmem-ft');
- f.innerHTML=D.c?`<div class="mn">SUBJECT · <b>${E(D.name)}</b><br>LAYERS <b>${D.on.length+D.off.length}</b> · MSG <b>${fmtN(D.onMsgs+D.offMsgs)}</b></div><div class="mn" style="text-align:right">X-RAY / 01<br>${fmtD(Date.now())}</div>`:`<div class="mn">SUBJECT · —</div><div class="mn">X-RAY / 01</div>`}
+function renderFoot(){const D=S.data,f=root.querySelector('.xmem-ft'),L=S.led;
+ f.innerHTML=D.c?`<div class="mn">SUBJECT · <b>${E(D.name)}</b><br>LAYERS <b>${L.layers}</b> · 历史 ${L.layersHist}<br>${fmtN(L.msgs)} 条 · 历史 ${fmtN(L.msgsHist)}</div><div class="mn" style="text-align:right">X-RAY / 01<br>${fmtD(Date.now())}<br><span class="dim">自 ${fmtD(L.since)} 起计入已删除</span></div>`:`<div class="mn">SUBJECT · —</div><div class="mn">X-RAY / 01</div>`}
 
 /* ---------- 进入 / 返回 ---------- */
-function toXray(){if(S.tr||!S.data)return;S.mode='xray';S.tr={dir:1,t0:performance.now(),dur:RM()?1:820};root.classList.add('lv2');
- root.querySelector('.xmem-pond').style.opacity=0;root.querySelector('.tg2').textContent='X-RAY // 07';
+function toXray(){if(S.tr||!S.data)return;S.mode='xray';S.tr={dir:1,t0:performance.now(),dur:RM()?1:950,from:S.pond&&S.pond.p&&S.pond.p.hsBox};root.classList.add('lv2');
+ root.querySelector('.xmem-pond').style.opacity=0;root.querySelector('.tg2').textContent='X-RAY // 07';S.dev=null;
  renderCallouts();renderFoot();root.classList.remove('ready');setCounts(0);
- setTimeout(()=>{if(root&&S.tr&&S.tr.dir===1){S.tr=null;startScan()}},RM()?0:820)}
-function toPond(){if(S.tr)return;closeSheet(true);S.zoom=null;root.classList.remove('zoom');S.scan=null;S.grow=null;root.classList.remove('ready');
- S.tr={dir:-1,t0:performance.now(),dur:RM()?1:640};root.querySelector('.tg2').textContent='HIPPOCAMPUS // 07';
- setTimeout(()=>{if(!root)return;S.tr=null;S.mode='pond';root.classList.remove('lv2');root.querySelector('.xmem-cos').innerHTML='';root.querySelector('.xmem-ft').innerHTML='';
-  root.querySelector('.xmem-empty').classList.remove('on');renderPondUI();root.querySelector('.xmem-pond').style.opacity=1;root.classList.add('ready')},RM()?0:640)}
-function startScan(){const D=S.data;S.grow=null;
- // 巩固：层数比上次多 → 先按旧层数画，扫完后一个光点沿脊柱爬上去，长出新的一节
- const q=[];if(D.c){if(D.on.length>S.prev.on&&S.prev.on<G.trunk.length-1)q.push({part:'on',ring:Math.min(D.on.length,G.trunk.length-1)-1});
-  if(D.off.length>S.prev.off&&S.prev.off<G.tail.length-1)q.push({part:'off',ring:Math.min(D.off.length,G.tail.length-1)-1})}
- S.pendGrow=q;S.cacheKey='';
- if(RM()){S.scan=null;root.classList.add('ready');setCounts(1);finishGrow(true);return}
- S.scan={t0:performance.now(),dur:1900};root.classList.remove('ready');setTimeout(()=>root&&root.classList.add('ready'),700)}
-function finishGrow(all){if(all){S.pendGrow=[];S.grow=null}const D=S.data;if(D.c)seenSet(D.id,{on:D.on.length,off:D.off.length});S.prev={on:D.on.length,off:D.off.length};S.cacheKey=''}
+ setTimeout(()=>{if(root&&S.tr&&S.tr.dir===1){S.tr=null;if(S.pond)S.pond.p.hideShell=false;startIntro()}},RM()?0:950)}
+function toPond(){if(S.tr)return;closeSheet(true);S.dev=null;S.hold=null;S.intro=null;S.grow=null;root.classList.remove('ready','scan');clearFloats();
+ S.tr={dir:-1,t0:performance.now(),dur:RM()?1:700,from:S.pond&&S.pond.p&&S.pond.p.hsBox};root.querySelector('.tg2').textContent='HIPPOCAMPUS // 07';
+ setTimeout(()=>{if(!root)return;S.tr=null;S.mode='pond';root.classList.remove('lv2');root.querySelector('.xmem-cos').innerHTML='';S.cos=null;root.querySelector('.xmem-ft').innerHTML='';
+  root.querySelector('.xmem-empty').classList.remove('on');renderPondUI();root.querySelector('.xmem-pond').style.opacity=1;root.classList.add('ready')},RM()?0:700)}
+function startIntro(){const D=S.data;S.grow=null;
+ // 巩固：层数比上次多 → 扫完后一道光沿螺轴爬到新的那一层，那一圈亮起来
+ const q=[];if(D.c){if(D.on.length>S.prev.on)q.push({part:'on',w:Math.min(D.on.length,WH.length)-1});if(D.off.length>S.prev.off)q.push({part:'off',w:Math.min(D.off.length,CANAL.length)-1})}
+ S.pendGrow=q;
+ if(RM()){S.intro=null;root.classList.add('ready');setCounts(1);finishGrow(true);return}
+ S.intro={t0:performance.now(),dur:2000};root.classList.add('scan');setTimeout(()=>root&&root.classList.add('ready'),650)}
+function finishGrow(all){if(all){S.pendGrow=[];S.grow=null}const D=S.data;if(D.c)seenSet(D.id,{on:D.on.length,off:D.off.length});S.prev={on:D.on.length,off:D.off.length}}
+function nextGrow(){const q=S.pendGrow||[];if(!q.length){finishGrow();return}S.grow={...q.shift(),t0:performance.now()}}
 
-/* ---------- 画：X 光缓存 ---------- */
-function litCounts(){const D=S.data,maxOn=G.trunk.length-1,maxOff=G.tail.length-1;let on=Math.min(D.on.length,maxOn),off=Math.min(D.off.length,maxOff);
- (S.pendGrow||[]).forEach(g=>{if(g.part==='on')on=Math.min(on,g.ring);else off=Math.min(off,g.ring)});
- if(S.grow){if(S.grow.part==='on')on=Math.min(on,S.grow.ring);else off=Math.min(off,S.grow.ring)}return {on,off}}
-function xrayCache(){const lc=litCounts(),key=lc.on+'|'+lc.off+'|'+S.kx;if(S.cache&&S.cacheKey===key)return S.cache;
- const [bx0,by0,bx1,by1]=G.bbox,R=S.kx*S.dpr*1.25,u=1/(S.kx*1.25)*1.25;
- const cv=S.cache||document.createElement('canvas');cv.width=Math.ceil((bx1-bx0)*R);cv.height=Math.ceil((by1-by0)*R);const g=cv.getContext('2d');
- g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(R,0,0,R,-bx0*R,-by0*R);g.globalCompositeOperation='lighter';
- xHead(g,u);
- G.trunk.forEach((j,r)=>{if(r===G.trunk.length-1)return;const lit=r<lc.on;xRing(g,j,G.trunk[r+1],lit?(r===lc.on-1?1.12:.92):.3,u,true)});
- G.tail.forEach((j,r)=>{if(r===G.tail.length-1)return;const lit=r<lc.off;xRing(g,j,G.tail[r+1],lit?(r===lc.off-1?1.12:.92):.28,u,false)});
- // 尾尖
- g.lineWidth=.4*u;g.strokeStyle=W8(.4);g.beginPath();g.arc(P[G.N].x,P[G.N].y,.5,0,7);g.stroke();
- xPouch(g,u,1);
- // 颗粒
- bodyPath(g,0,G.N);g.save();g.clip();let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;g.fillStyle=W8(.09);for(let i=0;i<900;i++){const x=bx0+rnd()*(bx1-bx0),y=by0+rnd()*(by1-by0);g.fillRect(x,y,.22,.22)}g.restore();
- // 柔光：缩小再放大叠回
- const sm=document.createElement('canvas');sm.width=Math.max(1,cv.width>>3);sm.height=Math.max(1,cv.height>>3);const sg=sm.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(cv,0,0,sm.width,sm.height);
- g.setTransform(1,0,0,1,0,0);g.globalAlpha=.75;g.imageSmoothingQuality='high';g.drawImage(sm,0,0,cv.width,cv.height);g.globalAlpha=1;g.globalCompositeOperation='source-over';
- S.cache=cv;S.cacheKey=key;S.cacheR=R;return cv}
-function drawCache(g,M,alpha,clipY){const cv=xrayCache(),[bx0,by0]=G.bbox,R=S.cacheR;
- g.save();if(clipY!=null){g.setTransform(S.dpr,0,0,S.dpr,0,0);g.beginPath();g.rect(0,clipY[0],S.W,clipY[1]-clipY[0]);g.clip()}
- setT(g,M);g.translate(bx0,by0);g.scale(1/R,1/R);g.globalAlpha=alpha;g.drawImage(cv,0,0);g.restore();g.globalAlpha=1}
+/* ================= 第一层：水塘近景（自己画，不再挂整座岛） ================= */
+function rimR(a,k){const f=window.scPond?scPond.fbm:(()=>.5);return 13*(1+(f(Math.cos(a)*1.3+5,Math.sin(a)*1.3+2,4)-.5)*.42)*(1+k*.07)+k*1.0+(k?(f(Math.cos(a)*2+k*3.1,Math.sin(a)*2+k,3)-.5)*1.6:0)}
+const NLV=6,DZ=1.15;
+function pondSetup(){if(S.pond||!window.scPond)return S.pond;
+ const depth=(u,v)=>{const a=Math.atan2(v,u),r=Math.hypot(u,v)/rimR(a,0);if(r>=1)return 0;return (Math.floor((1-Math.pow(r,1.7))*5.2)+.45)*DZ};
+ const yaw=S.pv.yaw,th=Math.atan2(-Math.cos(yaw),-Math.sin(yaw))+.42;
+ const p=scPond.make({R:20,N:256,dmax:6.4*DZ,step:DZ,seed:7,shell:15,th,hx:0,hy:0,weeds:6,reeds:5,reedH:6.5,peb:2.6,pebD:.3,refr:1,depth});
+ S.pond={p,last:0};return S.pond}
+function PV(u,v,z){const q=S.pv,c=Math.cos(q.yaw),s=Math.sin(q.yaw),cx=u*c-v*s,cy=u*s+v*c;return [q.cx+cx*q.S,q.cy+(cy*Math.cos(q.pitch)-z*Math.sin(q.pitch))*q.S]}
+function PVinv(x,y){const q=S.pv,cx=(x-q.cx)/q.S,cy=(y-q.cy)/q.S/Math.cos(q.pitch),c=Math.cos(q.yaw),s=Math.sin(q.yaw);return [cx*c+cy*s,-cx*s+cy*c]}
+function terraces(nt){const key=nt+'|'+S.W+'|'+S.H;if(S.terr&&S.terr.key===key)return S.terr.c;
+ const c=S.terr&&S.terr.c||document.createElement('canvas');c.width=S.cv.width;c.height=S.cv.height;const g=c.getContext('2d');g.setTransform(S.dpr,0,0,S.dpr,0,0);g.clearRect(0,0,S.W,S.H);
+ const NA=180,poly=(k,z)=>{g.beginPath();for(let i=0;i<=NA;i++){const a=i/NA*Math.PI*2,r=rimR(a,k),p=PV(Math.cos(a)*r,Math.sin(a)*r,z);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath()};
+ const top=k=>nt?`rgb(${30+k*3},${32+k*3},${31+k*3})`:`rgb(${232+k},${233+k},${228+k})`;
+ const q=S.pv,wallG=(y0,y1)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,nt?'#151616':'#d6d8d3');gr.addColorStop(1,nt?'#1d1f1e':'#e4e5e0');return gr};
+ // 外圈：很淡的投影网格（和岛的海面一致）
+ g.lineWidth=.5;g.strokeStyle=nt?'#ffffff12':'#23252414';g.beginPath();for(let x=-60;x<=60;x+=6){const a=PV(x,-60,NLV*DZ),b=PV(x,60,NLV*DZ);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}for(let y=-60;y<=60;y+=6){const a=PV(-60,y,NLV*DZ),b=PV(60,y,NLV*DZ);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke();
+ g.save();
+ poly(NLV,NLV*DZ);g.fillStyle=top(NLV);g.fill();
+ for(let k=NLV;k>=1;k--){const z=k*DZ;poly(k-1,z);g.clip();
+  const ya=PV(0,-30,z)[1],yb=PV(0,30,z-DZ)[1];g.fillStyle=wallG(ya,yb);g.fillRect(0,0,S.W,S.H);
+  // 断面上一道细纹（岛的条纹断面）
+  poly(k-1,z-DZ*.5);g.lineWidth=.5;g.strokeStyle=nt?'#ffffff10':'#00000010';g.stroke();
+  if(k>1){poly(k-1,z-DZ);g.fillStyle=top(k-1);g.fill()}
+  poly(k-1,z);g.lineWidth=.7;g.strokeStyle=nt?'rgba(255,255,255,.16)':'rgba(255,255,255,.9)';g.stroke()}
+ g.restore();
+ // 台面上零散的点阵青苔（稀，不成团）
+ const rnd=rngF(23);g.fillStyle=nt?'#7f9c88':'#6d8a74';for(let i=0;i<70;i++){const k=1+(rnd()*(NLV-1)|0),a=rnd()*Math.PI*2,r=rimR(a,k-1)+(rimR(a,k)-rimR(a,k-1))*(.25+rnd()*.5),p=PV(Math.cos(a)*r,Math.sin(a)*r,k*DZ);if(rnd()<.55)continue;g.globalAlpha=.35+rnd()*.4;g.beginPath();g.arc(p[0],p[1],.7+rnd()*.5,0,7);g.fill()}
+ g.globalAlpha=1;
+ // 四周淡出到纸色 / 黑
+ g.globalCompositeOperation='destination-in';const rg=g.createRadialGradient(q.cx,q.cy,q.S*17,q.cx,q.cy,q.S*25);rg.addColorStop(0,'#000');rg.addColorStop(1,'#0000');g.fillStyle=rg;g.fillRect(0,0,S.W,S.H);g.globalCompositeOperation='source-over';
+ S.terr={key,c};return c}
+function drawPondScene(g,nt,alpha,zoom,hideShell){const P=pondSetup();if(!P)return;const p=P.p;
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=alpha;
+ const z=zoom||1,ax=S.pv.cx,ay=S.pv.cy;
+ if(z!==1){g.translate(ax*S.dpr,ay*S.dpr);g.scale(z,z);g.translate(-ax*S.dpr,-ay*S.dpr)}
+ g.drawImage(terraces(nt),0,0);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+ const now=performance.now();scPond.update(p,P.last?Math.min(.05,(now-P.last)/1000):.016);P.last=now;p.hideShell=!!hideShell;
+ const Pz=z===1?PV:(u,v,zz)=>{const q=PV(u,v,zz);return [ax+(q[0]-ax)*z,ay+(q[1]-ay)*z]};
+ scPond.draw(p,g,{P:Pz,dpr:S.dpr,nt,yaw:S.pv.yaw,pitch:S.pv.pitch,alpha});
+ g.setTransform(1,0,0,1,0,0);g.globalAlpha=1}
 
-/* ---------- 画：水洼里的海马（实心灰阶） ---------- */
-function silCache(){if(S.sil)return S.sil;const [bx0,by0,bx1,by1]=G.bbox,R=S.kp*S.dpr*1.3,u=1/(S.kp*1.3);
- const cv=document.createElement('canvas');cv.width=Math.ceil((bx1-bx0)*R);cv.height=Math.ceil((by1-by0)*R);const g=cv.getContext('2d');g.setTransform(R,0,0,R,-bx0*R,-by0*R);
- const col=(a,l)=>`rgba(${l},${l+2},${l+5},${a})`;
- for(let i=0;i<G.N;i+=2){const j=Math.min(G.N,i+3),m=P[(i+j)>>1],gr=g.createLinearGradient(m.L.x,m.L.y,m.R.x,m.R.y);
-  gr.addColorStop(0,col(1,120));gr.addColorStop(.35,col(1,92));gr.addColorStop(.8,col(1,70));gr.addColorStop(1,col(1,150));bodyPath(g,i,j);g.fillStyle=gr;g.fill()}
- g.lineCap='round';g.lineJoin='round';g.lineWidth=.9*u;g.strokeStyle=col(.9,178);edge(g,0,G.N,'R');g.stroke();g.lineWidth=.6*u;g.strokeStyle=col(.6,150);edge(g,0,G.N,'L');g.stroke();
- const rings=[...G.trunk.slice(0,-1),...G.tail.slice(1,-1)];rings.forEach(j=>{const p=P[j];g.lineWidth=.5*u;g.strokeStyle=col(.55,48);g.beginPath();g.moveTo(p.L.x,p.L.y);g.quadraticCurveTo(p.x+p.tx*(p.wf+p.wb)*.25,p.y+p.ty*(p.wf+p.wb)*.25,p.R.x,p.R.y);g.stroke()
-  g.fillStyle=col(.8,190);g.beginPath();g.arc(p.R.x,p.R.y,Math.max(.3,(p.wf+p.wb)*.03),0,7);g.fill()});
- const c=G.crown;for(const [dx,dy,len] of CROWN){g.lineWidth=.8*u;g.strokeStyle=col(.95,150);g.beginPath();g.moveTo(c.x+dx*.8,c.y+.6);g.quadraticCurveTo(c.x+dx*len*.2,c.y-len*.4,c.x+dx*len*.62*.8,c.y+dy*len*.86*.8);g.stroke()}
- const o=P[G.I(5.1)];g.lineWidth=.5*u;g.strokeStyle=col(.6,50);g.beginPath();g.arc(o.x+o.nx*1.2,o.y+o.ny*1.2,5,-2.1,.8);g.stroke();
- const e=G.eye;g.fillStyle=col(1,30);g.beginPath();g.arc(e.x,e.y,1.7,0,7);g.fill();g.fillStyle=col(1,215);g.beginPath();g.arc(e.x-.45,e.y-.45,.45,0,7);g.fill();
- S.sil=cv;S.silR=R;return cv}
-function silFin(g,t){const R=[];for(let k=0;k<FINR;k++)R.push(finRay(k,t*.6));g.beginPath();g.moveTo(R[0].b.x,R[0].b.y);R.forEach(r=>g.lineTo(r.tip.x,r.tip.y));for(let k=FINR-1;k>=0;k--)g.lineTo(R[k].b.x,R[k].b.y);g.closePath();
- g.fillStyle='rgba(170,174,180,.16)';g.fill();g.lineWidth=.35/S.kp;g.strokeStyle='rgba(190,194,200,.38)';R.forEach(r=>{g.beginPath();g.moveTo(r.b.x,r.b.y);g.lineTo(r.tip.x,r.tip.y);g.stroke()})}
+/* ================= 第二层：X 光解剖图 ================= */
+function heroT(t){const h=S.hero,bob=RM()?0:Math.sin(t*.8)*3,T=S.tilt;return {x:h.x+T.x*9,y:h.y+bob+T.y*7,w:h.w,h:h.h}}
+const SP=(T,u,v)=>[T.x+u*T.w,T.y+v*T.h];
+/* 静态底：网格 + 十字刻度 + 三道量环和刻度 + 已删除的幽灵环；比屏幕大一圈，倾斜时整张平移 */
+function staticBg(nt,ghosts){const key=nt+'|'+ghosts+'|'+S.W+'|'+S.H;if(S.stat&&S.stat.key===key)return S.stat;
+ const M=24,W=S.W+M*2,H=S.H+M*2,c=(S.stat&&S.stat.c)||document.createElement('canvas');c.width=Math.round(W*S.dpr);c.height=Math.round(H*S.dpr);const g=c.getContext('2d');
+ g.setTransform(S.dpr,0,0,S.dpr,0,0);g.clearRect(0,0,W,H);const Pl=PAL(nt),h=S.hero,k=h.h/1187,cx=M+h.x+RC[0]*h.w,cy=M+h.y+RC[1]*h.h;
+ const vg=(x,y)=>Math.max(0,1-Math.hypot(x-cx,y-cy)/(.95*Math.max(S.W,S.H)*1.05));
+ const gs=64*k;g.lineWidth=.45;
+ for(let x=cx%gs;x<W;x+=gs){const a=vg(x,cy)*.32*70/255;g.strokeStyle=rgba(Pl.lc,a);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+ for(let y=cy%gs;y<H;y+=gs){const a=vg(cx,y)*.32*70/255;g.strokeStyle=rgba(Pl.lc,a);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ g.lineWidth=.8;for(let x=cx%gs;x<W;x+=gs)for(let y=cy%gs;y<H;y+=gs){const a=vg(x,y)*.45*170/255;g.strokeStyle=rgba(Pl.lc,a);g.beginPath();g.moveTo(x-5*k*1.6,y);g.lineTo(x+5*k*1.6,y);g.moveTo(x,y-5*k*1.6);g.lineTo(x,y+5*k*1.6);g.stroke()}
+ for(const R of [400,500,600]){g.lineWidth=.8;g.strokeStyle=rgba(Pl.lc,.45*120/255*.9);g.beginPath();g.arc(cx,cy,R*k,0,7);g.stroke()}
+ for(let ang=0;ang<360;ang+=5){const t=ang*Math.PI/180,R1=600*k,R2=(ang%30?614:640)*k;g.lineWidth=ang%30?.7:.9;g.strokeStyle=rgba(Pl.lc,.45*180/255*.85);g.beginPath();g.moveTo(cx+Math.cos(t)*R1,cy+Math.sin(t)*R1);g.lineTo(cx+Math.cos(t)*R2,cy+Math.sin(t)*R2);g.stroke()}
+ // 幽灵环：被删掉的记忆层，量环外一圈一圈很淡的虚线
+ const n=Math.min(ghosts,14);g.setLineDash([2,5]);for(let i=0;i<n;i++){g.lineWidth=.6;g.strokeStyle=rgba(Pl.ink2,(nt?.2:.26)*(1-i/18));g.beginPath();g.arc(cx,cy,(660+i*22)*k,0,7);g.stroke()}g.setLineDash([]);
+ if(n){g.font='7px ui-monospace,Menlo,monospace';g.fillStyle=rgba(Pl.ink2,nt?.45:.55);g.fillText(`GHOST × ${ghosts}`,cx+Math.cos(-.9)*(660*k)+6,cy+Math.sin(-.9)*(660*k))}
+ S.stat={key,c,M};return S.stat}
+/* 水光（焦散）：低分辨率实时算，放大时自然变柔；慢慢漂 */
+function caustics(g,nt,t,alpha,T){const Pl=PAL(nt),cell=7,cw=Math.ceil(S.W/cell)+6,ch=Math.ceil(S.H/cell)+6;
+ if(!S.caus||S.caus.cw!==cw){const c=document.createElement('canvas');c.width=cw;c.height=ch;const r=rngF(11),P=[];for(let k=0;k<5;k++)P.push([.01+r()*.02,.01+r()*.02,r()*6]);S.caus={c,x:c.getContext('2d'),img:null,cw,ch,P,last:-1}}
+ const C=S.caus,fr=RM()?0:Math.floor(t*12);
+ if(C.last!==fr&&(C.last<0||!RM())){C.last=fr;const im=C.img||(C.img=C.x.createImageData(cw,ch)),d=im.data,kk=1187/S.hero.h*cell,tt=RM()?0:t*.12,cx=(S.hero.x+RC[0]*S.hero.w)/cell+3,cy=(S.hero.y+RC[1]*S.hero.h)/cell+3,mr=.95*Math.max(S.W,S.H)/cell;
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const xx=i*kk,yy=j*kk;let s=0;for(const [fx,fy,ph] of C.P){const p=ph+tt;s+=Math.sin(xx*fx+Math.sin(yy*fy*.7+p)*2.2+p)*Math.sin(yy*fy+Math.cos(xx*fx*.6+tt*.7)*2+p*1.3)}
+   let v=Math.min(1,Math.pow(Math.abs(s)/5,3)*4);const vg=Math.max(0,1-Math.hypot(i-cx,j-cy)/mr);const o=(i+j*cw)*4;d[o]=Pl.glow[0];d[o+1]=Pl.glow[1];d[o+2]=Pl.glow[2];d[o+3]=v*vg*Pl.cs*255*1.15}
+  C.x.putImageData(im,0,0)}
+ g.setTransform(S.dpr,0,0,S.dpr,0,0);g.globalAlpha=alpha;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';g.drawImage(C.c,-3*cell-S.tilt.x*4,-3*cell-S.tilt.y*3,cw*cell,ch*cell);g.globalAlpha=1}
+/* 漂浮的小颗粒（稀） */
+function specks(g,nt,t,dt,alpha){const Pl=PAL(nt);if(!S.specks.length){const r=rngF(5);for(let i=0;i<40;i++)S.specks.push({x:r()*S.W,y:r()*S.H,s:r()<.25?1.6:1.1,a:.25+r()*.5,v:2+r()*5,ph:r()*6,dx:(r()-.5)*2})}
+ g.setTransform(S.dpr,0,0,S.dpr,0,0);for(const p of S.specks){if(!RM()){p.y-=p.v*dt;p.x+=Math.sin(t*.3+p.ph)*p.dx*dt;if(p.y<-4){p.y=S.H+4;p.x=Math.random()*S.W}}
+  const tw=RM()?.7:.55+.45*Math.sin(t*1.1+p.ph);g.fillStyle=rgba(Pl.ink2,p.a*tw*alpha);g.fillRect(p.x-S.tilt.x*3,p.y-S.tilt.y*2,p.s,p.s)}}
+/* 点阵小鱼（俯视），两三条，慢、淡、稀 */
+let FPX=null;function fishDots(){if(FPX)return FPX;const c=document.createElement('canvas');c.width=56;c.height=28;const x=c.getContext('2d');x.translate(30,14);x.fillStyle='#000';
+ x.beginPath();x.moveTo(21,0);x.bezierCurveTo(21,-4.5,14,-6,6,-5.6);x.bezierCurveTo(-4,-5,-12,-2.4,-17,-1.1);x.lineTo(-17,1.1);x.bezierCurveTo(-12,2.4,-4,5,6,5.6);x.bezierCurveTo(14,6,21,4.5,21,0);x.fill();
+ x.beginPath();x.moveTo(-16,-.8);x.bezierCurveTo(-21,-2,-24,-6,-27,-8);x.quadraticCurveTo(-24,0,-27,8);x.bezierCurveTo(-24,6,-21,2,-16,.8);x.fill();
+ [[1,-1],[1,1]].forEach(([q,sg])=>{x.beginPath();x.moveTo(8,sg*4.5);x.quadraticCurveTo(4,sg*11,-2,sg*11.5);x.quadraticCurveTo(1,sg*7,1,sg*4.5);x.fill()});
+ const d=x.getImageData(0,0,56,28).data;FPX=[];for(let y=2;y<28;y+=4)for(let X=((y/4|0)%2)*2;X<56;X+=4){if(d[(y*56+X)*4+3]>120)FPX.push([(X-30)/2,(y-14)/2])}return FPX}
+function fishes(g,nt,t,dt,alpha){const Pl=PAL(nt),F=fishDots();if(!S.fish.length){const r=rngF(9);for(let i=0;i<3;i++)S.fish.push({x:S.W*(.15+.7*r()),y:S.H*(.28+.5*r()),a:r()*6.28,v:7+r()*6,s:1.6+r()*.4,ph:r()*6,turn:0,tn:2+r()*4})}
+ g.setTransform(S.dpr,0,0,S.dpr,0,0);
+ for(const f of S.fish){if(!RM()){f.tn-=dt;if(f.tn<=0){f.tn=3+Math.random()*5;f.turn=(Math.random()-.5)*.5}
+   // 远离屏幕边缘、慢慢转向
+   const cx=S.W/2-f.x,cy=S.H*.5-f.y;if(Math.hypot(cx,cy)>Math.min(S.W,S.H)*.55){const da=Math.atan2(cy,cx)-f.a;f.a+=Math.atan2(Math.sin(da),Math.cos(da))*dt*.35}
+   f.a+=f.turn*dt;f.x+=Math.cos(f.a)*f.v*dt;f.y+=Math.sin(f.a)*f.v*dt;f.ph+=dt*(3.2+f.v*.12)}
+  const ca=Math.cos(f.a),sa=Math.sin(f.a),cell=1.0*f.s,ox=f.x-S.tilt.x*5,oy=f.y-S.tilt.y*4;g.fillStyle=rgba(Pl.fish,Pl.fa*alpha);
+  for(const [lx,ly] of F){const q=Math.max(0,Math.min(1,(4-lx)/16)),side=Math.sin(f.ph-lx*.45)*1.3*q*q,X=lx*cell,Y=(ly+side)*cell;g.fillRect(ox+X*ca-Y*sa,oy+X*sa+Y*ca,1.3,1.3)}}}
+/* 由海螺素材派生：灰阶版（显影前）、显影版（更浓更青） */
+function derived(nt,kind){const key=(nt?'n':'d')+kind;if(S.der[key])return S.der[key];const im=shellIm(nt);if(!im)return null;
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+ if(kind==='grey'){g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,c.width,c.height)} // 显影前：只去掉颜色，明暗不动
+ else{g.globalCompositeOperation=nt?'lighter':'multiply';g.globalAlpha=nt?.55:.8;g.drawImage(im,0,0);g.globalAlpha=1;g.globalCompositeOperation='color';g.fillStyle=nt?'#62e6d2':'#167c7c';g.fillRect(0,0,c.width,c.height)} // 显影：更浓、更青
+ g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);
+ return S.der[key]=c}
+/* 海螺 + 倾斜时扫过的一道光泽 */
+function drawShell(g,nt,T,t,alpha,clipY){const im=shellIm(nt);if(!im)return;const d=S.dpr;
+ g.save();g.setTransform(d,0,0,d,0,0);if(clipY!=null){g.beginPath();g.rect(0,clipY[0],S.W,clipY[1]-clipY[0]);g.clip()}
+ g.globalAlpha=alpha;g.drawImage(im,T.x,T.y,T.w,T.h);g.restore();
+ // 光泽：海螺形状里一道斜光带，位置跟着倾斜走
+ if(clipY==null&&alpha>.5){let sc=S.sheen;const W=Math.round(T.w*d*.5),H=Math.round(T.h*d*.5);if(!sc||sc.c.width!==W){const c=document.createElement('canvas');c.width=W;c.height=H;sc=S.sheen={c,g:c.getContext('2d')}}
+  if(S.frame%2===0||RM()){const x=sc.g,ph=(RM()?0:Math.sin(t*.23)*.25)+S.tilt.x*.45-S.tilt.y*.2;x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);x.globalCompositeOperation='source-in';
+   const gr=x.createLinearGradient(W*(.1+ph),0,W*(.9+ph),H);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.42,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.95)');gr.addColorStop(.58,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,W,H)}
+  g.save();g.setTransform(d,0,0,d,0,0);g.globalCompositeOperation=nt?'lighter':'screen';g.globalAlpha=(nt?.16:.38)*alpha;g.drawImage(sc.c,T.x,T.y,T.w,T.h);g.restore()}}
+/* 螺层 = 记忆层：亮着的画一圈细线，没长到的不画；线下是前水管沟上的一道道刻痕 */
+function litN(part){const D=S.data,n=part==='on'?D.on.length:D.off.length,max=part==='on'?WH.length:CANAL.length;let k=Math.min(n,max);
+ (S.pendGrow||[]).forEach(q=>{if(q.part===part)k=Math.min(k,q.w)});if(S.grow&&S.grow.part===part)k=Math.min(k,S.grow.w);return k}
+function bucket(i){const N=S.data.on.length,n=WH.length;if(N<=n)return i<N?[i,i+1]:null;return [Math.floor(i*N/n),Math.floor((i+1)*N/n)]}
+function drawWhorls(g,nt,T,t,alpha,scanY){const Pl=PAL(nt),on=litN('on'),off=litN('off');g.setTransform(S.dpr,0,0,S.dpr,0,0);g.font='6.5px ui-monospace,Menlo,monospace';
+ WH.forEach((w,i)=>{const [x,y]=SP(T,w[0],w[1]),rx=w[2]*T.w,ry=w[3]*T.h;if(scanY!=null&&y>scanY)return;
+  const lit=i<on,fl=S.hold&&Math.abs(S.hold.y-y)<14?1-Math.abs(S.hold.y-y)/14:0;
+  if(!lit&&!fl){g.setLineDash([1.5,3]);g.lineWidth=.5;g.strokeStyle=rgba(Pl.ink,.14*alpha);g.beginPath();g.ellipse(x,y,rx*1.12,ry*1.12,-.15,0,7);g.stroke();g.setLineDash([]);return}
+  g.lineWidth=.7+fl;g.strokeStyle=rgba(Pl.ink,(.34+fl*.5)*alpha);g.beginPath();g.ellipse(x,y,rx*1.12,ry*1.12,-.15,0,7);g.stroke();
+  const lx=x-rx*1.12-3;g.strokeStyle=rgba(Pl.ink,.4*alpha);g.lineWidth=.5;g.beginPath();g.moveTo(lx,y);g.lineTo(lx-6,y);g.stroke();
+  g.fillStyle=rgba(Pl.ink,.62*alpha);g.textAlign='right';g.textBaseline='middle';g.fillText(pad(i+1),lx-8,y)});
+ CANAL.forEach((c,i)=>{const [x,y]=SP(T,c[0],c[1]);if(scanY!=null&&y>scanY)return;const lit=i<off,hw=.036*T.w;g.lineWidth=lit?.8:.5;g.strokeStyle=rgba(Pl.ink,(lit?.5:.12)*alpha);if(!lit)g.setLineDash([1.5,2.5]);g.beginPath();g.moveTo(x-hw,y);g.lineTo(x+hw,y);g.stroke();g.setLineDash([])});
+ g.textAlign='left';
+ // 巩固：光点沿螺轴爬上去，到了那一层，那一圈亮起来
+ if(S.grow){const gr=S.grow,p=(performance.now()-gr.t0)/1000;
+  const tgt=gr.part==='on'?WH[gr.w]:CANAL[gr.w];
+  if(p<1.5){const pts=AXIS.map(a=>SP(T,a[0],a[1])),[tx,ty]=SP(T,tgt[0],tgt[1]);let path=[];for(const q of pts){path.push(q);if(q[1]<=ty)break}path.push([tx,ty]);
+   const L=[];let tot=0;for(let i=1;i<path.length;i++){const l=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);L.push(l);tot+=l}let s=eio(p/1.5)*tot,px=path[0][0],py=path[0][1];
+   g.lineWidth=.8;g.strokeStyle=rgba(Pl.ink,.35*alpha);g.beginPath();g.moveTo(px,py);for(let i=1;i<path.length;i++){if(s<=L[i-1]){const f=s/L[i-1];px=path[i-1][0]+(path[i][0]-path[i-1][0])*f;py=path[i-1][1]+(path[i][1]-path[i-1][1])*f;g.lineTo(px,py);break}s-=L[i-1];px=path[i][0];py=path[i][1];g.lineTo(px,py)}g.stroke();
+   const rg=g.createRadialGradient(px,py,0,px,py,9);rg.addColorStop(0,nt?'rgba(220,255,248,.95)':'rgba(255,255,255,.95)');rg.addColorStop(.35,rgba(Pl.ink2,.5));rg.addColorStop(1,rgba(Pl.ink2,0));g.fillStyle=rg;g.beginPath();g.arc(px,py,9,0,7);g.fill()}
+  else if(p<2.9){const f=(p-1.5)/1.4,[x,y]=SP(T,tgt[0],tgt[1]),rx=(gr.part==='on'?tgt[2]*T.w*1.12:.05*T.w),ry=(gr.part==='on'?tgt[3]*T.h*1.12:.012*T.h);
+   for(const [lw,al] of [[6,.08],[2.4,.22],[1,.9]]){g.lineWidth=lw;g.strokeStyle=rgba(nt?[220,255,248]:Pl.ink,al*(1-f*.6)*alpha);g.beginPath();g.ellipse(x,y,rx*(1+f*.25),ry*(1+f*.25),-.15,0,7);g.stroke()}}
+  else{S.grow=null;nextGrow()}}}
+/* 镜头：注释框第一次轻点时，那里显影成更浓的青色；可以拖着当放大镜 */
+function drawLens(g,nt,T,t){const dv=S.dev;if(!dv)return;const Pl=PAL(nt),now=performance.now(),p=Math.min(1,(now-dv.t0)/(RM()?1:900)),sz=dv.sz*(.6+.4*ease(Math.min(1,p*1.6)));
+ const x=dv.x,y=dv.y,h=sz/2,mag=1.75,u=(x-T.x)/T.w,v=(y-T.y)/T.h;const grey=derived(nt,'grey'),dev=derived(nt,'dev');if(!grey||!dev)return;
+ g.save();g.setTransform(S.dpr,0,0,S.dpr,0,0);
+ // 底：纸色/黑，盖住下面的海螺
+ g.shadowColor=nt?'rgba(0,0,0,.6)':'rgba(40,60,60,.18)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillStyle=Pl.bg;g.fillRect(x-h,y-h,sz,sz);g.shadowColor='transparent';
+ g.beginPath();g.rect(x-h,y-h,sz,sz);g.clip();
+ // 镜头里的网格
+ g.lineWidth=.5;g.strokeStyle=rgba(Pl.lc,.18);g.beginPath();for(let k=-3;k<=3;k++){g.moveTo(x+k*sz/6,y-h);g.lineTo(x+k*sz/6,y+h);g.moveTo(x-h,y+k*sz/6);g.lineTo(x+h,y+k*sz/6)}g.stroke();
+ const W=T.w*mag,H=T.h*mag,ox=x-u*W,oy=y-v*H;
+ g.globalAlpha=1;g.drawImage(grey,ox,oy,W,H);
+ // 显影：从中心往外一圈圈漫开
+ const r=ease(p)*sz*.85;if(r>0){g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.drawImage(dev,ox,oy,W,H);g.restore();
+  if(p<1){g.lineWidth=.8;g.strokeStyle=rgba(Pl.ink2,.5*(1-p));g.beginPath();g.arc(x,y,r,0,7);g.stroke()}}
+ g.restore();
+ g.setTransform(S.dpr,0,0,S.dpr,0,0);g.font='6.5px ui-monospace,Menlo,monospace';g.fillStyle=rgba(nt?[200,210,208]:[60,66,64],.8);g.textBaseline='top';g.fillText(`×${mag.toFixed(2)}  ${u.toFixed(3)} / ${v.toFixed(3)}`,x-h,y+h+5)}
+/* 长按：一条很慢的扫描线，读数一直跳 */
+function drawHold(g,nt,T,t){const hd=S.hold;if(!hd)return;const Pl=PAL(nt),e=(performance.now()-hd.t0)/1000,top=T.y-6,bot=T.y+T.h+6;hd.y=top+((e*42)%(bot-top));
+ const y=hd.y,v=(y-T.y)/T.h;g.setTransform(S.dpr,0,0,S.dpr,0,0);
+ const lg=g.createLinearGradient(0,y-30,0,y);lg.addColorStop(0,rgba(Pl.ink2,0));lg.addColorStop(1,rgba(Pl.ink2,nt?.12:.1));g.fillStyle=lg;g.fillRect(0,y-30,S.W,30);
+ g.fillStyle=rgba(Pl.ink,.75);g.fillRect(0,y,S.W,.6);
+ let wi=-1;WH.forEach((w,i)=>{if(Math.abs(SP(T,w[0],w[1])[1]-y)<w[3]*T.h)wi=i});
+ const D=S.data,b=wi>=0?bucket(wi):null,tick=Math.floor(e*24);
+ const txt=`SCAN ${v<0?'0.000':v.toFixed(3)} · ${wi>=0?`WHORL ${pad(wi+1)}${b?` · L.${pad(b[0]+1)}`:' · —'}`:'—'} · ${String((tick*37)%10000).padStart(4,'0')}`;
+ g.font='7px ui-monospace,Menlo,monospace';g.textBaseline='bottom';g.textAlign='right';g.fillStyle=rgba(Pl.ink,.85);g.fillText(txt,S.W-14,y-4);g.textAlign='left';
+ for(let x=8;x<S.W;x+=7)if(Math.sin(x*12.9+tick)>.6)g.fillRect(x,y-2,1,1)}
 
-/* ---------- 水洼：地层剖面 ---------- */
-function bowlY(x){const p=S.pond,d=(x-p.cx)/p.rw;if(Math.abs(d)>=1)return p.sy;const ad=Math.abs(d),k=Math.pow(1-Math.pow(ad,2.3),.72);return p.sy+p.rh*k+Math.sin(x*.13)*1.2*k+Math.sin(x*.031+1)*3*k*(1-k)*2}
-function strata(){if(S.stra)return S.stra;const p=S.pond,W=S.W,H=S.H,cv=document.createElement('canvas');cv.width=Math.round(W*S.dpr);cv.height=Math.round(H*S.dpr);
- const g=cv.getContext('2d');g.scale(S.dpr,S.dpr);let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
- const x0=Math.max(8,p.cx-p.rw-90),x1=Math.min(W-8,p.cx+p.rw+90),gap=6.5,NL=12;
- const rim=x=>{const d=(x-p.cx)/(p.rw+6);return Math.abs(d)>=1?0:Math.pow(1-d*d,.62)*(p.rh+6)};
- // 同心的洼形等高线（向外逐层扩大），截在地面以下，外侧接近水平的岩层
- for(let j=1;j<NL;j++){const off=j*gap,fade=Math.max(0,1-j/NL);const a=p.rw+off*1.25,b=p.rh+off;
-  g.beginPath();let first=true;for(let x=x0;x<=x1;x+=2.5){const d=(x-p.cx)/a;let y;if(Math.abs(d)<1)y=p.sy+off*.15+(b-off*.15)*Math.pow(1-Math.pow(Math.abs(d),2.3),.72);else y=p.sy+off*.15;
-   y=Math.max(y,p.sy+off*.15);y+=Math.sin(x*.05+j)*.8;const e=Math.min(1,Math.min(x-x0,x1-x)/70);if(first){g.moveTo(x,y);first=false}else g.lineTo(x,y)}
-  const gr=g.createLinearGradient(x0,0,x1,0);const al=(j%3===0?.32:.17)*(1-.7*j/NL);gr.addColorStop(0,`rgba(220,222,226,0)`);gr.addColorStop(.16,`rgba(220,222,226,${al})`);gr.addColorStop(.84,`rgba(220,222,226,${al})`);gr.addColorStop(1,`rgba(220,222,226,0)`);
-  g.strokeStyle=gr;g.lineWidth=j%3===0?.8:.5;if(j%4===2)g.setLineDash([1,3]);g.stroke();g.setLineDash([])}
- // 点阵：岩层里稀疏的颗粒
- for(let i=0;i<200;i++){const x=x0+rnd()*(x1-x0),y=p.sy+4+rnd()*(p.rh+NL*gap);if(y>bowlY(x)+NL*gap*(1-Math.abs(x-p.cx)/(x1-p.cx))+8)continue;if(y<bowlY(x)+3)continue;const gx=Math.round(x/4)*4,gy=Math.round(y/4)*4;g.fillStyle=`rgba(220,222,226,${.08+rnd()*.16})`;g.fillRect(gx,gy,1.1,1.1)}
- // 地面线与点阵草
- g.strokeStyle='rgba(230,232,236,.55)';g.lineWidth=.7;g.beginPath();g.moveTo(x0+20,p.sy);g.lineTo(p.cx-p.rw-2,p.sy);g.moveTo(p.cx+p.rw+2,p.sy);g.lineTo(x1-20,p.sy);g.stroke();
- for(let i=0;i<46;i++){const side=i%2?1:-1,x=p.cx+side*(p.rw+6+rnd()*84),h=2+rnd()*6;g.strokeStyle=`rgba(200,204,208,${.25+rnd()*.35})`;g.lineWidth=.6;g.beginPath();g.moveTo(x,p.sy);g.quadraticCurveTo(x+rnd()*2-1,p.sy-h*.6,x+rnd()*3-1.5,p.sy-h);g.stroke()}
- // 水体：极暗的灰，洼壁一道亮边
- g.beginPath();g.moveTo(p.cx-p.rw,p.sy);for(let x=p.cx-p.rw;x<=p.cx+p.rw;x+=1)g.lineTo(x,bowlY(x));g.lineTo(p.cx+p.rw,p.sy);g.closePath();
- const wg=g.createLinearGradient(0,p.sy,0,p.sy+p.rh);wg.addColorStop(0,'#151619');wg.addColorStop(1,'#0d0e10');g.fillStyle=wg;g.fill();
- g.strokeStyle='rgba(235,237,240,.42)';g.lineWidth=.7;g.beginPath();for(let x=p.cx-p.rw;x<=p.cx+p.rw+.5;x+=1){const y=bowlY(x);x===p.cx-p.rw?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
- // 洼底细沙点阵
- for(let i=0;i<120;i++){const x=p.cx-p.rw*.85+rnd()*p.rw*1.7,y=bowlY(x)-rnd()*7;g.fillStyle=`rgba(210,212,216,${.12+rnd()*.25})`;g.fillRect(Math.round(x/3)*3,y,1,1)}
- S.stra=cv;return cv}
-const WEEDS=[{f:-.62,h:.5,ph:0,w:2.2},{f:-.4,h:.78,ph:1.3,w:2.6},{f:.5,h:.62,ph:2.1,w:2.3},{f:.68,h:.36,ph:.7,w:1.8}];
-function pondSway(f,y,t){if(RM())return 0;return Math.sin(t*.75+f*3)*1.0}
-function weedPts(wd,t){const p=S.pond,bx=p.cx+wd.f*p.rw,by=bowlY(bx)-1,H=(by-p.sy)*wd.h,pts=[];
- for(let i=0;i<=22;i++){const q=i/22,amp=RM()?0:(6*q*q+1.5*q)*Math.sin(t*.8+wd.ph-q*2.2);pts.push({x:bx+amp+Math.sin(q*9+wd.ph)*1.2,y:by-H*q,q})}return pts}
-function drawWeed(g,pts,w,alpha){g.lineCap='round';for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];g.lineWidth=w*(1-b.q*.75);g.strokeStyle=`rgba(190,194,198,${alpha*(.55-.25*b.q)})`;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
- for(let i=3;i<pts.length-1;i+=2){const a=pts[i],s=i%4<2?1:-1,L=(7+9*(1-a.q))*(.8+.2*Math.sin(i*1.7)),b=pts[Math.min(pts.length-1,i+2)],sw=(b.x-a.x)*1.4;g.lineWidth=.9*(1-a.q*.5);g.strokeStyle=`rgba(190,194,198,${alpha*.3})`;g.beginPath();g.moveTo(a.x,a.y);g.bezierCurveTo(a.x+s*L*.5,a.y-L*.1,a.x+s*L*.8+sw,a.y-L*.5,a.x+s*L*.55+sw,a.y-L*.95);g.stroke()}}
-function spawnBubble(burst){const p=S.pond;if(S.bub.length>7)return;const M=pondM((performance.now()-S.t0)/1000);const from=burst||Math.random()<.55?ap(M,P[0].x+1,P[0].y-1):{x:p.cx+(Math.random()-.5)*p.rw*1.2,y:p.sy+p.rh*.8};
- S.bub.push({x:from.x,y:from.y,r:.8+Math.random()*1.4,v:10+Math.random()*9,ph:Math.random()*6,a:0})}
-function drawPond(g,t,dt,alpha,M,B){const p=S.pond;setT(g,B);g.globalAlpha=alpha;g.drawImage(strata(),0,0,S.W,S.H);
- // 水草（海马握着的那根在 hold 位置几乎不动）
- const hold={f:G.curl,M};WEEDS.forEach(w=>drawWeed(g,weedPts(w,t),w.w,alpha));
- const hx=ap(M,G.curl.x,G.curl.y),by=bowlY(hx.x)-1;g.lineCap='round';
- const stemTop=hx.y-28;for(let i=0;i<16;i++){const q0=i/16,q1=(i+1)/16,y0=by+(stemTop-by)*q0,y1=by+(stemTop-by)*q1,sw=q=>RM()?0:Math.sin(t*.7-q*2)*Math.max(0,q-.62)*7;
-  g.lineWidth=2*(1-q1*.6);g.strokeStyle=`rgba(190,194,198,${alpha*(.5-.2*q1)})`;g.beginPath();g.moveTo(hx.x+sw(q0)+(1-q0)*2,y0);g.lineTo(hx.x+sw(q1)+(1-q1)*2,y1);g.stroke()}
- // 水面：细线 + 气泡碎开的涟漪
- g.lineWidth=.7;g.strokeStyle=`rgba(236,238,242,${.7*alpha})`;g.beginPath();for(let x=p.cx-p.rw;x<=p.cx+p.rw;x+=2){let y=p.sy+(RM()?0:Math.sin(x*.09+t*1.4)*.5);for(const r of S.rip){const d=Math.abs(x-r.x),age=r.t;if(d<age*26+3)y-=Math.sin((d-age*26)*.5)*Math.max(0,1.3-age)*.9*Math.exp(-d*.04)}x===p.cx-p.rw?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
- for(let i=S.rip.length-1;i>=0;i--){const r=S.rip[i];r.t+=dt;if(r.t>1.6){S.rip.splice(i,1);continue}g.strokeStyle=`rgba(230,232,236,${(1-r.t/1.6)*.45*alpha})`;g.lineWidth=.6;g.setLineDash([1,2]);g.beginPath();g.ellipse(r.x,p.sy,4+r.t*22,1.2+r.t*2.4,0,0,7);g.stroke();g.setLineDash([])}
- // 气泡
- if(!RM()){S.nextB-=dt;if(S.nextB<=0){S.nextB=1.6+Math.random()*2.6;spawnBubble()}}
- for(let i=S.bub.length-1;i>=0;i--){const b=S.bub[i];b.y-=b.v*dt;b.ph+=dt*3;b.a=Math.min(1,b.a+dt*2);const x=b.x+Math.sin(b.ph)*1.6;
-  if(b.y<=p.sy+1){S.rip.push({x,t:0});S.bub.splice(i,1);continue}g.strokeStyle=`rgba(235,237,240,${.55*b.a*alpha})`;g.lineWidth=.6;g.beginPath();g.arc(x,b.y,b.r,0,7);g.stroke();
-  g.fillStyle=`rgba(255,255,255,${.6*b.a*alpha})`;g.fillRect(x-b.r*.4,b.y-b.r*.45,.8,.8)}
- g.globalAlpha=1}
-
-/* ---------- 背景点阵 ---------- */
-function particles(g,t,alpha){if(!S.dots.length){let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(let i=0;i<34;i++)S.dots.push({x:rnd()*S.W,y:rnd()*S.H,s:rnd()<.2?1.6:1,ph:rnd()*6,v:2+rnd()*4});
-  const CH=':.-+=#';for(let c=0;c<3;c++){const cx=[.12,.8,.2][c]*S.W,cy=[.3,.52,.84][c]*S.H;for(let i=0;i<22;i++)S.ascii.push({x:Math.round((cx+(rnd()-.5)*90)/6)*6,y:Math.round((cy+(rnd()-.5)*40)/9)*9,c:CH[(rnd()*CH.length)|0],ph:rnd()*9})}}
- g.setTransform(S.dpr,0,0,S.dpr,0,0);for(const d of S.dots){const y=RM()?d.y:((d.y-t*d.v)%S.H+S.H)%S.H,gx=Math.round(d.x/5)*5,gy=Math.round(y/5)*5;
-  g.fillStyle=`rgba(220,222,226,${alpha*(.12+.22*(RM()?.5:(.5+.5*Math.sin(t*.8+d.ph))))})`;g.fillRect(gx,gy,d.s,d.s)}
- if(S.mode==='xray'||S.tr){g.font='7px ui-monospace,Menlo,monospace';g.textBaseline='middle';for(const a of S.ascii){const fl=RM()?.5:.5+.5*Math.sin(t*1.3+a.ph);g.fillStyle=`rgba(220,222,226,${alpha*.13*fl})`;g.fillText(a.c,a.x,a.y)}}}
-
-/* ---------- 注释框、引线 ---------- */
-function updateOverlay(M,t){const svg=root.querySelector('.xmem-ov');if(S.mode!=='xray'||!S.cos||S.tr){svg.style.opacity=0;return}svg.style.opacity=1;
- let ln='',bx='',sq='';const box=(x,y,s,full)=>{const h=s/2;bx+=`M${x-h} ${y-h}h${s}v${s}h${-s}Z`;const q=full?3.6:3;for(const [cx,cy] of [[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]])sq+=`M${cx-q/2} ${cy-q/2}h${q}v${q}h${-q}Z`};
- const fin=finTip(t);const ready=root.classList.contains('ready');
- S.cos.forEach((c,i)=>{const a=c.k==='kw'?ap(M,fin.x,fin.y):ap(M,c.a.x,c.a.y);c.sx=a.x;c.sy=a.y;
-  const zoomed=S.zoom&&S.zoom.i===i;let s=c.k==='pouch'||c.k==='on'?20:16;
-  if(zoomed){const p=Math.min(1,(performance.now()-S.zoom.t0)/(S.zoom.dur||480)),e=eio(S.zoom.out?1-p:p);s=s+e*(Math.min(S.W*.6,S.H*.15)-s);box(a.x,a.y,s,true);return}
-  if(!ready||S.zoom)return;box(a.x,a.y,s);
-  const el=c.el;if(!el)return;const r=el.getBoundingClientRect(),rr=root.getBoundingClientRect();const ly=r.top-rr.top+5,lx=c.side==='l'?r.right-rr.left+6:r.left-rr.left-6;
-  const L=r.left-rr.left,Rr=r.right-rr.left,B=r.bottom-rr.top;
-  if(a.x>L-8&&a.x<Rr+8&&B<a.y){ln+=`M${a.x} ${a.y-s/2}L${a.x} ${B+4}L${c.side==='l'?L:Rr} ${B+4}`;return}
-  const cx=a.x+(c.side==='l'?-s/2:s/2),cy=a.y+(ly<a.y?-s/2:s/2),ex=c.side==='l'?lx+14:lx-14;
+/* ---------- SVG：引线 + 角上的小方块 ---------- */
+function updateOverlay(T){const svg=root.querySelector('.xmem-ov');if(S.mode!=='xray'||!S.cos||S.tr){svg.style.opacity=0;return}svg.style.opacity=1;
+ let ln='',sq='',bx='';const ready=root.classList.contains('ready');
+ const box=(x,y,s,full)=>{const h=s/2;bx+=`M${x-h} ${y-h}h${s}v${s}h${-s}Z`;const q=full?3.4:2.6;for(const [cx,cy] of [[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]])sq+=`M${cx-q/2} ${cy-q/2}h${q}v${q}h${-q}Z`};
+ const rr=root.getBoundingClientRect();
+ S.cos.forEach((c,i)=>{let [ax,ay]=SP(T,c.a[0],c.a[1]);const dev=S.dev&&S.dev.i===i;if(dev){ax=S.dev.x;ay=S.dev.y}c.sx=ax;c.sy=ay;
+  if(!ready&&!dev)return;const s=dev?S.dev.sz*(.6+.4*ease(Math.min(1,(performance.now()-S.dev.t0)/560))):14;box(ax,ay,s,dev);
+  const el=c.el;if(!el)return;const r=el.getBoundingClientRect(),L=r.left-rr.left,R=r.right-rr.left,ly=r.top-rr.top+10;
+  const lx=c.side==='l'?R+4:L-4,ex=c.side==='l'?lx+12:lx-12,h=s/2;
+  const cx=ax+(c.side==='l'?-h:h)*(Math.abs(ay-ly)<h?1:.0),cy=ay+(Math.abs(ay-ly)<h?0:(ly<ay?-h:h));
   ln+=`M${cx} ${cy}L${ex} ${ly}L${lx} ${ly}`});
- svg.querySelector('.ln').setAttribute('d',ln);svg.querySelector('.bx').setAttribute('d',bx);svg.querySelector('.sq').setAttribute('d',sq)}
-function finTip(t){const r=finRay(FINR>>1,t);return r.tip}
+ svg.querySelector('.ln').setAttribute('d',ln);svg.querySelector('.sq').setAttribute('d',sq);svg.querySelector('.bx').setAttribute('d',bx)}
 
 /* ---------- 主循环 ---------- */
 let last=0;
-function loop(now){if(!root)return;S.raf=requestAnimationFrame(loop);
- if(document.hidden)return;
- const t=(now-S.t0)/1000,dt=last?Math.min(.05,(now-last)/1000):.016;last=now;const g=S.g;
+function loop(now){if(!root)return;S.raf=requestAnimationFrame(loop);if(document.hidden)return;
+ const t=(now-S.t0)/1000,dt=last?Math.min(.05,(now-last)/1000):.016;last=now;S.frame++;const g=S.g,nt=night(),Pl=PAL(nt);
+ // 倾斜：缓动到目标
+ const T0=S.tilt;T0.x+=(T0.tx+T0.ox-T0.x)*Math.min(1,dt*5);T0.y+=(T0.ty+T0.oy-T0.y)*Math.min(1,dt*5);
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S.cv.width,S.cv.height);
- let tp=S.tr?Math.min(1,(now-S.tr.t0)/S.tr.dur):(S.mode==='xray'?1:0);if(S.tr&&S.tr.dir<0)tp=1-tp; // tp: 0=水洼 1=X光
- const showPond=S.mode==='pond'||S.tr,showX=S.mode==='xray'||S.tr;
- const Mp=pondM(t),Mx=xrayM(t);const e=eio(tp);
- if(S.mode==='xray')particles(g,t,1);
- if(false&&showPond&&e<1){// 水洼随过渡淡出并略微放大
-  const zz=1+e*.6,anc=ap(Mp,46,85);drawPondScene(g,t,dt,1-e,Mp,[zz,0,0,zz,anc.x-zz*anc.x,anc.y-zz*anc.y])}
- if(showX&&e>0){const M=lerpM(Mp,zoomM(Mx),e);
-  // 过渡中：实心海马化成 X 光
-  if(S.tr){drawCache(g,M,e*.22)}
-  else drawXray(g,M,t,dt)}
- if(S.mode==='xray'&&!S.tr)updateOverlay(zoomM(Mx),t);else updateOverlay(null,t)}
-function lerpM(A,B,e){return A.map((v,i)=>v+(B[i]-v)*e)}
-function drawSil(g,M,t,alpha){if(alpha<=0)return;const cv=silCache(),[bx0,by0]=G.bbox;g.save();setT(g,M);g.globalAlpha=alpha;g.save();g.translate(bx0,by0);g.scale(1/S.silR,1/S.silR);g.drawImage(cv,0,0);g.restore();silFin(g,t);g.restore();g.globalAlpha=1}
-function drawPondScene(g,t,dt,alpha,M,B){drawPond(g,t,dt,alpha,M,B);drawSil(g,mul(B,M),t,alpha)}
-function drawXray(g,M,t,dt){const now=performance.now();
- if(S.scan){const sc=S.scan,p=Math.min(1,(now-sc.t0)/sc.dur),[,by0,,by1]=G.bbox,top=ap(M,0,by0).y-8,bot=ap(M,0,by1).y+8,y=top+(bot-top)*ease(p);
-  drawCache(g,M,.2);drawCache(g,M,1,[-100,y]);
-  // 扫过的环节闪一下
-  g.save();setT(g,M);g.globalCompositeOperation='lighter';
-  const flash=(j)=>{const q=P[j],sy=ap(M,q.x,q.y).y,d=y-sy;if(d<0||d>46)return;const a=1-d/46;g.lineWidth=1.2/S.kx;g.strokeStyle=W8(.8*a);g.beginPath();g.moveTo(q.L.x,q.L.y);g.quadraticCurveTo(q.x+q.tx*(q.wf+q.wb)*.28,q.y+q.ty*(q.wf+q.wb)*.28,q.R.x,q.R.y);g.stroke()};
-  G.trunk.forEach(flash);G.tail.forEach(flash);g.restore();
-  // 扫描线
-  g.setTransform(S.dpr,0,0,S.dpr,0,0);const lg=g.createLinearGradient(0,y-26,0,y+2);lg.addColorStop(0,'rgba(236,238,242,0)');lg.addColorStop(1,'rgba(236,238,242,.07)');g.fillStyle=lg;g.fillRect(0,y-26,S.W,28);
-  g.fillStyle='rgba(240,242,245,.7)';g.fillRect(0,y,S.W,.6);for(let x=6;x<S.W;x+=6){if(Math.sin(x*12.9+now*.01)>.55)g.fillRect(x,y-2,1,1)}
-  g.font='7px ui-monospace,Menlo,monospace';g.fillStyle='rgba(236,238,242,.6)';g.fillText(`SCAN ${String(Math.round(p*100)).padStart(3,'0')}%`,S.W-62,y-6);
-  setCounts(p);
-  if(p>=1){S.scan=null;setCounts(1);nextGrow()}}
- else drawCache(g,M,1);
- // 背鳍和胸鳍
- g.save();setT(g,M);g.globalCompositeOperation='lighter';const sa=S.scan?.4:1;xFin(g,t,1/S.kx,sa);xPect(g,t,1/S.kx,sa);
- // 巩固动画
- if(S.grow){const gr=S.grow,p=(now-gr.t0)/1000,arr=gr.part==='on'?G.trunk:G.tail,j0=arr[gr.ring],j1=arr[gr.ring+1],mid=(j0+j1)>>1;
-  if(p<1.3){const f=eio(p/1.3),k=Math.round(G.N+(mid-G.N)*f),v=P[Math.max(0,Math.min(G.N,k))].V;
-   const rg=g.createRadialGradient(v.x,v.y,0,v.x,v.y,3.2);rg.addColorStop(0,W8(.95));rg.addColorStop(1,W8(0));g.fillStyle=rg;g.beginPath();g.arc(v.x,v.y,3.2,0,7);g.fill();
-   g.lineWidth=.6/S.kx;g.strokeStyle=W8(.35);g.beginPath();for(let i=G.N;i>=k;i-=1){const q=P[i].V;i===G.N?g.moveTo(q.x,q.y):g.lineTo(q.x,q.y)}g.stroke()}
-  else if(p<2.3){const f=ease((p-1.3)/1),c=P[mid];g.translate(c.x,c.y);g.scale(.3+.7*f,.3+.7*f);g.translate(-c.x,-c.y);xRing(g,j0,j1,1.1*f+.2*(1-f)*Math.sin(p*30),1/S.kx,gr.part==='on')}
-  else{S.grow=null;S.cacheKey='';nextGrow()}}
- g.restore()}
-function nextGrow(){const q=S.pendGrow||[];if(!q.length){finishGrow();return}const n=q.shift();S.grow={...n,t0:performance.now()}}
+ let tp=S.tr?Math.min(1,(now-S.tr.t0)/S.tr.dur):(S.mode==='xray'?1:0);if(S.tr&&S.tr.dir<0)tp=1-tp;const e=eio(tp);
+ if(e<1)drawPondScene(g,nt,1-e,1+e*.35,e>0);
+ if(e>0){g.setTransform(1,0,0,1,0,0);g.globalAlpha=e;g.fillStyle=Pl.bg;g.fillRect(0,0,S.cv.width,S.cv.height);g.globalAlpha=1;
+  const T=heroT(t);caustics(g,nt,t,e,T);
+  const D=S.data,gh=S.led?Math.max(0,S.led.layersHist-S.led.layers):0,st=staticBg(nt,gh);g.setTransform(1,0,0,1,0,0);g.globalAlpha=e;g.drawImage(st.c,(-st.M-S.tilt.x*6)*S.dpr,(-st.M-S.tilt.y*5)*S.dpr);g.globalAlpha=1;
+  specks(g,nt,t,dt,e);fishes(g,nt,t,dt,e);
+  if(S.tr){// 过渡：海螺从水里的位置浮上来、放大、立正
+   const f=S.tr.from,ee=eio(Math.min(1,tp*1.15));let R=T;if(f){const fh=Math.max(f[2],f[3])*1.05,fw=fh*SA,fx=f[0]+f[2]/2-fw/2,fy=f[1]+f[3]/2-fh/2;R={x:fx+(T.x-fx)*ee,y:fy+(T.y-fy)*ee,w:fw+(T.w-fw)*ee,h:fh+(T.h-fh)*ee}}
+   drawShell(g,nt,R,t,Math.min(1,.4+tp))}
+  else if(S.intro){const it=S.intro,p=Math.min(1,(now-it.t0)/it.dur),y=T.y-8+(T.h+16)*ease(p);
+   drawShell(g,nt,T,t,.16);drawShell(g,nt,T,t,1,[-100,y]);drawWhorls(g,nt,T,t,1,y);
+   g.setTransform(S.dpr,0,0,S.dpr,0,0);const lg=g.createLinearGradient(0,y-34,0,y+2);lg.addColorStop(0,rgba(Pl.ink2,0));lg.addColorStop(1,rgba(Pl.ink2,nt?.14:.12));g.fillStyle=lg;g.fillRect(0,y-34,S.W,36);
+   g.fillStyle=rgba(Pl.ink,.7);g.fillRect(0,y,S.W,.6);g.font='7px ui-monospace,Menlo,monospace';g.textBaseline='bottom';g.fillText(`SCAN ${String(Math.round(p*100)).padStart(3,'0')}%`,S.W-60,y-5);
+   setCounts(p);if(p>=1){S.intro=null;root.classList.remove('scan');setCounts(1);nextGrow()}}
+  else{drawShell(g,nt,T,t,1);drawWhorls(g,nt,T,t,1);drawLens(g,nt,T,t);drawHold(g,nt,T,t)}
+  updateOverlay(T);moveFloats(T)}
+ else updateOverlay(null)}
 
-/* ---------- 手势：左右滑换角色、点海马进入 ---------- */
+/* ---------- 浮出的一行摘要（轻点某一圈螺层） ---------- */
+function clearFloats(){S.floats=[];const f=root&&root.querySelector('.xmem-floats');if(f)f.innerHTML=''}
+function floatWhorl(i){const D=S.data,b=bucket(i);const box=root.querySelector('.xmem-floats');
+ let html;if(!b){html=`<i class="mn">WHORL ${pad(i+1)} · 还没长到</i>`}
+ else{const L=D.on.slice(b[0],b[1]),x=L[L.length-1];html=`<i class="mn">WHORL ${pad(i+1)} · L.${pad(b[0]+1)}${b[1]-b[0]>1?'–'+pad(b[1]):''} · ${fmtD(x.t)}</i><span>${E(String(x.text||'').replace(/\s+/g,' ').slice(0,17))}${String(x.text||'').length>17?'…':''}</span>`}
+ box.querySelectorAll('.fl').forEach(e=>{if(+e.dataset.w===i)e.remove()});
+ const el=document.createElement('div');el.className='fl';el.dataset.w=i;el.innerHTML=html;box.appendChild(el);const f={i,el,t0:performance.now()};S.floats.push(f);
+ setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();S.floats=S.floats.filter(x=>x!==f)},600)},3200)}
+function moveFloats(T){for(const f of S.floats){const w=WH[f.i],[x,y]=SP(T,w[0],w[1]),up=Math.min(1,(performance.now()-f.t0)/900)*10;const fw=f.el.offsetWidth||180,left=Math.max(12,Math.min(S.W-fw-12,x-fw/2));f.el.style.transform=`translate(${left}px,${y-w[3]*T.h-50-up}px)`}}
+
+/* ---------- 注释框：第一次轻点显影，第二次打开列表 ---------- */
+function coTap(i){if(S.intro||S.tr)return;if(S.dev&&S.dev.i===i){openSheet(S.cos[i].k);return}develop(i)}
+function develop(i){const c=S.cos[i],T=heroT((performance.now()-S.t0)/1000),[x,y]=SP(T,c.a[0],c.a[1]);
+ S.dev={i,x,y,t0:performance.now(),sz:Math.min(96,S.W*.24)};S.cos.forEach((o,j)=>o.el&&o.el.classList.toggle('dev',j===i))}
+function undevelop(){S.dev=null;if(S.cos)S.cos.forEach(o=>o.el&&o.el.classList.remove('dev'))}
+
+/* ---------- 手势 ---------- */
+function onTiltDev(e){if(!S||S.mode!=='xray'||e.gamma==null)return;S.tilt.ox=Math.max(-1,Math.min(1,e.gamma/30))*.6;S.tilt.oy=Math.max(-1,Math.min(1,((e.beta||45)-45)/30))*.5}
 function bindGestures(){const cv=S.cv;let st=null;
- const down=(x,y)=>{st={x,y,t:performance.now(),m:0}};
- const move=(x,y)=>{if(st)st.m=Math.max(st.m,Math.hypot(x-st.x,y-st.y))};
- const up=(x,y)=>{if(!st||!root)return;const dx=x-st.x,dy=y-st.y,r=root.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;const s=st;st=null;
-  if(Math.abs(dx)>46&&Math.abs(dy)<60){if(S.mode==='pond')switchChar(dx<0?1:-1);return}
-  if(s.m>10||S.tr)return;
-  if(S.mode==='pond'){const hb=S.pd&&S.pd.hsBox;if(hb&&lx>hb[0]-20&&lx<hb[0]+hb[2]+20&&ly>hb[1]-20&&ly<hb[1]+hb[3]+20){if(!S.data.c){toast('还没有角色，先去档案里创建一个');return}toXray()}}
-  else if(S.mode==='xray'&&S.cos&&!S.sheet){// 点到身体部位也能打开最近的注释
-   let best=-1,bd=40;S.cos.forEach((c,i)=>{const d=Math.hypot(lx-c.sx,ly-c.sy);if(d<bd){bd=d;best=i}});if(best>=0)openCallout(best)}};
- cv.addEventListener('touchstart',e=>{const t=e.touches[0];down(t.clientX,t.clientY)},{passive:true});
- cv.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY)},{passive:true});
- cv.addEventListener('touchend',e=>{const t=e.changedTouches[0];up(t.clientX,t.clientY);e.preventDefault()},{passive:false});
- cv.addEventListener('mousedown',e=>down(e.clientX,e.clientY));cv.addEventListener('mousemove',e=>move(e.clientX,e.clientY));cv.addEventListener('mouseup',e=>up(e.clientX,e.clientY));
- // 水洼信息区也能左右滑
- const pn=root.querySelector('.xmem-pond');pn.addEventListener('touchstart',e=>{const t=e.touches[0];down(t.clientX,t.clientY)},{passive:true});pn.addEventListener('touchend',e=>{const t=e.changedTouches[0];up(t.clientX,t.clientY)},{passive:true})}
+ const P=e=>{const r=root.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{if(!root)return;const [x,y]=P(e);st={x,y,t:performance.now(),m:0,lens:false,drag:false,id:e.pointerId};
+  if(S.mode==='xray'&&!S.tr&&!S.intro){const dv=S.dev;if(dv&&Math.abs(x-dv.x)<dv.sz/2+6&&Math.abs(y-dv.y)<dv.sz/2+6){st.lens=true;st.lx=dv.x-x;st.ly=dv.y-y}
+   else st.timer=setTimeout(()=>{if(st&&st.m<9){S.hold={t0:performance.now(),y:0};root.classList.add('holding')}},450)}
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(!st)return;const [x,y]=P(e);st.m=Math.max(st.m,Math.hypot(x-st.x,y-st.y));
+  if(S.mode!=='xray')return;
+  if(st.lens){if(st.m>4){st.drag=true;const T=heroT((performance.now()-S.t0)/1000);S.dev.x=Math.max(T.x,Math.min(T.x+T.w,x+st.lx));S.dev.y=Math.max(T.y,Math.min(T.y+T.h,y+st.ly))}return}
+  if(st.m>9&&!S.hold){clearTimeout(st.timer);S.tilt.tx=Math.max(-1,Math.min(1,(x-st.x)/140));S.tilt.ty=Math.max(-1,Math.min(1,(y-st.y)/140))}});
+ const up=e=>{if(!st||!root)return;const s=st;st=null;clearTimeout(s.timer);const [x,y]=P(e);const dx=x-s.x,dy=y-s.y;S.tilt.tx=0;S.tilt.ty=0;
+  if(S.hold){S.hold=null;root.classList.remove('holding');return}
+  if(S.mode==='pond'){if(Math.abs(dx)>46&&Math.abs(dy)<70){switchChar(dx<0?1:-1);return}if(s.m>10||S.tr)return;
+   const hb=S.pond&&S.pond.p.hsBox;if(hb&&x>hb[0]-18&&x<hb[0]+hb[2]+18&&y>hb[1]-18&&y<hb[1]+hb[3]+18){if(!S.data.c){toast('还没有角色，先去档案里创建一个');return}toXray();return}
+   if(S.pond){const [u,v]=PVinv(x,y);if(S.pond.p.depthAt(u,v)>0)S.pond.p.ripple(u,v,.07)}return}
+  if(S.tr||S.intro||S.sheet)return;
+  if(s.lens){if(!s.drag)openSheet(S.cos[S.dev.i].k);return}
+  if(s.m>9)return;
+  // 轻点：螺层 → 浮出摘要；靠近某个锚点 → 显影；别处 → 收起镜头
+  const T=heroT((performance.now()-S.t0)/1000);let wi=-1,bd=1e9;WH.forEach((w,i)=>{const [cx,cy]=SP(T,w[0],w[1]),q=Math.hypot((x-cx)/(w[2]*T.w*1.25+6),(y-cy)/(w[3]*T.h*1.25+6));if(q<1&&q<bd){bd=q;wi=i}});
+  let ci=-1,cd=34;S.cos.forEach((c,i)=>{const [ax,ay]=SP(T,c.a[0],c.a[1]),d=Math.hypot(x-ax,y-ay);if(d<cd){cd=d;ci=i}});
+  if(ci>=0&&cd<22){coTap(ci);return}if(wi>=0){floatWhorl(wi);return}if(ci>=0){coTap(ci);return}undevelop()};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{if(st){clearTimeout(st.timer);st=null}S.hold=null;S.tilt.tx=S.tilt.ty=0;root&&root.classList.remove('holding')});
+ // 水塘信息区也能左右滑
+ const pn=root.querySelector('.xmem-pond');let ps=null;pn.addEventListener('pointerdown',e=>{ps={x:e.clientX,y:e.clientY}});pn.addEventListener('pointerup',e=>{if(!ps)return;const dx=e.clientX-ps.x,dy=e.clientY-ps.y;ps=null;if(Math.abs(dx)>46&&Math.abs(dy)<60)switchChar(dx<0?1:-1)})}
 
 /* ---------- 注释 → 列表 ---------- */
-function openCallout(i){if(S.zoom||S.sheet||S.scan)return;const c=S.cos[i];const fin=finTip((performance.now()-S.t0)/1000);const a=c.k==='kw'?fin:c.a;
- S.zoom={i,ax:a.x,ay:a.y,t0:performance.now(),dur:RM()?1:520};root.classList.add('zoom');
- setTimeout(()=>{if(root&&S.zoom)openSheet(c.k)},RM()?0:430)}
 function openSheet(k){S.sheet={k,edit:null,del:null,kw:null};renderSheet();root.classList.add('shon');requestAnimationFrame(()=>root.querySelector('.xmem-sh').classList.add('on'))}
-function closeSheet(inst){const sh=root&&root.querySelector('.xmem-sh');if(!sh||!S.sheet)return;S.sheet=null;sh.classList.remove('on');root.classList.remove('shon');
- if(S.zoom){S.zoom={...S.zoom,out:true,t0:performance.now(),dur:inst||RM()?1:460};setTimeout(()=>{if(!root)return;S.zoom=null;root.classList.remove('zoom')},inst||RM()?0:470)}}
+function closeSheet(inst){const sh=root&&root.querySelector('.xmem-sh');if(!sh||!S.sheet)return;S.sheet=null;sh.classList.remove('on');root.classList.remove('shon')}
 const X='<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
 function renderSheet(){const sh=root.querySelector('.xmem-sh'),st=S.sheet;if(!st)return;const D=S.data,c=D.c;
  const pinned=t=>c&&Array.isArray(c.memories)&&c.memories.some(m=>(typeof m==='string'?m:m&&m.text)===t);
@@ -459,18 +447,18 @@ function renderSheet(){const sh=root.querySelector('.xmem-sh'),st=S.sheet;if(!st
  const onItem=(x,i)=>item('on:'+x.id,`L.${pad(i+1)} · ${fmtD(x.t)}`,`${x.count||0} MSG`,x.text,onActs(x));
  const offItem=(s,i)=>item('off:'+s.id,`L.${pad(i+1)} · ${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${(s.msgs||[]).length} MSG`,s.sum,offActs(s));
  let hd='',body='';const none=t=>`<div class="none">${t}</div>`;
- if(st.k==='pin'){hd=['object (01) · CORONET','头冠 · 铭记',`${D.pins.length} PINNED · 与档案「记忆碎片」同步`];
+ if(st.k==='pin'){hd=['object (01) · APEX','头冠 · 铭记',`${D.pins.length} PINNED · 与档案「记忆碎片」同步`];
   body=D.pins.length?D.pins.map(p=>item('pin:'+p.i,`N° ${pad(p.i+1)}`,'',p.text,[['edit','编辑'],['del',st.del==='pin:'+p.i?'再点一次移出':'移出铭记',st.del==='pin:'+p.i?'warn':'']])).join(''):none('还没有铭记的记忆<br>在其他记忆上点「铭记」就会放到这里')}
- else if(st.k==='eye'){const L=D.latest;hd=['object (02) · OCULUS','眼 · 近期','LATEST LAYER'];
+ else if(st.k==='eye'){const L=D.latest;hd=['object (02) · APERTURA','眼 · 近期','LATEST LAYER'];
   body=L?(L.src==='on'?onItem(L.ref,L.n-1):offItem(L.ref,L.n-1))+`<div class="sec">${L.src==='on'?'ONLINE · 线上记忆层':'OFFLINE · 线下摘要'}</div>`:none('还没有记忆层')}
- else if(st.k==='on'){hd=['object (04) · TRUNK','躯干环节 · 线上',`${D.on.length} LAYERS · ${fmtN(D.onMsgs)} MSG`];
+ else if(st.k==='on'){hd=['object (04) · ANFRACTUS','躯干环节 · 线上',`${D.on.length} LAYERS · ${fmtN(D.onMsgs)} MSG`];
   body=D.on.length?D.on.map((x,i)=>[x,i]).reverse().map(([x,i])=>onItem(x,i)).join(''):none('还没有线上记忆层<br>在聊天设置里打开「记忆总结」')}
- else if(st.k==='off'){hd=['object (06) · CAUDA','卷尾 · 线下',`${D.off.length} LAYERS · ${D.offAll.length} SESSIONS · ${fmtN(D.offMsgs)} MSG`];
+ else if(st.k==='off'){hd=['object (06) · CANALIS','卷尾 · 线下',`${D.off.length} LAYERS · ${D.offAll.length} SESSIONS · ${fmtN(D.offMsgs)} MSG`];
   body=D.offAll.length?D.offAll.slice().reverse().map(s=>s.sum&&String(s.sum).trim()?offItem(s,D.off.indexOf(s)):item('off:'+s.id,`${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${(s.msgs||[]).length} MSG`,'这一次线下还没有摘要',[],true)).join(''):none('还没有线下记录')}
- else if(st.k==='kw'){hd=['object (03) · PINNA DORSALIS','背鳍 · 关键词',`${D.kw.length} KEYWORDS`];
+ else if(st.k==='kw'){hd=['object (03) · SPINAE','背鳍 · 关键词',`${D.kw.length} KEYWORDS`];
   const all=[...D.on.map((x,i)=>({x,i,t:'on'})),...D.off.map((s,i)=>({x:s,i,t:'off'}))];const hit=st.kw?all.filter(o=>(o.t==='on'?o.x.text:o.x.sum).includes(st.kw)):[];
   body=D.kw.length?`<div class="chips">${D.kw.map(([w,n])=>`<button data-kw="${E(w)}" class="${st.kw===w?'on':''}">${E(w)}<i>${n}</i></button>`).join('')}</div>`+(st.kw?`<div class="sec">含「${E(st.kw)}」的记忆 · ${hit.length}</div>`+hit.map(o=>o.t==='on'?onItem(o.x,o.i):offItem(o.x,o.i)).join(''):'<div class="sec">轻点关键词，看它出现在哪些记忆里</div>'):none('记忆还太少，提不出关键词')}
- else if(st.k==='pouch'){hd=['object (05) · MARSUPIUM','腹袋 · 未总结',`ON ${fmtN(D.pendOn.length)} · OFF ${fmtN(D.pendOff)} · 等待下一次总结`];
+ else if(st.k==='pouch'){hd=['object (05) · LABIUM','腹袋 · 未总结',`ON ${fmtN(D.pendOn.length)} · OFF ${fmtN(D.pendOff)} · 等待下一次总结`];
   const recent=D.pendOn.slice(-40).reverse();
   body=(recent.length?`<div class="sec">线上 · 最近 ${recent.length} 条</div>`+recent.map(m=>item('m:'+m.id,m.role==='user'?'ME':E(D.name).toUpperCase(),m.time?E(String(m.time).slice(0,16)):'',String(m.text||m.content||(m.type?'['+m.type+']':'')).slice(0,220),[],m.role==='user')).join(''):'')
    +(D.pendOff?`<div class="sec">线下 · 未摘要 ${fmtN(D.pendOff)} 条</div>`:'')+(!recent.length&&!D.pendOff?none('没有待总结的内容'):'')}
@@ -494,9 +482,11 @@ function act(id,a,el){const st=S.sheet,D=S.data,c=D.c,r=findRef(id);if(!c)return
   else if(r.t==='off'&&r.x)r.x.sum='';
   else if(r.t==='pin'){const m=c.memories[r.i];c.memories.splice(r.i,1);if(c.memAt&&typeof m==='string'&&!c.memories.includes(m))delete c.memAt[m]}
   commit('已删除');return}}
-function commit(msg){save();const k=S.sheet&&S.sheet.k,kw=S.sheet&&S.sheet.kw;const D0=S.data;S.data=collect(curId());
+function commit(msg){save();const k=S.sheet&&S.sheet.k,kw=S.sheet&&S.sheet.kw;S.data=collect(curId());S.led=ledgerSync(S.data);
  // 编辑/删除后不重放巩固动画
- S.prev={on:S.data.on.length,off:S.data.off.length};if(S.data.c)seenSet(S.data.id,S.prev);S.cacheKey='';
- renderCallouts();renderFoot();root.classList.add('ready');if(S.sheet){S.sheet.k=k;S.sheet.kw=kw;renderSheet()}toast(msg);void D0}
-window.__xmem={get S(){return S},G,toXray(){toXray()},freeze(on){if(on){S.isO&&(S.isO.dead=1);cancelAnimationFrame(S.raf);S.frozen=1}else{S.frozen=0;S.raf=requestAnimationFrame(loop)}}};
+ S.prev={on:S.data.on.length,off:S.data.off.length};if(S.data.c)seenSet(S.data.id,S.prev);
+ if(S.mode==='xray'){renderCallouts();renderFoot();root.classList.add('ready')}else renderPondUI();if(S.sheet){S.sheet.k=k;S.sheet.kw=kw;renderSheet()}toast(msg)}
+window.__xmem={get S(){return S},test(){S.tilt.tx=.7;S.tilt.ty=.25;floatWhorl(5);S.hold={t0:performance.now()-5200,y:0};root.classList.add('holding')},toXray(){toXray()},toPond(){toPond()},develop(i){develop(i)},whorl(i){floatWhorl(i)},
+ hold(on){if(on){S.hold={t0:performance.now()-4000,y:0}}else S.hold=null},tilt(x,y){S.tilt.tx=x;S.tilt.ty=y},
+ freeze(on){if(on){cancelAnimationFrame(S.raf);S.frozen=1}else{S.frozen=0;S.raf=requestAnimationFrame(loop)}}};
 })();
