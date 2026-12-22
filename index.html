@@ -1785,6 +1785,22 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 .lf-micro2 p:nth-child(2){margin-right:6px}
 .lf-micro2 .lf-strict{font-weight:600;color:var(--ink);letter-spacing:.05em}
 .lf-micro2 .lf-strict small{color:var(--moss);opacity:.9}
+.lf-bl-open{position:absolute;z-index:6;top:50.2cqh;left:34px;display:block;padding:4px 0;background:none;border:0;font:600 11px/1.4 var(--serif);letter-spacing:.08em;color:var(--moss);text-align:left;cursor:pointer}
+.lf-bl-open small{display:block;font:400 7.5px/1.3 ui-monospace,monospace;letter-spacing:.14em;opacity:.7}
+.lf-bl{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:7cqh 18px;
+  background:#f2efe8b3;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
+.lf-panel.lf-bl-on .lf-bl{display:flex}
+.lf-bl-in{width:100%;max-height:100%;overflow:auto;background:#fdfdfb;border-radius:22px;padding:20px 20px 16px;box-shadow:0 14px 34px -16px #1d2b2240;color:var(--ink);font-family:var(--serif)}
+.lf-bl h4{font-size:14px;letter-spacing:.16em;margin:0 0 8px;font-weight:600}
+.lf-bl h4 small{margin-left:8px;font-size:9px;letter-spacing:.14em;opacity:.6;font-weight:400}
+.lf-bl h4+ol,.lf-bl h4+p{margin:0 0 16px}
+.lf-bl ol{padding-left:18px}
+.lf-bl li,.lf-bl p{font-size:12px;line-height:1.75;letter-spacing:.03em}
+.lf-bl li::marker{color:var(--moss)}
+.lf-bl-close{display:block;width:100%;margin-top:4px;padding:11px 0;border:0;border-radius:999px;background:#1f2321;color:#f2efe8;font:500 12.5px/1 var(--serif);letter-spacing:.2em;cursor:pointer}
+.night-mode .lf-bl{background:#000b}
+.night-mode .lf-bl-in{background:#18201c;color:#e8ece8}
+.night-mode .lf-bl-close{background:#e8ece8;color:#111}
 /* 特别鸣谢 */
 .lf-band .lf-contact{top:9%}
 .lf-contact > span{display:block}
@@ -2070,10 +2086,26 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           </ol>
           <i class="lf-wire" aria-hidden="true"></i>
           <h3 class="lf-hand lf-h2">使用条款<small>terms</small></h3>
+          <button type="button" class="lf-bl-open" onclick="this.closest('.lf-panel').classList.add('lf-bl-on')">底线与违规处理 ›<small>RULES</small></button>
           <div class="lf-micro2">
             <p>用户上传的图片与文字如涉侵权，由上传者自行承担，与作者无关<small>UPLOADERS BEAR ALL LIABILITY FOR THEIR CONTENT</small></p>
             <p>禁止二改、商用、二传及倒卖<small>NO EDITS · NO RESALE · NO REPOST</small></p>
             <p class="lf-strict">仅对成年女性开放使用，未成年人及男性禁止使用<small>ADULT WOMEN ONLY · NO EXCEPTIONS</small></p>
+          </div>
+          <div class="lf-bl" role="dialog" aria-label="使用底线与违规处理">
+            <div class="lf-bl-in">
+              <h4>使用底线<small>rules</small></h4>
+              <ol>
+                <li>仅限本人使用。激活码一机一码，不得转借、分享或出售。</li>
+                <li>不得二改、商用、二传、倒卖，不得破解或绕过激活。</li>
+                <li>不得生成、上传、传播违法内容，不得涉及未成年人的色情内容。</li>
+                <li>不得冒充作者，不得以本程序的名义对外收费或宣传。</li>
+                <li>不得用本程序的内容骚扰、辱骂或攻击他人，包括作者与其他使用者。</li>
+              </ol>
+              <h4>违规处理<small>violations</small></h4>
+              <p>一经核实，立即取消使用资格：本机激活码作废，不再发放新码。同时公开避雷，以警示其他使用者与开发者。情节严重的，保留追究法律责任的权利。</p>
+              <button type="button" class="lf-bl-close" onclick="this.closest('.lf-panel').classList.remove('lf-bl-on')">我已了解</button>
+            </div>
           </div>
           <p class="lf-curve" aria-hidden="true">the white tree grows from the eye</p>
           <div class="lf-band">
