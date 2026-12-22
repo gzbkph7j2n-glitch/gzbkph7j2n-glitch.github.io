@@ -26,6 +26,56 @@ function shellImg(nt){const k=nt?'night':'day';let im=SIMG[k];
 function shellQuad(P,u,v,z,len,th){const ih=len,iw=len*SHELL.w/SHELL.h,ax=Math.cos(th),ay=Math.sin(th),bx=-ay,by=ax; // a=螺尖方向（素材的 -y），b=素材 +x
  const W0=(x,y)=>[u+bx*(x-.5)*iw-ax*(y-.5)*ih,v+by*(x-.5)*iw-ay*(y-.5)*ih];
  const o=W0(0,0),r=W0(1,0),d=W0(0,1),q=W0(1,1);return {o:P(o[0],o[1],z),r:P(r[0],r[1],z),d:P(d[0],d[1],z),q:P(q[0],q[1],z),at:(x,y)=>W0(x,y)}}
+
+/* 沉在塘底的海螺：先在离屏里画（微糊 → 焦散扫过 → 按深度吸收/散射染色 → 底部淤泥），
+   再按横条做一点水的折射抖动贴回去；底下先垫一层软接触影和一圈淤泥。 */
+const CF=(()=>{try{const x=document.createElement('canvas').getContext('2d');x.filter='blur(1px)';return x.filter==='blur(1px)'}catch(e){return false}})();
+const cv2=()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')}};
+function web(x,y,t){const a=Math.sin(x+Math.sin(y*1.3+t)*1.6+t*.4),b=Math.sin(y*1.1+Math.sin(x*1.2-t*.8)*1.7-t*.3);return Math.pow(Math.max(0,1-Math.abs(a+b)*.5),10)}
+function sunkShell(p,g,V,SQ,t,nt,abs,scat,a0,rm,tw){const im=shellImg(true);if(!im||!p.hsBox)return;const dpr=V.dpr,bx=p.hsBox,M=18,Sh=V.Sh||1;
+ const X0=Math.floor(bx[0]-M),Y0=Math.floor(bx[1]-M),W=Math.ceil(bx[2]+2*M),H=Math.ceil(bx[3]+2*M),cw=Math.max(2,Math.round(W*dpr)),ch=Math.max(2,Math.round(H*dpr));
+ const o=p.sk||(p.sk={a:cv2(),m:cv2(),k:cv2()});for(const q of [o.a,o.m])if(q.c.width!==cw||q.c.height!==ch){q.c.width=cw;q.c.height=ch}
+ const n=im.width,m=im.height,setQ=(x,dx,dy)=>x.setTransform(dpr*(SQ.r[0]-SQ.o[0])/n,dpr*(SQ.r[1]-SQ.o[1])/n,dpr*(SQ.d[0]-SQ.o[0])/m,dpr*(SQ.d[1]-SQ.o[1])/m,dpr*(SQ.o[0]-X0+(dx||0)),dpr*(SQ.o[1]-Y0+(dy||0)));
+ const z=Math.max(.5,-SQ.z),kz=nt?.3:.42,Tr=[Math.exp(-abs[0]*z*kz),Math.exp(-abs[1]*z*kz),Math.exp(-abs[2]*z*kz)],Ta=(Tr[0]+Tr[1]+Tr[2])/3;
+ const silt=tw(nt?[78,84,76]:[176,170,152],SQ.z),dark=tw(nt?[0,0,0]:[20,30,28],SQ.z);
+ // ---- 剪影（接触影、淤泥圈都用它） ----
+ const Mk=o.m.x;Mk.setTransform(1,0,0,1,0,0);Mk.globalCompositeOperation='source-over';Mk.clearRect(0,0,cw,ch);setQ(Mk);Mk.drawImage(im,0,0);Mk.setTransform(1,0,0,1,0,0);
+ Mk.globalCompositeOperation='source-in';Mk.fillStyle='#000';Mk.fillRect(0,0,cw,ch);Mk.globalCompositeOperation='source-over';
+ // ---- 塘底：软接触影（偏向背光一侧）+ 一圈淤泥 ----
+ const shadowOf=(col,al,blur,dx,dy)=>{g.save();g.setTransform(1,0,0,1,0,0);g.shadowColor=col;g.shadowBlur=blur*dpr;g.shadowOffsetX=(dx-W*4)*dpr;g.shadowOffsetY=dy*dpr;g.globalAlpha=al;g.drawImage(o.m.c,X0*dpr+W*4*dpr,Y0*dpr);g.restore()};
+ shadowOf(`rgb(${dark[0]|0},${dark[1]|0},${dark[2]|0})`,(nt?.75:.55)*a0,7,2.5,4.5);
+ shadowOf(`rgb(${dark[0]|0},${dark[1]|0},${dark[2]|0})`,(nt?.7:.5)*a0,1.6,.6,1.2);
+ shadowOf(`rgb(${silt[0]|0},${silt[1]|0},${silt[2]|0})`,(nt?.35:.55)*a0,3.5,0,1.5);
+ // ---- 海螺本体 ----
+ const A=o.a.x;A.setTransform(1,0,0,1,0,0);A.globalCompositeOperation='source-over';A.globalAlpha=1;A.clearRect(0,0,cw,ch);
+ if(CF)A.filter=`blur(${(.35+z*.06)*dpr}px)`;setQ(A);A.drawImage(im,0,0);if(!nt){A.globalAlpha=.45;A.drawImage(im,0,0);A.globalAlpha=1}if(CF)A.filter='none';A.setTransform(1,0,0,1,0,0);
+ // 按深度吸收（逐通道相乘），再散射染成水色
+ A.globalCompositeOperation='multiply';A.fillStyle=`rgb(${Tr[0]*255|0},${Tr[1]*255|0},${Tr[2]*255|0})`;A.fillRect(0,0,cw,ch);
+ A.globalCompositeOperation='destination-in';setQ(A);A.drawImage(im,0,0);if(!nt)A.drawImage(im,0,0);A.setTransform(1,0,0,1,0,0);
+ A.globalCompositeOperation='source-atop';A.fillStyle=`rgba(${scat[0]*255|0},${scat[1]*255|0},${scat[2]*255|0},${(1-Ta)*(nt?.4:.45)})`;A.fillRect(0,0,cw,ch);
+ // 焦散：细网从壳上扫过（世界坐标里算，和水体里的同一种）
+ const kw=48,kh=Math.max(8,Math.round(kw*H/W)),K=o.k;if(K.c.width!==kw||K.c.height!==kh){K.c.width=kw;K.c.height=kh;K.img=K.x.createImageData(kw,kh)}
+ const d8=K.img.data,ca=Math.exp(-z*.1)*(nt?.5:.9),tt=t*.5,cp=Math.cos(V.pitch||.9);
+ for(let j=0;j<kh;j++)for(let i=0;i<kw;i++){const wx=(X0+(i+.5)/kw*W)/Sh,wy=(Y0+(j+.5)/kh*H)/(Sh*cp);let c=web(wx*1.25,wy*1.25,tt)*.8+web(wx*2.1+7,wy*2.1+7,t*.37)*.35;c=Math.min(1,c*1.4)*ca;
+  const q=(i+j*kw)*4;d8[q]=nt?190:255;d8[q+1]=nt?235:255;d8[q+2]=nt?225:240;d8[q+3]=c*255}
+ K.x.putImageData(K.img,0,0);A.globalCompositeOperation='source-atop';A.imageSmoothingEnabled=true;A.globalAlpha=1;A.drawImage(K.c,0,0,cw,ch);
+ // 底部淤泥：沿壳的外缘一圈雾（剪影往里收一点的反相），再加近岸一侧的一层薄沙
+ A.globalAlpha=nt?.5:.6;A.shadowColor=`rgb(${silt[0]|0},${silt[1]|0},${silt[2]|0})`;A.shadowBlur=5*dpr;A.globalCompositeOperation='source-atop';
+ // 用剪影的“外部”投影到壳内：画一个挖掉剪影的大框，它的影子落在壳的边缘
+ const ring=o.r||(o.r=cv2());if(ring.c.width!==cw||ring.c.height!==ch){ring.c.width=cw;ring.c.height=ch}
+ ring.x.setTransform(1,0,0,1,0,0);ring.x.globalCompositeOperation='source-over';ring.x.fillStyle='#000';ring.x.fillRect(0,0,cw,ch);ring.x.globalCompositeOperation='destination-out';ring.x.drawImage(o.m.c,0,0);
+ A.shadowOffsetX=cw*3;A.drawImage(ring.c,-cw*3,0);A.shadowColor='transparent';A.shadowBlur=0;A.shadowOffsetX=0;
+ const gy=A.createLinearGradient(0,ch*.55,0,ch);gy.addColorStop(0,`rgba(${silt[0]|0},${silt[1]|0},${silt[2]|0},0)`);gy.addColorStop(1,`rgba(${silt[0]|0},${silt[1]|0},${silt[2]|0},${nt?.35:.45})`);A.globalAlpha=1;A.fillStyle=gy;A.fillRect(0,0,cw,ch);
+ A.globalCompositeOperation='source-over';
+ // ---- 贴回去：横条折射抖动 ----
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=a0*(nt?.92:.95);g.imageSmoothingEnabled=true;const st=Math.max(2,Math.round(2*dpr)),amp=(rm?0:1)*(.6+z*.06)*dpr;
+ for(let y=0;y<ch;y+=st){const yy=y/dpr+Y0,dx=Math.sin(yy*.11+t*2.1)*amp+Math.sin(yy*.047-t*1.3+X0*.02)*amp*.7,hh=Math.min(st,ch-y);
+  g.drawImage(o.a.c,0,y,cw,hh,X0*dpr+dx,Y0*dpr+y,cw,hh)}
+ g.restore();
+ // 淤泥里漂起的几粒细沙
+ if(!p.grit){p.grit=[];for(let k=0;k<14;k++)p.grit.push({a:Math.random(),b:Math.random(),ph:Math.random()*6.3,s:.5+Math.random()*.7})}
+ g.setTransform(dpr,0,0,dpr,0,0);for(const q of p.grit){const w=SQ.at(.15+q.a*.7,.55+q.b*.5),A2=V.P(w[0],w[1],SQ.z+.25+(rm?0:(Math.sin(t*.6+q.ph)*.5+.5)*.6)),c=tw(nt?[150,160,150]:[220,212,190],SQ.z+.5);
+  g.fillStyle=`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${(nt?.35:.5)*a0*(rm?.6:.4+.4*Math.sin(t*.9+q.ph*2))})`;g.fillRect(A2[0],A2[1],q.s,q.s)}}
 /* ================= WebGL 水 ================= */
 const VS='attribute vec2 a;varying vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;varying vec2 vUv;
@@ -169,11 +219,7 @@ function draw(p,g,V){
    const c=tw([mix(weedC0[0],weedC1[0],twa>0?.25+.6*twa:.1),mix(weedC0[1],weedC1[1],twa>0?.25+.6*twa:.1),mix(weedC0[2],weedC1[2],twa>0?.25+.6*twa:.1)],(z0+z1)/2);
    g.fillStyle=rgb(c,.92*a0);g.beginPath();g.moveTo(A[0]+nx*wa/2,A[1]+ny*wa/2);g.lineTo(B[0]+nx*wb/2,B[1]+ny*wb/2);g.lineTo(B[0]-nx*wb/2,B[1]-ny*wb/2);g.lineTo(A[0]-nx*wa/2,A[1]-ny*wa/2);g.closePath();g.fill()}};
  for(const it of items){if(it.k==='w')drawBlade(it.pts,it.bl);
-  else if(!p.hideShell){// 海螺
-   // 水里一律用浅色的 X 光壳（夜里的那张），叠亮：像在水下透光，白天在青水里也看得清
-   const im=shellImg(true);if(im){const n=im.width,m=im.height;g.save();g.setTransform(dpr*(SQ.r[0]-SQ.o[0])/n,dpr*(SQ.r[1]-SQ.o[1])/n,dpr*(SQ.d[0]-SQ.o[0])/m,dpr*(SQ.d[1]-SQ.o[1])/m,dpr*SQ.o[0],dpr*SQ.o[1]);
-    g.globalCompositeOperation='screen';g.globalAlpha=a0*(nt?.85:.95);g.drawImage(im,0,0);if(!nt){g.globalAlpha=a0*.35;g.drawImage(im,0,0)}g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-   g.setTransform(dpr,0,0,dpr,0,0)}}
+  else if(!p.hideShell)sunkShell(p,g,V,SQ,t,nt,abs,scat,a0,rm,tw);}
  // 气泡
  for(const bb of p.bub){const x=bb.u+(rm?0:Math.sin(bb.ph)*.06),A=P(x,bb.v,bb.z),r=Math.max(.6,bb.r*Sh),c=tw(nt?[200,214,206]:[255,255,252],bb.z);
   g.fillStyle=rgb(c,.1*a0);g.strokeStyle=rgb(c,.62*a0);g.lineWidth=Math.max(.4,r*.28);g.beginPath();g.ellipse(A[0],A[1],r,r*(.92+.08*Math.sin(bb.ph*2)),0,0,7);g.fill();g.stroke();

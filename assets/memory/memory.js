@@ -206,6 +206,10 @@ function pondSetup(){if(S.pond||!window.scPond)return S.pond;
  const depth=(u,v)=>{const a=Math.atan2(v,u),r=Math.hypot(u,v)/rimR(a,0);if(r>=1)return 0;return (Math.floor((1-Math.pow(r,1.7))*5.2)+.45)*DZ};
  const yaw=S.pv.yaw,th=Math.atan2(-Math.cos(yaw),-Math.sin(yaw))+.42;
  const p=scPond.make({R:20,N:256,dmax:6.4*DZ,step:DZ,seed:7,shell:15,th,hx:0,hy:0,weeds:6,reeds:5,reedH:6.5,peb:2.6,pebD:.3,refr:1,depth});
+ // 海螺放在水塘正中：取水面轮廓在屏幕上的中心，反推到塘底那一层的世界坐标（与缩放、平移无关，只算一次）
+ if(p.hp){const q=S.pv;let sx=0,sy=0,sn=0;for(let a=-20;a<=20;a+=.4)for(let b=-20;b<=20;b+=.4)if(p.depthAt(a,b)>0){const s=PV(a,b,0);sx+=s[0];sy+=s[1];sn++}sx/=sn||1;sy/=sn||1; // 水面在屏幕上的形心
+  let u=0,v=0,d=p.depthAt(0,0);for(let k=0;k<3;k++){const zc=-d*.9,w=PVinv(sx,sy+zc*Math.sin(q.pitch)*q.S);u=w[0];v=w[1];d=p.depthAt(u,v)||d}
+  p.hp.u=u;p.hp.v=v;p.hp.d=d}
  S.pond={p,last:0};return S.pond}
 function PV(u,v,z){const q=S.pv,c=Math.cos(q.yaw),s=Math.sin(q.yaw),cx=u*c-v*s,cy=u*s+v*c;return [q.cx+cx*q.S,q.cy+(cy*Math.cos(q.pitch)-z*Math.sin(q.pitch))*q.S]}
 function PVinv(x,y){const q=S.pv,cx=(x-q.cx)/q.S,cy=(y-q.cy)/q.S/Math.cos(q.pitch),c=Math.cos(q.yaw),s=Math.sin(q.yaw);return [cx*c+cy*s,-cx*s+cy*c]}
@@ -293,6 +297,41 @@ function derived(nt,kind){const key=(nt?'n':'d')+kind;if(S.der[key])return S.der
  else{g.globalCompositeOperation=nt?'lighter':'multiply';g.globalAlpha=nt?.55:.8;g.drawImage(im,0,0);g.globalAlpha=1;g.globalCompositeOperation='color';g.fillStyle=nt?'#62e6d2':'#167c7c';g.fillRect(0,0,c.width,c.height)} // 显影：更浓、更青
  g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);
  return S.der[key]=c}
+/* 取景框里的金属：把海螺的明暗压成枪灰/银灰，带拉丝纹和一点浮雕（由透明度的梯度算出受光面） */
+function metal(nt){const key=(nt?'n':'d')+'metal';if(S.der[key])return S.der[key];const im=shellIm(nt);if(!im)return null;
+ const w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);
+ let id;try{id=g.getImageData(0,0,w,h)}catch(e){return null}const d=id.data,A=new Float32Array(w*h);for(let i=0;i<w*h;i++)A[i]=d[i*4+3]/255;
+ const B=new Float32Array(w*h),B2=new Float32Array(w*h),r=1;for(let y=0;y<h;y++){let a=0;for(let x=-r;x<w;x++){if(x+r<w)a+=A[x+r+y*w];if(x-r-1>=0)a-=A[x-r-1+y*w];if(x>=0)B2[x+y*w]=a/(2*r+1)}}
+ for(let x=0;x<w;x++){let a=0;for(let y=-r;y<h;y++){if(y+r<h)a+=B2[x+(y+r)*w];if(y-r-1>=0)a-=B2[x+(y-r-1)*w];if(y>=0)B[x+y*w]=a/(2*r+1)}} // 先糊一下再求梯度，浮雕才顺、不起砂
+ const lo=nt?[58,63,69]:[38,43,49],hi=nt?[230,233,237]:[222,226,230],rows=new Float32Array(h);for(let y=0;y<h;y++){const q=Math.sin(y*12.9898)*43758.5453;rows[y]=q-Math.floor(q)}
+ for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=x+y*w,a=A[i];if(a<.01){d[i*4+3]=0;continue}
+  const gx=B[i+2]-B[i-2],gy=B[i+2*w]-B[i-2*w],bev=(-gx*.7-gy*.7)*1.6; // 左上受光
+  const br=((rows[y]-.5)*.7+(rows[(y*7+((x/48)|0)*13)%h]-.5)*.3)*.07; // 拉丝：很细的横向纹
+  const m=B[i]*.35+a*.65;let v=(Math.pow(Math.min(1,m*1.2),nt?.75:.85)*.84+.08)*(.88+.24*(1-(x/w+y/h)*.5))+bev+br;v=v<0?0:v>1?1:v;
+  for(let k=0;k<3;k++)d[i*4+k]=lo[k]+(hi[k]-lo[k])*v;d[i*4+3]=Math.min(255,(.35+a*1.3)*255)}
+ g.putImageData(id,0,0);return S.der[key]=c}
+/* 金属上缓慢移动的一道镜面高光（只在海螺形状里），每帧更新一次，所有取景框共用 */
+function metalSheen(nt,t){const mt=metal(nt);if(!mt)return null;const W=mt.width>>1,H=mt.height>>1;let sc=S.msheen;
+ if(!sc||sc.c.width!==W){const c=document.createElement('canvas');c.width=W;c.height=H;sc=S.msheen={c,g:c.getContext('2d'),f:-1}}
+ if(sc.f===S.frame)return sc.c;sc.f=S.frame;const x=sc.g,ph=RM()?.35:((t*.11)%1.6)-.3+S.tilt.x*.2;
+ x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.drawImage(mt,0,0,W,H);x.globalCompositeOperation='source-in';
+ const gr=x.createLinearGradient(W*(ph-.35),H*(ph-.35)*.6,W*(ph+.15),H*(ph+.15)*.6+H*.25);
+ gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.38,'rgba(255,255,255,.05)');gr.addColorStop(.5,'rgba(255,255,255,.9)');gr.addColorStop(.62,'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ x.fillStyle=gr;x.fillRect(0,0,W,H);return sc.c}
+/* 一个取景框：框内的海螺换成金属（mag 为放大倍数），带软投影和一圈内侧高光线 */
+function metalWin(g,nt,T,t,x,y,sz,mag,alpha,reveal){const mt=metal(nt);if(!mt)return;const Pl=PAL(nt),h=sz/2,u=(x-T.x)/T.w,v=(y-T.y)/T.h,W=T.w*mag,H=T.h*mag,ox=x-u*W,oy=y-v*H;
+ g.save();g.setTransform(S.dpr,0,0,S.dpr,0,0);g.globalAlpha=alpha;
+ g.shadowColor=nt?'rgba(0,0,0,.7)':'rgba(30,36,42,.22)';g.shadowBlur=mag>1?20:9;g.shadowOffsetY=mag>1?6:2.5;g.fillStyle=nt?'#17191b':'#dcdfe1';g.fillRect(x-h,y-h,sz,sz);g.shadowColor='transparent';
+ g.beginPath();g.rect(x-h,y-h,sz,sz);g.clip();
+ // 框内底色：冷灰，带一层很淡的竖向渐变（像金属托盘）
+ const bg=g.createLinearGradient(0,y-h,0,y+h);bg.addColorStop(0,nt?'#1f2225':'#e6e8ea');bg.addColorStop(1,nt?'#121415':'#d2d6d9');g.fillStyle=bg;g.fillRect(x-h,y-h,sz,sz);
+ if(mag>1){g.lineWidth=.5;g.strokeStyle=nt?'rgba(255,255,255,.06)':'rgba(40,46,52,.08)';g.beginPath();for(let k=-3;k<=3;k++){g.moveTo(x+k*sz/6,y-h);g.lineTo(x+k*sz/6,y+h);g.moveTo(x-h,y+k*sz/6);g.lineTo(x+h,y+k*sz/6)}g.stroke()}
+ if(reveal!=null&&reveal<1){const grey=derived(nt,'grey');if(grey){g.globalAlpha=alpha*.6;g.drawImage(grey,ox,oy,W,H);g.globalAlpha=alpha}g.save();g.beginPath();g.arc(x,y,Math.max(.01,reveal*sz*.85),0,7);g.clip()}
+ g.drawImage(mt,ox,oy,W,H);const sh=metalSheen(nt,t);if(sh){g.globalCompositeOperation=nt?'lighter':'screen';g.globalAlpha=alpha*(nt?.55:.75);g.drawImage(sh,ox,oy,W,H);g.globalCompositeOperation='source-over';g.globalAlpha=alpha}
+ if(reveal!=null&&reveal<1){g.restore();g.lineWidth=.8;g.strokeStyle=nt?'rgba(220,226,232,.6)':'rgba(70,76,82,.5)';g.beginPath();g.arc(x,y,reveal*sz*.85,0,7);g.stroke()}
+ // 内侧一圈细高光（浮起的金属边）
+ g.lineWidth=1;g.strokeStyle=nt?'rgba(255,255,255,.14)':'rgba(255,255,255,.75)';g.strokeRect(x-h+1,y-h+1,sz-2,sz-2);
+ g.restore()}
 /* 海螺 + 倾斜时扫过的一道光泽 */
 function drawShell(g,nt,T,t,alpha,clipY){const im=shellIm(nt);if(!im)return;const d=S.dpr;
  g.save();g.setTransform(d,0,0,d,0,0);if(clipY!=null){g.beginPath();g.rect(0,clipY[0],S.W,clipY[1]-clipY[0]);g.clip()}
@@ -326,21 +365,13 @@ function drawWhorls(g,nt,T,t,alpha,scanY){const Pl=PAL(nt),on=litN('on'),off=lit
    for(const [lw,al] of [[6,.08],[2.4,.22],[1,.9]]){g.lineWidth=lw;g.strokeStyle=rgba(nt?[220,255,248]:Pl.ink,al*(1-f*.6)*alpha);g.beginPath();g.ellipse(x,y,rx*(1+f*.25),ry*(1+f*.25),-.15,0,7);g.stroke()}}
   else{S.grow=null;nextGrow()}}}
 /* 镜头：注释框第一次轻点时，那里显影成更浓的青色；可以拖着当放大镜 */
-function drawLens(g,nt,T,t){const dv=S.dev;if(!dv)return;const Pl=PAL(nt),now=performance.now(),p=Math.min(1,(now-dv.t0)/(RM()?1:900)),sz=dv.sz*(.6+.4*ease(Math.min(1,p*1.6)));
- const x=dv.x,y=dv.y,h=sz/2,mag=1.75,u=(x-T.x)/T.w,v=(y-T.y)/T.h;const grey=derived(nt,'grey'),dev=derived(nt,'dev');if(!grey||!dev)return;
- g.save();g.setTransform(S.dpr,0,0,S.dpr,0,0);
- // 底：纸色/黑，盖住下面的海螺
- g.shadowColor=nt?'rgba(0,0,0,.6)':'rgba(40,60,60,.18)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillStyle=Pl.bg;g.fillRect(x-h,y-h,sz,sz);g.shadowColor='transparent';
- g.beginPath();g.rect(x-h,y-h,sz,sz);g.clip();
- // 镜头里的网格
- g.lineWidth=.5;g.strokeStyle=rgba(Pl.lc,.18);g.beginPath();for(let k=-3;k<=3;k++){g.moveTo(x+k*sz/6,y-h);g.lineTo(x+k*sz/6,y+h);g.moveTo(x-h,y+k*sz/6);g.lineTo(x+h,y+k*sz/6)}g.stroke();
- const W=T.w*mag,H=T.h*mag,ox=x-u*W,oy=y-v*H;
- g.globalAlpha=1;g.drawImage(grey,ox,oy,W,H);
- // 显影：从中心往外一圈圈漫开
- const r=ease(p)*sz*.85;if(r>0){g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.drawImage(dev,ox,oy,W,H);g.restore();
-  if(p<1){g.lineWidth=.8;g.strokeStyle=rgba(Pl.ink2,.5*(1-p));g.beginPath();g.arc(x,y,r,0,7);g.stroke()}}
- g.restore();
- g.setTransform(S.dpr,0,0,S.dpr,0,0);g.font='6.5px ui-monospace,Menlo,monospace';g.fillStyle=rgba(nt?[200,210,208]:[60,66,64],.8);g.textBaseline='top';g.fillText(`×${mag.toFixed(2)}  ${u.toFixed(3)} / ${v.toFixed(3)}`,x-h,y+h+5)}
+function drawLens(g,nt,T,t){const dv=S.dev;if(!dv)return;const now=performance.now(),p=Math.min(1,(now-dv.t0)/(RM()?1:900)),sz=dv.sz*(.6+.4*ease(Math.min(1,p*1.6)));
+ const x=dv.x,y=dv.y,h=sz/2,mag=1.75,u=(x-T.x)/T.w,v=(y-T.y)/T.h;
+ metalWin(g,nt,T,t,x,y,sz,mag,1,ease(p));
+ g.setTransform(S.dpr,0,0,S.dpr,0,0);g.font='6.5px ui-monospace,Menlo,monospace';g.fillStyle=nt?'rgba(205,210,214,.85)':'rgba(64,70,76,.85)';g.textBaseline='top';g.fillText(`×${mag.toFixed(2)}  ${u.toFixed(3)} / ${v.toFixed(3)}`,x-h,y+h+5)}
+/* 小取景框：每个注释框指着的那一处，框内是 1:1 的金属海螺 */
+const BOX=22;
+function drawFrames(g,nt,T,t){if(!S.cos||!root.classList.contains('ready'))return;S.cos.forEach((c,i)=>{if(S.dev&&S.dev.i===i)return;const [x,y]=SP(T,c.a[0],c.a[1]);metalWin(g,nt,T,t,x,y,BOX,1,1)})}
 /* 长按：一条很慢的扫描线，读数一直跳 */
 function drawHold(g,nt,T,t){const hd=S.hold;if(!hd)return;const Pl=PAL(nt),e=(performance.now()-hd.t0)/1000,top=T.y-6,bot=T.y+T.h+6;hd.y=top+((e*42)%(bot-top));
  const y=hd.y,v=(y-T.y)/T.h;g.setTransform(S.dpr,0,0,S.dpr,0,0);
@@ -355,10 +386,10 @@ function drawHold(g,nt,T,t){const hd=S.hold;if(!hd)return;const Pl=PAL(nt),e=(pe
 /* ---------- SVG：引线 + 角上的小方块 ---------- */
 function updateOverlay(T){const svg=root.querySelector('.xmem-ov');if(S.mode!=='xray'||!S.cos||S.tr){svg.style.opacity=0;return}svg.style.opacity=1;
  let ln='',sq='',bx='';const ready=root.classList.contains('ready');
- const box=(x,y,s,full)=>{const h=s/2;bx+=`M${x-h} ${y-h}h${s}v${s}h${-s}Z`;const q=full?3.4:2.6;for(const [cx,cy] of [[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]])sq+=`M${cx-q/2} ${cy-q/2}h${q}v${q}h${-q}Z`};
+ const box=(x,y,s,full)=>{const h=s/2;bx+=`M${x-h} ${y-h}h${s}v${s}h${-s}Z`;const q=full?4:3;for(const [cx,cy] of [[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]])sq+=`M${cx-q/2} ${cy-q/2}h${q}v${q}h${-q}Z`};
  const rr=root.getBoundingClientRect();
  S.cos.forEach((c,i)=>{let [ax,ay]=SP(T,c.a[0],c.a[1]);const dev=S.dev&&S.dev.i===i;if(dev){ax=S.dev.x;ay=S.dev.y}c.sx=ax;c.sy=ay;
-  if(!ready&&!dev)return;const s=dev?S.dev.sz*(.6+.4*ease(Math.min(1,(performance.now()-S.dev.t0)/560))):14;box(ax,ay,s,dev);
+  if(!ready&&!dev)return;const s=dev?S.dev.sz*(.6+.4*ease(Math.min(1,(performance.now()-S.dev.t0)/900*1.6))):BOX;box(ax,ay,s,dev);
   const el=c.el;if(!el)return;const r=el.getBoundingClientRect(),L=r.left-rr.left,R=r.right-rr.left,ly=r.top-rr.top+10;
   const lx=c.side==='l'?R+4:L-4,ex=c.side==='l'?lx+12:lx-12,h=s/2;
   const cx=ax+(c.side==='l'?-h:h)*(Math.abs(ay-ly)<h?1:.0),cy=ay+(Math.abs(ay-ly)<h?0:(ly<ay?-h:h));
@@ -386,7 +417,7 @@ function loop(now){if(!root)return;S.raf=requestAnimationFrame(loop);if(document
    g.setTransform(S.dpr,0,0,S.dpr,0,0);const lg=g.createLinearGradient(0,y-34,0,y+2);lg.addColorStop(0,rgba(Pl.ink2,0));lg.addColorStop(1,rgba(Pl.ink2,nt?.14:.12));g.fillStyle=lg;g.fillRect(0,y-34,S.W,36);
    g.fillStyle=rgba(Pl.ink,.7);g.fillRect(0,y,S.W,.6);g.font='7px ui-monospace,Menlo,monospace';g.textBaseline='bottom';g.fillText(`SCAN ${String(Math.round(p*100)).padStart(3,'0')}%`,S.W-60,y-5);
    setCounts(p);if(p>=1){S.intro=null;root.classList.remove('scan');setCounts(1);nextGrow()}}
-  else{drawShell(g,nt,T,t,1);drawWhorls(g,nt,T,t,1);drawLens(g,nt,T,t);drawHold(g,nt,T,t)}
+  else{drawShell(g,nt,T,t,1);drawWhorls(g,nt,T,t,1);drawFrames(g,nt,T,t);drawLens(g,nt,T,t);drawHold(g,nt,T,t)}
   updateOverlay(T);moveFloats(T)}
  else updateOverlay(null)}
 

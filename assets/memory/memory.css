@@ -13,8 +13,11 @@
 .xmem-ov .ln{fill:none;stroke:var(--ink);stroke-width:.6;opacity:.42}
 .xmem-ov .bx{fill:none;stroke:var(--ink);stroke-width:.6;opacity:.55}
 .xmem-ov .sq{fill:var(--ink);opacity:.8}
-.xmem.lv2 .xmem-ov .ln,.xmem.lv2 .xmem-ov .bx,.xmem.lv2 .xmem-ov .sq{stroke:var(--sh)}
-.xmem.lv2 .xmem-ov .sq{fill:var(--sh)}
+.xmem.lv2 .xmem-ov .ln{stroke:var(--sh)}
+/* 取景框：细而清楚的金属灰边 + 四角实心小方块（框内的金属在画布里画） */
+.xmem{--mt:#3f454b;--mt2:#ffffffcc}.night-mode .xmem{--mt:#d5dade;--mt2:#00000099}
+.xmem.lv2 .xmem-ov .bx{stroke:var(--mt);stroke-width:1;opacity:1;shape-rendering:crispEdges;vector-effect:non-scaling-stroke}
+.xmem.lv2 .xmem-ov .sq{fill:var(--mt);stroke:var(--mt2);stroke-width:.6;opacity:1;paint-order:stroke}
 
 /* 顶部 */
 .xmem-top{position:absolute;left:16px;right:16px;top:calc(var(--sc-top,47px) + 6px);display:flex;justify-content:space-between;align-items:center;z-index:4}
@@ -46,10 +49,10 @@
 .xmem-co small{display:block;margin-top:5px;font:400 7px/1.3 ui-monospace,Menlo,monospace;letter-spacing:1.2px;color:var(--t2);white-space:nowrap}
 .xmem-co.r{text-align:right}
 /* 显影：框里慢慢浸出海螺的青色 */
-.xmem .xmem-co.dev{background:color-mix(in srgb,var(--sh) 13%,var(--glass));box-shadow:0 8px 28px var(--shw)}
-.xmem-co.dev b,.xmem-co.dev em{color:var(--sh)}
-.xmem-co.dev s{background:var(--sh);opacity:1}
-.xmem-co.dev::after{content:"再点一次 · OPEN";display:block;margin-top:6px;font:400 6.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.3px;color:var(--sh)}
+.xmem .xmem-co.dev{background:color-mix(in srgb,var(--mt) 12%,var(--glass));box-shadow:0 8px 28px #0000001a,inset 0 0 0 1px color-mix(in srgb,var(--mt) 55%,transparent)}
+.xmem-co.dev b,.xmem-co.dev em{color:var(--mt)}
+.xmem-co.dev s{background:var(--mt);opacity:1;width:4px;height:4px}
+.xmem-co.dev::after{content:"再点一次 · OPEN";display:block;margin-top:6px;font:400 6.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.3px;color:var(--mt)}
 
 /* 浮出的一行摘要 */
 .xmem-floats{position:absolute;inset:0;pointer-events:none;z-index:4}
