@@ -211,6 +211,10 @@
    `每条回复 ${st.minLen}–${st.maxLen} 字。`,st.noSpeak?`不要替「${st.userName||'我'}」说话、做决定或写心理，只写${c.name}和环境。`:'',
    s.scene?`场景：${s.scene}`:'',st.longMem?`长期记忆：\n${st.longMem}`:'',s.sum?`前情摘要：\n${s.sum}`:'',
    (()=>{try{return window.scMemBridge?window.scMemBridge.forOffline(c.id):''}catch(e){return ''}})(),
+   (()=>{try{const R=window.scMemRecall;if(!R)return '';let q=[...s.msgs].reverse().filter(m=>m.r==='u').slice(0,2).reverse().map(m=>m.t).join(' ');if(!q)q=s.scene||'';
+    const ex=new Set(st.readChat?(pd.chatHistory||[]).filter(m=>!m.charId||m.charId===c.id).slice(-st.readChatN).map(m=>m.id):[]),exL=new Set();
+    try{if(window.scMemBridge)window.scMemBridge.onlineItems(c.id).forEach(x=>exL.add(String(x.id)))}catch(e){}
+    return (R.factsBlock(c.id,'offline')+(q?R.recallBlock(c.id,q,{mode:'offline',exclude:ex,excludeLayers:exL,offSess:s.id,offCtx:st.ctxN,userName:st.userName}):'')).trim()}catch(e){console.warn('[off] recall',e);return ''}})(),
    wb.length?`世界书：\n${wb.map(w=>`[${w.title}] ${w.content}`).join('\n')}`:''].filter(Boolean).join('\n')
   const msgs=[{role:'system',content:sys}]
   if(st.readChat){const h=(pd.chatHistory||[]).filter(m=>!m.charId||m.charId===c.id).slice(-st.readChatN);if(h.length)msgs.push({role:'system',content:'线上聊天最近的记录（供参考）：\n'+h.map(m=>(m.role==='user'?st.userName:c.name)+'：'+m.text).join('\n')})}
@@ -227,7 +231,9 @@
    save();busy=false;if(cur===s)renderChat();summarize(s)}
   catch(e){busy=false;renderChat();toast(e.message)}}
  async function summarize(s){const st=S();if(!st.autoSum)return;const n=s.msgs.length;if(n<st.sumEvery||n%st.sumEvery>1)return
-  try{s.sum=await call([{role:'system',content:'把下面的线下剧情压缩成 200 字以内的摘要，保留人物关系变化、关键事件和约定。'},{role:'user',content:(s.sum?'之前的摘要：'+s.sum+'\n':'')+s.msgs.slice(-st.sumEvery).map(m=>(m.r==='u'?st.userName:'对方')+'：'+m.t).join('\n')}],600);save()}catch(e){}}
+  const R=window.scMemRecall
+  try{const r=await call([{role:'system',content:'把下面的线下剧情压缩成 200 字以内的摘要，保留人物关系变化、关键事件和约定。'+(s.start?`这次见面开始于 ${s.start}，今天是 ${fmt(new Date()).slice(0,10)}。`:'')+(R?R.sumAddon(false):'')},{role:'user',content:(s.sum?'之前的摘要：'+s.sum+'\n':'')+s.msgs.slice(-st.sumEvery).map(m=>(m.r==='u'?st.userName:'对方')+'：'+m.t).join('\n')}],800)
+   if(R){const P=R.parseSum(r);s.sum=P.summary||r;R.addFacts(s.charId,P.facts,'off')}else s.sum=r;save()}catch(e){}}
 
  /* ================= 设置 ================= */
  function openSet(){renderSet();show('st')}

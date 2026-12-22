@@ -414,6 +414,13 @@ function describe(m,forAI){const ty=m.type||'text';const q=m.quote&&m.quote.text
     case 'location':return `[分享位置：${m.place}${m.addr?'（'+m.addr+'）':''}]`;case 'gift':return `[送出礼物：${m.gift}${m.note?'，附言：'+m.note:''}]`;
     case 'file':{const f=m.file||{};return `[发送文件：${f.name}${f.text?'\n文件内容：\n'+f.text.slice(0,3000):''}]`}
     default:return q+(m.text||'')}}
+function ctxMsgs(id,limit){const s=S(id);let M=msgsOf(id).filter(m=>!m.noMem&&m.type!=='theater'&&m.type!=='system');
+  if(s.mem.list.length&&s.mem.upTo){const k=M.findIndex(m=>m.id===s.mem.upTo);if(k>-1&&M.length-k-1>=6)M=M.slice(k+1)}return M.slice(-(limit||30))}
+const ctxIds=(id,limit)=>new Set(ctxMsgs(id,limit).map(m=>m.id));
+// 往事检索用的查询：最后一条对方消息之后用户说的话（最多 3 条）；没有就取最近 2 条
+function recallQuery(id){const M=msgsOf(id).filter(m=>!m.noMem&&m.type!=='theater'&&m.type!=='system');const u=[];
+  for(let i=M.length-1;i>=0&&u.length<3;i--){if(M[i].role!=='user')break;u.unshift(M[i])}
+  return (u.length?u:M.slice(-2)).map(m=>describe(m)).join(' ').slice(0,300)}
 function contextLines(id,limit){const s=S(id);let M=msgsOf(id).filter(m=>!m.noMem&&m.type!=='theater'&&m.type!=='system');
   if(s.mem.list.length&&s.mem.upTo){const k=M.findIndex(m=>m.id===s.mem.upTo);if(k>-1&&M.length-k-1>=6)M=M.slice(k+1)}
   M=M.slice(-(limit||30));const out=[];M.forEach(m=>{const role=m.role==='user'?'user':'assistant';const c=describe(m);const l=out[out.length-1];if(l&&l.role===role)l.content+='\n'+c;else out.push({role,content:c})});return out}
@@ -454,8 +461,11 @@ function sysPrompt(id,mode){const c=charOf(id),s=S(id);const recentText=msgsOf(i
 ${stk.length?`[表情包:名称]  发表情包，名称只能从这些里选：${stk.join('、')}\n`:''}[收款]  收下用户发来的待收转账（用户有待收转账时再用）`;
   if(s.inner)p+=`\n最后一行必须写 [心声:此刻你没说出口的真实想法]，20 字以内，它不会被用户直接看到。`;
   const wb=wbFor(id,recentText);if(wb)p+=`\n\n世界书（以下规则与设定按顺序生效，必须遵守）：\n${wb}`;
+  const R=window.scMemRecall;try{if(R)p+=R.chaptersBlock(s.mem)}catch(e){}
   const mem=s.mem.list.slice(-Math.max(1,s.mem.layers||3));if(mem.length)p+=`\n\n之前聊天的记忆总结：\n${mem.map((x,i)=>`${i+1}. ${x.text}`).join('\n')}`;
   try{if(window.scMemBridge)p+=window.scMemBridge.forOnline(id)||''}catch(e){}
+  try{if(R){p+=R.factsBlock(id,'online');const q=recallQuery(id);if(q){const exL=new Set(mem.map(x=>String(x.id)));try{if(window.scMemBridge)window.scMemBridge.offlineItems(id).forEach(x=>exL.add('off:'+x.id))}catch(e){}
+    p+=R.recallBlock(id,q,{mode:'online',exclude:ctxIds(id,30),excludeLayers:exL,userName:myName()})}}}catch(e){console.warn('[scv] recall',e)}
   if(s.tz.on){p+=`\n\n时间感知：你所在地 ${tzName(themTz(s))}（${tzOffset(themTz(s))}）现在是 ${tzNow(themTz(s),true)}；用户所在地 ${tzName(meTz(s))}（${tzOffset(meTz(s))}）现在是 ${tzNow(meTz(s),true)}。请自然地意识到彼此的时间（早晚、作息、时差），但不要每句都提。`;
     const M=msgsOf(id).filter(m=>m.t);if(M.length>1){const gapH=(Date.now()-M[M.length-1].t)/36e5;if(gapH>3)p+=`距离上一条消息已经过去约 ${Math.round(gapH)} 小时。`}}
   if(s.tr.on&&s.tr.from&&s.tr.from!=='自动')p+=`\n\n请全程用${s.tr.from}回复（心声除外）。`;
@@ -533,11 +543,17 @@ async function maybeSummarize(id,force){const s=S(id);if(!force&&!s.mem.auto)ret
   const M=msgsOf(id).filter(m=>!m.noMem&&m.type!=='theater'&&m.type!=='system');let k=s.mem.upTo?M.findIndex(m=>m.id===s.mem.upTo):-1;
   const pending=M.slice(k+1,Math.max(k+1,M.length-6));if(!force&&pending.length<(s.mem.threshold||60))return;if(!pending.length){if(force)toast('没有新的内容可以总结');return}
   if(force)toast('正在总结…');
-  const c=charOf(id);const txt=pending.map(m=>(m.role==='user'?myName():baseName(c))+'：'+describe(m)).join('\n');
-  const r=await callAI([{role:'system',content:`把下面这段聊天总结成一条记忆：保留关键事实、约定、称呼、情绪变化与重要细节，用第三人称，${baseName(c)} 与 ${myName()}，200 字以内，只输出总结。`},{role:'user',content:txt}],{temperature:.3});
+  const c=charOf(id),R=window.scMemRecall;const L=pending.map(m=>({t:m.t,line:(m.role==='user'?myName():baseName(c))+'：'+describe(m)}));
+  let txt=R?R.dayMarked(L):L.map(x=>x.line).join('\n');
+  // 放不进提示词的旧记忆层：顺带让这次总结把它们并成章节
+  const over=R?R.overflowLayers(s.mem):[];if(over.length)txt+=`\n\n更早的记忆层（只用来写【章节】）：\n${over.map((x,i)=>`${i+1}. ${x.text}`).join('\n')}`;
+  const r=await callAI([{role:'system',content:`把下面这段聊天总结成一条记忆：保留关键事实、约定、称呼、情绪变化与重要细节，用第三人称，${baseName(c)} 与 ${myName()}，200 字以内。今天是 ${new Date().toLocaleDateString('zh-CN')}。`+(R?R.sumAddon(over.length>0):'只输出总结。')},{role:'user',content:txt}],{temperature:.3});
   if(!r){if(force)toast('总结失败');return}
-  s.mem.list.push({id:uid(),t:Date.now(),text:r,count:pending.length});s.mem.upTo=pending[pending.length-1].id;
-  const cap=Math.max(1,s.mem.layers||3)*3;if(s.mem.list.length>cap){const old=s.mem.list.splice(0,s.mem.list.length-cap+1);s.mem.list.unshift({id:uid(),t:old[old.length-1].t,text:'（早期合并）'+old.map(x=>x.text).join(' ').slice(0,400),count:old.reduce((a,b)=>a+(b.count||0),0)})}
+  const P=R?R.parseSum(r):{summary:r,facts:[],chapter:''};
+  s.mem.list.push({id:uid(),t:Date.now(),text:P.summary||r,count:pending.length});s.mem.upTo=pending[pending.length-1].id;
+  if(R){R.addFacts(id,P.facts,'on');if(P.chapter&&over.length)R.applyChapter(s.mem,over,P.chapter)}
+  // 兜底：层数太多（多次没能并章节）时，把已并入章节的旧层清掉
+  const cap=Math.max(1,s.mem.layers||3)*6;if(s.mem.list.length>cap){const fo=s.mem.list.filter(x=>x.folded);fo.slice(0,s.mem.list.length-cap).forEach(x=>{const i=s.mem.list.indexOf(x);if(i>-1)s.mem.list.splice(i,1)})}
   save();if(force)toast('已生成一条记忆总结');if(V.page==='mem')renderSetPage()}
 
 /* ---------- 主动发起对话 ---------- */
@@ -763,7 +779,7 @@ PAGES.mem=(id,s)=>{const M=msgsOf(id).filter(m=>!m.noMem&&m.type!=='theater'&&m.
    <div class="scv-gh">参数</div><div class="scv-grp"><div class="scv-num"><span>层数</span><input type="number" min="1" max="10" value="${s.mem.layers}" data-k="layers"><span style="margin-left:10px">阈值</span><input type="number" min="10" max="500" step="10" value="${s.mem.threshold}" data-k="threshold"><span>条</span></div></div>
    <div class="scv-foot">层数 = 每次对话带上最近几条记忆总结；阈值 = 攒够多少条新消息再总结一次。目前有 ${pend} 条消息未总结。</div>
    <div style="height:12px"></div><button class="scv-btn" type="button" data-now>立即总结</button>
-   <div class="scv-gh">记忆（${s.mem.list.length}）</div><div class="scv-grp">${s.mem.list.length?s.mem.list.slice().reverse().map(x=>`<div class="scv-mem"><small>${E(fmt(new Date(x.t)))} · ${x.count||0} 条消息</small>${E(x.text)}<button type="button" data-del="${x.id}">删除</button></div>`).join(''):'<div class="scv-empty">还没有记忆总结</div>'}</div>`;
+   <div class="scv-gh">记忆（${s.mem.list.length}）</div><div class="scv-grp">${s.mem.list.length?s.mem.list.slice().reverse().map(x=>`<div class="scv-mem"><small>${E(fmt(new Date(x.t)))} · ${x.count||0} 条消息${x.folded?' · 已并入章节':''}</small>${E(x.text)}<button type="button" data-del="${x.id}">删除</button></div>`).join(''):'<div class="scv-empty">还没有记忆总结</div>'}</div>`;
   return {title:'记忆总结',html,after(){renderSetPage()},bind(set){set.querySelectorAll('[data-k]').forEach(inp=>inp.onchange=()=>{const k2=inp.dataset.k;let v=parseInt(inp.value,10);if(k2==='layers')v=clamp(v||3,1,10);else v=clamp(v||60,10,500);s.mem[k2]=v;save();renderSetPage()});
     set.querySelector('[data-now]').onclick=()=>maybeSummarize(id,true);
     set.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{s.mem.list=s.mem.list.filter(x=>String(x.id)!==b.dataset.del);if(!s.mem.list.length)s.mem.upTo=0;save();renderSetPage()})}}};

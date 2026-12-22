@@ -474,6 +474,13 @@ function bindGestures(){const cv=S.cv;let st=null;
 function openSheet(k){S.sheet={k,edit:null,del:null,kw:null};renderSheet();root.classList.add('shon');requestAnimationFrame(()=>root.querySelector('.xmem-sh').classList.add('on'))}
 function closeSheet(inst){const sh=root&&root.querySelector('.xmem-sh');if(!sh||!S.sheet)return;S.sheet=null;sh.classList.remove('on');root.classList.remove('shon')}
 const X='<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+// 事实卡片（scMemRecall，存 partitionsData.memFacts[charId]）
+function factsHtml(item,st,none){const R=window.scMemRecall,D=S.data;if(!R||!D.c)return '';const F=R.facts(D.id).slice().sort((a,b)=>(!!b.pin-!!a.pin)||(b.t-a.t)),now=Date.now();
+ const head=`<div class="sec fx">事实 · FACTS · ${F.length}<small>总结时自动记下，每次聊天都会带上</small></div>`;
+ if(!F.length)return head+none('还没有事实<br>下一次记忆总结时会自动记下生日、约定、喜好等');
+ return head+F.map(f=>{const nr=R.near(f,now),id='f:'+f.id;
+  return item(id,`${E(f.kind||'事实')}${f.date?' · '+E(f.date.replace(/-/g,'.')):''}`,`${nr?`<i class="br nr">● ${E(nr.lab)}</i>`:''}${f.src==='off'?'OFF':'ON'}`,f.text,
+   [['fpin',f.pin?'已置顶':'置顶',f.pin?'on':''],['edit','编辑'],['del',st.del===id?'再点一次删除':'删除',st.del===id?'warn':'']])}).join('')}
 function renderSheet(){const sh=root.querySelector('.xmem-sh'),st=S.sheet;if(!st)return;const D=S.data,c=D.c;
  const pinned=t=>c&&Array.isArray(c.memories)&&c.memories.some(m=>(typeof m==='string'?m:m&&m.text)===t);
  const item=(id,meta,meta2,text,acts,muted)=>{const ed=st.edit===id;return `<div class="it" data-id="${E(id)}"><div class="m"><span class="mn">${meta}</span><span class="mn">${meta2||''}</span></div>${ed?`<textarea>${E(text)}</textarea>`:`<p class="${muted?'u':''}">${E(text)}</p>`}
@@ -481,15 +488,18 @@ function renderSheet(){const sh=root.querySelector('.xmem-sh'),st=S.sheet;if(!st
  const onActs=x=>[['pin',pinned(x.text)?'已铭记':'铭记 PIN',pinned(x.text)?'on':''],['edit','编辑'],['del',st.del==='on:'+x.id?'再点一次删除':'删除',st.del==='on:'+x.id?'warn':'']];
  const offActs=s=>[['pin',pinned(s.sum)?'已铭记':'铭记 PIN',pinned(s.sum)?'on':''],['edit','编辑'],['del',st.del==='off:'+s.id?'再点一次删除':'删除摘要',st.del==='off:'+s.id?'warn':'']];
  const P=window.scMemBridge&&c?window.scMemBridge.picks(c.id):{on:new Set(),off:new Set()},BR='<i class="br" title="线下也会带上这一条">⇄ 互通</i>',BR2='<i class="br" title="线上聊天也会带上这一条">⇄ 互通</i>';
- const onItem=(x,i)=>item('on:'+x.id,`L.${pad(i+1)} · ${fmtD(x.t)}`,`${P.on.has(String(x.id))?BR:''}${x.count||0} MSG`,x.text,onActs(x));
+ const onItem=(x,i)=>item('on:'+x.id,`L.${pad(i+1)} · ${fmtD(x.t)}`,`${x.folded?'<i class="br fd">↳ 章节</i>':''}${P.on.has(String(x.id))?BR:''}${x.count||0} MSG`,x.text,onActs(x));
  const offItem=(s,i)=>item('off:'+s.id,`L.${pad(i+1)} · ${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${P.off.has(String(s.id))?BR2:''}${(s.msgs||[]).length} MSG`,s.sum,offActs(s));
  let hd='',body='';const none=t=>`<div class="none">${t}</div>`;
  if(st.k==='pin'){hd=['object (01) · APEX','头冠 · 铭记',`${D.pins.length} PINNED · 与档案「记忆碎片」同步`];
-  body=D.pins.length?D.pins.map(p=>item('pin:'+p.i,`N° ${pad(p.i+1)}`,'',p.text,[['edit','编辑'],['del',st.del==='pin:'+p.i?'再点一次移出':'移出铭记',st.del==='pin:'+p.i?'warn':'']])).join(''):none('还没有铭记的记忆<br>在其他记忆上点「铭记」就会放到这里')}
+  body=D.pins.length?D.pins.map(p=>item('pin:'+p.i,`N° ${pad(p.i+1)}`,'',p.text,[['edit','编辑'],['del',st.del==='pin:'+p.i?'再点一次移出':'移出铭记',st.del==='pin:'+p.i?'warn':'']])).join(''):none('还没有铭记的记忆<br>在其他记忆上点「铭记」就会放到这里');
+  body+=factsHtml(item,st,none)}
  else if(st.k==='eye'){const L=D.latest;hd=['object (02) · APERTURA','眼 · 近期','LATEST LAYER'];
   body=L?(L.src==='on'?onItem(L.ref,L.n-1):offItem(L.ref,L.n-1))+`<div class="sec">${L.src==='on'?'ONLINE · 线上记忆层':'OFFLINE · 线下摘要'}</div>`:none('还没有记忆层')}
  else if(st.k==='on'){hd=['object (04) · ANFRACTUS','躯干环节 · 线上',`${D.on.length} LAYERS · ${fmtN(D.onMsgs)} MSG${P.on.size?` · ⇄ ${P.on.size} 互通线下`:''}`];
-  body=D.on.length?D.on.map((x,i)=>[x,i]).reverse().map(([x,i])=>onItem(x,i)).join(''):none('还没有线上记忆层<br>在聊天设置里打开「记忆总结」')}
+  body=D.on.length?D.on.map((x,i)=>[x,i]).reverse().map(([x,i])=>onItem(x,i)).join(''):none('还没有线上记忆层<br>在聊天设置里打开「记忆总结」');
+  const CH=((((PD().chatConvo||{})[D.id]||{}).mem||{}).chapters)||[];
+  if(CH.length)body+=`<div class="sec">章节摘要 · CHAPTERS · ${CH.length}</div>`+CH.slice().reverse().map(x=>item('ch:'+x.id,`CH · ${fmtD(x.from)}–${fmtD(x.t)}`,`${x.n||0} LAYERS`,x.text,[['edit','编辑'],['del',st.del==='ch:'+x.id?'再点一次删除':'删除',st.del==='ch:'+x.id?'warn':'']])).join('')}
  else if(st.k==='off'){hd=['object (06) · CANALIS','卷尾 · 线下',`${D.off.length} LAYERS · ${D.offAll.length} SESSIONS · ${fmtN(D.offMsgs)} MSG${P.off.size?` · ⇄ ${P.off.size} 互通线上`:''}`];
   body=D.offAll.length?D.offAll.slice().reverse().map(s=>s.sum&&String(s.sum).trim()?offItem(s,D.off.indexOf(s)):item('off:'+s.id,`${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${(s.msgs||[]).length} MSG`,'这一次线下还没有摘要',[],true)).join(''):none('还没有线下记录')}
  else if(st.k==='kw'){hd=['object (03) · SPINAE','背鳍 · 关键词',`${D.kw.length} KEYWORDS`];
@@ -504,19 +514,23 @@ function renderSheet(){const sh=root.querySelector('.xmem-sh'),st=S.sheet;if(!st
  sh.querySelectorAll('[data-kw]').forEach(b=>b.onclick=()=>{st.kw=st.kw===b.dataset.kw?null:b.dataset.kw;renderSheet()});
  sh.querySelectorAll('.it [data-a]').forEach(b=>b.onclick=()=>act(b.closest('.it').dataset.id,b.dataset.a,b.closest('.it')))}
 function findRef(id){const D=S.data,[t,k]=[id.slice(0,id.indexOf(':')),id.slice(id.indexOf(':')+1)];
- if(t==='on')return {t,x:D.on.find(x=>String(x.id)===k)};if(t==='off')return {t,x:D.offAll.find(s=>String(s.id)===k)};if(t==='pin')return {t,i:+k};return {t}}
+ if(t==='on')return {t,x:D.on.find(x=>String(x.id)===k)};if(t==='off')return {t,x:D.offAll.find(s=>String(s.id)===k)};if(t==='pin')return {t,i:+k};if(t==='f')return {t,x:(window.scMemRecall?scMemRecall.facts(D.id):[]).find(f=>f.id===k)};
+ if(t==='ch'){const m=(((PD().chatConvo||{})[D.id]||{}).mem)||{};return {t,m,x:(m.chapters||[]).find(x=>String(x.id)===k)}}return {t}}
 function act(id,a,el){const st=S.sheet,D=S.data,c=D.c,r=findRef(id);if(!c)return;
- const text=r.t==='on'?r.x&&r.x.text:r.t==='off'?r.x&&r.x.sum:r.t==='pin'?(D.pins.find(p=>p.i===r.i)||{}).text:'';
+ const text=(r.t==='on'||r.t==='f'||r.t==='ch')?r.x&&r.x.text:r.t==='off'?r.x&&r.x.sum:r.t==='pin'?(D.pins.find(p=>p.i===r.i)||{}).text:'';
+ if(a==='fpin'){if(r.x){r.x.pin=!r.x.pin;commit(r.x.pin?'已置顶':'已取消置顶')}return}
  if(a==='edit'){st.edit=id;st.del=null;renderSheet();const ta=root.querySelector('.xmem-sh textarea');ta&&ta.focus();return}
  if(a==='cancel'){st.edit=null;renderSheet();return}
  if(a==='save'){const v=(el.querySelector('textarea').value||'').trim();if(!v){toast('内容不能为空');return}
-  if(r.t==='on'&&r.x)r.x.text=v;else if(r.t==='off'&&r.x)r.x.sum=v;else if(r.t==='pin'){const m=c.memories[r.i];if(typeof m==='string')c.memories[r.i]=v;else if(m)m.text=v}
+  if((r.t==='on'||r.t==='ch')&&r.x)r.x.text=v;else if(r.t==='f'&&r.x){r.x.text=v;const dm=v.match(/(\d{4})[-.\/年](\d{1,2})[-.\/月](\d{1,2})/);if(dm)r.x.date=`${dm[1]}-${pad(+dm[2])}-${pad(+dm[3])}`}else if(r.t==='off'&&r.x)r.x.sum=v;else if(r.t==='pin'){const m=c.memories[r.i];if(typeof m==='string')c.memories[r.i]=v;else if(m)m.text=v}
   st.edit=null;commit('已保存');return}
  if(a==='pin'){if(!text)return;c.memories=Array.isArray(c.memories)?c.memories:[];const i=c.memories.findIndex(m=>(typeof m==='string'?m:m&&m.text)===text);
   if(i>-1){c.memories.splice(i,1);commit('已移出铭记')}else{c.memories.unshift(text);(c.memAt=c.memAt||{})[text]=Date.now();commit('已铭记')}return}
  if(a==='del'){if(st.del!==id){st.del=id;renderSheet();return}st.del=null;
   if(r.t==='on'){const cv=PD().chatConvo[c.id];cv.mem.list=cv.mem.list.filter(x=>x!==r.x);if(!cv.mem.list.length)cv.mem.upTo=0}
   else if(r.t==='off'&&r.x)r.x.sum='';
+  else if(r.t==='f'&&r.x&&window.scMemRecall)scMemRecall.delFact(c.id,r.x.id);
+  else if(r.t==='ch'&&r.x){const ids=new Set(r.x.ids||[]);r.m.chapters=r.m.chapters.filter(x=>x!==r.x);(r.m.list||[]).forEach(x=>{if(ids.has(String(x.id)))delete x.folded})}
   else if(r.t==='pin'){const m=c.memories[r.i];c.memories.splice(r.i,1);if(c.memAt&&typeof m==='string'&&!c.memories.includes(m))delete c.memAt[m]}
   commit('已删除');return}}
 function commit(msg){save();const k=S.sheet&&S.sheet.k,kw=S.sheet&&S.sheet.kw;S.data=collect(curId());S.led=ledgerSync(S.data);
