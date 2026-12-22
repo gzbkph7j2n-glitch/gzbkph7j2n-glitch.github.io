@@ -152,11 +152,16 @@ function switchChar(d){const n=S.ids.length;if(n<2)return;S.idx=(S.idx+d+n)%n;co
 /* ---------- 第一层：水塘 UI ---------- */
 function ledLine(){const L=S.led;if(!L||!S.data.c)return '';const del=L.msgsHist>L.msgs;
  return `<small class="mn pn-led">${fmtN(L.msgs)} 条 · 历史 ${fmtN(L.msgsHist)}<em>自 ${fmtD(L.since)} 起计入已删除</em></small>`}
+// 线上线下记忆互通（开关存在角色档案 memBridge 上，默认开）
+const brOn=D=>!!(D&&D.c&&window.scMemBridge&&window.scMemBridge.isOn(D.id));
+function brLine(){const D=S.data;if(!D.c||!window.scMemBridge)return '';const on=brOn(D);
+ return `<button class="pn-br${on?' on':''}" type="button" role="switch" aria-checked="${on}" aria-label="线上线下记忆互通"><span class="mn">ONLINE</span><i class="sw"><s></s></i><span class="mn">OFFLINE</span><em>线上线下记忆互通${on?'':' · 已关'}</em></button>`}
 function renderPondUI(){const el=root.querySelector('.xmem-pond'),D=S.data;
  const v=(a,b)=>D.c?`<b>${a}</b><u>层</u><span>·</span><b>${fmtN(b)}</b><u>条</u>`:'<b>—</b>';
  const n=S.ids.length;el.innerHTML=`<div class="pn-sel"><button class="pv"${n<2?' disabled':''} aria-label="上一个"><svg viewBox="0 0 12 12"><path d="M8 2L4 6l4 4"/></svg></button><div class="pn-nm">${D.c?E(D.name):'还没有角色'}</div><button class="nx"${n<2?' disabled':''} aria-label="下一个"><svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg></button></div>${n>1?`<div class="pn-dots">${S.ids.slice(0,12).map((_,i)=>`<i class="${i===S.idx?'on':''}"></i>`).join('')}</div>`:''}
   <div class="pn-row"><div><small class="mn">ONLINE · 线上</small><p>${v(D.on.length,D.onMsgs)}</p></div><div><small class="mn">OFFLINE · 线下</small><p>${v(D.off.length,D.offMsgs)}</p></div></div>
-  ${ledLine()}<small class="mn pn-hint">${D.c?'轻点海螺 · TAP THE SHELL':'先去档案里创建一个角色'}</small>`;
+  ${brLine()}${ledLine()}<small class="mn pn-hint">${D.c?'轻点海螺 · TAP THE SHELL':'先去档案里创建一个角色'}</small>`;
+ const br=el.querySelector('.pn-br');if(br)br.onclick=e=>{e.stopPropagation();const B=window.scMemBridge;if(!B||!D.c)return;B.setOn(D.id,!B.isOn(D.id));renderPondUI();toast(B.isOn(D.id)?'线上线下记忆已互通':'已关闭记忆互通')};
  el.querySelector('.pv').onclick=()=>switchChar(-1);el.querySelector('.nx').onclick=()=>switchChar(1)}
 
 /* ---------- 第二层：注释 ---------- */
@@ -475,16 +480,17 @@ function renderSheet(){const sh=root.querySelector('.xmem-sh'),st=S.sheet;if(!st
   ${acts.length?`<div class="ac">${ed?'<button data-a="save" class="on">保存 SAVE</button><button data-a="cancel">取消</button>':acts.map(a=>`<button data-a="${a[0]}" class="${a[2]||''}">${a[1]}</button>`).join('')}</div>`:''}</div>`};
  const onActs=x=>[['pin',pinned(x.text)?'已铭记':'铭记 PIN',pinned(x.text)?'on':''],['edit','编辑'],['del',st.del==='on:'+x.id?'再点一次删除':'删除',st.del==='on:'+x.id?'warn':'']];
  const offActs=s=>[['pin',pinned(s.sum)?'已铭记':'铭记 PIN',pinned(s.sum)?'on':''],['edit','编辑'],['del',st.del==='off:'+s.id?'再点一次删除':'删除摘要',st.del==='off:'+s.id?'warn':'']];
- const onItem=(x,i)=>item('on:'+x.id,`L.${pad(i+1)} · ${fmtD(x.t)}`,`${x.count||0} MSG`,x.text,onActs(x));
- const offItem=(s,i)=>item('off:'+s.id,`L.${pad(i+1)} · ${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${(s.msgs||[]).length} MSG`,s.sum,offActs(s));
+ const P=window.scMemBridge&&c?window.scMemBridge.picks(c.id):{on:new Set(),off:new Set()},BR='<i class="br" title="线下也会带上这一条">⇄ 互通</i>',BR2='<i class="br" title="线上聊天也会带上这一条">⇄ 互通</i>';
+ const onItem=(x,i)=>item('on:'+x.id,`L.${pad(i+1)} · ${fmtD(x.t)}`,`${P.on.has(String(x.id))?BR:''}${x.count||0} MSG`,x.text,onActs(x));
+ const offItem=(s,i)=>item('off:'+s.id,`L.${pad(i+1)} · ${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${P.off.has(String(s.id))?BR2:''}${(s.msgs||[]).length} MSG`,s.sum,offActs(s));
  let hd='',body='';const none=t=>`<div class="none">${t}</div>`;
  if(st.k==='pin'){hd=['object (01) · APEX','头冠 · 铭记',`${D.pins.length} PINNED · 与档案「记忆碎片」同步`];
   body=D.pins.length?D.pins.map(p=>item('pin:'+p.i,`N° ${pad(p.i+1)}`,'',p.text,[['edit','编辑'],['del',st.del==='pin:'+p.i?'再点一次移出':'移出铭记',st.del==='pin:'+p.i?'warn':'']])).join(''):none('还没有铭记的记忆<br>在其他记忆上点「铭记」就会放到这里')}
  else if(st.k==='eye'){const L=D.latest;hd=['object (02) · APERTURA','眼 · 近期','LATEST LAYER'];
   body=L?(L.src==='on'?onItem(L.ref,L.n-1):offItem(L.ref,L.n-1))+`<div class="sec">${L.src==='on'?'ONLINE · 线上记忆层':'OFFLINE · 线下摘要'}</div>`:none('还没有记忆层')}
- else if(st.k==='on'){hd=['object (04) · ANFRACTUS','躯干环节 · 线上',`${D.on.length} LAYERS · ${fmtN(D.onMsgs)} MSG`];
+ else if(st.k==='on'){hd=['object (04) · ANFRACTUS','躯干环节 · 线上',`${D.on.length} LAYERS · ${fmtN(D.onMsgs)} MSG${P.on.size?` · ⇄ ${P.on.size} 互通线下`:''}`];
   body=D.on.length?D.on.map((x,i)=>[x,i]).reverse().map(([x,i])=>onItem(x,i)).join(''):none('还没有线上记忆层<br>在聊天设置里打开「记忆总结」')}
- else if(st.k==='off'){hd=['object (06) · CANALIS','卷尾 · 线下',`${D.off.length} LAYERS · ${D.offAll.length} SESSIONS · ${fmtN(D.offMsgs)} MSG`];
+ else if(st.k==='off'){hd=['object (06) · CANALIS','卷尾 · 线下',`${D.off.length} LAYERS · ${D.offAll.length} SESSIONS · ${fmtN(D.offMsgs)} MSG${P.off.size?` · ⇄ ${P.off.size} 互通线上`:''}`];
   body=D.offAll.length?D.offAll.slice().reverse().map(s=>s.sum&&String(s.sum).trim()?offItem(s,D.off.indexOf(s)):item('off:'+s.id,`${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${(s.msgs||[]).length} MSG`,'这一次线下还没有摘要',[],true)).join(''):none('还没有线下记录')}
  else if(st.k==='kw'){hd=['object (03) · SPINAE','背鳍 · 关键词',`${D.kw.length} KEYWORDS`];
   const all=[...D.on.map((x,i)=>({x,i,t:'on'})),...D.off.map((s,i)=>({x:s,i,t:'off'}))];const hit=st.kw?all.filter(o=>(o.t==='on'?o.x.text:o.x.sum).includes(st.kw)):[];

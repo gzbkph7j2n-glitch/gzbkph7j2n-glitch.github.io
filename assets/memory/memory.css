@@ -122,5 +122,17 @@
 .xmem-pond .pn-led em{display:block;margin-top:6px;font-style:normal;color:var(--t3);letter-spacing:1.3px}
 .xmem-pond .pn-hint{display:block;margin-top:16px}
 .xmem.lv2 .xmem-pond{pointer-events:none}
+/* 线上线下记忆互通：数字下面一条细细的开关 */
+.xmem-pond .pn-br{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:6px 4px;flex-wrap:wrap;justify-content:center}
+.xmem-pond .pn-br .mn{color:var(--t3);transition:color .3s}
+.xmem-pond .pn-br .sw{position:relative;width:30px;height:12px;display:block}
+.xmem-pond .pn-br .sw::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:.6px dashed var(--t3);transition:border-color .3s}
+.xmem-pond .pn-br .sw s{position:absolute;top:50%;left:0;width:5px;height:5px;margin-top:-2.5px;background:var(--t3);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s}
+.xmem-pond .pn-br.on .sw::before{border-top-style:solid;border-color:var(--sh)}
+.xmem-pond .pn-br.on .sw s{transform:translateX(25px);background:var(--sh);box-shadow:-25px 0 0 var(--sh)}
+.xmem-pond .pn-br.on .mn{color:var(--t2)}
+.xmem-pond .pn-br em{flex-basis:100%;font:400 10px/1 "Songti SC","Noto Serif SC",serif;font-style:normal;letter-spacing:.2em;color:var(--t2);margin-top:2px}
+.xmem-pond .pn-br:not(.on) em{color:var(--t3)}
+.xmem-sh .it .m .br{font-style:normal;color:var(--sh);opacity:.85;margin-right:8px;letter-spacing:1px}
 
 @media (prefers-reduced-motion:reduce){.xmem,.xmem-sh,.xmem-co,.xmem-floats .fl{transition:none!important;animation:none!important}.xmem-floats .fl{opacity:1}}

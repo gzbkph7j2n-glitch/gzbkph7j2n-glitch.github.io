@@ -210,6 +210,7 @@
    `文风：${style}`,`人称：用${st.person}叙述。对白用${st.quote==='「」'?'「」':'“”'}。`,
    `每条回复 ${st.minLen}–${st.maxLen} 字。`,st.noSpeak?`不要替「${st.userName||'我'}」说话、做决定或写心理，只写${c.name}和环境。`:'',
    s.scene?`场景：${s.scene}`:'',st.longMem?`长期记忆：\n${st.longMem}`:'',s.sum?`前情摘要：\n${s.sum}`:'',
+   (()=>{try{return window.scMemBridge?window.scMemBridge.forOffline(c.id):''}catch(e){return ''}})(),
    wb.length?`世界书：\n${wb.map(w=>`[${w.title}] ${w.content}`).join('\n')}`:''].filter(Boolean).join('\n')
   const msgs=[{role:'system',content:sys}]
   if(st.readChat){const h=(pd.chatHistory||[]).filter(m=>!m.charId||m.charId===c.id).slice(-st.readChatN);if(h.length)msgs.push({role:'system',content:'线上聊天最近的记录（供参考）：\n'+h.map(m=>(m.role==='user'?st.userName:c.name)+'：'+m.text).join('\n')})}
@@ -232,6 +233,7 @@
  function openSet(){renderSet();show('st')}
  function renderSet(sub){const el=root.querySelector('.xoff-st'),st=S(),pd=AD().partitionsData||{},wbs=(pd.worldbookEntries||[])
   const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(o=>`<button class="${st[k]===o?'on':''}" data-v="${o}">${o}</button>`).join('')}</div>`
+  const bc=cur?charOf(cur.charId):curChar(),bOn=!!(window.scMemBridge&&bc.id&&window.scMemBridge.isOn(bc.id))
   const tg=k=>`<button class="tg${st[k]?' on':''}" data-t="${k}"></button>`
   const stp=(k,a,b,d)=>`<div class="step" data-s="${k}" data-a="${a}" data-b="${b}" data-d="${d}"><button>−</button><span>${st[k]}</span><button>+</button></div>`
   if(sub==='data'){const s=cur
@@ -262,6 +264,7 @@
    <div class="row"><span>模型<small>留空跟随设置里的 API</small></span><input type="text" data-i="model" value="${esc(st.model)}" placeholder="跟随设置"></div></div>
   <div class="gh"><span>记忆</span><span class="mono">MEMORY</span></div><div class="grp">
    <div class="row"><span>带上最近几条</span>${stp('ctxN',4,80,2)}</div>
+   <div class="row"><span>线上线下记忆互通<small>${esc(bc.name||'对方')} · 线上记忆总结与线下摘要互相带上</small></span><button class="tg${bOn?' on':''}" data-br="1"${bc.id?'':' disabled'}></button></div>
    <div class="row"><span>参考线上聊天<small>读取消息里最近的记录</small></span>${tg('readChat')}</div>
    ${st.readChat?`<div class="row"><span>读取条数</span>${stp('readChatN',2,50,2)}</div>`:''}
    <div class="row"><span>自动总结<small>每隔一段写一份前情摘要</small></span>${tg('autoSum')}</div>
@@ -288,6 +291,7 @@
   el.querySelectorAll('[data-x=sum]').forEach(n=>n.oninput=()=>{cur.sum=n.value;save()})
   el.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[sg.dataset.k]=b.dataset.v;upd();renderSet()}))
   el.querySelectorAll('.chips').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[sg.dataset.c]=b.dataset.v;upd();renderSet()}))
+  el.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>{if(!bc.id||!window.scMemBridge)return;window.scMemBridge.setOn(bc.id,!window.scMemBridge.isOn(bc.id));renderSet();toast(window.scMemBridge.isOn(bc.id)?'线上线下记忆已互通':'已关闭记忆互通')})
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st[b.dataset.t]=!st[b.dataset.t];upd();renderSet()})
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=isNaN(+b.dataset.w)?b.dataset.w:+b.dataset.w,i=st.wbOn.indexOf(id);i<0?st.wbOn.push(id):st.wbOn.splice(i,1);upd();renderSet()})
   el.querySelectorAll('.step').forEach(x=>{const k=x.dataset.s,a=+x.dataset.a,b=+x.dataset.b,d=+x.dataset.d,[m,p]=x.querySelectorAll('button');m.onclick=()=>{st[k]=Math.max(a,st[k]-d);upd();renderSet()};p.onclick=()=>{st[k]=Math.min(b,st[k]+d);upd();renderSet()}})
