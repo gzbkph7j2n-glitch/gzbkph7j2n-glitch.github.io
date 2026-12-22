@@ -50,15 +50,19 @@ function corpus(id,o){const pd=PD(),c=charOf(id)||{},me=o.userName||'我',nm=c.n
   M.forEach((m,i)=>{if(ex.has(m.id))return;const t=msgText(m);if(!t||t.length<2)return;
    const tm=m.t||Date.parse(String(m.ts||'').replace(' ','T'))||0;
    // 前后各带一句对方的话（同一段对话里，相隔 6 小时以内）
-   const nb=x=>x&&x.role!==m.role&&!ex.has(x.id)&&(!tm||!x.t||Math.abs(x.t-tm)<216e5)?(x.role==='user'?me:nm)+'：'+msgText(x):'';
-   docs.push({k:'m',src:'on',key:'on:'+i,t:tm,text:t,who:m.role==='user'?me:nm,before:nb(M[i-1]),after:nb(M[i+1]),grp:'on',idx:i})});
+   // 前后各带两句（同一段对话里，相隔 6 小时以内），让模型看到前因后果
+   const nb=x=>x&&!ex.has(x.id)&&(!tm||!x.t||Math.abs(x.t-tm)<216e5)&&msgText(x)?(x.role==='user'?me:nm)+'：'+msgText(x):'';
+   const bf=[nb(M[i-2]),nb(M[i-1])].filter(Boolean).join(' ／ '),af=[nb(M[i+1]),nb(M[i+2])].filter(Boolean).join(' ／ ');
+   docs.push({k:'m',src:'on',key:'on:'+i,t:tm,text:t,who:m.role==='user'?me:nm,before:bf,after:af,grp:'on',idx:i})});
   const cv=(pd.chatConvo||{})[id]||{},mem=cv.mem||{};
   (mem.list||[]).forEach(x=>{if(x&&x.text&&!exL.has(String(x.id)))docs.push({k:'L',src:'on',key:'L:'+x.id,t:x.t||0,text:x.text,who:'',lab:'线上记忆'})});
   (mem.chapters||[]).forEach(x=>{if(x&&x.text&&!exL.has(String(x.id)))docs.push({k:'L',src:'on',key:'C:'+x.id,t:x.t||0,text:x.text,who:'',lab:'章节'})})}
  if(wantOff){const ss=((AD().offline||{}).sessions||[]).filter(s=>s&&s.charId===id);const off=AD().offline||{},uN=(off.set&&off.set.userName)||me;
   ss.forEach(s=>{const t0=offT(s),ms=s.msgs||[],cut=o.offSess===s.id?Math.max(0,ms.length-(o.offCtx||0)):ms.length;
-   const nb=(x,m)=>x&&x.t&&x.r!==m.r?(x.r==='u'?uN:nm)+'：'+x.t:'';
-   for(let i=0;i<cut;i++){const m=ms[i];if(!m||!m.t)continue;docs.push({k:'m',src:'off',key:'off:'+s.id+':'+i,t:t0,text:String(m.t),who:m.r==='u'?uN:nm,before:nb(ms[i-1],m),after:i+1<cut?nb(ms[i+1],m):'',grp:'off'+s.id,idx:i,lab:'线下'})}
+   const nb=x=>x&&x.t?(x.r==='u'?uN:nm)+'：'+x.t:'';
+   for(let i=0;i<cut;i++){const m=ms[i];if(!m||!m.t)continue;
+    const bf=[nb(ms[i-2]),nb(ms[i-1])].filter(Boolean).join(' ／ '),af=[i+1<cut?nb(ms[i+1]):'',i+2<cut?nb(ms[i+2]):''].filter(Boolean).join(' ／ ');
+    docs.push({k:'m',src:'off',key:'off:'+s.id+':'+i,t:t0,text:String(m.t),who:m.r==='u'?uN:nm,before:bf,after:af,grp:'off'+s.id,idx:i,lab:'线下'})}
    if(s.sum&&!exL.has('off:'+s.id)&&o.offSess!==s.id)docs.push({k:'L',src:'off',key:'S:'+s.id,t:t0,text:s.sum,who:'',lab:'线下摘要'})})}
  return docs}
 
@@ -71,6 +75,8 @@ function search(id,query,o){o=o||{};const q=terms(query);if(!q.length)return [];
   if(!hit.length)continue;
   // 只碰上一个很常见的 2 字词不算
   if(hit.every(w=>w.length===2)&&s<1.2)continue;
+  // 只靠一个词撞上、且很常见的，不算（防止看到关键词就硬联系）
+  if(hit.length===1&&df.get(hit[0])>Math.max(3,N*.05))continue;
   const age=d.t?Math.max(0,(now-d.t)/864e5):60;s*=1+.25*Math.exp(-age/30);if(d.k==='L')s*=.85;
   scored.push({...d,score:s,hit})}
  scored.sort((a,b)=>b.score-a.score||b.t-a.t);
@@ -80,9 +86,9 @@ function search(id,query,o){o=o||{};const q=terms(query);if(!q.length)return [];
 function clip(s,n){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s}
 function recallBlock(id,query,o){o=o||{};const hits=search(id,query,o);if(!hits.length)return '';let n=0;const lines=[];
  for(const h of hits){const head=`· [${dLabel(h.t)||'较早'}${h.src==='off'?' · 线下见面':''}] `;
-  const body=h.k==='m'?`${h.before?clip(h.before,60)+' ／ ':''}${h.who}：${clip(h.text,100)}${h.after?' ／ '+clip(h.after,60):''}`:`（${h.lab}）${clip(h.text,140)}`;
+  const body=h.k==='m'?`${h.before?'（前）'+clip(h.before,90)+' ／ ':''}【${h.who}：${clip(h.text,100)}】${h.after?' ／ （后）'+clip(h.after,90):''}`:`（${h.lab}）${clip(h.text,140)}`;
   const l=head+body;if(n+l.length>(o.cap||CAP_RECALL)&&lines.length)break;lines.push(l);n+=l.length}
- return `\n\n你记得的往事（相关）：\n下面是和用户刚才的话有关、你们以前聊过或经历过的事（带日期，今天是 ${ymd(new Date())} 周${WK[new Date().getDay()]}）。如果相关，就像真的记得一样自然地提起或接上（比如问问后来怎样了），不要逐条复述，不相关就忽略。\n`+lines.join('\n')}
+ return `\n\n你记得的往事（相关）：\n下面是和用户刚才的话有关、你们以前聊过或经历过的事（带日期，今天是 ${ymd(new Date())} 周${WK[new Date().getDay()]}）。这些是按字面词语找出来的片段，不一定真是同一件事：先看前后文、时间和说话人，确认和用户现在说的是同一件事、同一个人，才自然地提起或接上（比如问问后来怎样了）；只是碰巧用了同一个词就当没看见。拿不准就不要下结论，可以轻轻问一句。片段里没写的细节（结果、地点、人名、原因、感受）一律不要补、不要猜，用户没说过的就是不知道。不要逐条复述。\n`+lines.join('\n')}
 
 /* ---------- 事实卡片 ---------- */
 const store=()=>{const pd=PD();return pd.memFacts||(pd.memFacts={})};
@@ -105,10 +111,10 @@ function factsBlock(id,mode,cap){const F=factsFor(id,mode);if(!F.length)return '
  const lines=[];let n=0,flag=false;
  for(const r of rows){const f=r.f,l=`· ${r.n?'【临近·'+r.n.lab+'】':''}[${f.kind||'事实'}] ${f.text}${f.date?'（'+f.date+'）':''}`;
   if(n+l.length>(cap||CAP_FACTS)&&lines.length)break;lines.push(l);n+=l.length;if(r.n)flag=true}
- return `\n\n关于你们的事实：\n（长期记住的事，按需自然用上，不要罗列。${flag?'标了【临近】的就在这几天，合适时可以主动问起或提醒。':''}）\n`+lines.join('\n')}
+ return `\n\n关于你们的事实：\n（长期记住的事，按需自然用上，不要罗列；只用这里写明的内容，不要在上面推出没写的新细节。${flag?'标了【临近】的就在这几天，合适时可以主动问起或提醒。':''}）\n`+lines.join('\n')}
 
 /* ---------- 总结请求顺带输出事实 / 章节 ---------- */
-function sumAddon(withChapter){return `\n\n输出格式：先写总结正文（就是上面要求的那条记忆）。然后另起一行写「【事实】」，下面逐行列出这段里出现的、以后还用得着的长期事实：生日、约定/承诺、喜好与雷区、重要事件、人名/宠物名、有日期的计划。每行格式「- 类别｜内容｜日期」，类别用 生日/约定/喜好/雷区/事件/人物/计划 之一；日期按聊天里的时间换算成 YYYY-MM-DD，没有就留空；没有新事实就写「- 无」。`
+function sumAddon(withChapter){return `\n\n输出格式：先写总结正文（就是上面要求的那条记忆）。然后另起一行写「【事实】」，下面逐行列出这段里用户或角色明确说出来的、以后还用得着的长期事实（只写原话里确实有的，不要推测、不要补全；玩笑、假设、反问、角色扮演里的虚构内容不算；拿不准的不写）：生日、约定/承诺、喜好与雷区、重要事件、人名/宠物名、有日期的计划。每行格式「- 类别｜内容｜日期」，类别用 生日/约定/喜好/雷区/事件/人物/计划 之一；日期按聊天里的时间换算成 YYYY-MM-DD，没有就留空；没有新事实就写「- 无」。`
  +(withChapter?`\n最后另起一行写「【章节】」，把用户消息里「更早的记忆层」并成一段章节摘要（250 字以内，保留事实、约定和关系变化，不要遗漏重要的事）。`:'')}
 function parseSum(r){const s=String(r||'').replace(/\r/g,'');const iF=s.search(/【\s*事实\s*】/),iC=s.search(/【\s*章节(?:摘要)?\s*】/);
  const cut=[iF,iC].filter(i=>i>-1);const head=(cut.length?s.slice(0,Math.min(...cut)):s).replace(/^\s*【\s*总结\s*】\s*/,'').trim();
