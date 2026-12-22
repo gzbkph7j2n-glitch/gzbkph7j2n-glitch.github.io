@@ -2,7 +2,7 @@
    高度图 → 每块区域按高度切成多层薄片（离屏画布），逐层仿射投影叠起来，形成不规则台地和条纹断面。
    六块区域从四周飞入拼合；瞳孔是低洼的湖，水在流动；鱼群绕岛；拖动岛可转到侧面；带框标签=应用（占位）。 */
 window.mountTerrain=function(pane,vp,O){O=O||{}
- const APPS=[['07','待定','SLOT-07'],['08','待定','SLOT-08'],['09','待定','SLOT-09'],['10','线下','OFFLINE'],['11','待定','SLOT-11'],['12','待定','SLOT-12']]
+ const APPS=[['07','记忆','MEMORY'],['08','待定','SLOT-08'],['09','待定','SLOT-09'],['10','线下','OFFLINE'],['11','待定','SLOT-11'],['12','待定','SLOT-12']]
  pane.innerHTML=`<section class="at tr">
   <div class="at-tags"><span>STRATUM CLAUSUM</span><span>OCULUS // 03</span></div>
   <div class="at-hd"><b>OCULUS</b><i>Terrain</i></div>
@@ -279,6 +279,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  /* ---------- 互动 ---------- */
  const openOff=()=>{window.scOpenOffline?window.scOpenOffline():null}
  tags[3].addEventListener('click',openOff)
+ tags[0].addEventListener('click',()=>{window.scOpenMemory&&window.scOpenMemory()})
  let drag=null
  const start=(x,y)=>{drag={x,y,yaw:tyaw,p:tpitch,m:0}}
  const move=(x,y)=>{if(!drag)return;drag.m=Math.max(drag.m,Math.hypot(x-drag.x,y-drag.y));tyaw=drag.yaw+(x-drag.x)*.01;tpitch=Math.max(.35,Math.min(1.3,drag.p-(y-drag.y)*.007))}

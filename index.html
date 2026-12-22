@@ -7150,7 +7150,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 <link rel="stylesheet" href="assets/canopy/canopy.css?v=birds3h">
 <script src="assets/canopy/birds.js?v=birds3pf1"></script>
 <script src="assets/canopy/canopy.js?v=tko1apx1map1bk1pf1"></script>
-<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3pf2"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o3"></script><link rel="stylesheet" href="assets/bank/bank.css?v=b2"><script src="assets/bank/bank.js?v=b3pf1"></script><link rel="stylesheet" href="assets/rooms2/settings.css?v=st1"><script src="assets/rooms2/settings.js?v=st2c"></script><link rel="stylesheet" href="assets/basic/basic.css?v=xb6"><script src="assets/basic/basic.js?v=xb6"></script>
+<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3pf2m1"></script><link rel="stylesheet" href="assets/memory/memory.css?v=m1"><script src="assets/memory/memory.js?v=m1"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o3"></script><link rel="stylesheet" href="assets/bank/bank.css?v=b2"><script src="assets/bank/bank.js?v=b3pf1"></script><link rel="stylesheet" href="assets/rooms2/settings.css?v=st1"><script src="assets/rooms2/settings.js?v=st2c"></script><link rel="stylesheet" href="assets/basic/basic.css?v=xb6"><script src="assets/basic/basic.js?v=xb6m1"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7195,7 +7195,7 @@ const $=s=>D.querySelector(s);
 // 立即停：页面隐藏、不在桌面页、旧的应用壳打开（与原来逐帧判断相同）。
 // 稍后停（450ms，等进入动画盖满）：银行 .xbk、线下 .xoff、开屏、钥匙页、锁屏、信封登录页。
 {const LEGACY='#moduleApp.open,.app-sheet.open,#ccsShell.on,.ios-settings-app.open,.beautify-app.open';
- const SLOW='.xbk.on,.xoff.on,.xst.on,#splashOverlay:not([hidden]),#scBirdGate:not([hidden]),#lockScreen.locked,#authEnvOverlay.active:not(.done)';
+ const SLOW='.xbk.on,.xoff.on,.xmem.on,.xst.on,#splashOverlay:not([hidden]),#scBirdGate:not([hidden]),#lockScreen.locked,#authEnvOverlay.active:not(.done)';
  let st=2,at=0,tm=0,lastVis=null,poll=0;
  const raw=()=>!vp.classList.contains('sc-on-desk')||document.querySelector(LEGACY)?0:document.querySelector(SLOW)?1:2;
  window.scDeskVisible=()=>st!==0&&!document.hidden&&(st===2||performance.now()-at<450)&&D.offsetParent!==null;

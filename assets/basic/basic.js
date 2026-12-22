@@ -28,6 +28,7 @@ const P={
  todo:'<path d="M5 8l1.5 1.5L9 7M5 14l1.5 1.5L9 13"/><path d="M12 8.3h7M12 14.3h7M12 19h4"/>',
  bank:'<rect x="3.8" y="6" width="16.4" height="12" rx="2.2"/><path d="M3.8 10h16.4M7 14.6h4"/>',
  fortune:'<path d="M7.5 3.8h9v16.4l-4.5-2.8-4.5 2.8z"/><path d="M10.2 8.5h3.6M10.2 11.5h3.6"/>',
+ memory:'<path d="M14.5 4.2c-2.4-.4-4.4 1-4.6 3.1l-2.6.7 2.5 1.2c-.2 2.3 1.5 3.4 1.6 5.6.1 2.4-2.2 3.6-1.4 5.2.8 1.6 3.4.9 3-1-.3-1.3-1.8-1.2-1.6.1"/><path d="M14.5 4.2c1.6 1.4 1.7 3.6.4 5.6"/>',
  offline:'<path d="M5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.4a2.4 2.4 0 0 1 0 4.8H16"/><path d="M9 4.5c-.6.8.6 1.6 0 2.5M12.5 4.5c-.6.8.6 1.6 0 2.5"/>'
 };
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||''}</svg>`;
@@ -36,9 +37,9 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const PAGE_APPS=[
  [['chat','聊天'],['archive','档案'],['shop','商城'],['beautify','美化'],['settings','设置']],
  [['sms','短信'],['takeout','外卖'],['map','地图'],['todo','待办'],['bank','银行'],['fortune','今日签']],
- [['','待定','07'],['','待定','08'],['','待定','09'],['offline','线下','10'],['','待定','11'],['','待定','12']]];
+ [['memory','记忆','07'],['','待定','08'],['','待定','09'],['offline','线下','10'],['','待定','11'],['','待定','12']]];
 const DOCK=[['forum','论坛'],['apps','应用'],['peek','查手机'],['worldbook','世界书']];
-const EXTRA=[['sms','短信','MESSAGES'],['takeout','外卖','TAKEOUT'],['map','地图','MAP'],['todo','待办','TO-DO'],['bank','银行','BANK'],['fortune','今日签','FORTUNE'],['offline','线下','OFFLINE']];
+const EXTRA=[['sms','短信','MESSAGES'],['takeout','外卖','TAKEOUT'],['map','地图','MAP'],['todo','待办','TO-DO'],['bank','银行','BANK'],['fortune','今日签','FORTUNE'],['offline','线下','OFFLINE'],['memory','记忆','MEMORY']];
 // 「替换图标」列表读 ALL_APPS：把第二、三页的应用也放进去（只追加，不改原有项）
 try{EXTRA.forEach(([id,name,en])=>{if(!ALL_APPS.some(a=>a.id===id))ALL_APPS.push({id,name,en,zone:'xbs',accent:'green',xbs:1})})}catch(e){}
 
@@ -47,6 +48,7 @@ function openApp(id){
  if(!id)return;
  if(id==='bank'){window.scOpenBank&&window.scOpenBank();return}
  if(id==='offline'){window.scOpenOffline&&window.scOpenOffline();return}
+ if(id==='memory'){window.scOpenMemory&&window.scOpenMemory();return}
  const n=document.querySelector(`.app-item[data-app-id="${id}"]`);
  if(n)n.click();else if(typeof window.openModuleApp==='function')window.openModuleApp(id);
 }
