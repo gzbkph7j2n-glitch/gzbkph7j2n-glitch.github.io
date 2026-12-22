@@ -78,3 +78,16 @@ SOFTWARE.
 以 SIL Open Font License 1.1 发布，许可全文见 `fonts/OFL-LXGW-WenKai-Screen.txt`。用在便签、信、小卡背面、券名和屋里便签/插牌的字上，打开小屋时才下载。
 
 站点里的蛋糕、相机、扭蛋机、信箱、贴纸、胶卷暗盒都是 SVG/CSS 画的，随本仓库一起发布。
+
+## 信箱照片 —— Unsplash（Unsplash License）
+
+站点 07 信箱用的是真实照片，不是 AI 生成图。两张都以 [Unsplash License](https://unsplash.com/license) 发布（可免费商用、可修改，不要求署名，这里仍注明作者）。
+
+| 文件 | 来源 | 作者 | 怎么处理的 |
+| --- | --- | --- | --- |
+| `img/mailbox-body.webp` `img/mailbox-door.webp` `img/mailbox-inside.webp` `img/mailbox-flag.webp` `img/mailbox-bracket.webp` | [A weathered U.S. mailbox with a red flag](https://unsplash.com/photos/a-weathered-us-mailbox-with-a-red-flag-tymCDkkgj5k) | [Alex Shuper](https://unsplash.com/@alexshuperart) | 抠掉背景（底部木桩渐隐），拆成箱体 / 前门 / 小旗 / 旗座四层，小旗原位置按瓦楞纹逐行补齐；原照片名牌上的字已模糊掉，改由页面叠一张写角色名的小纸签；`inside` 是按门的轮廓画的箱内阴影（不是照片） |
+| `img/mailbox3d-front.webp` `img/mailbox3d-side.webp` `img/mailbox3d-flag.webp` | 同上 | Alex Shuper | 3D 信箱的贴图：前门正面、从侧面拉平做成可平铺的瓦楞纹、抠出的红旗 |
+| `img/mailbox3d-post.webp` | [Black US mailbox on a wooden post in tall grass](https://unsplash.com/photos/black-us-mailbox-on-a-wooden-post-in-tall-grass-8cm8L8Q9ZqM) | [Fachrizal Maulana](https://unsplash.com/@fachrizalm) | 只取了木柱那一段做 3D 木柱贴图 |
+
+3D 信箱的形体（拱顶箱身、前门、可转的小旗、木柱、托板）仍在 `src/cottage3d.src.js` 里用代码搭，贴图全部来自上面的照片。
+没有用现成的扫描 glb：找到的手工 PBR 信箱（plaggy 的 CC0 Mailbox，Sketchfab / Sellfy）都要登录或邮件领取才能下载；能直接下载的几个「CC0 信箱」页面（mint.gg、3dassets.dev 等）注明是 AI 生成的，按要求不用。

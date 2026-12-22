@@ -460,18 +460,22 @@ function letterLines(text,font,w){const c=document.createElement('canvas').getCo
 BUILD.mail=(bd,p)=>{const id=p.ctx.id,s=cst(id),nm=C.nameOf(id),me=C.myName();s.letters=s.letters||[];
  const latest=()=>s.letters[s.letters.length-1];
  function view(){const L=latest();sub(`${s.letters.length} 封信 · ${nm}`);if(!L)empty();else if(!L.read)sealed(L,false);else reading(L)}
- function boxSVG(){return `<svg viewBox="0 0 180 210"><defs><linearGradient id="mbB" x1="0" x2="1"><stop offset="0" stop-color="#ddd6c6"/><stop offset=".35" stop-color="#f3efe6"/><stop offset="1" stop-color="#d4ccba"/></linearGradient></defs>
-  <rect x="83" y="128" width="14" height="82" rx="2" fill="#9c7b5c"/><rect x="83" y="128" width="5" height="82" fill="#b39373"/>
-  <rect class="lt" x="64" y="40" width="52" height="34" rx="2" fill="#f8f5ee" stroke="#cfc8b8" stroke-width="1"/>
-  <path d="M30 132 L30 66 Q30 22 90 22 Q150 22 150 66 L150 132 Z" fill="url(#mbB)"/><path d="M30 132 L150 132 L150 124 L30 124 Z" fill="#00000010"/>
-  <rect x="58" y="70" width="64" height="7" rx="3.5" fill="#1d2b22"/>
-  <text x="90" y="108" text-anchor="middle" font-family="Songti SC,Noto Serif SC,serif" font-size="12" letter-spacing="3" fill="#1d2b22" opacity=".65">${E(String(nm).slice(0,6))}</text>
-  <g><rect x="150" y="74" width="20" height="5" rx="2" fill="#1d2b22"/><rect x="164" y="74" width="9" height="20" rx="2" fill="#1d2b22"/></g></svg>`}
+ // 真实信箱照片（Unsplash，见 LICENSES.md）拆成几层：箱体 / 箱内 / 前门 / 小旗 / 旗座，门可以放下、小旗可以竖起
+ const MB=new URL('assets/cottage/img/',document.baseURI).href+'mailbox-';
+ function boxSVG(){return `<div class="mbx" aria-hidden="true"><img class="bd" src="${MB}body.webp?v=c4" alt="" draggable="false"><img class="in" src="${MB}inside.webp?v=c4" alt="" draggable="false">
+  <i class="lt"></i><div class="dr"><img src="${MB}door.webp?v=c4" alt="" draggable="false"><span class="nm">${E(String(nm).slice(0,4))}</span></div>
+  <img class="fg" src="${MB}flag.webp?v=c4" alt="" draggable="false"><img class="bk" src="${MB}bracket.webp?v=c4" alt="" draggable="false"></div>`}
  function costNote(){return C.aiOK()?`会调用 <b>一次</b> 聊天 API`:`没有填聊天 API，会用你们的回忆拼一封`}
  function empty(){bd.innerHTML=`<div class="box">${boxSVG()}<p>信箱空着。</p><small class="mn">THE MAILBOX IS EMPTY</small></div><div class="act"><button class="btn pri w">请 ${E(nm)} 写一封信</button><small class="note">${costNote()}</small></div>`;$(bd,'.w').onclick=gen}
  async function gen(){bd.innerHTML=`<div class="box writing">${boxSVG()}<p>${E(nm)} 正在写信…</p><small class="mn">WRITING · 写好会自己投进信箱</small></div>`;
+  {const mb=$(bd,'.mbx');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mb&&mb.isConnected)mb.classList.add('open')}))}
   const t0=performance.now(),L=await writeLetter(id);await new Promise(r=>setTimeout(r,Math.max(0,(RM()?0:1400)-(performance.now()-t0))));if(P!==p)return;
-  s.letters.push(L);if(s.letters.length>10)s.letters=s.letters.slice(-10);save();p.ctx.sync3D();tick(420,0.12,0.05,'sine');sealed(L,true)}
+  s.letters.push(L);if(s.letters.length>10)s.letters=s.letters.slice(-10);save();p.ctx.sync3D();
+  // 信投进去了：门合上 → 小旗竖起 → 信封出来
+  const bx=$(bd,'.box'),mb=$(bd,'.mbx');if(bx)bx.classList.remove('writing');if(mb)mb.classList.remove('open');tick(260,0.06,0.04);
+  const tx=$(bd,'.box p'),sm=$(bd,'.box .mn');if(tx)tx.textContent=`${nm} 的信到了。`;if(sm)sm.textContent='DELIVERED · 小旗竖起来了';
+  later(()=>{if(mb)mb.classList.add('up');tick(420,0.12,0.05,'sine');buzz(10)},RM()?0:420);
+  later(()=>sealed(L,true),RM()?0:1800)}
  function paperHTML(L){const W=242,font='400 16px "CotHand","Kaiti SC","STKaiti",serif';const lines=letterLines(L.text,font,W);
   let sign=`— ${nm}`;const last=lines[lines.length-1]||'';if(last.length<=12&&(last.includes((C.charOf(id)||{}).name||'#')||/^[—-]/.test(last))){lines.pop();sign=last.replace(/^[—-]\s*/,'— ')}
   const all=lines.map(l=>`<span>${E(l)}</span>`).concat([`<span class="sg">${E(sign)}</span>`,`<span class="dt">${dots(L.t)}</span>`]);

@@ -3,7 +3,7 @@
    结构参考 birthday-cafe-template（MIT）：剖面房间 + 点物件镜头飞过去 + 站点；模型来自 Poly Haven（CC0），见 ../LICENSES.md。
    第一期：房子、植物、家具、镜头（限角拖动/双指缩放/点物件飞近）、7 个站点、灯绳切换昼夜。
    第二期：蛋糕上的蜡烛（点燃/吹灭/火苗跳动）与「第 N 天」小插牌、阁楼梁下的拍立得麻绳（挂照片、新照片晃两下）、
-   信箱小旗与露出的信、便签墙上的便签写字（画在一张贴图里）、常春藤改成有折痕的三裂叶 + 藤茎。 */
+   信箱（真实照片贴图）小旗与露出的信、便签墙上的便签写字（画在一张贴图里）、常春藤改成有折痕的三裂叶 + 藤茎。 */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -530,21 +530,42 @@ export async function mount(host, opts = {}) {
     g.userData.atlas = { c: ac, t: at };
     station('notes', '便签墙', 'NOTE WALL', g, { at: [0, 0, 0], yaw: -1.2, pitch: 0.12, dist: 2.3 });
   }
-  // 07 信箱：门廊外，踏脚石旁的木柱上
+  // 07 信箱：门廊外，踏脚石旁的木柱上。箱体/前门/小旗/木柱的贴图都取自真实照片（Unsplash，见 ../LICENSES.md），
+  // 前门是照片里那只旧镀锌信箱的正面，箱身的瓦楞纹是从同一张照片的侧面拉平做成的可平铺贴图。
   {
     const g = new THREE.Group(); g.position.set(1.35, GY, PORCH_Z1 + 0.55); g.rotation.y = -0.35; root.add(g);
-    box(0.07, 1.05, 0.07, M.timber, 0, 0.52, 0, g);
-    box(0.24, 0.2, 0.36, M.cream, 0, 1.15, 0.03, g);
-    add(new THREE.CylinderGeometry(0.12, 0.12, 0.36, 20, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), M.cream, 0, 1.25, 0.03, g);
-    const flag = new THREE.Group(); flag.position.set(0.13, 1.2, -0.08); g.add(flag);
-    box(0.012, 0.012, 0.16, M.ink, 0, 0, 0.06, flag, { cast: false }); box(0.012, 0.07, 0.06, M.ink, 0, 0.03, 0.14, flag, { cast: false });
-    flag.rotation.x = 0; g.userData.flag = flag;
-    const peek = box(0.16, 0.004, 0.1, M.paper, 0, 1.17, 0.2, g, { cast: false }); peek.rotation.x = 0.35; peek.visible = false; g.userData.peek = peek;
+    const TL = new THREE.TextureLoader();
+    const tex = (n, f) => TL.load(`${BASE}img/mailbox3d-${n}.webp?v=c4`, (t) => { f && f(t); t.needsUpdate = true; renderer.shadowMap.needsUpdate = true; dirty = true; });
+    // emissiveMap=照片本身：站点被选中时的「呼吸」高光按照片纹理发亮，夜里不会糊成一块灰
+    const photo = (n, o = {}, f) => { const t = tex(n, f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return std(Object.assign({ map: t, emissiveMap: t }, o)); };
+    const rep = (x, y, rot) => (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); if (rot) { t.center.set(0.5, 0.5); t.rotation = rot; } };
+    const wood = photo('post', { roughness: 0.92 }), woodDk = photo('post', { roughness: 0.95, color: '#b9b2a6' });
+    const BW = 0.2, HS = 0.25, BR = 0.1, BL = 0.46, BY = 1.1;   // 宽、直边高、拱半径、长、箱底高度（照片里的比例）
+    box(0.085, BY - 0.05, 0.085, wood, 0, (BY - 0.05) / 2, -0.05, g);            // 木柱
+    box(0.1, 0.05, 0.4, woodDk, 0, BY - 0.025, 0, g);                          // 托板
+    const metalSide = photo('side', { roughness: 0.42, metalness: 0.35 }, rep(1.4, 2.8));
+    const metalTop = photo('side', { roughness: 0.4, metalness: 0.35 }, rep(3.5, 1.4, Math.PI / 2));
+    const sideGeo = new THREE.PlaneGeometry(BL, HS);
+    add(sideGeo.clone().rotateY(Math.PI / 2), metalSide, BW / 2, BY + HS / 2, 0, g);
+    add(sideGeo.clone().rotateY(-Math.PI / 2), metalSide, -BW / 2, BY + HS / 2, 0, g);
+    add(new THREE.CylinderGeometry(BR, BR, BL, 28, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), metalTop, 0, BY + HS, 0, g);
+    add(new THREE.PlaneGeometry(BW, BL).rotateX(Math.PI / 2), M.darkMetal, 0, BY + 0.001, 0, g, { cast: false });
+    const arch = new THREE.Shape(); arch.moveTo(-BW / 2, 0); arch.lineTo(BW / 2, 0); arch.lineTo(BW / 2, HS); arch.absarc(0, HS, BR, 0, Math.PI, false); arch.lineTo(-BW / 2, 0);
+    const archGeo = () => { const ge = new THREE.ShapeGeometry(arch, 24), pp = ge.attributes.position, uv = ge.attributes.uv; for (let i = 0; i < pp.count; i++) uv.setXY(i, (pp.getX(i) + BW / 2) / BW, pp.getY(i) / (HS + BR)); return ge; };
+    add(archGeo(), photo('front', { roughness: 0.45, metalness: 0.3 }), 0, BY, BL / 2 + 0.001, g);          // 前门（照片）
+    add(archGeo().rotateY(Math.PI), metalSide, 0, BY, -BL / 2 - 0.001, g);                               // 后盖
+    // 小旗：照片里抠出来的红旗，绕旗座转（放下=指向箱尾，竖起=照片里的样子）
+    const flag = new THREE.Group(); flag.position.set(BW / 2 + 0.008, BY + 0.163, BL / 2 - 0.12); g.add(flag);
+    add(new THREE.PlaneGeometry(0.085, 0.3).translate(0.0094, 0.16, 0).rotateY(Math.PI / 2), photo('flag', { roughness: 0.55, alphaTest: 0.5, side: THREE.DoubleSide }), 0, 0, 0, flag, { cast: false });
+    box(0.012, 0.055, 0.032, new THREE.MeshBasicMaterial({ color: '#232421' }), 0.003, 0, 0, flag, { cast: false }); // 旗座（照片里是黑色塑料件）
+    flag.rotation.x = -Math.PI / 2; g.userData.flag = flag;
+    // 有新信：门缝下露出一个信角
+    const peek = box(0.13, 0.004, 0.07, M.paper, 0, BY + 0.012, BL / 2 + 0.02, g, { cast: false }); peek.rotation.x = 0.12; peek.visible = false; g.userData.peek = peek;
     // 角色名木牌
     const nc = cnv(256, 96); const nt = new THREE.CanvasTexture(nc); nt.colorSpace = THREE.SRGBColorSpace; nt.anisotropy = 4;
-    const sign = add(new THREE.PlaneGeometry(0.34, 0.13), new THREE.MeshStandardMaterial({ map: nt, roughness: 0.8 }), 0, 0.86, 0.04, g, { cast: false });
+    const sign = add(new THREE.PlaneGeometry(0.34, 0.13), new THREE.MeshStandardMaterial({ map: nt, emissiveMap: nt, roughness: 0.8 }), 0, 0.82, -0.005, g, { cast: false });
     g.userData.sign = { c: nc, t: nt };
-    station('mail', '信箱', 'MAILBOX', g, { at: [0, 1.05, 0], yaw: 0.2, pitch: 0.22, dist: 2.6 });
+    station('mail', '信箱', 'MAILBOX', g, { at: [0, 1.12, 0], yaw: 0.2, pitch: 0.22, dist: 2.6 });
   }
   const mailG = ST.find((s) => s.id === 'mail').grp;
   function paintSign(name) {
@@ -576,7 +597,7 @@ export async function mount(host, opts = {}) {
   }
   let flagGoal = 0, flagK = 0;
   function setMail(fresh) { flagGoal = fresh ? 1 : 0; mailG.userData.peek.visible = !!fresh; if (O.reduced) { flagK = flagGoal; applyFlag(); } dirty = true; }
-  function applyFlag() { const f = mailG.userData.flag; f.rotation.x = -flagK * Math.PI / 2; f.updateMatrix(); }
+  function applyFlag() { const f = mailG.userData.flag; f.rotation.x = -(1 - flagK) * Math.PI / 2; f.updateMatrix(); }
   // 照片：每张是一张已经合成好的拍立得（含白边），挂在麻绳上最多 7 张（最新的在右边）
   const texLoader = new THREE.TextureLoader();
   async function setPhotos(urls, { fresh } = {}) {
@@ -701,7 +722,7 @@ export async function mount(host, opts = {}) {
     if (Math.abs(nightK - nightGoal) > 1e-3) { nightK += Math.sign(nightGoal - nightK) * Math.min(Math.abs(nightGoal - nightK), (now - (lastT || now)) / 700); applyLight(nightK); anim = true; }
     if (hl && !hl.settled) { const el = now - hl.t0, still = O.reduced || el > 2640; const p = still ? 0.25 : 0.5 - 0.5 * Math.cos(el / 420); hl.mats.forEach((m) => { m.emissive.set('#fff3dc'); m.emissiveIntensity = 0.06 + p * 0.22; }); if (still) hl.settled = true; anim = true; } // 呼吸两下就停，省电
     if (candlesOn && (focusId === 'cake' || fly) && !O.reduced) { const tt = now / 1000; CANDLES.forEach((c) => { const f = 1 + Math.sin(tt * 11 + c.seed) * 0.08 + Math.sin(tt * 23.7 + c.seed * 3) * 0.06; c.fl.scale.set(1, 2.3 * f, 1); c.fl.position.x = c.x + Math.sin(tt * 7 + c.seed) * 0.0008; c.fl.updateMatrix(); c.hs.material.opacity = 0.75 + (f - 1) * 1.5; }); candleLight.intensity = 0.85 + Math.sin(tt * 13) * 0.08; anim = true; }
-    if (Math.abs(flagK - flagGoal) > 1e-3) { flagK += Math.sign(flagGoal - flagK) * Math.min(Math.abs(flagGoal - flagK), 0.05); applyFlag(); anim = true; }
+    if (Math.abs(flagK - flagGoal) > 1e-3) { flagK += Math.sign(flagGoal - flagK) * Math.min(Math.abs(flagGoal - flagK), Math.max(0.01, (now - (lastT || now)) / 650)); applyFlag(); anim = true; } // 按时间走，掉帧也是 0.65 秒竖起
     for (const p of photoSlots) if (p.t0) { const e = (now - p.t0) / 1000; if (e > 3.2) { p.t0 = 0; p.grp.rotation.z = p.r0; } else { p.grp.rotation.z = p.r0 + Math.sin(e * 6.5) * 0.35 * Math.exp(-e * 1.4); p.grp.position.y = PH.y - 0.02 - Math.max(0, 0.06 * (1 - e * 3)); } p.grp.updateMatrix(); anim = true; }
     if (cordAnim) { const t = (now - cordAnim) / 500; const d = t < 1 ? Math.sin(t * Math.PI) * 0.12 : 0; bead.position.y = 1.55 - d; cordLine.scale.y = 1 + d / 0.62; cordLine.position.y = 2.18 - 0.31 * (1 + d / 0.62); if (t >= 1) cordAnim = 0; anim = true; }
     { const want = focusId ? H0() * 0.15 : 0; if (Math.abs(offY - want) > 0.3) { offY = O.reduced ? want : lerp(offY, want, 0.12); if (offY > 0.3) camera.setViewOffset(W0(), H0(), 0, offY, W0(), H0()); else camera.clearViewOffset(); anim = true; } }

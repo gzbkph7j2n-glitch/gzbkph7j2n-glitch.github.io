@@ -24,7 +24,7 @@ const cst=id=>{const st=store();if(!st[id]||typeof st[id]!=='object')st[id]={};r
 const siteNight=()=>{const v=VP();return !!(v&&v.classList.contains('night-mode'))};
 const stateOf=id=>{const s=id&&store()[id];return {night:s&&typeof s.night==='boolean'?s.night:siteNight()}};
 const setState=(id,patch)=>{if(!id)return;const st=store();st[id]=Object.assign({},st[id]||{},patch,{t:Date.now()});save()};
-const V='c3';
+const V='c4';
 const SVG={bk:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',pv:'<svg viewBox="0 0 12 12"><path d="M8 2L4 6l4 4"/></svg>',nx:'<svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg>'};
 const NO=['01','02','03','04','05','06','07'];
 const pad=n=>String(n).padStart(2,'0');

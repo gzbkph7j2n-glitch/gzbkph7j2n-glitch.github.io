@@ -330,11 +330,25 @@
 .xcs-mail .scroll{position:absolute;left:0;right:0;top:0;bottom:calc(var(--sc-bot,20px) + 96px);overflow:auto;padding:4px 0 40px;-webkit-mask:linear-gradient(#000 calc(100% - 40px),transparent);mask:linear-gradient(#000 calc(100% - 40px),transparent)}
 .xcs-mail .scroll .ppr{position:relative;top:0;left:auto;margin:0 auto;transform:none}
 .xcs-mail .box{position:absolute;left:0;right:0;top:120px;display:grid;justify-items:center;gap:16px;text-align:center}
-.xcs-mail .box svg{width:180px;height:210px;overflow:visible;filter:drop-shadow(0 18px 24px #1d2b221f)}
+.xcs-mail .mbx{position:relative;width:min(300px,78vw);aspect-ratio:613/547;margin-top:-26px;filter:drop-shadow(0 16px 22px #1d2b2226) drop-shadow(0 2px 3px #1d2b221a);-webkit-user-select:none;user-select:none;pointer-events:none}
+.xcs-mail .mbx img{position:absolute;display:block;max-width:none}
+.xcs-mail .mbx .bd{left:0;top:0;width:100%;height:100%}
+.xcs-mail .mbx .in{left:.82%;top:24.13%;width:31.81%;height:62.52%;opacity:0;transition:opacity .25s .1s}
+.xcs-mail .mbx .dr{position:absolute;left:.82%;top:17%;width:31.81%;height:69.65%;transform-origin:50% 99%;transition:transform .75s cubic-bezier(.3,1.3,.5,1)}
+.xcs-mail .mbx .dr img{left:0;top:0;width:100%;height:100%}
+.xcs-mail .mbx .dr .nm{position:absolute;left:24%;top:62.2%;width:42%;height:8.6%;display:grid;place-items:center;border-radius:1px;background:linear-gradient(180deg,#f3efe5,#e4ddcd);box-shadow:0 0 0 .5px #0000002e,0 1px 1px #0000001f;font:400 clamp(7px,2.6vw,10px)/1 var(--hand);letter-spacing:1px;color:#2a2f2a;white-space:nowrap;overflow:hidden;transform:skewY(-2.5deg)}
+.xcs-mail .mbx .fg{left:35.24%;top:.73%;width:12.56%;height:53.2%;transform-origin:40.2% 104.7%;transform:scaleX(.76) rotate(100deg);transition:transform .8s cubic-bezier(.34,1.45,.5,1)}
+.xcs-mail .mbx .bk{left:34.09%;top:51.19%;width:9.62%;height:15.72%}
+.xcs-mail .mbx.open .in{opacity:1;transition-delay:0s}
+.xcs-mail .mbx.open .dr{transform:perspective(520px) rotateX(-74deg)}
+.xcs-mail .mbx.up .fg{transform:none}
+.xcs-mail .mbx .lt{position:absolute;left:4%;top:30%;width:22%;aspect-ratio:1.55;border-radius:2px;background:linear-gradient(160deg,#faf7f0,#ece6d8);box-shadow:0 0 0 .5px #cfc8b8,0 6px 12px #1d2b2226;opacity:0}
+.xcs-mail .mbx .lt:after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,transparent 49%,#0000000f 50%,transparent 52%),linear-gradient(30deg,transparent 49%,#0000000f 50%,transparent 52%)}
+.xcot.nt .xcs-mail .mbx img{filter:brightness(.8) saturate(.85)}
+.xcot.nt .xcs-mail .mbx{filter:drop-shadow(0 16px 22px #0006)}
 .xcs-mail .box p{margin:0;font:400 16px/1.7 var(--hand);color:var(--ink)}
-.xcs-mail .box .lt{opacity:0}
-.xcs-mail .writing .lt{animation:cotSlip 1.8s var(--ease) infinite}
-@keyframes cotSlip{0%{transform:translateY(-26px);opacity:0}35%{opacity:1}75%{transform:translateY(14px);opacity:1}100%{transform:translateY(22px);opacity:0}}
+.xcs-mail .writing .mbx.open .lt{animation:cotPost 2.2s var(--ease) .5s infinite}
+@keyframes cotPost{0%{transform:translate(-70%,-150%) rotate(-14deg) scale(1.25);opacity:0;filter:none}22%{opacity:1}62%{transform:translate(-8%,40%) rotate(-3deg) scale(.82);opacity:1;filter:brightness(.9)}100%{transform:translate(28%,62%) rotate(0) scale(.42);opacity:0;filter:brightness(.35)}}
 .xcs-mail .arch{display:grid;gap:6px;margin-top:10px}
 .xcs-mail .arch button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);text-align:left}
 .xcs-mail .arch button span{flex:1;min-width:0;font:400 14px/1.4 var(--hand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
