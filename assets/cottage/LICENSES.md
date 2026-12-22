@@ -1,0 +1,75 @@
+# 小屋（assets/cottage）素材与代码来源
+
+## 代码结构参考 —— Birthday Café Template（MIT）
+
+`src/cottage3d.src.js` 的剖面房间、点物件镜头飞近、站点与「下一站」的做法参考了
+[cesiqoo814-png/birthday-cafe-template](https://github.com/cesiqoo814-png/birthday-cafe-template)（MIT）。原许可证全文：
+
+```
+MIT License
+
+Copyright (c) 2026 cesiqoo814-png and Birthday Café Template contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## three.js（MIT）
+
+`cottage3d.js` 是用 esbuild 打包的 `src/cottage3d.src.js`，内含 three.js r170 及其 GLTFLoader、RoomEnvironment、meshopt 解码器（MIT，© 2010-2024 three.js authors；meshoptimizer © Arseny Kapoulkine，MIT）。
+重新打包：在装有 `three@0.170.0` 与 `esbuild` 的目录里运行
+`NODE_PATH=./node_modules npx esbuild assets/cottage/src/cottage3d.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=inline --outfile=assets/cottage/cottage3d.js`
+
+## 模型 —— Poly Haven（CC0 1.0）
+
+`glb/` 里的 29 个模型取自 [Poly Haven](https://polyhaven.com)，以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 发布（[授权说明](https://polyhaven.com/license)）。
+这里用的是 1k glTF 经 gltf-transform 压缩的版本（meshopt 几何、WebP 贴图缩到 512/256px，部分植物合集按子物体拆开摆放，沙发与抱枕在场景里换成亚麻色）。
+
+| 文件 | 原始页面 |
+| --- | --- |
+| `ArmChair_01.glb` | [ArmChair_01](https://polyhaven.com/a/ArmChair_01) |
+| `ClassicNightstand_01.glb` | [ClassicNightstand_01](https://polyhaven.com/a/ClassicNightstand_01) |
+| `Rockingchair_01.glb` | [Rockingchair_01](https://polyhaven.com/a/Rockingchair_01) |
+| `anthurium_botany_01.glb` | [anthurium_botany_01](https://polyhaven.com/a/anthurium_botany_01) |
+| `calathea_orbifolia_01.glb` | [calathea_orbifolia_01](https://polyhaven.com/a/calathea_orbifolia_01) |
+| `ceramic_vase_03.glb` | [ceramic_vase_03](https://polyhaven.com/a/ceramic_vase_03) |
+| `coffee_table_round_01.glb` | [coffee_table_round_01](https://polyhaven.com/a/coffee_table_round_01) |
+| `fern_02.glb` | [fern_02](https://polyhaven.com/a/fern_02) |
+| `hanging_picture_frame_01.glb` | [hanging_picture_frame_01](https://polyhaven.com/a/hanging_picture_frame_01) |
+| `modern_ceiling_lamp_01.glb` | [modern_ceiling_lamp_01](https://polyhaven.com/a/modern_ceiling_lamp_01) |
+| `pachira_aquatica_01.glb` | [pachira_aquatica_01](https://polyhaven.com/a/pachira_aquatica_01) |
+| `planter_box_01.glb` | [planter_box_01](https://polyhaven.com/a/planter_box_01) |
+| `planter_pot_clay.glb` | [planter_pot_clay](https://polyhaven.com/a/planter_pot_clay) |
+| `potted_plant_01.glb` | [potted_plant_01](https://polyhaven.com/a/potted_plant_01) |
+| `potted_plant_02.glb` | [potted_plant_02](https://polyhaven.com/a/potted_plant_02) |
+| `potted_plant_04.glb` | [potted_plant_04](https://polyhaven.com/a/potted_plant_04) |
+| `round_wooden_table_02.glb` | [round_wooden_table_02](https://polyhaven.com/a/round_wooden_table_02) |
+| `shrub_03.glb` | [shrub_03](https://polyhaven.com/a/shrub_03) |
+| `shrub_sorrel_01.glb` | [shrub_sorrel_01](https://polyhaven.com/a/shrub_sorrel_01) |
+| `side_table_01.glb` | [side_table_01](https://polyhaven.com/a/side_table_01) |
+| `sofa_03.glb` | [sofa_03](https://polyhaven.com/a/sofa_03) |
+| `throw_pillows_01.glb` | [throw_pillows_01](https://polyhaven.com/a/throw_pillows_01) |
+| `vintage_day_bed.glb` | [vintage_day_bed](https://polyhaven.com/a/vintage_day_bed) |
+| `vintage_oil_lamp.glb` | [vintage_oil_lamp](https://polyhaven.com/a/vintage_oil_lamp) |
+| `wicker_basket_01.glb` | [wicker_basket_01](https://polyhaven.com/a/wicker_basket_01) |
+| `wooden_bookshelf_worn.glb` | [wooden_bookshelf_worn](https://polyhaven.com/a/wooden_bookshelf_worn) |
+| `wooden_display_shelves_01.glb` | [wooden_display_shelves_01](https://polyhaven.com/a/wooden_display_shelves_01) |
+| `wooden_lantern_01.glb` | [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01) |
+| `wooden_stool_02.glb` | [wooden_stool_02](https://polyhaven.com/a/wooden_stool_02) |
+
+房子本身（墙、窗、楼梯、屋顶、地台）、常春藤与吊盆的叶子、草丛、站点占位物（蛋糕、相机、小卡、扭蛋机、胶卷、便签墙、信箱）和所有贴图都是代码画出来的，随本仓库一起发布。

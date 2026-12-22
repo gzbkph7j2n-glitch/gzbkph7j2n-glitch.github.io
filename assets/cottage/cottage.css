@@ -1,0 +1,64 @@
+/* 小屋 · COTTAGE：白天纸色 #eceee9、夜里纯黑 #0b0b0c；灰阶 UI、毛玻璃、软阴影、无描边、小号等宽标签 */
+.xcot{position:absolute;inset:0;z-index:60;--bg:#eceee9;--ink:#1d2b22;--t2:#7d817c;--t3:#b6b9b3;--moss:#2f6233;--glass:color-mix(in srgb,#f4f5f1 62%,transparent);--sh:0 8px 28px #1d2b2214,0 .5px 0 #ffffff80 inset;
+ background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;overflow:hidden;
+ opacity:0;transform:scale(1.03);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1),background-color .7s;-webkit-user-select:none;user-select:none}
+.xcot.nt{--bg:#0b0b0c;--ink:#ececec;--t2:#8e918f;--t3:#4b4d4c;--moss:#8fb59a;--glass:color-mix(in srgb,#1a1a1b 60%,transparent);--sh:0 8px 28px #00000059,0 .5px 0 #ffffff14 inset}
+.xcot.on{opacity:1;transform:none}
+.xcot button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.xcot .mn{font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.6px;color:var(--t2)}
+.xcot-stage{position:absolute;inset:0;transition:opacity .22s ease,filter .22s ease}
+.xcot-stage.sw{opacity:0;filter:blur(6px)}
+.xcot-stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;display:block;opacity:0;transition:opacity .6s ease}
+.xcot.ready .xcot-stage canvas{opacity:1}
+/* 顶部 */
+.xcot-top{position:absolute;left:16px;right:16px;top:calc(var(--sc-top,47px) + 6px);display:flex;justify-content:space-between;align-items:center;z-index:5}
+.xcot .rb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:var(--sh)}
+.xcot .rb svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.xcot-chips{display:flex;gap:6px}
+.xcot-chips span{padding:7px 9px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--sh);font:400 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:var(--t2)}
+.xcot-hd{position:absolute;left:20px;top:calc(var(--sc-top,47px) + 56px);z-index:4;pointer-events:none;transition:opacity .35s}
+.xcot-hd b{display:block;font:400 30px/1 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em}
+.xcot-hd i{display:block;margin-top:7px;font:italic 400 13px/1 Georgia,"Times New Roman",serif;color:var(--t2);letter-spacing:.04em}
+.xcot-hd .dn{display:block;margin-top:12px}
+.xcot.focus .xcot-hd{opacity:0}
+/* 加载 */
+.xcot-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:9px;z-index:3;transition:opacity .4s}
+.xcot-load b{font-size:11px;color:var(--ink)}
+.xcot-load i{display:block;width:96px;height:1px;background:var(--t3);overflow:hidden}.xcot-load s{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.xcot-load.done{opacity:0;pointer-events:none}
+/* 站点标签：小号等宽 + 毛玻璃胶囊 */
+.xcot-tags{position:absolute;inset:0;z-index:3;pointer-events:none}
+.xcot-tags .tg{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:5px 8px 5px 6px;margin-left:-6px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:var(--sh);
+ white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s;translate:0 -50%}
+.xcot-tags .tg.on{opacity:1;pointer-events:auto}
+.xcot-tags .tg i{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.75;flex:none}
+.xcot-tags .tg em{font:400 7.5px/1 ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:1px;color:var(--t2)}
+.xcot-tags .tg span{font:400 10.5px/1 "Songti SC","Noto Serif SC",serif;letter-spacing:.08em}
+.xcot-tags .tg.cord i{background:none;box-shadow:inset 0 0 0 1px var(--ink)}
+.xcot-tags .tg.cord span{font:400 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.4px;color:var(--t2)}
+/* 底部：角色切换 */
+.xcot-ft{position:absolute;left:0;right:0;bottom:calc(var(--sc-bot,20px) + 14px);z-index:4;display:grid;justify-items:center;touch-action:pan-y;transition:opacity .35s,transform .35s}
+.xcot-ft .sel{display:flex;align-items:center;gap:6px;padding:4px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:var(--sh)}
+.xcot-ft .sel button{width:34px;height:34px;display:grid;place-items:center;color:var(--t2)}
+.xcot-ft .sel button[disabled]{opacity:.25}
+.xcot-ft .sel svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.xcot-ft .nm{min-width:120px;max-width:200px;text-align:center;font:400 15px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xcot-ft .dots{display:flex;gap:5px;margin-top:10px;min-height:3px}.xcot-ft .dots i{width:3px;height:3px;background:var(--t3)}.xcot-ft .dots i.on{background:var(--ink)}
+.xcot-ft .hint{margin-top:10px}
+.xcot.focus .xcot-ft{opacity:0;transform:translateY(14px);pointer-events:none}
+/* 站点卡片 */
+.xcot-card{position:absolute;left:14px;right:14px;bottom:calc(var(--sc-bot,20px) + 14px);z-index:6;padding:16px 18px 14px;border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:var(--sh);
+ opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.xcot-card.on{opacity:1;transform:none;pointer-events:auto}
+.xcot-card .hd{display:flex;justify-content:space-between}
+.xcot-card .soon{color:var(--moss)}
+.xcot-card b{display:block;margin-top:12px;font:400 22px/1.1 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em}
+.xcot-card .en{display:block;margin-top:7px}
+.xcot-card p{margin:12px 0 0;font-size:12.5px;line-height:1.65;color:var(--t2)}
+.xcot-card .bt{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.xcot-card .bt button{flex:1;height:38px;border-radius:99px;font-size:13px;letter-spacing:.06em;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.xcot-card .bt .nx{background:var(--ink);color:var(--bg)}
+.xcot-card .bt .nx span{font-family:ui-monospace,Menlo,monospace}
+.xcot-toast{position:absolute;left:50%;top:calc(var(--sc-top,47px) + 60px);transform:translateX(-50%);z-index:9;padding:10px 15px;border-radius:99px;background:var(--ink);color:var(--bg);font:400 12px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.04em;animation:xcotT 1.5s both}
+@keyframes xcotT{0%{opacity:0;translate:0 -6px}12%,80%{opacity:1;translate:0 0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.xcot,.xcot *{transition-duration:.01s!important;animation-duration:.01s!important}}

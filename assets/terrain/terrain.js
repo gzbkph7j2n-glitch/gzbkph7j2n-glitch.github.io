@@ -2,7 +2,7 @@
    高度图 → 每块区域按高度切成多层薄片（离屏画布），逐层仿射投影叠起来，形成不规则台地和条纹断面。
    六块区域从四周飞入拼合；瞳孔是低洼的湖，水在流动；鱼群绕岛；拖动岛可转到侧面；带框标签=应用（占位）。 */
 window.mountTerrain=function(pane,vp,O){O=O||{}
- const APPS=[['07','记忆','MEMORY'],['08','待定','SLOT-08'],['09','待定','SLOT-09'],['10','线下','OFFLINE'],['11','待定','SLOT-11'],['12','待定','SLOT-12']]
+ const APPS=[['07','记忆','MEMORY'],['08','小屋','COTTAGE'],['09','待定','SLOT-09'],['10','线下','OFFLINE'],['11','待定','SLOT-11'],['12','待定','SLOT-12']]
  pane.innerHTML=`<section class="at tr">
   <div class="at-tags"><span>STRATUM CLAUSUM</span><span>OCULUS // 03</span></div>
   <div class="at-hd"><b>OCULUS</b><i>Terrain</i></div>
@@ -60,8 +60,13 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  var TOP0
  /* 灯塔：放在第 4 块（右侧）靠海的平顶上 */
  const LH=(()=>{let best=null,bs=-1e9;for(let k=0;k<GW*GH;k++){if(Dm[k]!==3)continue;const i=k%GW,j=k/GW|0;if(Hm[k]<.9)continue;const s=(i-OX)*1+(j-OY)*.35;if(s>bs){bs=s;best=[i-OX-24,j-OY,Hm[k]]}}return best||[120,0,.9]})()
+ /* 小屋：第 5 块（右下）平顶上离边最远的地方，一座带阁楼的小木屋（应用 08） */
+ const CT=(()=>{let b=-1,bk=-1;for(let k=0;k<GW*GH;k++){if(Dm[k]!==4)continue;const i=k%GW,j=k/GW|0;if(Math.hypot(i-OX-LH[0],j-OY-LH[1])<30)continue;if(Dist[k]>b){b=Dist[k];bk=k}}
+  if(bk<0)return null;const i=bk%GW,j=bk/GW|0;let top=0;for(let v=-12;v<=12;v++)for(let u=-12;u<=12;u++){const k=i+u+(j+v)*GW;if(Dm[k]===4&&Math.hypot(u,v)<12.5)top=Math.max(top,Hm[k])}
+  for(let v=-12;v<=12;v++)for(let u=-12;u<=12;u++){const k=i+u+(j+v)*GW;if(Dm[k]===4&&Math.hypot(u,v)<12.5)Hm[k]=top} // 屋下整平
+  return {x:i-OX,y:j-OY,h:top,a:.5}})()
  /* 零散点阵植被（屏幕空间画小圆点，不随层堆叠） */
- const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(v>.6&&Math.hypot(i-OX-LH[0],j-OY-LH[1])>9&&Math.hypot(i-PW.ci,j-PW.cj)>PW.R+4)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
+ const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(CT&&Math.hypot(i-OX-CT.x,j-OY-CT.y)<15)continue;if(v>.6&&Math.hypot(i-OX-LH[0],j-OY-LH[1])>9&&Math.hypot(i-PW.ci,j-PW.cj)>PW.R+4)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
  /* 每块区域的分层画布 */
  const pieces=seeds.map((s,i)=>({i,cx:0,cy:0,n:0,layers:[],dir:Math.atan2(s[1],s[0]),top:0}))
  for(let k=0;k<GW*GH;k++){const d=Dm[k];if(d<0)continue;const q=pieces[d];q.cx+=k%GW-OX;q.cy+=(k/GW|0)-OY;q.n++;q.top=Math.max(q.top,Hm[k])}
@@ -209,6 +214,68 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   ctx.fillStyle=nt?'#a9c7b0':'#5f7f67';ctx.beginPath();ctx.arc(L0[0],L0[1],1.3*S,0,7);ctx.fill() // 灯芯一点绿
   ctx.globalAlpha=1;LHtop=P(x,y,z0+HT+10);LHbox=[P(x,y,z0)[0],P(x,y,z0)[1],LHtop[1]]}
  let LHtop=null,LHbox=null
+ /* ---------- 小屋：灯塔同一套投影画的小木屋（墙、两坡顶、上下两排窗、烟囱、爬藤、门廊、几丛灌木）；夜里窗子亮暖光 ---------- */
+ let CTtop=null,CTbox=null
+ const CTI=(()=>{const r=(a)=>{let s=a;return()=>(s=(s*16807)%2147483647)/2147483647},R=r(4242),iv=[],bu=[]
+  for(let n=0;n<70;n++){const f=R()<.55?0:1;iv.push([f,R(),Math.pow(R(),1.6)*.85,R()])} // 墙面 (0 侧墙 / 1 山墙)，u，v，色
+  for(let n=0;n<9;n++){const a=R()*6.28,rr=13+R()*3.5;bu.push([Math.cos(a)*rr*1.05,Math.sin(a)*rr*.85,1.6+R()*1.6,R()])}
+  return {iv,bu}})()
+ function drawCottage(dx,dy,lift,t,nt){if(!CT||t<=0)return
+  const dz=MAXH/L,z0=lift+(Math.floor(CT.h*L)+1)*dz,ca=Math.cos(CT.a),sa=Math.sin(CT.a),HW=9.5,HD=7,WH=12,RZ=19.5,ov=1.5
+  const Q=(u,v,z)=>P(CT.x+dx+u*ca-v*sa,CT.y+dy+u*sa+v*ca,z0+z)
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=t
+  const L0=[-.55,-.62,.56] // 光从左上来
+  const sh=(nx,ny,nz)=>{const wx=nx*ca-ny*sa,wy=nx*sa+ny*ca,l=Math.hypot(wx,wy,nz)||1;return Math.max(0,(wx*L0[0]+wy*L0[1]+nz*L0[2])/l)}
+  const col=(base,k)=>{const c=nt?base*.42+k*28:base*.78+k*62;return `rgb(${c|0},${(c+1)|0},${(c-1)|0})`}
+  const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
+  const area=pts=>{let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1]}return a}
+  // 灌木（屋后）
+  const bush=(front)=>{for(const [u,v,r,c] of CTI.bu){const p=Q(u,v,0),pc=Q(0,0,0);if((p[2]>pc[2])!==front)continue;const rr=r*S*.9;ctx.fillStyle=nt?(c>.5?'#33473a':'#2a3a30'):(c>.5?'#5f7d67':'#4f6d57');ctx.beginPath();ctx.ellipse(p[0],p[1]-rr*.5,rr,rr*.8,0,0,7);ctx.fill();ctx.fillStyle=nt?'#3d5444':'#7d9a83';ctx.beginPath();ctx.ellipse(p[0]-rr*.25,p[1]-rr*.75,rr*.5,rr*.4,0,0,7);ctx.fill()}}
+  bush(false)
+  // 地台阴影
+  {const p=Q(0,0,0);ctx.fillStyle=nt?'rgba(0,0,0,.35)':'rgba(40,48,42,.16)';ctx.beginPath();ctx.ellipse(p[0]+3*S,p[1]+1*S,(HW+3)*S*1.05,(HD+3)*S*Math.cos(pitch),CT.a-yaw,0,7);ctx.fill()}
+  // 墙：四面（两面长墙 v=±HD，两面山墙 u=±HW 带三角）
+  const C=[[-HW,-HD],[HW,-HD],[HW,HD],[-HW,HD]]
+  const faces=[]
+  for(let k=0;k<4;k++){const a=C[k],b=C[(k+1)%4],gable=k%2===1,nx=gable?(a[0]>0?1:-1):0,ny=gable?0:(a[1]>0?1:-1)
+   const pts=[Q(a[0],a[1],0),Q(b[0],b[1],0),Q(b[0],b[1],WH)];if(gable)pts.push(Q((a[0]+b[0])/2,0,RZ));pts.push(Q(a[0],a[1],WH))
+   faces.push({pts,nx,ny,gable,a,b})}
+  for(const f of faces){if(area(f.pts)<=0)continue
+   const k=sh(f.nx,f.ny,0);poly(f.pts,col(232,k))
+   // 木板竖纹
+   ctx.strokeStyle=nt?'rgba(0,0,0,.25)':'rgba(60,64,58,.12)';ctx.lineWidth=.5;ctx.beginPath();const n=f.gable?9:12
+   for(let i=1;i<n;i++){const u=i/n,x=f.a[0]+(f.b[0]-f.a[0])*u,y=f.a[1]+(f.b[1]-f.a[1])*u,top=f.gable?WH+(RZ-WH)*(1-Math.abs(u-.5)*2):WH,p1=Q(x,y,0),p2=Q(x,y,top);ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1])}ctx.stroke()
+   // 窗：一楼大窗、二楼小窗；山墙上一扇高窗
+   const win=(u0,u1,v0,v1)=>{const at=(u,v)=>Q(f.a[0]+(f.b[0]-f.a[0])*u,f.a[1]+(f.b[1]-f.a[1])*u,v)
+    const pts=[at(u0,v0),at(u1,v0),at(u1,v1),at(u0,v1)]
+    if(nt){const c=at((u0+u1)/2,(v0+v1)/2),g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],7*S);g.addColorStop(0,'rgba(255,196,120,.35)');g.addColorStop(1,'rgba(255,196,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],7*S,0,7);ctx.fill()}
+    poly(pts,nt?'#f6c27e':`rgb(${58+k*30|0},${70+k*30|0},${64+k*30|0})`)
+    ctx.strokeStyle=nt?'#6b4a2b':'#2c302c';ctx.lineWidth=.6;ctx.beginPath();const m1=at((u0+u1)/2,v0),m2=at((u0+u1)/2,v1),h1=at(u0,(v0+v1)/2),h2=at(u1,(v0+v1)/2);ctx.moveTo(m1[0],m1[1]);ctx.lineTo(m2[0],m2[1]);ctx.moveTo(h1[0],h1[1]);ctx.lineTo(h2[0],h2[1]);ctx.stroke()
+    ctx.strokeStyle=nt?'#3a2c20':'#f3f1ec';ctx.lineWidth=.8;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke()}
+   if(f.gable){win(.32,.68,1.8,9.2);win(.4,.6,13,16.2)}
+   else{win(.1,.3,1.8,6.4);if(f.ny<0)win(.4,.6,1.8,6.4);win(.7,.9,1.8,6.4);win(.18,.36,8,10.6);win(.64,.82,8,10.6)
+    if(f.ny>0){const at=(u,v)=>Q(f.a[0]+(f.b[0]-f.a[0])*u,f.a[1]+(f.b[1]-f.a[1])*u,v);poly([at(.45,0),at(.55,0),at(.55,5.4),at(.45,5.4)],nt?'#c79a64':'#6d5848')}} // 门
+   // 爬藤
+   for(const [fw,u,v,c] of CTI.iv){if(fw!==(f.gable?1:0))continue;const p=Q(f.a[0]+(f.b[0]-f.a[0])*u,f.a[1]+(f.b[1]-f.a[1])*u,v*WH);ctx.fillStyle=nt?(c>.5?'#3f5a47':'#2f4637'):(c>.6?'#4d7a45':c>.3?'#3f6a3c':'#6b8f5c');ctx.beginPath();ctx.arc(p[0],p[1],(.7+c*.7)*S*.6,0,7);ctx.fill()}}
+  // 屋顶：两坡（出檐），只画朝向镜头的
+  const rf=[[[-HW-ov,-HD-ov],[HW+ov,-HD-ov],[HW+ov,0],[-HW-ov,0]],[[-HW-ov,0],[HW+ov,0],[HW+ov,HD+ov],[-HW-ov,HD+ov]]]
+  const zr=(v)=>RZ-(RZ-WH)*(Math.abs(v)/HD)
+  const roofs=rf.map((r,i)=>({i,pts:r.map(([u,v])=>Q(u,v,zr(v)+.4))}))
+  roofs.sort((a,b)=>(a.pts[0][2]+a.pts[2][2])-(b.pts[0][2]+b.pts[2][2]))
+  // 烟囱（在后坡），先画在后面的那一面之前
+  const chim=()=>{const cu=HW*.45,cv=-HD*.35,zb=zr(cv),w=1.1;const bx=[[cu-w,cv-w],[cu+w,cv-w],[cu+w,cv+w],[cu-w,cv+w]]
+   for(let k=0;k<4;k++){const a=bx[k],b=bx[(k+1)%4],pts=[Q(a[0],a[1],zb-1),Q(b[0],b[1],zb-1),Q(b[0],b[1],zb+4.2),Q(a[0],a[1],zb+4.2)];if(area(pts)>0){const nx=b[1]-a[1],ny=-(b[0]-a[0]);poly(pts,col(170,sh(nx,ny,0)))}}
+   poly(bx.map(([u,v])=>Q(u,v,zb+4.2)),nt?'#2a2a29':'#5a5c58')}
+  roofs.forEach((r,ix)=>{const nz=1,ny=r.i===0?-(RZ-WH)/HD:(RZ-WH)/HD,k=sh(0,ny,nz);if(ix===1)chim();poly(r.pts,nt?`rgb(${34+k*18|0},${35+k*18|0},${34+k*18|0})`:`rgb(${62+k*52|0},${65+k*52|0},${61+k*52|0})`)
+   ctx.strokeStyle=nt?'rgba(255,255,255,.05)':'rgba(255,255,255,.12)';ctx.lineWidth=.5;ctx.beginPath();for(let s2=1;s2<6;s2++){const v=r.i===0?-HD-ov+(HD+ov)*s2/6:(HD+ov)*s2/6,p1=Q(-HW-ov,v,zr(v)+.4),p2=Q(HW+ov,v,zr(v)+.4);ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1])}ctx.stroke()
+   // 屋顶上一点青苔
+   ctx.fillStyle=nt?'rgba(80,110,90,.35)':'rgba(79,109,87,.45)';for(let m=0;m<5;m++){const u=-HW+((m*37)%13)/13*2*HW,v=r.i===0?-HD*.7+(m%2)*1.2:HD*.5-(m%3),p=Q(u,v,zr(v)+.45);ctx.beginPath();ctx.ellipse(p[0],p[1],1.3*S,.6*S,0,0,7);ctx.fill()}})
+  {const a=Q(-HW-ov,0,RZ+.5),b=Q(HW+ov,0,RZ+.5);ctx.strokeStyle=nt?'#4a4a48':'#2c2f2c';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+  // 门廊灯（夜里）
+  if(nt){const p=Q(1.6,HD+.6,3.8),g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],9*S);g.addColorStop(0,'rgba(255,205,140,.55)');g.addColorStop(1,'rgba(255,205,140,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],9*S,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
+  bush(true)
+  ctx.globalAlpha=1
+  CTtop=Q(0,0,RZ+5);const pts=[Q(-HW,-HD,0),Q(HW,-HD,0),Q(HW,HD,0),Q(-HW,HD,0),Q(-HW,-HD,RZ),Q(HW,HD,RZ)];CTbox=[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))]}
  /* ---------- 记忆水塘：WebGL 水 + 水草 + 海螺 + 气泡 + 芦苇（assets/memory/pond.js） ---------- */
  let pond=null,PDtop=null,PDbox=null,pondLast=0
  function pdAnchor(dx,dy,lift){const dz=MAXH/L,zw=PW.lw*dz-.12*dz+lift;PDtop=P(PW.x+dx,PW.y+dy,zw+10);const c=P(PW.x+dx,PW.y+dy,zw);PDbox=[c[0],c[1],PW.R*S,PW.R*S*Math.cos(pitch)];return c}
@@ -226,6 +293,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3)
  const TAG=[[-40,-70],[-10,-92],[24,-100],[24,-40],[20,70],[-40,62]] // 标签相对锚点的偏移（不规则）
  let cap=null
+ const TI=CT?[0,4,2,3,1,5]:[0,1,2,3,4,5] // 区域 → 标签：小屋（08）在第 5 块，第 2 块挂 11 号空位
  /* 一块区域：part 0 = 分层 + 植被（第 4 块再接灯塔）；part 1 = 标签线 */
  function pieceDraw(q,now,T,nt,dt,dz,ink,part,noLH){const i=q.i,t=ease((now-t0-i*170)/1300)
    const dx=Math.cos(q.dir)*130*(1-t),dy=Math.sin(q.dir)*130*(1-t),lift=80*(1-t)
@@ -236,11 +304,12 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    else if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
    if(O.bg)return t
    if(i===3&&!noLH)drawLighthouse(dx,dy,lift,t,nt,dt)
+   if(i===4)drawCottage(dx,dy,lift,t,nt)
    return t}
    if(O.bg)return t
    ctx.setTransform(dpr,0,0,dpr,0,0) // 原流程此时已是这个变换；离屏画布需要显式设置
    // 标签：悬在区域上方，细线垂下
-   const a=i===3&&LHtop?LHtop:i===0&&PDtop?PDtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[i],[ox,oy]=TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
+   const a=i===3&&LHtop?LHtop:i===0&&PDtop?PDtop:i===4&&CT&&CTtop?CTtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[TI[i]],[ox,oy]=i===4&&CT?[34,-36]:TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
    ctx.strokeStyle=ink;ctx.globalAlpha=.6*t;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0],ly);ctx.lineTo(lx,ly);ctx.stroke()
    ctx.globalAlpha=t;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(a[0],a[1],1.8,0,7);ctx.fill();ctx.globalAlpha=1
    const tf=`translate(${Math.round(lx)}px,${Math.round(ly)}px) translate(${ox<0?'-100%':'0'},-50%)`;if(tg.style.transform!==tf)tg.style.transform=tf;if(+tg.style.opacity!==t)tg.style.opacity=t
@@ -308,10 +377,13 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  const openOff=()=>{window.scOpenOffline?window.scOpenOffline():null}
  tags[3].addEventListener('click',openOff)
  tags[0].addEventListener('click',()=>{window.scOpenMemory&&window.scOpenMemory()})
+ const openCot=()=>{window.scOpenCottage&&window.scOpenCottage()}
+ tags[1].addEventListener('click',openCot)
  let drag=null
  const start=(x,y)=>{drag={x,y,yaw:tyaw,p:tpitch,m:0}}
  const move=(x,y)=>{if(!drag)return;drag.m=Math.max(drag.m,Math.hypot(x-drag.x,y-drag.y));tyaw=drag.yaw+(x-drag.x)*.01;tpitch=Math.max(.35,Math.min(1.3,drag.p-(y-drag.y)*.007))}
  const end=(x,y)=>{if(drag&&drag.m<6&&PDbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(((lx-PDbox[0])/(PDbox[2]+6))**2+((ly-PDbox[1])/(PDbox[3]+6))**2<1){drag=null;window.scOpenMemory&&window.scOpenMemory();return}}
+ if(drag&&drag.m<6&&CTbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(lx>CTbox[0]-4&&lx<CTbox[2]+4&&ly>CTbox[1]-4&&ly<CTbox[3]+4){drag=null;return openCot()}}
  if(drag&&drag.m<6&&LHbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(Math.abs(lx-LHbox[0])<14*S&&ly<LHbox[1]+6&&ly>LHbox[2]-6){drag=null;return openOff()}}
   if(drag&&drag.m<6){const r=pane.getBoundingClientRect(),o=P(0,0,1.5),d=Math.hypot(x-r.left-o[0],y-r.top-o[1])
    if(d<46*S)ripples.push({u:(x-r.left-o[0])/(54*S),v:(y-r.top-o[1])/(54*S*Math.cos(pitch)),t:performance.now()/1000});else fish.forEach(f=>f.boost=1)}drag=null}
