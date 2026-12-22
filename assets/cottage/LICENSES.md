@@ -37,7 +37,7 @@ SOFTWARE.
 
 ## 模型 —— Poly Haven（CC0 1.0）
 
-`glb/` 里的 29 个模型取自 [Poly Haven](https://polyhaven.com)，以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 发布（[授权说明](https://polyhaven.com/license)）。
+`glb/` 里的 27 个模型取自 [Poly Haven](https://polyhaven.com)，以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 发布（[授权说明](https://polyhaven.com/license)）。
 这里用的是 1k glTF 经 gltf-transform 压缩的版本（meshopt 几何、WebP 贴图缩到 512/256px，部分植物合集按子物体拆开摆放，沙发与抱枕在场景里换成亚麻色）。
 
 | 文件 | 原始页面 |
@@ -51,7 +51,6 @@ SOFTWARE.
 | `coffee_table_round_01.glb` | [coffee_table_round_01](https://polyhaven.com/a/coffee_table_round_01) |
 | `fern_02.glb` | [fern_02](https://polyhaven.com/a/fern_02) |
 | `hanging_picture_frame_01.glb` | [hanging_picture_frame_01](https://polyhaven.com/a/hanging_picture_frame_01) |
-| `modern_ceiling_lamp_01.glb` | [modern_ceiling_lamp_01](https://polyhaven.com/a/modern_ceiling_lamp_01) |
 | `pachira_aquatica_01.glb` | [pachira_aquatica_01](https://polyhaven.com/a/pachira_aquatica_01) |
 | `planter_box_01.glb` | [planter_box_01](https://polyhaven.com/a/planter_box_01) |
 | `planter_pot_clay.glb` | [planter_pot_clay](https://polyhaven.com/a/planter_pot_clay) |
@@ -68,7 +67,6 @@ SOFTWARE.
 | `vintage_oil_lamp.glb` | [vintage_oil_lamp](https://polyhaven.com/a/vintage_oil_lamp) |
 | `wicker_basket_01.glb` | [wicker_basket_01](https://polyhaven.com/a/wicker_basket_01) |
 | `wooden_bookshelf_worn.glb` | [wooden_bookshelf_worn](https://polyhaven.com/a/wooden_bookshelf_worn) |
-| `wooden_display_shelves_01.glb` | [wooden_display_shelves_01](https://polyhaven.com/a/wooden_display_shelves_01) |
 | `wooden_lantern_01.glb` | [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01) |
 | `wooden_stool_02.glb` | [wooden_stool_02](https://polyhaven.com/a/wooden_stool_02) |
 

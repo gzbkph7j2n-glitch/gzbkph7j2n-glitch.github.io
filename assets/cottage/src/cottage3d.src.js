@@ -258,7 +258,7 @@ export async function mount(host, opts = {}) {
   /* ---------- 模型 ---------- */
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const NAMES = ['sofa_03', 'throw_pillows_01', 'coffee_table_round_01', 'round_wooden_table_02', 'ArmChair_01', 'Rockingchair_01', 'side_table_01', 'ClassicNightstand_01', 'vintage_day_bed',
-    'wooden_bookshelf_worn', 'wooden_display_shelves_01', 'vintage_oil_lamp', 'wooden_lantern_01', 'modern_ceiling_lamp_01', 'wicker_basket_01', 'ceramic_vase_03', 'hanging_picture_frame_01', 'wooden_stool_02',
+    'wooden_bookshelf_worn', 'vintage_oil_lamp', 'wooden_lantern_01', 'wicker_basket_01', 'ceramic_vase_03', 'hanging_picture_frame_01', 'wooden_stool_02',
     'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'pachira_aquatica_01', 'fern_02', 'anthurium_botany_01', 'calathea_orbifolia_01', 'shrub_03', 'shrub_sorrel_01', 'planter_box_01', 'planter_pot_clay'];
   const lib = {}; let done = 0;
   await Promise.all(NAMES.map((n) => loader.loadAsync(`${BASE}glb/${n}.glb`).then((g) => { lib[n] = g.scene; }).catch((e) => console.warn('cottage model', n, e && e.message)).finally(() => { done++; O.onProgress && O.onProgress(done / NAMES.length); })));
