@@ -1783,14 +1783,54 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
 .lf-micro2{top:56.5cqh;right:26px;width:64%}
 .lf-micro2 p{margin-bottom:1.5cqh}
 .lf-micro2 p:nth-child(2){margin-right:6px}
-.lf-micro2 .lf-strict{font-weight:600;color:var(--ink);letter-spacing:.05em}
+.lf-micro2 .lf-strict{font-weight:400;color:var(--ink);letter-spacing:.03em}
 .lf-micro2 .lf-strict small{color:var(--moss);opacity:.9}
+.lf-track{width:calc(var(--lf-pad) * 2 + var(--lf-w) * 5)}
+.lf-leaflet,.lf-floor{width:calc(var(--lf-w) * 5)}
+.lf-snap:nth-of-type(5){left:calc(var(--lf-pad) + var(--lf-w) * 4)}
+.lf-pr{background:#f3f4f1;color:var(--ink)}
+.night-mode .lf-pr{background:#141b18}
+.lf-pr::before{opacity:.7;mix-blend-mode:multiply;background:url("assets/sc-door/fog-day.webp") 70% 60% / 230% auto}
+.night-mode .lf-pr::before{mix-blend-mode:screen;opacity:.25;background:url("assets/sc-night/cloud.webp") center / 220% auto}
+.lf-pr .lf-kick{position:absolute;z-index:6;left:20px;top:5cqh;margin:0;font:600 9px/1.5 var(--serif);letter-spacing:.06em}
+.lf-pr .lf-kick small{display:block;font:400 6px/1.6 var(--mono);letter-spacing:.14em;color:var(--muted);font-weight:400}
+.lf-bl-in{position:absolute;z-index:5;left:14px;right:14px;top:10cqh;bottom:3cqh;padding:20px 16px 10px;transform:rotate(-.8deg);
+  border-radius:22px 8px 26px 12px/12px 24px 10px 20px;background:linear-gradient(160deg,#fdfdfb 0%,#f6f8f3 70%,#eef3ec 100%);
+  box-shadow:0 10px 26px -12px #1d2b2233,0 1px 2px #1d2b2210;color:var(--ink);overflow:hidden}
+.lf-bl-in::before{content:"";position:absolute;top:4px;left:40%;width:46px;height:12px;background:#cfe0cfcc;border-radius:2px;transform:rotate(-5deg);mix-blend-mode:multiply}
+.lf-bl h4{margin:20px 0 12px;font:400 12px/1.2 var(--serif);letter-spacing:.18em;color:var(--ink)}
+.lf-bl h4.r{text-align:right}
+.lf-bl h4 small{margin-left:8px;font:italic 400 8px/1.4 "Snell Roundhand","Bradley Hand",var(--didot);letter-spacing:.06em;opacity:.75}
+.lf-bl ol{margin:0;padding:0;list-style:none;counter-reset:b}
+.lf-bl li{counter-increment:b;position:relative;padding-left:15px;margin-bottom:11px}
+.lf-bl li:nth-child(even){margin-left:6px}
+.lf-bl li::before{content:counter(b);position:absolute;left:0;top:2px;width:9px;height:9px;border-radius:50%;background:#2f623318;font:400 6px/9px var(--mono);text-align:center;color:var(--moss)}
+.lf-bl li span,.lf-bl p{display:block;font:400 10px/1.6 var(--serif);letter-spacing:.03em}
+.lf-bl li:nth-child(2) span{color:var(--moss)}
+.lf-bl small{display:block;font:400 6px/1.6 var(--mono);letter-spacing:.14em;color:var(--muted)}
+.lf-bl h4 small{display:inline}
+.lf-bl p{margin:0 0 10px;text-align:right}
+.lf-bl p.m{color:var(--moss);margin-right:8px}
+.lf-bl-wire{display:block;width:40%;height:12px;margin:2px 0 8px 30%;border-bottom:.8px dashed var(--moss);border-left:.8px dashed var(--moss);border-bottom-left-radius:60% 90%;opacity:.55}
+.night-mode .lf-bl-in{background:linear-gradient(160deg,#1d2622,#18201c);box-shadow:0 10px 26px -12px #0008}
+.night-mode .lf-bl-in::before{mix-blend-mode:normal;opacity:.35}
+.night-mode .lf-bl li::before{background:#a9d1b222}
+.lf-bl h4:first-child{margin-top:4px}
+.lf-bl-dots{position:absolute;left:0;right:0;bottom:0;height:22%;pointer-events:none;border-radius:0 0 26px 12px/0 0 10px 20px;
+  background:radial-gradient(#2f623355 .9px,transparent 1.1px) 0 0/6px 6px;-webkit-mask:linear-gradient(180deg,transparent,#000 70%);mask:linear-gradient(180deg,transparent,#000 70%);opacity:.6}
+.lf-bl-f1,.lf-bl-f2{position:absolute;pointer-events:none;opacity:.85}
+.lf-bl-f1{right:16%;bottom:6%;width:34px;transform:rotate(18deg)}
+.lf-bl-f2{right:7%;bottom:14%;width:20px;transform:rotate(-24deg);opacity:.6}
+.lf-bl-bloom{position:absolute;z-index:6;left:-16%;bottom:-9%;width:32%;transform:rotate(-14deg);opacity:.7;pointer-events:none}
+.lf-bl-branch{position:absolute;z-index:4;right:-18%;top:-6%;width:62%;transform:scaleX(-1) rotate(-8deg);opacity:.55;pointer-events:none}
 /* 特别鸣谢 */
 .lf-band .lf-contact{top:9%}
 .lf-contact > span{display:block}
 .lf-contact .lf-thx{display:block;margin:6px 0 0 auto;padding-top:5px;border-top:.5px dashed #2f623355;width:max-content}
 .lf-contact .lf-thx-name{display:block}
-.lf-band .lf-gzh3{bottom:8%}
+.lf-contact .lf-thx2{font-size:7.5px;letter-spacing:.04em;margin-top:3px;white-space:nowrap}
+.lf-v37 .lf-band .lf-contact{top:2%}
+.lf-band .lf-gzh3{bottom:8%;left:24%}
 /* 底部色带：顶边改成缓坡，不再是一整块直条 */
 .lf-band{background:linear-gradient(180deg,#cfe0cf00 0,#cfe0cfcc 22%,#cfe0cf 100%);
   border-radius:58% 42% 0 0/26px 14px 0 0}
@@ -2034,8 +2074,8 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
   <button class="sc-preview-close" id="scFoldPreviewClose" type="button" aria-label="关闭折页预览" hidden>×</button>
   <div class="lf-scroller" id="scKeyPane" tabindex="-1">
     <div class="lf-track" id="lfTrack">
-      <i class="lf-snap"></i><i class="lf-snap"></i><i class="lf-snap"></i><i class="lf-snap"></i>
-      <div class="lf-floor" aria-hidden="true"><i class="lf-shadow"></i><i class="lf-shadow"></i><i class="lf-shadow"></i><i class="lf-shadow"></i></div>
+      <i class="lf-snap"></i><i class="lf-snap"></i><i class="lf-snap"></i><i class="lf-snap"></i><i class="lf-snap"></i>
+      <div class="lf-floor" aria-hidden="true"><i class="lf-shadow"></i><i class="lf-shadow"></i><i class="lf-shadow"></i><i class="lf-shadow"></i><i class="lf-shadow"></i></div>
       <main class="lf-leaflet" id="scFolio">
 
         <article class="lf-panel lf-p1" aria-label="封面">
@@ -2078,9 +2118,29 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           <p class="lf-curve" aria-hidden="true">the white tree grows from the eye</p>
           <div class="lf-band">
             <img class="lf-bloom" src="assets/sc-leaf/petal-ht.webp" alt="" aria-hidden="true">
-            <div class="lf-contact"><small>有事来找我 · CONTACT</small><b><i class="lf-qq">QQ</i>3894155370</b><span>（小郁米…）</span><small class="lf-thx">特别鸣谢 · SPECIAL THANKS</small><span class="lf-thx-name">（津久井真央…）</span></div>
+            <div class="lf-contact"><small>有事来找我 · CONTACT</small><b><i class="lf-qq">QQ</i>3894155370</b><span>（小郁米…）</span><small class="lf-thx">特别鸣谢 · SPECIAL THANKS</small><span class="lf-thx-name lf-thx2">UI 与情绪价值提供 · 津久井真央</span><span class="lf-thx-name lf-thx2">部分预设条目授权 · 煎蛋e</span></div>
             <p class="lf-gzh3">耕织同心<small>留白待续</small></p>
           </div>
+          <i class="lf-shade" aria-hidden="true"></i>
+        </article>
+
+        <article class="lf-panel lf-pr lf-bl" aria-label="使用底线与违规处理">
+          <p class="lf-kick">· 郁闭层小手机 · 使用底线<small>STRATUM CLAUSUM · RULES</small></p>
+          <div class="lf-bl-in">
+            <h4>使用底线<small>rules</small></h4>
+            <ol>
+              <li><span>仅限本人使用，激活码不得转借、分享或出售</span><small>FOR YOUR OWN USE ONLY</small></li>
+              <li><span>不得二改、商用、二传、倒卖或破解激活</span><small>NO EDITS · NO RESALE · NO CRACKING</small></li>
+              <li><span>不得冒充作者，不得以本程序的名义对外收费或宣传</span><small>NO IMPERSONATION</small></li>
+              <li><span>不得用本程序骚扰、辱骂或攻击作者与其他使用者</span><small>NO HARASSMENT</small></li>
+            </ol>
+            <h4 class="r">违规处理<small>violations</small></h4>
+            <p>一经核实，取消使用资格，激活码作废<small>ACCESS REVOKED · KEY VOIDED</small></p>
+            <p class="m">并公开避雷，警示其他使用者与开发者<small>MADE PUBLIC AS A WARNING</small></p>
+            <i class="lf-bl-dots" aria-hidden="true"></i><img class="lf-bl-f1" src="assets/sc-night/35.webp" alt="" aria-hidden="true"><img class="lf-bl-f2" src="assets/sc-night/35.webp" alt="" aria-hidden="true">
+          </div>
+          <img class="lf-bl-bloom" src="assets/sc-leaf/petal-ht.webp" alt="" aria-hidden="true">
+          <img class="lf-bl-branch" src="assets/sc-leaf/branch-ht.webp" alt="" aria-hidden="true">
           <i class="lf-shade" aria-hidden="true"></i>
         </article>
 
