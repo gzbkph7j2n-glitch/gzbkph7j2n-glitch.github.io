@@ -1,5 +1,5 @@
 /* 记忆 · HIPPOCAMPUS：纯黑底、灰阶、X 光海马 */
-.xmem{position:absolute;inset:0;z-index:60;--bg:#0b0b0c;--ink:#e9eaec;--t2:#8b8d91;--t3:#4a4c50;--ln:#ffffff2e;
+.xmem{position:absolute;inset:0;z-index:60;--bg:#f2efe8;--ink:#1f2120;--t2:#80837f;--t3:#b4b6b1;--ln:#1f212033;--g:#5f7f67;
  background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;overflow:hidden;
  opacity:0;transform:scale(1.03);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none}
 .xmem.on{opacity:1;transform:none}
@@ -7,7 +7,7 @@
 .xmem .mn{font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.6px;color:var(--t2)}
 .xmem-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .xmem-ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.xmem-ov path,.xmem-ov rect{fill:none;stroke:#e9eaec;vector-effect:non-scaling-stroke}
+.xmem-ov path,.xmem-ov rect{fill:none;stroke:var(--ink);vector-effect:non-scaling-stroke}
 
 /* 顶部 */
 .xmem-top{position:absolute;left:16px;right:16px;top:calc(var(--sc-top,47px) + 6px);display:flex;justify-content:space-between;align-items:center;z-index:4}
@@ -50,33 +50,33 @@
 .xmem-empty small{display:block;margin-top:8px}
 
 /* 列表页（纯黑白） */
-.xmem-sh{position:absolute;left:0;right:0;bottom:0;height:80%;z-index:8;background:#000;border-top:.6px solid #ffffff40;display:flex;flex-direction:column;
+.xmem-sh{position:absolute;left:0;right:0;bottom:0;height:80%;z-index:8;background:var(--bg);border-top:.6px solid var(--ln);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0000001a;display:flex;flex-direction:column;
  transform:translateY(102%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
 .xmem-sh.on{transform:none}
-.xmem-sh .hd{padding:16px 20px 12px;border-bottom:.6px solid #ffffff26;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.xmem-sh .hd{padding:16px 20px 12px;border-bottom:.6px solid var(--ln);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .xmem-sh .hd b{display:block;margin-top:8px;font:400 18px/1.2 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em}
 .xmem-sh .hd small{display:block;margin-top:7px}
-.xmem-sh .x{width:30px;height:30px;display:grid;place-items:center;border:.6px solid #ffffff40;flex:none}
-.xmem-sh .x svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:1.3}
+.xmem-sh .x{width:30px;height:30px;display:grid;place-items:center;border:.6px solid var(--ln);flex:none}
+.xmem-sh .x svg{width:12px;height:12px;stroke:var(--ink);fill:none;stroke-width:1.3}
 .xmem-sh .ls{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px calc(var(--sc-bot,20px) + 20px);user-select:text;-webkit-user-select:text}
-.xmem-sh .it{padding:15px 0;border-bottom:.6px solid #ffffff1f}
+.xmem-sh .it{padding:15px 0;border-bottom:.6px solid var(--ln)}
 .xmem-sh .it .m{display:flex;justify-content:space-between;gap:10px}
-.xmem-sh .it p{margin:8px 0 0;font:400 13.5px/1.75 "Songti SC","Noto Serif SC",serif;color:#f2f2f2;white-space:pre-wrap;word-break:break-word}
-.xmem-sh .it p.u{color:#9a9a9a}
+.xmem-sh .it p{margin:8px 0 0;font:400 13.5px/1.75 "Songti SC","Noto Serif SC",serif;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.xmem-sh .it p.u{color:var(--t2)}
 .xmem-sh .it .ac{display:flex;gap:16px;margin-top:10px}
-.xmem-sh .it .ac button{font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:#9a9a9a;padding:4px 0;border-bottom:.6px solid transparent}
-.xmem-sh .it .ac button.on{color:#fff;border-bottom-color:#fff}
-.xmem-sh .it .ac button.warn{color:#fff}
-.xmem-sh .it textarea{width:100%;box-sizing:border-box;margin-top:8px;min-height:110px;background:#000;color:#fff;border:.6px solid #ffffff55;border-radius:0;padding:10px;font:400 13.5px/1.7 "Songti SC",serif;resize:vertical;outline:none}
-.xmem-sh .none{padding:48px 0;text-align:center;font:400 13px/1.8 "Songti SC",serif;color:#8a8a8a;letter-spacing:.1em}
+.xmem-sh .it .ac button{font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:var(--t2);padding:4px 0;border-bottom:.6px solid transparent}
+.xmem-sh .it .ac button.on{color:var(--g);border-bottom-color:var(--g)}
+.xmem-sh .it .ac button.warn{color:#a8574a}
+.xmem-sh .it textarea{width:100%;box-sizing:border-box;margin-top:8px;min-height:110px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));color:var(--ink);border:.6px solid var(--ln);border-radius:0;padding:10px;font:400 13.5px/1.7 "Songti SC",serif;resize:vertical;outline:none}
+.xmem-sh .none{padding:48px 0;text-align:center;font:400 13px/1.8 "Songti SC",serif;color:var(--t2);letter-spacing:.1em}
 .xmem-sh .chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 6px}
-.xmem-sh .chips button{padding:7px 10px;border:.6px solid #ffffff45;font:400 12px/1 "Songti SC",serif;letter-spacing:.08em}
-.xmem-sh .chips button i{font:400 8px/1 ui-monospace,Menlo,monospace;font-style:normal;color:#9a9a9a;margin-left:6px}
-.xmem-sh .chips button.on{background:#fff;color:#000}.xmem-sh .chips button.on i{color:#555}
-.xmem-sh .sec{padding:18px 0 4px;font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.6px;color:#8a8a8a}
-.xmem-scrim{position:absolute;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
+.xmem-sh .chips button{padding:7px 10px;border:.6px solid var(--ln);font:400 12px/1 "Songti SC",serif;letter-spacing:.08em}
+.xmem-sh .chips button i{font:400 8px/1 ui-monospace,Menlo,monospace;font-style:normal;color:var(--t2);margin-left:6px}
+.xmem-sh .chips button.on{background:var(--ink);color:var(--bg)}.xmem-sh .chips button.on i{color:var(--t3)}
+.xmem-sh .sec{padding:18px 0 4px;font:400 8px/1 ui-monospace,Menlo,monospace;letter-spacing:1.6px;color:var(--t2)}
+.xmem-scrim{position:absolute;inset:0;z-index:7;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .4s}
 .xmem.shon .xmem-scrim{opacity:.55;pointer-events:auto}
-.xmem-toast{position:absolute;left:50%;bottom:calc(var(--sc-bot,20px) + 60px);transform:translateX(-50%);z-index:9;padding:9px 14px;background:#fff;color:#000;font:400 12px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.04em}
+.xmem-toast{position:absolute;left:50%;bottom:calc(var(--sc-bot,20px) + 60px);transform:translateX(-50%);z-index:9;padding:9px 14px;background:var(--ink);color:var(--bg);font:400 12px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){.xmem,.xmem-sh,.xmem-co{transition:none!important}}
 
 /* 第一层：水洼 */
@@ -103,3 +103,11 @@
 .xmem-hd,.xmem-who,.xmem-tags{transition:opacity .35s}
 .xmem.zoom .xmem-hd,.xmem.zoom .xmem-who,.xmem.zoom .xmem-tags,.xmem.zoom .xmem-ft{opacity:.15}
 .xmem-ft{transition:opacity .35s}
+
+/* WIP：站点配色（白天纸色、夜里黑）+ 岛上水塘背景 */
+.night-mode .xmem{--bg:#000;--ink:#ececec;--t2:#8e918f;--t3:#4b4d4c;--ln:#ffffff2e;--g:#8fb59a}
+.xmem-isle{position:absolute;inset:0;pointer-events:none}
+.xmem:not(.night-mode *) .xmem-cv{}
+.phone-viewport:not(.night-mode) .xmem.lv2 .xmem-cv{filter:invert(1) contrast(1.1)}
+.xmem.lv2 .xmem-isle{opacity:0;transition:opacity .6s}
+.xmem-isle{transition:opacity .6s}

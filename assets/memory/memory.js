@@ -159,7 +159,7 @@ window.scOpenMemory=function(){
  root=document.createElement('div');root.className='xmem';vp.appendChild(root);
  const ids=chars().map(c=>c.id);let idx=Math.max(0,ids.indexOf(activeId()));
  S={ids,idx,mode:'pond',tr:null,data:null,cache:null,cacheKey:'',scan:null,grow:null,zoom:null,sheet:null,raf:0,t0:performance.now(),bub:[],rip:[],dots:[],ascii:[],nextB:.6,swap:0};
- root.innerHTML=`<canvas class="xmem-cv"></canvas><svg class="xmem-ov"><path class="ln" stroke-width=".6" opacity=".55"/><path class="bx" stroke-width=".7" opacity=".9"/><path class="sq" stroke-width=".6" opacity=".85"/></svg>
+ root.innerHTML=`<div class="xmem-isle"></div><canvas class="xmem-cv"></canvas><svg class="xmem-ov"><path class="ln" stroke-width=".6" opacity=".55"/><path class="bx" stroke-width=".7" opacity=".9"/><path class="sq" stroke-width=".6" opacity=".85"/></svg>
   <div class="xmem-top"><button class="rb bk" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="xmem-tags"><span class="tg1">STRATUM CLAUSUM</span><span class="tg2">HIPPOCAMPUS // 07</span></div></div>
   <div class="xmem-hd"><b>记忆</b><i>Hippocampus</i></div>
   <div class="xmem-who"><div class="sel"><button class="pv" aria-label="上一个"><svg viewBox="0 0 12 12"><path d="M8 2L4 6l4 4"/></svg></button><span class="nm"></span><button class="nx" aria-label="下一个"><svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg></button></div><div class="dots"></div></div>
@@ -172,12 +172,13 @@ window.scOpenMemory=function(){
  S.cv=$('.xmem-cv');S.g=S.cv.getContext('2d');
  $('.bk').onclick=()=>{if(S.mode==='xray')toPond();else close()};
  $('.xmem-scrim').onclick=()=>closeSheet();
+ S.isO={bg:1,focus:'pond',scale:3.6,cx:.5,cy:.56,pitch:1.02,yaw:-.35,pondN:192,onPond:(pd,c)=>{S.pd=pd;S.pc=c}};if(window.mountTerrain)window.mountTerrain(root.querySelector('.xmem-isle'),VP(),S.isO);
  bindGestures();size();load(true);
  requestAnimationFrame(()=>root&&root.classList.add('on','ready'));
  S.raf=requestAnimationFrame(loop);
  addEventListener('resize',size);
 };
-function close(){if(!root)return;const r=root;root=null;cancelAnimationFrame(S.raf);removeEventListener('resize',size);r.classList.remove('on');setTimeout(()=>{r.remove();window.scDeskRecheck&&window.scDeskRecheck()},380)}
+function close(){if(!root)return;const r=root;root=null;if(S.isO)S.isO.dead=1;cancelAnimationFrame(S.raf);removeEventListener('resize',size);r.classList.remove('on');setTimeout(()=>{r.remove();window.scDeskRecheck&&window.scDeskRecheck()},380)}
 function toast(t){if(!root)return;const e=document.createElement('div');e.className='xmem-toast';e.textContent=t;root.appendChild(e);setTimeout(()=>e.remove(),1700)}
 
 /* ---------- 尺寸与变换 ---------- */
@@ -219,7 +220,7 @@ function switchChar(d){const n=S.ids.length;if(n<2)return;S.idx=(S.idx+d+n)%n;co
 
 /* ---------- 第一层：水洼 UI ---------- */
 function renderPondUI(){const el=root.querySelector('.xmem-pond'),D=S.data,p=S.pond;
- el.style.cssText=`position:absolute;left:0;right:0;top:${p.sy+p.rh+64}px;z-index:3;text-align:center;transition:opacity .4s`;
+ el.style.cssText=`position:absolute;left:0;right:0;bottom:calc(var(--sc-bottom,20px) + 22px);z-index:3;text-align:center;transition:opacity .4s`;
  const v=(a,b)=>D.c?`<b>${a}</b><u>层</u><span>·</span><b>${fmtN(b)}</b><u>条</u>`:'<b>—</b>';
  const n=S.ids.length;el.innerHTML=`<div class="pn-sel"><button class="pv"${n<2?' disabled':''} aria-label="上一个"><svg viewBox="0 0 12 12"><path d="M8 2L4 6l4 4"/></svg></button><div class="pn-nm">${D.c?E(D.name):'还没有角色'}</div><button class="nx"${n<2?' disabled':''} aria-label="下一个"><svg viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg></button></div>${n>1?`<div class="pn-dots">${S.ids.slice(0,12).map((_,i)=>`<i class="${i===S.idx?'on':''}"></i>`).join('')}</div>`:''}
   <div class="pn-row"><div><small class="mn">ONLINE · 线上</small><p>${v(D.on.length,D.onMsgs)}</p></div><div><small class="mn">OFFLINE · 线下</small><p>${v(D.off.length,D.offMsgs)}</p></div></div>
@@ -383,16 +384,16 @@ let last=0;
 function loop(now){if(!root)return;S.raf=requestAnimationFrame(loop);
  if(document.hidden)return;
  const t=(now-S.t0)/1000,dt=last?Math.min(.05,(now-last)/1000):.016;last=now;const g=S.g;
- g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0b0c';g.fillRect(0,0,S.cv.width,S.cv.height);
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S.cv.width,S.cv.height);
  let tp=S.tr?Math.min(1,(now-S.tr.t0)/S.tr.dur):(S.mode==='xray'?1:0);if(S.tr&&S.tr.dir<0)tp=1-tp; // tp: 0=水洼 1=X光
  const showPond=S.mode==='pond'||S.tr,showX=S.mode==='xray'||S.tr;
  const Mp=pondM(t),Mx=xrayM(t);const e=eio(tp);
- particles(g,t,1);
- if(showPond&&e<1){// 水洼随过渡淡出并略微放大
+ if(S.mode==='xray')particles(g,t,1);
+ if(false&&showPond&&e<1){// 水洼随过渡淡出并略微放大
   const zz=1+e*.6,anc=ap(Mp,46,85);drawPondScene(g,t,dt,1-e,Mp,[zz,0,0,zz,anc.x-zz*anc.x,anc.y-zz*anc.y])}
  if(showX&&e>0){const M=lerpM(Mp,zoomM(Mx),e);
   // 过渡中：实心海马化成 X 光
-  if(S.tr){drawSil(g,M,t,(1-e));drawCache(g,M,e*.22)}
+  if(S.tr){drawCache(g,M,e*.22)}
   else drawXray(g,M,t,dt)}
  if(S.mode==='xray'&&!S.tr)updateOverlay(zoomM(Mx),t);else updateOverlay(null,t)}
 function lerpM(A,B,e){return A.map((v,i)=>v+(B[i]-v)*e)}
@@ -431,7 +432,7 @@ function bindGestures(){const cv=S.cv;let st=null;
  const up=(x,y)=>{if(!st||!root)return;const dx=x-st.x,dy=y-st.y,r=root.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;const s=st;st=null;
   if(Math.abs(dx)>46&&Math.abs(dy)<60){if(S.mode==='pond')switchChar(dx<0?1:-1);return}
   if(s.m>10||S.tr)return;
-  if(S.mode==='pond'){const M=pondM((performance.now()-S.t0)/1000),a=ap(M,4,3),b=ap(M,88,168);if(lx>a.x-14&&lx<b.x+14&&ly>a.y-10&&ly<b.y+10){if(!S.data.c){toast('还没有角色，先去档案里创建一个');return}toXray()}}
+  if(S.mode==='pond'){const hb=S.pd&&S.pd.hsBox;if(hb&&lx>hb[0]-20&&lx<hb[0]+hb[2]+20&&ly>hb[1]-20&&ly<hb[1]+hb[3]+20){if(!S.data.c){toast('还没有角色，先去档案里创建一个');return}toXray()}}
   else if(S.mode==='xray'&&S.cos&&!S.sheet){// 点到身体部位也能打开最近的注释
    let best=-1,bd=40;S.cos.forEach((c,i)=>{const d=Math.hypot(lx-c.sx,ly-c.sy);if(d<bd){bd=d;best=i}});if(best>=0)openCallout(best)}};
  cv.addEventListener('touchstart',e=>{const t=e.touches[0];down(t.clientX,t.clientY)},{passive:true});
@@ -497,5 +498,5 @@ function commit(msg){save();const k=S.sheet&&S.sheet.k,kw=S.sheet&&S.sheet.kw;co
  // 编辑/删除后不重放巩固动画
  S.prev={on:S.data.on.length,off:S.data.off.length};if(S.data.c)seenSet(S.data.id,S.prev);S.cacheKey='';
  renderCallouts();renderFoot();root.classList.add('ready');if(S.sheet){S.sheet.k=k;S.sheet.kw=kw;renderSheet()}toast(msg);void D0}
-window.__xmem={get S(){return S},G};
+window.__xmem={get S(){return S},G,toXray(){toXray()},freeze(on){if(on){S.isO&&(S.isO.dead=1);cancelAnimationFrame(S.raf);S.frozen=1}else{S.frozen=0;S.raf=requestAnimationFrame(loop)}}};
 })();

@@ -41,7 +41,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   Hm[k]=Math.min(1,h*(.75+bi%3*.14));Dm[k]=bi
  }
  /* 改成平顶台地：每块一个顶高，边缘按到海岸/裂缝/湖的距离一层层收进（东京那种阶梯断面） */
- {const Dist=new Float32Array(GW*GH).fill(1e9),Q=[]
+ const Dist=new Float32Array(GW*GH).fill(1e9);{const Q=[]
   for(let k=0;k<GW*GH;k++){if(Dm[k]<0){Dist[k]=0;Q.push(k)}}
   for(let qi=0;qi<Q.length;qi++){const k=Q[qi],d=Dist[k]+1,i=k%GW;for(const n of [i>0?k-1:-1,i<GW-1?k+1:-1,k-GW,k+GW]){if(n<0||n>=GW*GH)continue;if(Dist[n]>d){Dist[n]=d;Q.push(n)}}}
   const TOP=[.62,.86,.74,.95,.68,.8]
@@ -49,10 +49,19 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    const cl=fbm(i*.028+40,jj*.028+3),rate=cl>.56?.42:.075 // 一部分海岸是悬崖
    const ragged=Dist[k]*(.55+fbm(i*.09+d*3,jj*.09)*.9)*rate/.075
    Hm[k]=Math.min(TOP[d]+(fbm(i*.04,jj*.04)-.5)*.08,.08+ragged*.075)}}
-/* 灯塔：放在第 4 块（右侧）靠海的平顶上 */
+/* 记忆水塘：第 1 块（左侧）平顶上离边最远的地方，挖一个分层台阶的小塘 */
+ const PW=(()=>{let b=-1,bk=0;for(let k=0;k<GW*GH;k++){if(Dm[k]!==0)continue;if(Dist[k]>b){b=Dist[k];bk=k}}
+  const R=Math.max(7,Math.min(13,b-7)),ci=bk%GW,cj=bk/GW|0,lw=8,top=TOP0=Hm[bk]
+  for(let j=cj-R-9;j<=cj+R+9;j++)for(let i=ci-R-9;i<=ci+R+9;i++){const k=i+j*GW;if(i<0||j<0||i>=GW||j>=GH||Dm[k]!==0)continue
+   const ang=Math.atan2(j-cj,i-ci),rr=R*(1+(fbm(Math.cos(ang)*1.3+5,Math.sin(ang)*1.3+2)-.5)*.5),d=Math.hypot(i-ci,(j-cj)*1.1)
+   if(d<rr){const q=d/rr;Hm[k]=Math.min(Hm[k],(lw/L)-.004-(1-q*q)*.2-(q<.85?0:0))}
+   else if(d<rr+8){const q=(d-rr)/8;Hm[k]=Math.min(Hm[k],lw/L+.002+q*(top-lw/L))}}
+  return {ci,cj,x:ci-OX,y:cj-OY,R,lw}})()
+ var TOP0
+ /* 灯塔：放在第 4 块（右侧）靠海的平顶上 */
  const LH=(()=>{let best=null,bs=-1e9;for(let k=0;k<GW*GH;k++){if(Dm[k]!==3)continue;const i=k%GW,j=k/GW|0;if(Hm[k]<.9)continue;const s=(i-OX)*1+(j-OY)*.35;if(s>bs){bs=s;best=[i-OX-24,j-OY,Hm[k]]}}return best||[120,0,.9]})()
  /* 零散点阵植被（屏幕空间画小圆点，不随层堆叠） */
- const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(v>.6&&Math.hypot(i-OX-LH[0],j-OY-LH[1])>9)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
+ const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(v>.6&&Math.hypot(i-OX-LH[0],j-OY-LH[1])>9&&Math.hypot(i-PW.ci,j-PW.cj)>PW.R+4)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
  /* 每块区域的分层画布 */
  const pieces=seeds.map((s,i)=>({i,cx:0,cy:0,n:0,layers:[],dir:Math.atan2(s[1],s[0]),top:0}))
  for(let k=0;k<GW*GH;k++){const d=Dm[k];if(d<0)continue;const q=pieces[d];q.cx+=k%GW-OX;q.cy+=(k/GW|0)-OY;q.n++;q.top=Math.max(q.top,Hm[k])}
@@ -144,7 +153,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    if(m.t>m.d+1.5)JM.splice(k,1)}}
  /* ---------- 投影 ---------- */
  let W=0,H=0,dpr=1,S=1,yaw=O.yaw!=null?O.yaw:-.22,pitch=O.pitch||.9,tyaw=yaw,tpitch=pitch,t0=performance.now()-(O.bg?6000:0),last=0
- function P(x,y,z){if(O.focus){x-=LH[0];y-=LH[1]}const cx=x*Math.cos(yaw)-y*Math.sin(yaw),cy=x*Math.sin(yaw)+y*Math.cos(yaw)
+ function P(x,y,z){if(O.focus==='pond'){x-=PW.x;y-=PW.y}else if(O.focus){x-=LH[0];y-=LH[1]}const cx=x*Math.cos(yaw)-y*Math.sin(yaw),cy=x*Math.sin(yaw)+y*Math.cos(yaw)
   const sy=cy*Math.cos(pitch)-z*Math.sin(pitch),d=cy*Math.sin(pitch)+z*Math.cos(pitch),f=O.bg?1:800/(800-d)
   return[W*(O.cx||.5)+cx*S*f,H*(O.cy||.5)+sy*S*f,d]}
  function size(){const r=pane.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;S=W/390*1.02*(O.scale||1)
@@ -200,6 +209,17 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   ctx.fillStyle=nt?'#a9c7b0':'#5f7f67';ctx.beginPath();ctx.arc(L0[0],L0[1],1.3*S,0,7);ctx.fill() // 灯芯一点绿
   ctx.globalAlpha=1;LHtop=P(x,y,z0+HT+10);LHbox=[P(x,y,z0)[0],P(x,y,z0)[1],LHtop[1]]}
  let LHtop=null,LHbox=null
+ /* ---------- 记忆水塘：WebGL 水 + 水草 + 海马 + 气泡 + 芦苇（assets/memory/pond.js） ---------- */
+ let pond=null,PDtop=null,PDbox=null,pondLast=0
+ function drawPond(dx,dy,lift,t,nt){if(!window.scPond||t<=0)return
+  const dz=MAXH/L,zw=PW.lw*dz-.12*dz+lift
+  if(!pond){const N=O.pondN||(O.bg?160:96),R=PW.R+3
+   pond=scPond.make({R,N,dmax:6*dz,step:dz,seed:7,horse:O.bg?6.2:5.4,weeds:O.bg?9:6,reeds:O.bg?6:4,reedH:O.bg?6:4.5,hx:-PW.R*.15,hy:0,flip:0,peb:O.bg?.9:1.3,refr:O.bg?1:.7,
+    depth:(u,v)=>{const i=Math.round(PW.ci+u),j=Math.round(PW.cj+v),k=i+j*GW;if(i<0||j<0||i>=GW||j>=GH||Dm[k]!==0)return 0;const h=Hm[k];if(h>=PW.lw/L)return 0;return (PW.lw-.12)*dz-(Math.floor(h*L)+.5)*dz}})}
+  const now=performance.now();scPond.update(pond,pondLast?Math.min(.05,(now-pondLast)/1000):.016);pondLast=now
+  scPond.draw(pond,ctx,{P:(u,v,z)=>P(PW.x+u+dx,PW.y+v+dy,zw+z),dpr,nt,yaw,pitch,alpha:t})
+  ctx.setTransform(dpr,0,0,dpr,0,0);PDtop=P(PW.x+dx,PW.y+dy,zw+10);const c=P(PW.x+dx,PW.y+dy,zw);PDbox=[c[0],c[1],PW.R*S,PW.R*S*Math.cos(pitch)]
+  if(O.onPond)O.onPond(pond,c)}
  /* ---------- 绘制 ---------- */
  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3)
  const TAG=[[-40,-70],[-10,-92],[24,-100],[24,-40],[20,70],[-40,62]] // 标签相对锚点的偏移（不规则）
@@ -208,7 +228,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  function pieceDraw(q,now,T,nt,dt,dz,ink,part,noLH){const i=q.i,t=ease((now-t0-i*170)/1300)
    const dx=Math.cos(q.dir)*130*(1-t),dy=Math.sin(q.dir)*130*(1-t),lift=80*(1-t)
    if(part===0){
-   q.layers.forEach((c,l)=>{for(let s=0;s<2;s++)plane(c,dx,dy,lift+(l+s*.5)*dz,.2+.8*t)})
+   q.layers.forEach((c,l)=>{for(let s=0;s<2;s++)plane(c,dx,dy,lift+(l+s*.5)*dz,.2+.8*t);if(i===0&&l===PW.lw-1)drawPond(dx,dy,lift,t,night())})
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1
    if(O.bg&&t>.6){grass(i,dx,dy,lift,dz,T,nt)}
    else if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
@@ -218,7 +238,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    if(O.bg)return t
    ctx.setTransform(dpr,0,0,dpr,0,0) // 原流程此时已是这个变换；离屏画布需要显式设置
    // 标签：悬在区域上方，细线垂下
-   const a=i===3&&LHtop?LHtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[i],[ox,oy]=TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
+   const a=i===3&&LHtop?LHtop:i===0&&PDtop?PDtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[i],[ox,oy]=TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
    ctx.strokeStyle=ink;ctx.globalAlpha=.6*t;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0],ly);ctx.lineTo(lx,ly);ctx.stroke()
    ctx.globalAlpha=t;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(a[0],a[1],1.8,0,7);ctx.fill();ctx.globalAlpha=1
    const tf=`translate(${Math.round(lx)}px,${Math.round(ly)}px) translate(${ox<0?'-100%':'0'},-50%)`;if(tg.style.transform!==tf)tg.style.transform=tf;if(+tg.style.opacity!==t)tg.style.opacity=t
@@ -248,7 +268,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   /* 可选：岛拼好、没在拖、角度已停稳时，岛的各层（不含灯塔光束）每帧都一样：
      按原来的顺序分两段画进离屏画布（灯塔之前 / 之后），之后每帧只贴这两张，中间照常画会动的灯塔。 */
   // 默认关闭：与逐层现画相比有约 0.02% 像素在边缘差 ≤10/255（合成顺序的取整），不是逐像素一致；window.scTerrainCache=true 打开
-  const still=window.scTerrainCache!==false&&!O.bg&&!drag&&!window.__terrNoCache&&Math.abs(tyaw-yaw)<1e-6&&Math.abs(tpitch-pitch)<1e-6&&pieces.every(q=>(now-t0-q.i*170)/1300>=1)
+  const still=false&&window.scTerrainCache!==false&&!O.bg&&!drag&&!window.__terrNoCache&&Math.abs(tyaw-yaw)<1e-6&&Math.abs(tpitch-pitch)<1e-6&&pieces.every(q=>(now-t0-q.i*170)/1300>=1)
   if(still){const key=[nt,cv.width,cv.height,dpr,S,W,H,tyaw,tpitch].join()
    if(!cap||cap.key!==key)buildCap(key,order,now,T,nt,dt,dz,ink)
    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(cap.A,0,0)
@@ -283,7 +303,8 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  let drag=null
  const start=(x,y)=>{drag={x,y,yaw:tyaw,p:tpitch,m:0}}
  const move=(x,y)=>{if(!drag)return;drag.m=Math.max(drag.m,Math.hypot(x-drag.x,y-drag.y));tyaw=drag.yaw+(x-drag.x)*.01;tpitch=Math.max(.35,Math.min(1.3,drag.p-(y-drag.y)*.007))}
- const end=(x,y)=>{if(drag&&drag.m<6&&LHbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(Math.abs(lx-LHbox[0])<14*S&&ly<LHbox[1]+6&&ly>LHbox[2]-6){drag=null;return openOff()}}
+ const end=(x,y)=>{if(drag&&drag.m<6&&PDbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(((lx-PDbox[0])/(PDbox[2]+6))**2+((ly-PDbox[1])/(PDbox[3]+6))**2<1){drag=null;window.scOpenMemory&&window.scOpenMemory();return}}
+ if(drag&&drag.m<6&&LHbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(Math.abs(lx-LHbox[0])<14*S&&ly<LHbox[1]+6&&ly>LHbox[2]-6){drag=null;return openOff()}}
   if(drag&&drag.m<6){const r=pane.getBoundingClientRect(),o=P(0,0,1.5),d=Math.hypot(x-r.left-o[0],y-r.top-o[1])
    if(d<46*S)ripples.push({u:(x-r.left-o[0])/(54*S),v:(y-r.top-o[1])/(54*S*Math.cos(pitch)),t:performance.now()/1000});else fish.forEach(f=>f.boost=1)}drag=null}
  hit.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY)},{passive:true})
