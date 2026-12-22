@@ -2118,7 +2118,7 @@ html.sc-adaptive #splashOverlay.sc-edge-stage .splash-skip {
           <p class="lf-curve" aria-hidden="true">the white tree grows from the eye</p>
           <div class="lf-band">
             <img class="lf-bloom" src="assets/sc-leaf/petal-ht.webp" alt="" aria-hidden="true">
-            <div class="lf-contact"><small>有事来找我 · CONTACT</small><b><i class="lf-qq">QQ</i>3894155370</b><span>（小郁米…）</span><small class="lf-thx">特别鸣谢 · SPECIAL THANKS</small><span class="lf-thx-name lf-thx2">UI 与情绪价值提供 · 津久井真央</span><span class="lf-thx-name lf-thx2">部分预设条目授权 · 煎蛋e</span></div>
+            <div class="lf-contact"><small>有事来找我 · CONTACT</small><b><i class="lf-qq">QQ</i>3894155370</b><span>（小郁米…）</span><small class="lf-thx">特别鸣谢 · SPECIAL THANKS</small><span class="lf-thx-name lf-thx2">UI 与情绪价值提供 · 津久井真央</span><span class="lf-thx-name lf-thx2">部分预设条目授权 · 小e</span></div>
             <p class="lf-gzh3">耕织同心<small>留白待续</small></p>
           </div>
           <i class="lf-shade" aria-hidden="true"></i>
@@ -3452,14 +3452,26 @@ function createCanopyScene(canvas, night = false) {
 
     // Widgets
     const WIDGET_CATALOG = [
-      { id: 'w_weather', name: '极简天气诗句', desc: '显示低饱和天气与今日陪伴短句' },
-      { id: 'w_calendar', name: 'INS 日历卡', desc: '展示当前日期与星期' },
-      { id: 'w_companion', name: '陪伴信号条', desc: '柔和显示当前陪伴在线状态' },
-      { id: 'w_clock', name: '点阵数字时钟', desc: '简洁黑白灰双排时间卡片' }
+      { id: 'xb_ins', name: 'ins 主页', desc: '头像、名字、简介和四宫格照片，轻点编辑' },
+      { id: 'xb_polar', name: '拍立得', desc: '两三张照片叠放，轻点换下一张' },
+      { id: 'xb_clock', name: '大时钟', desc: '细体时间与今天的日期' },
+      { id: 'xb_film', name: '胶片条', desc: '一条胶片放四张照片' },
+      { id: 'xb_note', name: '便利贴', desc: '贴在桌面上的一张便签，直接写' },
+      { id: 'xb_cal', name: '小月历', desc: '本月日历，轻点打开待办' },
+      { id: 'xb_music', name: '最近在听', desc: '自己写下歌名和歌手，可换封面' },
+      { id: 'xb_couple', name: '头像卡', desc: '你和当前角色的头像，在一起多少天' },
+      { id: 'xb_anniv', name: '倒数日', desc: '设一个日子，看还有几天' },
+      { id: 'xb_role', name: '角色近况', desc: '最近聊天的角色和最后一条消息' },
+      { id: 'xb_lyric', name: '歌词播放器', desc: '歌名、封面和四句歌词，两张透明小卡' },
+      { id: 'xb_pcard', name: '签名卡', desc: '头像、一句签名、两枚胶囊标签和三张照片' },
+      { id: 'xb_star', name: '七颗心', desc: '黑底星座连线，一句话一个字一个字亮起' },
+      { id: 'xb_duet', name: '一起听', desc: '两个头像、对话气泡和一起听歌的进度' },
+      { id: 'xb_vcode', name: '验证卡', desc: '黑白指令条，一张照片盖上格子' }
     ];
 
     function renderHomeWidgets() {
       const box = document.getElementById('homeWidgetsSlot');
+      if (window.xbsRender) { box.innerHTML = ''; window.xbsRender(); return; } // 基础桌面的小组件由 assets/basic/basic.js 绘制
       const active = appData.theme.activeWidgets || [];
       if (!active.length) { box.innerHTML = ''; return; }
       const now = new Date();
@@ -5252,8 +5264,10 @@ function createCanopyScene(canvas, night = false) {
     let splashStateSC = 'idle';
     let splashTokenSC = 0;
     function continuePastSplash() {
-      // 免注册：没登录过就直接当游客进入，不再弹注册/激活页
-      if(!appData.account.isLoggedIn){const acc=appData.account;acc.isRegistered=true;acc.isLoggedIn=true;if(!acc.name)acc.name='旅人';if(!acc.registeredAt)acc.registeredAt=formatDateTime(new Date());try{savePersistent()}catch(e){}}
+      // 打开就要注册/登录：没有本机有效激活码的（含之前自动进入的游客）都要先注册；注册过但已退出的去登录
+      const acc=appData.account,keyOk=isValidActivationKey(acc.activationCode||acc.activationKey||'');
+      if(!keyOk&&acc.isRegistered){acc.isRegistered=false;acc.isLoggedIn=false;try{savePersistent()}catch(e){}}
+      if(!keyOk||!acc.isLoggedIn){try{renderFolioMode(acc.isRegistered?'login':'register')}catch(e){}presentClosedFold();}
     }
     function finishSplash() {
       if(splashStateSC!=='playing'&&splashStateSC!=='ready')return;
@@ -7136,7 +7150,7 @@ html.sc-adaptive #phoneViewport #moduleApp.axs .axr-lin .amt{font-size:18px}
 <link rel="stylesheet" href="assets/canopy/canopy.css?v=birds3h">
 <script src="assets/canopy/birds.js?v=birds3pf1"></script>
 <script src="assets/canopy/canopy.js?v=tko1apx1map1bk1pf1"></script>
-<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3pf2"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o3"></script><link rel="stylesheet" href="assets/bank/bank.css?v=b2"><script src="assets/bank/bank.js?v=b3pf1"></script><link rel="stylesheet" href="assets/rooms2/settings.css?v=st1"><script src="assets/rooms2/settings.js?v=st2b"></script>
+<link rel="stylesheet" href="assets/terrain/terrain.css?v=t3"><script src="assets/terrain/terrain.js?v=t3pf2"></script><link rel="stylesheet" href="assets/offline/offline.css?v=o2"><script src="assets/offline/offline.js?v=o3"></script><link rel="stylesheet" href="assets/bank/bank.css?v=b2"><script src="assets/bank/bank.js?v=b3pf1"></script><link rel="stylesheet" href="assets/rooms2/settings.css?v=st1"><script src="assets/rooms2/settings.js?v=st2c"></script><link rel="stylesheet" href="assets/basic/basic.css?v=xb6"><script src="assets/basic/basic.js?v=xb6"></script>
 <script>
 (function(){
 const vp=document.getElementById('phoneViewport');if(!vp||!window.DESK_ART)return;
@@ -7144,7 +7158,7 @@ const qs=new URLSearchParams(location.search);
 if(qs.get('desk')==='old')localStorage.setItem('scDeskV2','off');
 if(qs.get('desk')==='new')localStorage.setItem('scDeskV2','on');
 let built=false;
-function setMode(on){localStorage.setItem('scDeskV2',on?'on':'off');vp.classList.toggle('sc-desk-on',on);vp.classList.toggle('sc-on-desk',on);if(on&&!built)build();else if(on&&regrow)regrow();if(typeof goToPage==='function')goToPage(0)}
+function setMode(on){localStorage.setItem('scDeskV2',on?'on':'off');vp.classList.toggle('sc-desk-on',on);vp.classList.toggle('sc-on-desk',on);if(on&&!built)build();else if(on&&regrow)regrow();if(typeof goToPage==='function')goToPage(0);window.xbsSync&&window.xbsSync()}
 window.scSetHomeMode=setMode;
 let regrow=null;
 if(localStorage.getItem('scDeskV2')!=='off')setMode(true);

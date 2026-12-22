@@ -417,12 +417,12 @@ function applyPreset(i){const t=appData.theme,ps=t.desktopPresets||[],p=ps[i];if
  ['iconTheme','accentMode'].forEach(k=>{if(p[k]!==undefined)t[k]=p[k]});t.nightMode=!!p.nightMode;t.wallBlur=p.wallBlur||0;t.wallScale=p.wallScale||100;
  if(p.b2){Object.assign(D().beauty2,JSON.parse(JSON.stringify(p.b2)))}D().beauty2.themeMode='manual';save();applyTheme();applyAll();toast('已切换到「'+p.name+'」');rr()}
 function pIcons(){push('替换图标',bd=>{const apps=(G('ALL_APPS')||[]).filter(a=>!a.isPlaceholder),ci=appData.theme.customIcons=appData.theme.customIcons||{};
- bd.innerHTML=`<div class="note" style="padding:4px 6px 12px">轻点图标换成自己的图片；已换的可以再点一次恢复。</div><div class="blk icl">${apps.map(a=>`<button data-ic="${E(a.id)}"><span class="ic">${ci[a.id]?`<img src="${E(ci[a.id])}" alt=""><i class="dt"></i>`:`<canvas width="104" height="104"></canvas>`}</span>${E(a.name)}</button>`).join('')}</div>`;
+ bd.innerHTML=`<div class="note" style="padding:4px 6px 12px">轻点图标换成自己的图片；已换的可以再点一次恢复。</div><div class="blk icl">${apps.map(a=>`<button data-ic="${E(a.id)}"><span class="ic">${ci[a.id]?`<img src="${E(ci[a.id])}" alt=""><i class="dt"></i>`:(window.xbsIconSvg?window.xbsIconSvg(a.id):`<canvas width="104" height="104"></canvas>`)}</span>${E(a.name)}</button>`).join('')}</div>`;
  const dm=G('drawDotMatrixIcon');bd.querySelectorAll('[data-ic]').forEach(b=>{const a=apps.find(x=>x.id===b.dataset.ic),c=b.querySelector('canvas');if(c&&typeof dm==='function')try{dm(c,a)}catch(e){}
   b.onclick=()=>{if(ci[a.id])return confirmX('恢复默认图标',`把「${a.name}」换回原来的图标？`,()=>{delete ci[a.id];save();call(G('renderHomeGrids'));rr()},'恢复');
    try{iconUploadTargetId=a.id}catch(e){}viaInput('iconFileInput')}})},{en:'ICONS'})}
 function pWidgets(){push('小组件',bd=>{const cat=G('WIDGET_CATALOG')||[],act=appData.theme.activeWidgets=appData.theme.activeWidgets||[];
- bd.innerHTML=`<div class="note" style="padding:4px 6px 12px">显示在基础桌面上。</div><div class="blk grp">${cat.map(w=>row(E(w.name),E(w.desc),tg(act.includes(w.id),`data-w="${E(w.id)}"`))).join('')}</div>`;
+ bd.innerHTML=`<div class="note" style="padding:4px 6px 12px">显示在基础桌面上。照片在桌面上轻点小组件添加，只存在这台设备上。</div><div class="blk grp">${cat.map(w=>row(E(w.name),E(w.desc),tg(act.includes(w.id),`data-w="${E(w.id)}"`))).join('')}</div>`;
  bindTg(bd,'data-w',(id,on)=>{const i=act.indexOf(id);if(on&&i<0)act.push(id);if(!on&&i>=0)act.splice(i,1);save();call(G('renderHomeWidgets'))})},{en:'WIDGETS'})}
 window.scOpenBeauty2=function(){mount('beauty','美化','STYLE',bHome)};
 
