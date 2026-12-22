@@ -332,11 +332,11 @@ function svgImg(el){return new Promise(res=>{try{const c=el.cloneNode(true),os=[
   os.slice(0,400).forEach((o,i)=>{const st=getComputedStyle(o),n=cs[i];['fill','stroke','stroke-width','opacity','stroke-dasharray','stroke-dashoffset'].forEach(k=>{const v=st.getPropertyValue(k);if(v)n.style.setProperty(k,v)});n.style.color=st.color});
   const r=el.getBoundingClientRect();c.setAttribute('width',r.width);c.setAttribute('height',r.height);if(!c.getAttribute('xmlns'))c.setAttribute('xmlns','http://www.w3.org/2000/svg');
   const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))}catch(e){res(null)}})}
-async function snapPane(i,cv,hasWall){const D0=document.getElementById('scDesk'),p=D0&&D0.querySelector(`.dk-pane.p${i}`),g=cv.getContext('2d'),vr=VP().getBoundingClientRect();
+async function snapPane(i,cv,hasWall){const BX=localStorage.getItem('scDeskV2')==='off'?document.querySelector(`.xbs-pg[data-pg="${i-1}"]`):null,D0=BX?null:document.getElementById('scDesk'),p=BX||(D0&&D0.querySelector(`.dk-pane.p${i}`)),g=cv.getContext('2d'),vr=VP().getBoundingClientRect();
  const W=cv.width,H=cv.height,s=W/vr.width,n=night();g.clearRect(0,0,W,H);
  if(!hasWall){g.fillStyle=n?'#0b0b0c':'#eceee9';g.fillRect(0,0,W,H);g.fillStyle=n?'#ffffff17':'#2f623324';for(let y=7;y<vr.height;y+=14)for(let x=7;x<vr.width;x+=14){g.beginPath();g.arc(x*s,y*s,.8*s,0,6.283);g.fill()}}
  if(!p){const hi=document.getElementById('homeWallImg'),wc=document.getElementById('wallpaperCanvas');if(i===1)try{g.drawImage(hi&&hi.style.display!=='none'&&hi.complete&&hi.naturalWidth?hi:wc,0,0,W,H)}catch(e){}return}
- const pr=p.getBoundingClientRect(),roots=[[p,pr]];if(i===1){const t=D0.querySelector(':scope>.dk-title');if(t)roots.push([t,D0.getBoundingClientRect()])}
+ const pr=p.getBoundingClientRect(),roots=[[p,pr]];if(i===1&&D0){const t=D0.querySelector(':scope>.dk-title');if(t)roots.push([t,D0.getBoundingClientRect()])}
  const jobs=[];let count=0;
  for(const [root,rr0] of roots){const walk=[root];while(walk.length&&count<500){const el=walk.shift();if(el.classList&&el.classList.contains('xst-pw'))continue;count++;
   const st=getComputedStyle(el);if(st.display==='none'||+st.opacity===0)continue;const r=el.getBoundingClientRect();
