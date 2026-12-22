@@ -1,3 +1,5 @@
+/* 手写体：霞鹜文楷屏幕阅读版（常用字子集，OFL-1.1，见 fonts/OFL-LXGW-WenKai-Screen.txt），用到时才下载 */
+@font-face{font-family:"CotHand";src:url(fonts/wenkai.woff2) format("woff2");font-display:swap}
 /* 小屋 · COTTAGE：白天纸色 #eceee9、夜里纯黑 #0b0b0c；灰阶 UI、毛玻璃、软阴影、无描边、小号等宽标签 */
 .xcot{position:absolute;inset:0;z-index:60;--bg:#eceee9;--ink:#1d2b22;--t2:#7d817c;--t3:#b6b9b3;--moss:#2f6233;--glass:color-mix(in srgb,#f4f5f1 62%,transparent);--sh:0 8px 28px #1d2b2214,0 .5px 0 #ffffff80 inset;
  background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;overflow:hidden;
@@ -20,21 +22,28 @@
 .xcot-hd b{display:block;font:400 30px/1 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em}
 .xcot-hd i{display:block;margin-top:7px;font:italic 400 13px/1 Georgia,"Times New Roman",serif;color:var(--t2);letter-spacing:.04em}
 .xcot-hd .dn{display:block;margin-top:12px}
-.xcot.focus .xcot-hd{opacity:0}
+.xcot.focus .xcot-hd,.xcot.panel .xcot-hd{opacity:0}
+.xcot.panel .xcot-card{opacity:0;transform:translateY(16px);pointer-events:none}
+.xcot.panel .xcot-ft{opacity:0;pointer-events:none}
+.xcot.panel .xcot-chips{opacity:0;transition:opacity .3s}
 /* 加载 */
 .xcot-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:9px;z-index:3;transition:opacity .4s}
 .xcot-load b{font-size:11px;color:var(--ink)}
 .xcot-load i{display:block;width:96px;height:1px;background:var(--t3);overflow:hidden}.xcot-load s{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .2s}
 .xcot-load.done{opacity:0;pointer-events:none}
-/* 站点标签：小号等宽 + 毛玻璃胶囊 */
-.xcot-tags{position:absolute;inset:0;z-index:3;pointer-events:none}
-.xcot-tags .tg{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:5px 8px 5px 6px;margin-left:-6px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:var(--sh);
+/* 站点标签：两侧对齐的引线标注；镜头拉近 / 站点 / 面板时整体收起 */
+.xcot-tags{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .3s}
+.xcot.tags-off .xcot-tags{opacity:0}
+.xcot.tags-off .xcot-tags .tg{pointer-events:none!important}
+.xcot-tags .ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.xcot-tags .ln path{fill:none;stroke:var(--ink);stroke-opacity:.32;stroke-width:.6}
+.xcot-tags .an{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1.2px var(--ink),0 1px 4px #0003;opacity:0;transition:opacity .3s}
+.xcot-tags .an.on{opacity:.9}
+.xcot-tags .tg{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:var(--sh);
  white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s;translate:0 -50%}
 .xcot-tags .tg.on{opacity:1;pointer-events:auto}
-.xcot-tags .tg i{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.75;flex:none}
 .xcot-tags .tg em{font:400 7.5px/1 ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:1px;color:var(--t2)}
 .xcot-tags .tg span{font:400 10.5px/1 "Songti SC","Noto Serif SC",serif;letter-spacing:.08em}
-.xcot-tags .tg.cord i{background:none;box-shadow:inset 0 0 0 1px var(--ink)}
 .xcot-tags .tg.cord span{font:400 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:1.4px;color:var(--t2)}
 /* 底部：角色切换 */
 .xcot-ft{position:absolute;left:0;right:0;bottom:calc(var(--sc-bot,20px) + 14px);z-index:4;display:grid;justify-items:center;touch-action:pan-y;transition:opacity .35s,transform .35s}
@@ -55,10 +64,23 @@
 .xcot-card b{display:block;margin-top:12px;font:400 22px/1.1 "Songti SC","Noto Serif SC",serif;letter-spacing:.12em}
 .xcot-card .en{display:block;margin-top:7px}
 .xcot-card p{margin:12px 0 0;font-size:12.5px;line-height:1.65;color:var(--t2)}
-.xcot-card .bt{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
-.xcot-card .bt button{flex:1;height:38px;border-radius:99px;font-size:13px;letter-spacing:.06em;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.xcot-card .bt .nx{background:var(--ink);color:var(--bg)}
+.xcot-card .bt{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.xcot-card .bt button{flex:1;height:38px;border-radius:99px;font-size:13px;letter-spacing:.06em;background:color-mix(in srgb,var(--ink) 6%,transparent);transition:transform .15s}
+.xcot-card .bt button:active{transform:scale(.97)}
+.xcot-card .bt .go{flex:1.25;background:var(--ink);color:var(--bg)}
 .xcot-card .bt .nx span{font-family:ui-monospace,Menlo,monospace}
 .xcot-toast{position:absolute;left:50%;top:calc(var(--sc-top,47px) + 60px);transform:translateX(-50%);z-index:9;padding:10px 15px;border-radius:99px;background:var(--ink);color:var(--bg);font:400 12px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.04em;animation:xcotT 1.5s both}
+.xcot.panel .xcot-toast{top:calc(var(--sc-top,47px) + 12px)}
+.xcot-toast{white-space:nowrap;max-width:76%;overflow:hidden;text-overflow:ellipsis}
 @keyframes xcotT{0%{opacity:0;translate:0 -6px}12%,80%{opacity:1;translate:0 0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.xcot,.xcot *{transition-duration:.01s!important;animation-duration:.01s!important}}
+/* 聊天里的恋爱券卡片（scConvoExt.cotcoupon） */
+.scv-card.cotcp,.scv-row .scv-card.cotcp{display:flex;width:236px;padding:0;background:#f4f1ea!important;color:#1d2b22!important;box-shadow:0 6px 18px #1d2b2214}
+.scv-card.cotcp .cp-l{flex:1;padding:12px 12px 12px 14px;display:grid;gap:5px}
+.scv-card.cotcp small{font:400 7px/1 ui-monospace,Menlo,monospace;letter-spacing:1.4px;color:#7d817c}
+.scv-card.cotcp b{font:400 18px/1.15 "CotHand","Kaiti SC","STKaiti","Songti SC",serif;letter-spacing:.08em}
+.scv-card.cotcp span{font-size:11px;line-height:1.45;color:#5d635d}
+.scv-card.cotcp .cp-r{width:52px;flex:none;display:grid;place-items:center;align-content:center;gap:6px;background:#e7e2d6;border-left:1px dashed #c9c3b5}
+.scv-card.cotcp .cp-r i{width:16px;height:16px;border-radius:50%;background:#2f6233;opacity:.85;box-shadow:inset 0 0 0 3px #e7e2d6,0 0 0 1px #2f623366}
+.scv-card.cotcp em{font:normal 400 9px/1 -apple-system,"PingFang SC",sans-serif;color:#7d817c;letter-spacing:.1em}
+.night-mode .scv-card.cotcp,.night-mode .scv-row .scv-card.cotcp{background:#1c1c1d!important;color:#ececec!important}.night-mode .scv-card.cotcp span{color:#a3a6a2}.night-mode .scv-card.cotcp .cp-r{background:#232324;border-left-color:#3a3b3a}

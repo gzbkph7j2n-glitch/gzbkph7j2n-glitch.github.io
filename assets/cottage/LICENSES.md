@@ -2,7 +2,7 @@
 
 ## 代码结构参考 —— Birthday Café Template（MIT）
 
-`src/cottage3d.src.js` 的剖面房间、点物件镜头飞近、站点与「下一站」的做法参考了
+`src/cottage3d.src.js` 的剖面房间、点物件镜头飞近、站点与「下一站」的做法，以及 `stations.js` 里 7 个站点的交互（吹蜡烛、拍立得贴纸、撕卡套翻小卡、扭蛋刮券、胶卷、留言墙、封蜡信）参考了
 [cesiqoo814-png/birthday-cafe-template](https://github.com/cesiqoo814-png/birthday-cafe-template)（MIT）。原许可证全文：
 
 ```
@@ -71,3 +71,10 @@ SOFTWARE.
 | `wooden_stool_02.glb` | [wooden_stool_02](https://polyhaven.com/a/wooden_stool_02) |
 
 房子本身（墙、窗、楼梯、屋顶、地台）、常春藤与吊盆的叶子、草丛、站点占位物（蛋糕、相机、小卡、扭蛋机、胶卷、便签墙、信箱）和所有贴图都是代码画出来的，随本仓库一起发布。
+
+## 手写体 —— 霞鹜文楷屏幕阅读版（SIL OFL 1.1）
+
+`fonts/wenkai.woff2` 是 [LXGW WenKai Screen](https://github.com/lxgw/LxgwWenKai-Screen)（© LXGW、The Klee Project Authors）的常用字子集（约 4200 字，取自 birthday-cafe-template 附带的子集），
+以 SIL Open Font License 1.1 发布，许可全文见 `fonts/OFL-LXGW-WenKai-Screen.txt`。用在便签、信、小卡背面、券名和屋里便签/插牌的字上，打开小屋时才下载。
+
+站点里的蛋糕、相机、扭蛋机、信箱、贴纸、胶卷暗盒都是 SVG/CSS 画的，随本仓库一起发布。
