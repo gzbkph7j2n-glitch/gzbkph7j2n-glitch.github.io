@@ -311,7 +311,7 @@ function goTab(t){ST.tab=t;ST.v=t;ST.stack=[];closeSheet(true);render();const b=
 function openOrder(oid){const st={v:'order',oid,tab:'me'};const stack=[{v:'me'},{v:'orders',ot:'all'}];
   if(cur()==='shop'&&appEl.classList.contains('open')){ST.tab='me';ST.stack=stack;Object.assign(ST,st);closeSheet(true);render();return}
   pending={st,stack};openModuleApp('shop')}
-window.scShop={open:()=>openModuleApp('shop'),openOrder,products:()=>P.slice(),find:matchP,orders:()=>S().orders,tick,state:ST,render:()=>rr(),
+window.scShop={open:()=>openModuleApp('shop'),openOrder,products:()=>P.slice(),lib:()=>LIBPOOL(),find:matchP,orders:()=>S().orders,tick,state:ST,render:()=>rr(),
   _force:(oid,k)=>{const o=S().orders.find(x=>x.id===oid);if(o&&o.status==='paid'){o.paidAt=Date.now()-STEPS[k]*MIN-1000;tick()}}};
 back&&back.addEventListener('click',e=>{if(cur()!=='shop')return;
   if(SHEET){e.stopImmediatePropagation();e.preventDefault();closeSheet();return}
@@ -528,6 +528,7 @@ function me(){const s=S(),O=s.orders.map(oNorm),bal=wBal();const cnt=k=>O.filter
     <div class="sp-cd1 sp-ms"><button type="button" data-go="favs"><b>${s.favs.length}</b><i>收藏</i></button><button type="button" data-go="hist"><b>${s.hist.length}</b><i>足迹</i></button><button type="button" data-go="wallet"><b>${bal==null?'—':'¥'+yuan(bal)}</b><i>${bal==null?'钱包':wName()}</i></button><button type="button" data-go="sign"><b>${pts()}</b><i>星尘</i></button></div>
     <div class="sp-cd1 sp-mo"><div class="sp-sh2 sm"><b>我的订单</b><button type="button" data-ot="all">全部 ${ic('chev')}</button></div><div class="sp-moi">${[['unpaid','待付款','wallet'],['ship','待发货','box'],['recv','待收货','truck'],['done','已完成','check'],['gift','送礼','gift']].map(x=>{const n=x[0]==='gift'?0:cnt(x[0]);return `<button type="button" data-ot="${x[0]}"><span>${ic(x[2])}${n?`<em>${n}</em>`:''}</span><i>${x[1]}</i></button>`}).join('')}</div></div>
     ${O.filter(o=>o.mode==='char').length?`<div class="sp-cd1 sp-fromta" data-ot="char">${ic('gift')}<div><b>TA 给我买的</b><i>${E(O.filter(o=>o.mode==='char').slice(0,3).map(o=>cName(o.fromId)+'：'+oTitle(o)).join('；'))}</i></div>${ic('chev')}</div>`:''}
+    ${window.scStoreOpen&&scStoreOpen.entry?scStoreOpen.entry():''}
     <div class="sp-cd1 sp-ml">${[['addr','pin','收货地址'],['favs','star','我的收藏'],['hist','eye','浏览足迹'],['sign','sign',s.checkin===today()?'今日已签到':'每日签到 +20 星尘'],['cs','headset','联系客服']].concat(IG?[['igm','spark','上新配图默认：'+(IG.mode('shop')==='ai'?'AI 生图':'真实照片库')]]:[]).map(x=>`<button type="button" data-go="${x[0]}">${ic(x[1])}<span>${x[2]}</span>${ic('chev')}</button>`).join('')}</div>`,{title:'我的',tabs:1});
   b.querySelectorAll('[data-ot]').forEach(x=>x.onclick=()=>go('orders',{ot:x.dataset.ot}));
   b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const g=x.dataset.go;if(g==='sign')sign();else if(g==='wallet'){const w=W();w&&w.open?w.open():toast('在聊天「我的 › 钱包」里管理余额')}else if(g==='cs')toast('客服：在的亲，有什么可以帮您？');else if(g==='igm'){if(IG.mode('shop')==='ai'){IG.mode('shop','lib');GS.mode=null;toast('上新配图默认：真实照片库');rr()}else if(!IG.imgOK()){toast('先在 设置 › 生图 API 填好地址和密钥');IG.openSettings('imageApi')}else{IG.mode('shop','ai');GS.mode=null;toast('上新配图默认：AI 生图（按张计费）');rr()}}else go(g)})}
