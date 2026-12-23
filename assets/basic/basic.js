@@ -1,6 +1,6 @@
 /* 基础桌面（scDeskV2==='off'）。与「复杂」桌面同一套应用、同一种打开方式：
    第一页 聊天/档案/商城/美化/设置；底栏 论坛/应用/查手机/世界书；
-   第二页 短信/外卖/地图/待办/银行/今日签；第三页 07–12（07 记忆，08 小屋，10 线下，其余待定）；第四至六页是五个样式小组件（按原稿尺寸排版，整体等比缩小，像 iOS 的中号/大号小组件）。
+   第二页 短信/外卖/地图/待办/银行/今日签；第三页 07–12（07 记忆，08 小屋，09 栖居，10 线下，其余待定）；第四至六页是五个样式小组件（按原稿尺寸排版，整体等比缩小，像 iOS 的中号/大号小组件）。
    小组件仿 ins 主页：appData.theme.activeWidgets 决定显示哪些；照片（压缩到 400px 内）、便签、倒数日等存在 appData.theme.xbs。 */
 (function(){
 'use strict';
@@ -30,6 +30,7 @@ const P={
  fortune:'<path d="M7.5 3.8h9v16.4l-4.5-2.8-4.5 2.8z"/><path d="M10.2 8.5h3.6M10.2 11.5h3.6"/>',
  cottage:'<path d="M4.5 11.2L12 5l7.5 6.2"/><path d="M6.5 9.8V19h11V9.8"/><path d="M10.3 19v-4.2h3.4V19"/><path d="M15.5 7.2V5.2h1.6v3.4"/>',
  memory:'<path d="M14.5 4.2c-2.4-.4-4.4 1-4.6 3.1l-2.6.7 2.5 1.2c-.2 2.3 1.5 3.4 1.6 5.6.1 2.4-2.2 3.6-1.4 5.2.8 1.6 3.4.9 3-1-.3-1.3-1.8-1.2-1.6.1"/><path d="M14.5 4.2c1.6 1.4 1.7 3.6.4 5.6"/>',
+ house:'<path d="M3.5 11.2L9 6.6l5.5 4.6"/><path d="M5 10v9.5h8.6V10"/><path d="M13.6 13.4l6.9-1.5v7.6h-6.9"/><path d="M17 12.6v6.9M13.6 16.2h6.9"/><path d="M7.6 19.5v-3.6h2.8v3.6"/>',
  offline:'<path d="M5 9.5h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.4a2.4 2.4 0 0 1 0 4.8H16"/><path d="M9 4.5c-.6.8.6 1.6 0 2.5M12.5 4.5c-.6.8.6 1.6 0 2.5"/>'
 };
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||''}</svg>`;
@@ -38,9 +39,9 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const PAGE_APPS=[
  [['chat','聊天'],['archive','档案'],['shop','商城'],['beautify','美化'],['settings','设置']],
  [['sms','短信'],['takeout','外卖'],['map','地图'],['todo','待办'],['bank','银行'],['fortune','今日签']],
- [['memory','记忆','07'],['cottage','小屋','08'],['','待定','09'],['offline','线下','10'],['','待定','11'],['','待定','12']]];
+ [['memory','记忆','07'],['cottage','小屋','08'],['house','栖居','09'],['offline','线下','10'],['','待定','11'],['','待定','12']]];
 const DOCK=[['forum','论坛'],['apps','应用'],['peek','查手机'],['worldbook','世界书']];
-const EXTRA=[['sms','短信','MESSAGES'],['takeout','外卖','TAKEOUT'],['map','地图','MAP'],['todo','待办','TO-DO'],['bank','银行','BANK'],['fortune','今日签','FORTUNE'],['offline','线下','OFFLINE'],['memory','记忆','MEMORY'],['cottage','小屋','COTTAGE']];
+const EXTRA=[['sms','短信','MESSAGES'],['takeout','外卖','TAKEOUT'],['map','地图','MAP'],['todo','待办','TO-DO'],['bank','银行','BANK'],['fortune','今日签','FORTUNE'],['offline','线下','OFFLINE'],['memory','记忆','MEMORY'],['cottage','小屋','COTTAGE'],['house','栖居','DWELL']];
 // 「替换图标」列表读 ALL_APPS：把第二、三页的应用也放进去（只追加，不改原有项）
 try{EXTRA.forEach(([id,name,en])=>{if(!ALL_APPS.some(a=>a.id===id))ALL_APPS.push({id,name,en,zone:'xbs',accent:'green',xbs:1})})}catch(e){}
 
@@ -51,6 +52,7 @@ function openApp(id){
  if(id==='offline'){window.scOpenOffline&&window.scOpenOffline();return}
  if(id==='memory'){window.scOpenMemory&&window.scOpenMemory();return}
  if(id==='cottage'){window.scOpenCottage&&window.scOpenCottage();return}
+ if(id==='house'){window.scOpenHouse&&window.scOpenHouse();return}
  const n=document.querySelector(`.app-item[data-app-id="${id}"]`);
  if(n)n.click();else if(typeof window.openModuleApp==='function')window.openModuleApp(id);
 }
@@ -81,7 +83,7 @@ window.XBS_WIDGETS=CAT;
 const LAYOUT=[
  ['xb_ins','xb_polar','xb_clock','@chat','@archive','@shop','@beautify','@settings'],
  ['xb_film','@sms','@takeout','@map','@todo','xb_note','xb_cal','xb_music','@bank','@fortune'],
- ['xb_couple','xb_anniv','xb_role','#07','#08','#09','@offline','#11','#12'],
+ ['xb_couple','xb_anniv','xb_role','@memory','@cottage','@house','@offline','#11','#12'],
  ['xb_duet','xb_lyric'],['xb_star','xb_pcard'],['xb_vcode']];
 const KW={xb_lyric:1,xb_pcard:1,xb_star:1,xb_duet:1,xb_vcode:1};
 const APPN={};PAGE_APPS.flat().forEach(a=>{APPN[a[0]||a[2]]=a});
