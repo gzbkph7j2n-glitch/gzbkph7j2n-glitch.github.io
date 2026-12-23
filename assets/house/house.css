@@ -145,3 +145,38 @@
 @media (prefers-reduced-motion:reduce){.xho,.xho *{transition-duration:.01s!important;animation-duration:.01s!important}}
 .xho-chips{transition:opacity .35s}
 .xho:has(.xho-card.on) .xho-dock{opacity:0;pointer-events:none;transform:translateY(10px)}
+/* ---------- 横屏（默认）：竖拿时由 house.js 把整页转 90° ---------- */
+.xho.land{--sc-top:10px}
+.xho.land .xho-hd{left:18px;top:56px}.xho.land .xho-hd b{font-size:22px}.xho.land .xho-hd i{font-size:11px;margin-top:5px}.xho.land .xho-hd .mn{margin-top:8px}
+.xho.land .xho-rail{top:56px;right:14px;grid-auto-flow:column;align-items:start}
+.xho.land .xho-fl{grid-auto-flow:column}
+.xho.land .xho-dock{left:16px;right:auto;top:150px;bottom:auto;display:grid}
+.xho.land .xho-people{left:168px;right:168px;bottom:14px;justify-content:center}
+.xho.land .xho-card{left:auto;right:14px;width:300px;bottom:14px;max-height:calc(100% - 70px);overflow:auto}
+.xho.land .xho-ed{left:auto;width:min(420px,60%);right:0}
+.xho-joy,.xho-act{display:none}
+.xho.land .xho-joy{display:block;position:absolute;left:22px;bottom:18px;width:118px;height:118px;border-radius:50%;z-index:6;touch-action:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.xho-joy::before{content:"";position:absolute;inset:26%;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
+.xho-joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--glass2);box-shadow:0 4px 14px #1c1d1c26,0 1px 2px #1c1d1c14;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.xho-joy.on i{transition:none;background:color-mix(in srgb,var(--ink) 86%,transparent)}
+.xho.land .xho-act{display:grid;grid-template-columns:auto auto;gap:12px;align-items:end;position:absolute;right:22px;bottom:20px;z-index:6;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.xho-act .ic{width:62px;height:62px;font-size:12.5px;letter-spacing:.08em}
+.xho-act .js{width:52px;height:52px;margin-bottom:34px;font-size:11.5px}
+.xho.land.cr .xho-joy,.xho.land.cr .xho-act,.xho.land.edit .xho-joy,.xho.land.edit .xho-act{opacity:0;pointer-events:none;transform:translateY(12px)}
+.xho.land .xho-card.on~.xho-act,.xho.land:has(.xho-card.on) .xho-act{opacity:0;pointer-events:none}
+.xho.land .xho-cr .spin{right:46%;height:100%}
+.xho.land .xho-cr .sheet{left:auto;right:0;top:0;bottom:0;height:auto;width:46%;border-radius:26px 0 0 26px;padding-top:16px}
+.xho.land .xho-cr .crh{right:calc(46% + 16px)}
+.xho.land .xho-cr .who{right:46%;top:56px}
+.xho.land .xho-cr .rnd{right:calc(46% + 16px);top:auto;bottom:18px}
+.xho.nt .xho-joy i{background:color-mix(in srgb,#2a2b2e 80%,transparent)}
+/* v4 造型卡片 / 原色格 / 署名 */
+.xho-cr .mdl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.xho-cr .mdl button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 7px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:background .25s,transform .2s}
+.xho-cr .mdl button img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.xho-cr .mdl button span{font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.xho-cr .mdl button.on{box-shadow:inset 0 0 0 1.5px var(--ink)}.xho-cr .mdl button.on span{color:var(--ink)}
+.xho-cr .mdl button:active{transform:scale(.96)}
+.xho-cr .sw button.og i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 10px/1 ui-monospace,Menlo,monospace;font-style:normal;color:#fff;text-shadow:0 0 3px #0008}
+.xho-set .ab{padding:9px 12px 8px;margin-top:2px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font:400 9px/1.6 ui-monospace,Menlo,monospace;color:var(--t3);letter-spacing:.02em}
+.xho.land .xho-cr .mdl{grid-template-columns:repeat(4,1fr)}

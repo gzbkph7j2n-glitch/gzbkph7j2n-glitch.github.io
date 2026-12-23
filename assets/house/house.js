@@ -1,11 +1,11 @@
 /* 栖居 · DWELL（第三页 09）—— 能住进去的 3D 家。第一栋：阳光房别墅。
-   你和聊天里的每个角色都住在这里：3D 小人可以自己搭配（体型/肤色/发型/五官/上衣/下装/鞋子/配饰），
+   你和聊天里的每个角色都住在这里：Q 版小人可以自己搭配（体型/肤色/发型/五官/上衣/下装/鞋子/配饰），
    轻点地面走过去、轻点家具做事（坐、看书、躺下、做饭、浇水、喝茶…），角色会自己安排生活、偶尔说句话；
    「布置」里挪家具、旋转、删除、从目录添加。3D 主体 assets/house/house3d.js 打开应用时才加载，资源缓存在 Cache Storage。
    数据：appData.partitionsData.house = {layout,outfits:{me,[charId]},talk,guided,view,lights} */
 (function(){
 'use strict';
-const V='h1';
+const V='h6';
 const VP=()=>document.getElementById('phoneViewport');
 const AD=()=>{try{return appData}catch(e){return window.__hoMock||(window.__hoMock={partitionsData:{archiveProfiles:[]}})}};
 const PD=()=>AD().partitionsData||(AD().partitionsData={});
@@ -43,11 +43,12 @@ window.scOpenHouse=function(){
  root.innerHTML=`<div class="xho-stage"></div><div class="xho-bub"></div>
   <div class="xho-top"><button class="rb gl bk" aria-label="返回">${SVG.bk}</button><div class="xho-chips"><span class="gl">STRATUM CLAUSUM</span><span class="gl">DWELL // 09</span><button class="rb gl more" aria-label="设置">${SVG.more}</button></div></div>
   <div class="xho-hd"><b>栖居</b><i>Sunroom Villa</i><small class="mn dn"></small></div>
-  <div class="xho-load"><small class="mn">LOADING · 阳光房别墅</small><b>0%</b><i><s></s></i><small>第一次打开要下载约 6.6 MB，之后就快了</small></div>
+  <div class="xho-load"><small class="mn">LOADING · 阳光房别墅</small><b>0%</b><i><s></s></i><small>第一次打开要下载约 5 MB，之后就快了</small></div>
   <div class="xho-rail"><div class="xho-fl gl"><button data-v="0">全景</button><button data-v="1">1F</button><button data-v="2">2F</button></div>
    <button class="ic gl fo" aria-label="跟随我">${SVG.eye}</button><button class="ic gl dn2" aria-label="昼夜">${SVG.sun}</button></div>
   <div class="xho-dock"><button class="ic gl crb">${SVG.hanger}<span>搭配</span></button><button class="ic gl edb">${SVG.sofa}<span>布置</span></button></div>
   <div class="xho-people"><div class="xho-ppl gl"></div></div>
+  <div class="xho-joy gl" aria-label="摇杆：走动"><i></i></div><div class="xho-act"><button class="ic gl ja" aria-label="互动"><span>互动</span></button><button class="ic gl js" aria-label="坐下"><span>坐下</span></button></div>
   <div class="xho-card gl" aria-live="polite"></div>
   <div class="xho-ed"><div class="bar gl"><div><small class="mn">ARRANGE · 拖动挪位置</small><b class="nm">轻点一件家具</b></div><div class="sb"><button class="rt" disabled>${'旋转'}</button><button class="del" disabled>删除</button></div></div>
    <div class="cat gl"><small class="mn">CATALOGUE · 添加真实家具</small><div class="row"></div><div class="ft" style="padding:0 12px"><button class="rs gl">恢复默认</button><button class="done">完成</button></div></div></div>
@@ -67,15 +68,34 @@ window.scOpenHouse=function(){
  $('.xho-ed .done').onclick=()=>setEdit(false);
  $('.xho-ed .rs').onclick=()=>{if(!S.api)return;S.api.resetLayout();toast('恢复成刚搬进来的样子')};
  root.addEventListener('pointerdown',e=>{if(!e.target.closest('.xho-set,.more'))closeSet()},true);
- applyNight(nightPref());
+ applyNight(nightPref());landscape();joystick();
+ $('.ja').onclick=()=>{if(!S.api)return;const it=S.api.interact('me');if(it){S.who='me';openItem(it)}else toast('附近没有能用的东西，走近一点')};
+ $('.js').onclick=()=>{if(!S.api)return;const r=S.api.sitNear('me');if(r==='stood')toast('站起来了');else if(!r)toast('附近没有能坐的地方')};
  requestAnimationFrame(()=>root&&root.classList.add('on'));
  renderPeople();boot();
 };
+/* 横屏：手机竖拿时把整个栖居转 90° 显示成横屏；真横屏直接铺满 */
+function landscape(){if(!root)return;const vp=VP();if(!vp)return;root.classList.add('land');
+ try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+ const fit=()=>{if(!root)return;const w=vp.clientWidth,h=vp.clientHeight;const rot=h>w;root.classList.toggle('rot',rot);
+  if(rot){Object.assign(root.style,{inset:'auto',left:'0',top:'0',width:h+'px',height:w+'px',transformOrigin:'0 0',transform:`translate(${w}px,0) rotate(90deg)`})}
+  else Object.assign(root.style,{inset:'',left:'',top:'',width:'',height:'',transformOrigin:'',transform:''});
+  S.rot=rot;S.api&&S.api.setRot&&S.api.setRot(rot)};
+ fit();if(S.ro)S.ro.disconnect();if(window.ResizeObserver){S.ro=new ResizeObserver(fit);S.ro.observe(vp)}else window.addEventListener('resize',fit);S.fit=fit}
+/* 左下摇杆：拖动小圆点，「我」朝镜头方向走；推到边上会小跑 */
+function joystick(){const J=root.querySelector('.xho-joy'),dot=J.querySelector('i');let id=null,c=null;const R=44;
+ const loc=e=>S.rot?{x:e.clientY,y:-e.clientX}:{x:e.clientX,y:e.clientY};
+ const set=(x,y)=>{dot.style.transform=`translate(${x}px,${y}px)`;S.api&&S.api.joy&&S.api.joy(x/R,y/R)};
+ J.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;J.setPointerCapture(e.pointerId);const r=J.getBoundingClientRect();c=loc({clientX:r.left+r.width/2,clientY:r.top+r.height/2});J.classList.add('on');mv(e)});
+ const mv=e=>{if(e.pointerId!==id)return;const p=loc(e);let x=p.x-c.x,y=p.y-c.y;const d=Math.hypot(x,y);if(d>R){x*=R/d;y*=R/d}set(x,y)};
+ J.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;J.classList.remove('on');set(0,0)};J.addEventListener('pointerup',up);J.addEventListener('pointercancel',up)}
 function nightPref(){const st=store();// 跟着手机的昼夜主题；在应用里手动切过的，2 小时内以手动为准
  if(typeof st.night==='boolean'&&st.nightSet&&Date.now()-st.nightSet<72e5)return st.night;return siteNight()}
 function applyNight(n){if(!root)return;root.classList.toggle('nt',!!n);const d=root.querySelector('.xho-hd .dn');if(d)d.textContent=n?'NIGHT · 灯亮着':'DAY · 天光正好';const b=root.querySelector('.dn2');if(b)b.innerHTML=n?SVG.moon:SVG.sun}
-function people(){const st=store(),L=[{id:'me',name:myName(),me:true,outfit:st.outfits.me||defOutfit('me',genderOf(shellProfile())||'F')}];
- chars().slice(0,8).forEach(c=>L.push({id:c.id,name:nameOf(c.id),outfit:st.outfits[c.id]||defOutfit(c.id,genderOf(c))}));return L}
+// 旧版写实人物存下的搭配（选项已不存在）不再沿用，按 Q 版默认生成；用户保存后才覆盖
+const okOf=of=>!!(of&&typeof of==='object'); // 旧存档由 chars.normOutfit 自动映射到默认造型
+function people(){const st=store(),L=[{id:'me',name:myName(),me:true,outfit:okOf(st.outfits.me)?st.outfits.me:defOutfit('me',genderOf(shellProfile())||'F')}];
+ chars().slice(0,8).forEach(c=>L.push({id:c.id,name:nameOf(c.id),outfit:okOf(st.outfits[c.id])?st.outfits[c.id]:defOutfit(c.id,genderOf(c))}));return L}
 function defOutfit(id,g){const M=S&&S.mod;if(M&&M.defaultOutfit)return M.defaultOutfit(hashStr(id)||7,g||null);return null}
 function renderPeople(){const box=root.querySelector('.xho-ppl');const L=people();
  box.innerHTML=L.map(p=>{const c=charOf(p.id);const av=c&&c.avatar&&!/^idb:/.test(c.avatar)?`style="background-image:url('${E(c.avatar)}')"`:'';const st=S.api?S.api.people().find(x=>x.id===p.id):null;
@@ -93,7 +113,7 @@ async function boot(){const ld=root.querySelector('.xho-load'),my=root;let mod;
   onToast:t=>toast(t),onFrame:()=>frame()});
  }catch(e){console.warn('house mount',e);ld.querySelector('small').textContent='这台设备暂时打不开 3D';return}
  if(root!==my){return}
- S.api.setPeople(people());renderPeople();ld.classList.add('done');root.classList.add('ready');
+ S.api.setRot&&S.api.setRot(!!S.rot);S.api.setPeople(people());renderPeople();ld.classList.add('done');root.classList.add('ready');
  const v=S.api.view();root.classList.toggle('inner',v!==0);root.querySelectorAll('.xho-fl button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
  buildCatalog();
  // 跟着手机主题的昼夜
@@ -141,40 +161,32 @@ async function fetchLines(force){if(!S||S.fetching||!store().talk||!aiOK())retur
  S.fetching=false;if(!S||!txt)return;try{const m=txt.replace(/```(json)?/g,'').match(/\{[\s\S]*\}/);if(!m)return;const j=JSON.parse(m[0].replace(/[“”]/g,'"').replace(/,\s*([\]}])/g,'$1'));
   for(const id in j){if(charOf(id)&&Array.isArray(j[id]))S.lines[id]=[...new Set((S.lines[id]||[]).concat(j[id].map(x=>String(x).replace(/["“”]/g,'').slice(0,20)).filter(Boolean)))].slice(-6)}}catch(e){}}
 /* ---------- 搭配 ---------- */
-const TABS=[['body','体型'],['skin','肤色'],['hair','发型'],['face','五官'],['top','上衣'],['bottom','下装'],['shoes','鞋子'],['acc','配饰']];
-function openCreator(id){if(!S.api||!S.mod)return;closeCard();if(S.edit)setEdit(false);const L=people();const p=L.find(x=>x.id===id)||L[0];S.crId=p.id;S.crOf=JSON.parse(JSON.stringify(p.outfit||defOutfit(p.id,'F')));
+const TABS=[['model','造型'],['hair','发色'],['top','衣服'],['bottom','裤 / 裙'],['shoes','鞋'],['eyes','瞳色'],['skin','肤色'],['acc','配饰'],['body','身高']];
+function openCreator(id){if(!S.api||!S.mod)return;closeCard();if(S.edit)setEdit(false);const L=people();const p=L.find(x=>x.id===id)||L[0];S.crId=p.id;S.crOf=S.mod.normOutfit(JSON.parse(JSON.stringify(p.outfit||defOutfit(p.id,'F'))),hashStr(p.id));if(!S.crTab||!TABS.some(t=>t[0]===S.crTab))S.crTab='model';
  root.classList.add('cr');S.api.studio(true,S.crOf);renderCreator();
  const sp=root.querySelector('.xho-cr .spin');let lx=null;sp.onpointerdown=e=>{lx=e.clientX;sp.setPointerCapture(e.pointerId)};sp.onpointermove=e=>{if(lx==null)return;S.api.studioSpin(e.clientX-lx);lx=e.clientX};sp.onpointerup=sp.onpointercancel=()=>{lx=null};
  root.querySelector('.xho-cr .cx').onclick=closeCreator;root.querySelector('.xho-cr .sv').onclick=()=>{const st=store();st.outfits[S.crId]=S.crOf;save();S.api.setOutfit(S.crId,S.crOf);toast('换好了');closeCreator()};
  root.querySelector('.xho-cr .rnd').onclick=()=>{const g=S.crOf.g;S.crOf=S.mod.defaultOutfit((Math.random()*1e9)|0,Math.random()<.85?g:null);S.api.studioOutfit(S.crOf);renderCreator()}}
 function closeCreator(){root.classList.remove('cr');S.api&&S.api.studio(false);S.crId=null}
-function renderCreator(){const O=S.mod.OUT,o=S.crOf,L=people();
+function renderCreator(){const O=S.mod.OUT,RG=S.mod.REGIONS,MD=S.mod.MODELS,o=S.crOf,L=people();const md=MD.find(m=>m.id===o.model)||MD[0];
  root.querySelector('.xho-cr .t b').textContent='搭配 · '+(S.crId==='me'?'我':nameOf(S.crId));
  const who=root.querySelector('.xho-cr .who');who.innerHTML=L.map(p=>`<button data-id="${E(p.id)}" class="${p.id===S.crId?'on':''}">${E(p.id==='me'?'我':p.name)}</button>`).join('');
- who.querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=L.find(x=>x.id===b.dataset.id);S.crId=q.id;S.crOf=JSON.parse(JSON.stringify(store().outfits[q.id]||q.outfit));S.api.studioOutfit(S.crOf);renderCreator()});
- const tabs=root.querySelector('.xho-cr .tabs');tabs.innerHTML=TABS.map(([k,n])=>`<button data-k="${k}" class="${k===S.crTab?'on':''}">${n}</button>`).join('');
+ who.querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=L.find(x=>x.id===b.dataset.id);S.crId=q.id;S.crOf=S.mod.normOutfit(JSON.parse(JSON.stringify(q.outfit)),hashStr(q.id));S.api.studioOutfit(S.crOf);renderCreator()});
+ const has=k=>k==='model'||k==='body'||md.regions.includes(k);
+ if(!has(S.crTab))S.crTab='model';
+ const tabs=root.querySelector('.xho-cr .tabs');tabs.innerHTML=TABS.filter(t=>has(t[0])).map(([k,n])=>`<button data-k="${k}" class="${k===S.crTab?'on':''}">${n}</button>`).join('');
  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.crTab=b.dataset.k;renderCreator()});
- const chips=(key,list,cur,lab)=>`<div class="grp"><small class="mn">${lab}</small><div class="chs">${list.map(x=>`<button data-set="${key}" data-v="${E(x[0])}" class="${String(cur)===String(x[0])?'on':''}">${E(x[1])}</button>`).join('')}</div></div>`;
- const sw=(key,list,cur,lab,col)=>`<div class="grp"><small class="mn">${lab}</small><div class="sw">${list.map((x,i)=>`<button data-set="${key}" data-v="${i}" class="${(cur|0)===i?'on':''}" title="${E(x[0])}" style="background:${col(x,i)}"></button>`).join('')}</div></div>`;
- const cwc=(set,key,lab)=>{const L=(O.pal&&O.pal[set])||[];return `<div class="grp"><small class="mn">${lab}</small><div class="sw">${L.map((c,i)=>`<button data-set="${key}" data-v="${i}" class="${(o[key]|0)%L.length===i?'on':''}" style="background:${c[1]}" aria-label="${c[0]}" title="${c[0]}"></button>`).join('')}</div></div>`};
- const setOf=(list,id)=>(id||'').includes('ranger')||id==='rvest'?'ranger':'peasant';
+ const sw=(nm)=>{const [,key,pal,lab]=RG[nm];const cur=o[key]|0;return `<div class="grp"><small class="mn">COLOUR · ${E(lab)}</small><div class="sw">${pal.map((x,i)=>`<button data-set="${key}" data-v="${i}" class="${cur===i?'on':''}${i===0?' og':''}" title="${E(x[0])}" aria-label="${E(x[0])}" style="background:${i===0?(md.orig[nm]||'#ccc'):x[1]}">${i===0?'<i>原</i>':''}</button>`).join('')}</div></div>`};
+ const base=new URL('assets/house/chr/',document.baseURI).href;
  let h='';switch(S.crTab){
-  case 'body':h=chips('g',O.body,o.g,'BODY · 体型')+`<div class="grp"><small class="mn">HEIGHT · 身高</small><div class="sl"><input type="range" min="90" max="108" value="${Math.round((o.h||1)*100)}" data-r="h"><small>${Math.round(172*(o.h||1))}</small></div></div>`
-   +`<div class="grp"><small class="mn">BUILD · 体格</small><div class="sl"><input type="range" min="92" max="110" value="${Math.round((o.w||1)*100)}" data-r="w"><small>${(o.w||1)<.97?'纤细':(o.w||1)>1.04?'结实':'匀称'}</small></div></div>`;break;
-  case 'skin':h=sw('skin',O.skin,o.skin,'SKIN · 肤色',x=>`rgb(${x[1].map(v=>Math.round(Math.min(255,v*196))).join(',')})`);break;
-  case 'hair':h=chips('hair',O.hair,o.hair,'STYLE · 发型')+sw('hc',O.hairC,o.hc,'COLOUR · 发色',x=>x[1])+(o.g==='M'?chips('beard',[[true,'有胡子'],[false,'不留胡子']],!!o.beard,'BEARD · 胡子'):'');break;
-  case 'face':h=sw('eye',O.eye,o.eye,'EYES · 瞳色',(x)=>x[1]||'#8a5a2b')+`<div class="grp"><small class="mn">NOTE</small><div style="font-size:12px;color:var(--t2);line-height:1.6">眉毛跟着发色走；脸型来自原作者的写实底模，换体型也会跟着变。</div></div>`;break;
-  case 'top':h=chips('top',O.top,o.top,'TOP · 上衣')+cwc('top','topC','COLOUR · 颜色');break;
-  case 'bottom':h=chips('bottom',O.bottom,o.bottom,'BOTTOM · 下装')+cwc('bottom','botC','COLOUR · 颜色');break;
-  case 'shoes':h=chips('shoes',O.shoes,o.shoes,'SHOES · 鞋子')+(o.shoes!=='none'?cwc('shoes','shoeC','COLOUR · 颜色'):'');break;
-  case 'acc':h=`<div class="grp"><small class="mn">ACCESSORIES · 配饰（可多选）</small><div class="chs">${O.acc.map(a=>`<button data-acc="${a[0]}" class="${o.acc&&o.acc[a[0]]?'on':''}">${a[1]}</button>`).join('')}</div></div>`+cwc('shoes','accC','COLOUR · 腰带颜色');break}
+  case 'model':h=`<div class="grp"><small class="mn">LOOK · 造型（换色在后面几页）</small><div class="mdl">${MD.map(m=>`<button data-model="${E(m.id)}" class="${m.id===o.model?'on':''}"><img src="${base}m_${E(m.id)}_t.webp?v=${V}" alt="" loading="lazy"><span>${E(m.name)}</span></button>`).join('')}</div></div>`;break;
+  case 'body':h=`<div class="grp"><small class="mn">HEIGHT · 身高</small><div class="sl"><input type="range" min="90" max="108" value="${Math.round((o.h||1)*100)}" data-r="h"><small>${hLab(o.h)}</small></div></div>`;break;
+  default:h=sw(S.crTab)+(S.crTab==='eyes'?`<div class="grp"><small class="mn">NOTE</small><div style="font-size:12px;color:var(--t2);line-height:1.6">换色保留原来的明暗和高光；第一格是这个造型的原色。</div></div>`:'')}
  const opts=root.querySelector('.xho-cr .opts');opts.innerHTML=h;
- opts.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;let v=b.dataset.v;if(['skin','hc','eye','topC','botC','shoeC','accC'].includes(k))v=+v;if(k==='beard')v=v==='true';
-  if(k==='g'&&v!==o.g){const keep=S.crOf;S.crOf=S.mod.defaultOutfit(hashStr(S.crId),v);S.crOf.skin=keep.skin;S.crOf.hc=keep.hc;S.crOf.eye=keep.eye;S.crOf.top=keep.top;S.crOf.bottom=keep.bottom;S.crOf.shoes=keep.shoes}else S.crOf[k]=v;
-  if(k==='top'||k==='bottom'||k==='shoes'){}
-  S.api.studioOutfit(S.crOf);renderCreator()});
- opts.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{o.acc=o.acc||{};o.acc[b.dataset.acc]=!o.acc[b.dataset.acc];S.api.studioOutfit(o);renderCreator()});
- opts.querySelectorAll('[data-r]').forEach(r=>{r.oninput=()=>{o[r.dataset.r]=+r.value/100;S.api.studioOutfit(o);const s=r.parentNode.querySelector('small');s.textContent=r.dataset.r==='h'?Math.round(172*o.h):(o.w<.97?'纤细':o.w>1.04?'结实':'匀称')}})}
+ opts.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const m=MD.find(x=>x.id===b.dataset.model);if(!m||m.id===o.model)return;o.model=m.id;o.g=m.g;S.api.studioOutfit(o);renderCreator()});
+ opts.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{o[b.dataset.set]=+b.dataset.v;S.api.studioOutfit(o);renderCreator()});
+ opts.querySelectorAll('[data-r]').forEach(r=>{r.oninput=()=>{o[r.dataset.r]=+r.value/100;S.api.studioOutfit(o);const s=r.parentNode.querySelector('small');s.textContent=hLab(o.h)}})}
+const hLab=h=>{h=h||1;return h<.96?'小一号':h>1.04?'大一号':'标准'};
 /* ---------- 布置 ---------- */
 function setEdit(on){S.edit=!!on;root.classList.toggle('edit',S.edit);closeCard();if(S.api)S.api.edit(S.edit);if(on)toast('拖动家具挪位置，网格对齐')}
 function edSel(s){const ed=root.querySelector('.xho-ed');ed.querySelector('.nm').textContent=s?s.name:'轻点一件家具';ed.querySelector('.rt').disabled=!s;ed.querySelector('.del').disabled=!s}
@@ -183,7 +195,8 @@ function buildCatalog(){const row=root.querySelector('.xho-ed .row');const C=S.m
 /* ---------- 设置 ---------- */
 function toggleSet(){const box=root.querySelector('.xho-set');if(box.classList.contains('on')){closeSet();return}const st=store();
  box.innerHTML=`<button data-a="talk"><div>角色说话<small>开着时用聊天设置里的 API 写台词，几分钟一次、所有人合并成一次请求；关掉只用本地句子，不花 API</small></div><i class="tg${st.talk?' on':''}"></i></button>
-  <button data-a="guide"><div>新手指引<small>再看一遍怎么玩</small></div></button><button data-a="reset"><div>家具恢复默认<small>刚搬进来的样子</small></div></button>`;
+  <button data-a="guide"><div>新手指引<small>再看一遍怎么玩</small></div></button><button data-a="reset"><div>家具恢复默认<small>刚搬进来的样子</small></div></button>
+  <div class="ab">人物模型 Mint.gg · CC0（AI 生成）<br>骨架与动作 KayKit · Kay Lousberg · CC0<br>家具 / 贴图 / 天空 Poly Haven · CC0　three.js · MIT</div>`;
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='talk'){st.talk=!st.talk;save();b.querySelector('.tg').classList.toggle('on',st.talk);toast(st.talk?'角色会说话了':'只用本地句子');if(st.talk)fetchLines(true);return}
   closeSet();if(a==='guide')guide(0);else if(a==='reset'&&S.api){S.api.resetLayout();toast('恢复成刚搬进来的样子')}});
  box.classList.add('on')}
@@ -202,7 +215,7 @@ function guide(i){const g=root.querySelector('.xho-gd'),hole=g.querySelector('.h
  const th=150;tip.style.top=(y+h+14+th<R.height?y+h+14:Math.max(70,y-th-14))+'px';
  tip.querySelector('.nx').onclick=()=>guide(i+1);tip.querySelector('.sk').onclick=()=>guide(GUIDE.length);g.classList.add('on')}
 function toast(t){if(!root)return;root.querySelectorAll('.xho-toast').forEach(e=>e.remove());const e=document.createElement('div');e.className='xho-toast gl';e.textContent=t;root.appendChild(e);setTimeout(()=>e.remove(),1950)}
-function close(){if(!root)return;const r=root,s=S;root=null;r.classList.remove('on');try{s.mo&&s.mo.disconnect()}catch(e){}clearInterval(s.ppT);
+function close(){if(!root)return;const r=root,s=S;root=null;r.classList.remove('on');try{s.ro&&s.ro.disconnect();s.api&&s.api.joy&&s.api.joy(0,0);screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{s.mo&&s.mo.disconnect()}catch(e){}clearInterval(s.ppT);
  try{if(s.api){s.api.studio(false);s.api.edit(false);s.api.pause()}}catch(e){}
  setTimeout(()=>{try{s.api&&s.api.dispose()}catch(e){}r.remove();window.scDeskRecheck&&window.scDeskRecheck()},380)}
 window.__xho={get S(){return S},get root(){return root},close,openCreator,closeCreator,setEdit,guide,say,fetchLines};

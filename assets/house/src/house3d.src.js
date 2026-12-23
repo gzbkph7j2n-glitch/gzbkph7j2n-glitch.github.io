@@ -1,5 +1,5 @@
 /* 栖居 · 3D 主体（打开应用时才加载）：阳光房别墅 + 3D 人物 + 走动/做事 + 布置
-   three.js r170（MIT）；模型/贴图/HDRI 来自 Poly Haven（CC0）；人物与动作来自 Quaternius（CC0）。见 ../LICENSES.md。
+   three.js r170（MIT）；模型/贴图/HDRI 来自 Poly Haven（CC0）；Q 版人物与动作来自 KayKit Character Pack: Adventures（Kay Lousberg，CC0）。见 ../LICENSES.md。
    资源第一次下载后存进 Cache Storage（键带版本号），以后打开不再重新下载；关掉应用时场景留在内存里几分钟，马上再打开不用重建。 */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -8,8 +8,8 @@ import {RGBELoader} from 'three/examples/jsm/loaders/RGBELoader.js';
 import {buildArch,H1,F2,TOP,HOUSE,SUN,STAIR,SUN_DOOR} from './arch.js';
 import {CAT,LAYOUT,ADDABLE} from './catalog.js';
 import {Grid} from './nav.js';
-import {Avatar,OUT,CLIPS,defaultOutfit} from './chars.js';
-export {OUT,CAT,ADDABLE,defaultOutfit};
+import {Avatar,OUT,CLIPS,defaultOutfit,MODELS,REGIONS,normOutfit,setAssetURL,loadModel} from './chars.js';
+export {OUT,CAT,ADDABLE,defaultOutfit,MODELS,REGIONS,normOutfit};
 const CACHE='sc-house';
 let VER='h1';
 async function getBuf(url){
@@ -25,9 +25,9 @@ export async function mount(host,o){
  if(WORLD&&WORLD.alive){WORLD.attach(host,o);return WORLD.api}
  const W=WORLD=await createWorld(base,o);W.attach(host,o);return W.api}
 async function createWorld(base,o){
- const url=p=>base+p+(p.includes('?')?'&':'?')+'v='+VER;
+ const url=p=>base+p+(p.includes('?')?'&':'?')+'v='+VER;setAssetURL(url);
  /* ---------- 下载（带进度） ---------- */
- const list=[...GLB.map(n=>'glb/'+n+'.glb'),'chr/wardrobe.glb','chr/anim.glb','env/day.hdr','env/night.hdr','env/day.webp','env/night.webp'];
+ const list=[...GLB.map(n=>'glb/'+n+'.glb'),'chr/rig.glb','chr/anim.glb','env/day.hdr','env/night.hdr','env/day.webp','env/night.webp'];
  for(const k in TEX)TEX[k][1].forEach(m=>list.push('tex/'+TEX[k][0]+'_'+m+'.webp'));
  let done=0;const tick=()=>{done++;o.onProgress&&o.onProgress(Math.min(.99,done/list.length))};
  const bufs={};await Promise.all(list.map(async p=>{bufs[p]=await getBuf(url(p));tick()}));pruneCache();
@@ -80,10 +80,8 @@ async function createWorld(base,o){
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
  const parse=b=>new Promise((res,rej)=>loader.parse(b.slice(0),base,res,rej));
  const MODELS={};await Promise.all(GLB.map(async n=>{const g=await parse(bufs['glb/'+n+'.glb']);g.scene.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const mt=m.material;if(mt&&mt.transparent){m.castShadow=false}if(mt&&mt.alphaTest>0){mt.side=THREE.DoubleSide;m.customDepthMaterial=null}}});MODELS[n]=g.scene}));
- const WARD=await parse(bufs['chr/wardrobe.glb']),ANIM=await parse(bufs['chr/anim.glb']);const CLIP={};ANIM.animations.forEach(c=>{CLIP[c.name]=c});
+ const WARD=await parse(bufs['chr/rig.glb']),ANIM=await parse(bufs['chr/anim.glb']);const CLIP={};ANIM.animations.forEach(c=>{CLIP[c.name]=c});
  Object.keys(bufs).forEach(k=>delete bufs[k]);
- // 衣服的第 2/3 种配色贴图：用到才下载
- const CW={};const cwTex=(set,i,cb)=>{const k=set+'_'+(i+1);if(CW[k]&&CW[k].tex)return CW[k].tex;if(!CW[k]){CW[k]={};getBuf(url('chr/'+k+'.webp')).then(async b=>{const im=await createImageBitmap(new Blob([b],{type:'image/webp'}));const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;CW[k].tex=t;CW[k].cbs.forEach(f=>f())}).catch(e=>console.warn('[house] cw',e));CW[k].cbs=[]}CW[k].cbs.push(cb);return null};
  /* ---------- 家具实例 ---------- */
  const items=[];let uidN=1;const byUid={};
  function makeModel(id){const c=CAT[id];let src=MODELS[c.glb];if(!src)return null;let obj;
@@ -133,10 +131,10 @@ async function createWorld(base,o){
  const people={};const seatOcc={};
  const STAIR_BOT=[STAIR.x0-.5,(STAIR.z0+STAIR.z1)/2],STAIR_TOP=[STAIR.x1+.55,(STAIR.z0+STAIR.z1)/2];
  function addPerson(p){if(people[p.id]){people[p.id].av.set(p.outfit);people[p.id].name=p.name;return people[p.id]}
-  const av=new Avatar(WARD,CLIP,p.outfit,cwTex);const P={id:p.id,name:p.name,me:!!p.me,av,f:p.f||1,x:p.x??0,z:p.z??0,ry:p.ry||0,task:null,queue:[],next:performance.now()+2000+Math.random()*5000,anchor:null,act:null,seat:null,y:0};
+  const av=new Avatar(WARD,CLIP,p.outfit);const P={id:p.id,name:p.name,me:!!p.me,av,f:p.f||1,x:p.x??0,z:p.z??0,ry:p.ry||0,task:null,queue:[],next:performance.now()+2000+Math.random()*5000,anchor:null,act:null,seat:null,y:0};
   av.root.userData.person=P;av.root.traverse(m=>m.userData.person=P);
-  const hit=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.8,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.9;hit.userData.person=P;av.root.add(hit);P.hit=hit;
-  const sh=new THREE.Mesh(new THREE.CircleGeometry(.36,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.012;sh.renderOrder=1;av.root.add(sh);P.blob=sh;
+  const hit=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.7;hit.userData.person=P;av.root.add(hit);P.hit=hit;
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(.3,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.012;sh.renderOrder=1;av.root.add(sh);P.blob=sh;
   scene.add(av.root);people[p.id]=P;placeP(P);return P}
  function placeP(P){P.y=P.f===2?F2:0;P.av.root.position.set(P.x,P.y,P.z);P.av.root.rotation.y=P.ry}
  function removePerson(id){const P=people[id];if(!P)return;freeSeat(P);scene.remove(P.av.root);P.av.dispose();delete people[id]}
@@ -159,29 +157,40 @@ async function createWorld(base,o){
    let best=null,bd=1e9;items.forEach(o=>{if(!o.c.seats||o.f!==it.f||!['chair','bistro'].includes(o.id))return;o.c.seats.forEach((x,i)=>{const k=o.uid+':sit'+i;if(seatOcc[k]&&seatOcc[k]!==P.id)return;const w=seatWorld(o,x);const d=Math.hypot(w.x-it.x,w.z-it.z);if(d<bd&&d<2.2){bd=d;best=[o,x,k]}})});
    if(!best)return false;return doSeat(P,best[0],best[1],best[2],'eat',cb)}
   if(s)return doSeat(P,it,s,key,kind,cb);
-  const st=c.stand||{x:0,z:.7};const w=seatWorld(it,st);const face=Math.atan2(it.x-w.x,it.z-w.z);
+  const st0=c.stand||{x:0,z:.7},rc=P.av.reach||1,st={x:(st0.x||0)*rc,z:st0.z*rc};const w=seatWorld(it,st);const face=Math.atan2(it.x-w.x,it.z-w.z);
   const anim={cook:'cook',water:'water',browse:'pick',dress:'fold',light:'yes'}[kind]||'idle';
   return walkTo(P,it.f,w.x,w.z,ok=>{if(!ok){cb&&cb(false);return}P.task={type:'act',kind,it,anim,t:0,dur:kind==='cook'?14:kind==='water'?7:kind==='browse'?3.2:4,face};P.av.play(anim,.35,{restart:true});o.onActivity&&o.onActivity(P.id,kind,it.c.name);cb&&cb(true)})}
- function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(w.ry),Math.cos(w.ry)];const ap=s.lie?{x:w.x+Math.cos(it.ry)*.9*(s.x<0?-1:1),z:w.z-Math.sin(it.ry)*.9*(s.x<0?-1:1)}:{x:w.x+fwd[0]*.62,z:w.z+fwd[1]*.62};
+ /* 座位实测（射线打家具网格）：座面高、靠背在座面点后方多远、前沿在前方多远；没有靠背（床沿、脚凳）back=null */
+const RC=new THREE.Raycaster(),RO=new THREE.Vector3(),RD=new THREE.Vector3();const SI={};
+function seatInfo(it,s,w){const k=it.uid+':'+it.x+':'+it.z+':'+it.ry+':'+s.x+':'+s.z;if(SI[k])return SI[k];it.obj.updateMatrixWorld(true);
+ const fx=Math.sin(w.ry),fz=Math.cos(w.ry);const hit=(o,d,far)=>{RC.set(o,d);RC.near=0;RC.far=far;const h=RC.intersectObject(it.obj,true).filter(x=>x.object.isMesh&&x.object.visible);return h[0]||null};
+ const down=d=>{let y=-9;for(const l of [-.07,0,.07]){const h=hit(RO.set(w.x+fx*d+fz*l,w.y+.32,w.z+fz*d-fx*l),RD.set(0,-1,0),.6);if(h&&h.point.y>y)y=h.point.y}return y};
+ let top=Math.max(down(-.06),down(0),down(.06),down(.1));if(Math.abs(top-w.y)>.14)top=w.y;
+ const hb=hit(RO.set(w.x,top+.14,w.z),RD.set(-fx,0,-fz),.7);let back=hb?hb.distance:null;
+ let edge=.6,lo=0;for(let d=.06;d<.7;d+=.02){const y=down(d);if(y<top-.09){if(++lo>=2){edge=d-.02;break}}else lo=0}
+ if(back!=null&&back>.5)back=null;
+ return SI[k]={x:w.x,z:w.z,ry:w.ry,top,back,edge}}
+function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(w.ry),Math.cos(w.ry)];const ap=s.lie?{x:w.x+Math.cos(it.ry)*.9*(s.x<0?-1:1),z:w.z-Math.sin(it.ry)*.9*(s.x<0?-1:1)}:{x:w.x+fwd[0]*.62,z:w.z+fwd[1]*.62};
   seatOcc[key]=P.id;
   return walkTo(P,it.f,ap.x,ap.z,ok=>{if(!ok){delete seatOcc[key];cb&&cb(false);return}P.seat=key;
    const anim=s.lie?'lie':kind==='eat'?'eat':kind==='read'?'sit':'sit';P.task={type:'seat',kind,it,s,w,anim,t:0,from:{x:P.x,z:P.z,ry:P.ry,y:P.y}};
    P.av.play(anim,.45,{restart:true});P.anchor=null;o.onActivity&&o.onActivity(P.id,kind,it.c.name);cb&&cb(true)})}
  function stand(P){if(P.task&&P.task.type==='seat'){const w=P.task.w;const fwd=[Math.sin(w.ry),Math.cos(w.ry)];freeSeat(P);P.x=w.x+fwd[0]*.62;P.z=w.z+fwd[1]*.62;P.ry=w.ry;placeP(P);P.anchor=null}P.task=null;P.av.play('idle',.4)}
  const angLerp=(a,b,t)=>{let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t};
- function stepP(P,dt){const av=P.av,T=P.task;
+ function stepP(P,dt){const av=P.av,T=P.task;if(T&&T.type==='joy'){P.blob.visible=true;return}
   if(T&&T.type==='walk'){const leg=T.legs[T.li];if(!leg){P.task=null;av.play('idle',.3);T.then&&T.then(true);return}
    if(leg.stair){const up=leg.stair==='up';T.st=(T.st||0)+dt*.42;const u=Math.min(1,T.st);const k=up?u:1-u;const x0=STAIR_BOT[0],x1=STAIR_TOP[0];P.x=x0+(x1-x0)*k;P.z=STAIR_BOT[1];
     const xr=(P.x-STAIR.x0)/(STAIR.x1-STAIR.x0);P.y=Math.max(0,Math.min(1,xr))*F2;P.ry=angLerp(P.ry,up?Math.PI/2:-Math.PI/2,Math.min(1,dt*8));
     if(u>=1){P.f=up?2:1;P.y=P.f===2?F2:0;T.li++;T.pi=1;T.st=0}av.root.position.set(P.x,P.y,P.z);av.root.rotation.y=P.ry;return}
-   const pt=leg.pts[T.pi];if(!pt){T.li++;T.pi=1;return}const dx=pt[0]-P.x,dz=pt[1]-P.z,d=Math.hypot(dx,dz);const sp=1.15*(P.av.outfit.h||1);
+   const pt=leg.pts[T.pi];if(!pt){T.li++;T.pi=1;return}const dx=pt[0]-P.x,dz=pt[1]-P.z,d=Math.hypot(dx,dz);const sp=(P.av.walkSpeed||1.15)*(P.av.outfit.h||1);
    if(d<.05){T.pi++;return}const step=Math.min(d,sp*dt);P.x+=dx/d*step;P.z+=dz/d*step;P.ry=angLerp(P.ry,Math.atan2(dx,dz),Math.min(1,dt*7));av.speed(1.05);
    P.y=P.f===2?F2:0;av.root.position.set(P.x,P.y,P.z);av.root.rotation.y=P.ry;return}
   if(T&&T.type==='act'){T.t+=dt;P.ry=angLerp(P.ry,T.face,Math.min(1,dt*6));av.root.rotation.y=P.ry;if(T.dur&&T.t>T.dur&&!P.me){P.task=null;av.play('idle',.4)}if(T.dur&&T.t>T.dur&&P.me){P.task=null;av.play('idle',.4)}return}
   if(T&&T.type==='seat'){T.t+=dt;const w=T.w;const k=Math.min(1,T.t/.55),e=k*k*(3-2*k);
    // 先转身对准，再用骨盆把人「放」到座位上
    P.ry=angLerp(T.from.ry,w.ry,e);av.root.rotation.y=P.ry;
-   if(!P.anchor&&T.t>.5){av.root.position.set(w.x,w.y,w.z);av.root.updateMatrixWorld(true);av.pelvis(tmpV);P.anchor={dx:w.x-tmpV.x,dy:w.y-tmpV.y,dz:w.z-tmpV.z}}
+   if(!P.anchor&&T.t>.5&&!T.s.lie&&av.drop&&av.drop.sit){const si=seatInfo(T.it,T.s,w);T.si=si;av.sitRoot(si,tmpV);P.anchor={dx:tmpV.x-w.x,dy:tmpV.y-w.y,dz:tmpV.z-w.z}}
+   if(!P.anchor&&T.t>.5){av.root.position.set(w.x,w.y,w.z);av.root.updateMatrixWorld(true);av.pelvis(tmpV);const sb=T.s.lie?0:(av.sitBack||0);P.anchor={dx:w.x-tmpV.x-Math.sin(w.ry)*sb,dy:w.y-tmpV.y,dz:w.z-tmpV.z-Math.cos(w.ry)*sb}}
    if(P.anchor){const tx=w.x+P.anchor.dx,ty=w.y+P.anchor.dy+(T.s.lie?0:0),tz=w.z+P.anchor.dz;const a=av.root.position;a.x+=(tx-a.x)*Math.min(1,dt*9);a.y+=(ty-a.y)*Math.min(1,dt*9);a.z+=(tz-a.z)*Math.min(1,dt*9);P.x=a.x;P.z=a.z}
    else{const a=av.root.position;a.x=T.from.x+(w.x-T.from.x)*e*.6;a.z=T.from.z+(w.z-T.from.z)*e*.6}
    P.blob.visible=false;return}
@@ -230,7 +239,10 @@ async function createWorld(base,o){
  const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();let edit=false,sel=null,paused=false;
  const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.56,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=10;ring.visible=false;scene.add(ring);
  const target=new THREE.Mesh(new THREE.RingGeometry(.12,.17,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));target.rotation.x=-Math.PI/2;target.renderOrder=9;scene.add(target);let tgtT=0;
- function pickAt(x,y){const r=W.el.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+ /* 指针坐标 → 画布本地坐标（竖拿手机时整个视图转 90° 成横屏） */
+ function loc(e){const r=W.el.getBoundingClientRect();return W.rot?{x:L.y-r.top,y:r.right-L.x}:{x:L.x-r.left,y:L.y-r.top}}
+ function setNdc(x,y){ndc.set(x/(W.w||1)*2-1,-y/(W.h||1)*2+1)}
+ function pickAt(x,y){setNdc(x,y);ray.setFromCamera(ndc,cam);
   const objs=[];Object.values(people).forEach(P=>{if(P.av.root.visible)objs.push(P.hit)});items.forEach(it=>{if(it.obj.parent&&it.obj.parent.visible)objs.push(it.obj)});
   arch.root.traverse(m=>{if(m.isMesh&&m.material!==M.glass&&m.material!==M.glassRoof&&m.visible)objs.push(m)});
   const hits=ray.intersectObjects(objs,true).filter(h=>{let v=true;h.object.traverseAncestors(a=>{if(!a.visible)v=false});return v&&h.object.visible!==false||h.object===h.object});
@@ -252,15 +264,15 @@ async function createWorld(base,o){
  /* 指针：单指转动 / 双指缩放平移 / 布置模式拖动家具 */
  const ptrs=new Map();let g0=null,dragItem=null,moved=0,downT=0;
  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
- function onDown(e){if(paused)return;W.el.setPointerCapture&&W.el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;downT=performance.now();
-  if(ptrs.size===1){g0={x:e.clientX,y:e.clientY,yaw:goal.yaw,pitch:goal.pitch};if(edit&&sel){const h=pickAt(e.clientX,e.clientY);if(h&&h.item===sel){dragItem={it:sel,ox:0,oz:0};plane.constant=-((sel.f===2?F2:0));const r=W.el.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const p=ray.ray.intersectPlane(plane,tmpV);if(p){dragItem.ox=sel.x-p.x;dragItem.oz=sel.z-p.z}}}}
+ function onDown(e){if(paused)return;const L=loc(e);W.el.setPointerCapture&&W.el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:L.x,y:L.y});moved=0;downT=performance.now();
+  if(ptrs.size===1){g0={x:L.x,y:L.y,yaw:goal.yaw,pitch:goal.pitch};if(edit&&sel){const h=pickAt(L.x,L.y);if(h&&h.item===sel){dragItem={it:sel,ox:0,oz:0};plane.constant=-((sel.f===2?F2:0));setNdc(L.x,L.y);ray.setFromCamera(ndc,cam);const p=ray.ray.intersectPlane(plane,tmpV);if(p){dragItem.ox=sel.x-p.x;dragItem.oz=sel.z-p.z}}}}
   else if(ptrs.size===2){dragItem=null;const [a,b]=[...ptrs.values()];g0={pinch:Math.hypot(a.x-b.x,a.y-b.y),dist:goal.dist,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,at:goal.at.clone(),yaw:goal.yaw}}}
- function onMove(e){if(!ptrs.has(e.pointerId)||paused)return;const p=ptrs.get(e.pointerId);moved=Math.max(moved,Math.hypot(e.clientX-(g0&&g0.x!=null?g0.x:p.x),e.clientY-(g0&&g0.y!=null?g0.y:p.y)));p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===1&&g0&&g0.x!=null){if(dragItem){const r=W.el.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const q=ray.ray.intersectPlane(plane,tmpV);if(q){moveItem(dragItem.it,q.x+dragItem.ox,q.z+dragItem.oz)}return}
-   goal.yaw=g0.yaw-(e.clientX-g0.x)*.0065;goal.pitch=g0.pitch+(e.clientY-g0.y)*.0045;clampCam()}
+ function onMove(e){if(!ptrs.has(e.pointerId)||paused)return;const L=loc(e);const p=ptrs.get(e.pointerId);moved=Math.max(moved,Math.hypot(L.x-(g0&&g0.x!=null?g0.x:p.x),L.y-(g0&&g0.y!=null?g0.y:p.y)));p.x=L.x;p.y=L.y;
+  if(ptrs.size===1&&g0&&g0.x!=null){if(dragItem){setNdc(L.x,L.y);ray.setFromCamera(ndc,cam);const q=ray.ray.intersectPlane(plane,tmpV);if(q){moveItem(dragItem.it,q.x+dragItem.ox,q.z+dragItem.oz)}return}
+   goal.yaw=g0.yaw-(L.x-g0.x)*.0065;goal.pitch=g0.pitch+(L.y-g0.y)*.0045;clampCam()}
   else if(ptrs.size===2&&g0&&g0.pinch){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);goal.dist=g0.dist*g0.pinch/Math.max(20,d);
    const mx=(a.x+b.x)/2-g0.mx,my=(a.y+b.y)/2-g0.my;const s=goal.dist/700;const c=Math.cos(goal.yaw),sn=Math.sin(goal.yaw);goal.at.x=g0.at.x-(mx*c+my*sn)*s;goal.at.z=g0.at.z-(-mx*sn+my*c)*s;follow=null;clampCam()}}
- function onUp(e){const was=ptrs.size;ptrs.delete(e.pointerId);if(paused)return;if(was===1&&moved<9&&performance.now()-downT<500&&!dragItem)tap(e.clientX,e.clientY);if(dragItem){dragItem=null;o.onLayout&&o.onLayout(layout())}if(ptrs.size===0)g0=null}
+ function onUp(e){const was=ptrs.size;ptrs.delete(e.pointerId);if(paused)return;if(was===1&&moved<9&&performance.now()-downT<500&&!dragItem)tap(loc(e).x,loc(e).y);if(dragItem){dragItem=null;o.onLayout&&o.onLayout(layout())}if(ptrs.size===0)g0=null}
  function onWheel(e){e.preventDefault();goal.dist*=1+Math.sign(e.deltaY)*.08;clampCam()}
  function moveItem(it,x,z){const snap=v=>Math.round(v/.25)*.25;x=snap(x);z=snap(z);
   const lim=it.f===2?[-5.7,-4.8,5.7,.8]:it.c.outdoor?[-11,-8,11,12]:[-11,-8,11,12];x=Math.max(lim[0],Math.min(lim[2],x));z=Math.max(lim[1],Math.min(lim[3],z));
@@ -273,12 +285,29 @@ async function createWorld(base,o){
   const rim=new THREE.DirectionalLight(0xffffff,1.2);rim.position.set(-3,2.5,-2);S.add(rim);
   const disc=new THREE.Mesh(new THREE.CylinderGeometry(.62,.66,.06,64),new THREE.MeshStandardMaterial({color:0xe6e6e2,roughness:.55}));disc.position.y=-.03;disc.receiveShadow=true;S.add(disc);studio.disc=disc}
  const stCam=new THREE.PerspectiveCamera(26,1,.1,30);
+ /* ---------- 摇杆：直接开着「我」走（按镜头方向），撞到墙/家具就沿着滑 ---------- */
+ const joy={x:0,y:0,was:false};
+ function drive(dt){const me=Object.values(people).find(P=>P.me);if(!me)return;const m=Math.hypot(joy.x,joy.y);
+  if(m<.12){if(joy.was){joy.was=false;if(me.task&&me.task.type==='joy'){me.task=null;me.av.play('idle',.25)}}return}
+  if(edit||studio.on)return;if(navDirty)rebuildNav();
+  if(me.task&&me.task.type==='seat')stand(me);if(me.task&&me.task.type!=='joy'){const T=me.task;me.task=null;T.then&&T.then(false)}
+  if(!me.task){me.task={type:'joy'};joy.was=true}
+  const k=Math.min(1,m),run=k>.9;const sp=(me.av.walkSpeed||.8)*(run?1.8:1)*(.5+.5*k);
+  const c=Math.cos(camS.yaw),sn=Math.sin(camS.yaw);
+  const jx=joy.x/m,jy=joy.y/m;const dx=jx*c+jy*sn,dz=-jx*sn+jy*c;
+  const G=nav[me.f];const ok=(x,z)=>G.ok(G.ix(x),G.iz(z))&&G.ok(G.ix(x+.14*Math.sign(x-me.x)),G.iz(z+.14*Math.sign(z-me.z)));const st=sp*dt;
+  if(!G.ok(G.ix(me.x),G.iz(me.z))){const n=G.nearest(me.x,me.z,4);if(n){me.x=G.cx(n[0]);me.z=G.cz(n[1])}}
+  const nx=me.x+dx*st,nz=me.z+dz*st;if(ok(nx,nz)){me.x=nx;me.z=nz}else if(ok(nx,me.z)){me.x=nx}else if(ok(me.x,nz)){me.z=nz}
+  me.ry=angLerp(me.ry,Math.atan2(dx,dz),Math.min(1,dt*10));const want=run?'jog':'walk';if(me.av.cur!==want)me.av.play(want,.2);me.av.speed(run?1:.75+.4*k);
+  me.y=me.f===2?F2:0;me.av.root.position.set(me.x,me.y,me.z);me.av.root.rotation.y=me.ry}
+ function nearestItem(P,filter,maxD=1.8){let best=null,bd=maxD;items.forEach(it=>{if(it.f!==P.f||!filter(it))return;const lb=localBox(it);const cx=it.x+lb.cx,cz=it.z+lb.cz;const d=Math.max(0,Math.hypot(cx-P.x,cz-P.z)-Math.min(lb.hx,lb.hz));if(d<bd){bd=d;best=it}});return best}
  /* ---------- 循环 ---------- */
  let raf=0,last=0;const clock={t:0};
  function frame(now){raf=requestAnimationFrame(frame);if(paused||!W.host)return;const dt=Math.min(.05,last?(now-last)/1000:.016);last=now;clock.t+=dt;
   resize();
   if(studio.on){studio.rot+=dt*(studio.drag?0:.35);if(studio.av){studio.av.root.rotation.y=studio.rot;studio.av.update(dt)}studio.scene.environment=ENV.day;studio.scene.environmentIntensity=.9;
    const bg=W.night?0x111112:0xe9ebe6;R.setClearColor(bg,1);studio.scene.background=new THREE.Color(bg);studio.disc.material.color.set(W.night?0x232325:0xdcdcd7);R.render(studio.scene,stCam);return}
+  drive(dt);
   Object.values(people).forEach(P=>{stepP(P,dt);P.av.update(dt);if(!o.reduced||true)autonomy(P,now);P.av.root.visible=!(view===1&&P.f===2)&&!(view===1&&P.y>2.4)});
   items.forEach(it=>{if(it.c.rock){const P=Object.values(people).find(p=>p.seat&&p.seat.startsWith(it.uid+':'));it.obj.children[0].rotation.x=P&&!o.reduced?Math.sin(clock.t*1.6)*.045:0}});
   if(tgtT>0){tgtT-=dt*.8;target.material.opacity=Math.max(0,tgtT)*.9;target.scale.setScalar(1+(1-tgtT)*.8)}
@@ -291,6 +320,10 @@ async function createWorld(base,o){
  const api={
   people:()=>Object.values(people).map(P=>({id:P.id,f:P.f,x:P.x,z:P.z,busy:!!P.task,kind:P.task&&P.task.kind})),
   setPeople(L){const ids=new Set(L.map(p=>p.id));Object.keys(people).forEach(id=>{if(!ids.has(id))removePerson(id)});L.forEach((p,i)=>{if(!people[p.id]){const spots=[[-2.6,-1.6],[1.2,-2.4],[-1.0,3.2],[-3.6,2.6],[1.6,1.9],[-4.2,-1.2],[2.4,-.4],[-.6,-.8]];const s=spots[i%spots.length];p.x=p.x??s[0];p.z=p.z??s[1]}addPerson(p)})},
+  joy(x,y){joy.x=x||0;joy.y=y||0},
+  setRot(r){W.rot=!!r;W.w=W.h=0},
+  interact(id){const P=people[id||'me'];if(!P)return null;const it=nearestItem(P,it=>(it.c.acts||[]).length>0,2.2);if(!it)return null;return {uid:it.uid,id:it.id,name:it.c.name,acts:it.c.acts||[],on:it.on!==false}},
+  sitNear(id){const P=people[id||'me'];if(!P)return false;if(P.task&&P.task.type==='seat'){stand(P);return 'stood'}const KS=['sit','read','eat','tea'];const it=nearestItem(P,it=>(it.c.acts||[]).some(k=>KS.includes(k)),3.2);if(!it)return false;const k=(it.c.acts||[]).find(k=>KS.includes(k));return doAct(P,it,k,ok=>{if(ok===false)o.onToast&&o.onToast('那里现在用不了')})?it.c.name:false},
   setOutfit(id,of){const P=people[id];if(P)P.av.set(of)},
   setNight,night:()=>W.night,setView,view:()=>view,
   follow(id){follow=id||null;if(id&&people[id]){const P=people[id];if(P.f===2&&view!==2)setView(2,false);if(P.f===1&&view===0)setView(1,false);goal.dist=Math.min(goal.dist,9);goal.pitch=Math.max(.55,Math.min(goal.pitch,.95))}},following:()=>follow,
@@ -306,13 +339,13 @@ async function createWorld(base,o){
   deleteSel(){if(!sel)return;const it=sel;select(null);removeItem(it);o.onLayout&&o.onLayout(layout())},
   addItem(id){const f=view===2?2:1;const x=Math.round(goal.at.x*4)/4,z=Math.round(goal.at.z*4)/4;const it=addItem({id,f,x,z,ry:0});if(!it)return;if(view===0)setView(1);moveItem(it,x,z);select(it);o.onLayout&&o.onLayout(layout())},
   layout,resetLayout(){loadLayout(null);o.onLayout&&o.onLayout(layout())},
-  studio(on,of){studio.on=!!on;if(on){if(!studio.av){studio.av=new Avatar(WARD,CLIP,of,cwTex);studio.scene.add(studio.av.root);studio.av.root.traverse(m=>{if(m.isSkinnedMesh)m.castShadow=true});studio.av.play('idle',0)}else studio.av.set(of);
-    const hh=studio.av.height||1.72;const as=(W.w||390)/(W.h||844),dd=Math.max(7.4,8.2*Math.min(1.25,.62/as));stCam.position.set(0,hh*.6,dd);stCam.lookAt(0,hh*.5,0);stCam.setViewOffset(W.w||390,W.h||844,0,(W.h||844)*.19,W.w||390,W.h||844)} else {stCam.clearViewOffset();R.setClearColor(0x000000,1)}},
+  studio(on,of){studio.on=!!on;if(on){if(!studio.av){studio.av=new Avatar(WARD,CLIP,of);studio.scene.add(studio.av.root);studio.av.root.traverse(m=>{if(m.isSkinnedMesh)m.castShadow=true});studio.av.play('idle',0)}else studio.av.set(of);
+    const hh=studio.av.height||1.72;const as=(W.w||390)/(W.h||844),dd=Math.max(7.4,8.2*Math.min(1.25,.62/as))*Math.min(1,hh/1.72+.02);stCam.position.set(0,hh*.6,dd);stCam.lookAt(0,hh*.5,0);if((W.w||390)>(W.h||844)){const L=Math.max(5.6,dd);stCam.position.set(0,hh*.7,L);stCam.lookAt(0,hh*.55,0);stCam.setViewOffset(W.w,W.h,W.w*.22,-W.h*.06,W.w,W.h)}else stCam.setViewOffset(W.w||390,W.h||844,0,(W.h||844)*.19,W.w||390,W.h||844)} else {stCam.clearViewOffset();R.setClearColor(0x000000,1)}},
   studioOutfit(of){if(studio.av){studio.av.set(of);studio.av.play(Math.random()<.5?'yes':'idle',.3,{restart:true});setTimeout(()=>studio.av&&studio.av.play('idle',.4),1600)}},
   studioSpin(dx){studio.rot+=dx*.012;studio.drag=1;clearTimeout(studio.dt);studio.dt=setTimeout(()=>studio.drag=0,1200)},
   pause(){paused=true},resume(){paused=false;last=0},
   dispose(){W.detach()},
-  _dbg:{cam:camS,goal,people,items,nav,scene,R,arch,M,sim(sec,auto){const n=Math.round(sec/.05);for(let i=0;i<n;i++){Object.values(people).forEach(P=>{stepP(P,.05);P.av.update(.05);if(auto)autonomy(P,performance.now()+i*50)})}updCam(1);updCut(1)},snap(){Object.assign(camS,{yaw:goal.yaw,pitch:goal.pitch,dist:goal.dist});camS.at.copy(goal.at)}}
+  _dbg:{studio,cam:camS,goal,people,items,nav,scene,R,arch,M,sim(sec,auto){const n=Math.round(sec/.05);for(let i=0;i<n;i++){Object.values(people).forEach(P=>{stepP(P,.05);P.av.update(.05);if(auto)autonomy(P,performance.now()+i*50)})}updCam(1);updCut(1)},snap(){Object.assign(camS,{yaw:goal.yaw,pitch:goal.pitch,dist:goal.dist});camS.at.copy(goal.at)}}
  };
  W.api=api;
  W.attach=(host,oo)=>{Object.assign(o,oo||{});W.host=host;host.appendChild(R.domElement);W.w=W.h=0;paused=false;last=0;clearTimeout(W.kill);if(!raf)raf=requestAnimationFrame(frame);setNight(!!o.night);if(o.view!=null)setView(o.view);o.onProgress&&o.onProgress(1)};
