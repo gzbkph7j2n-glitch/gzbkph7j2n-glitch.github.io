@@ -82,7 +82,7 @@ function makeMat(R){const m=new THREE.MeshStandardMaterial({map:R.map,normalMap:
 const MAP={upperarm:'shoulder',lowerarm:'elbow',wrist:'wrist',hand:'hand',upperleg:'hip',lowerleg:'knee',foot:'ankle',toes:'toes'};
 const CHILD={hips:'spine',spine:'chest',chest:'head',upperarml:'lowerarml',lowerarml:'wristl',wristl:'handl',upperarmr:'lowerarmr',lowerarmr:'wristr',wristr:'handr',upperlegl:'lowerlegl',lowerlegl:'footl',footl:'toesl',upperlegr:'lowerlegr',lowerlegr:'footr',footr:'toesr'};
 function jointOf(J,b){if(J[b])return J[b];const m=b.match(/^(upperarm|lowerarm|wrist|hand|upperleg|lowerleg|foot|toes)([lr])$/);return m?J[MAP[m[1]]+m[2].toUpperCase()]:null}
-const XA=new THREE.Vector3(1,0,0),_v3=new THREE.Vector3();const _v=new THREE.Vector3(),_v2=new THREE.Vector3(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_m=new THREE.Matrix4(),UP=new THREE.Vector3(0,1,0);
+const XA=new THREE.Vector3(1,0,0),ZA=new THREE.Vector3(0,0,1),_v3=new THREE.Vector3();const _v=new THREE.Vector3(),_v2=new THREE.Vector3(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_m=new THREE.Matrix4(),UP=new THREE.Vector3(0,1,0);
 export class Avatar{
  constructor(W,clips,outfit){this.W=W;this.clips=clips;this.root=new THREE.Group();this.root.name='avatar';this.walkSpeed=.78;this.reach=.76;this.sitBack=.06;
   this.height=1.25;this.meta=null;this.mesh=null;this.mat=null;this.inner=null;this.mixer=null;this.acts={};this.cur=null;this.outfit=null;this.gen=0;
@@ -98,7 +98,8 @@ export class Avatar{
   const B={};c.traverse(b=>{if(b.isBone||b.type==='Bone'||b.isObject3D){if(b.name&&!B[b.name])B[b.name]=b}});this.bones=B;
   const meta=this.meta=R.meta,J=meta.J;
   // 在原点、不旋转的状态下摆骨头并绑定（避免父级矩阵没更新导致的偏移）
-  const sp=this.root.position.clone(),sq=this.root.quaternion.clone(),ss=this.root.scale.clone(),par=this.root.parent;if(par)par.remove(this.root);this.root.position.set(0,0,0);this.root.quaternion.identity();this.root.scale.set(1,1,1);this.root.updateMatrixWorld(true);
+  // 注意：存/还原用 Euler 而不是四元数——三维里转身 >90° 的四元数回写 Euler 会变成 (π, π-ry, π)，之后只改 rotation.y 就会整个人反向（背对镜头）
+  const sp=this.root.position.clone(),sr=this.root.rotation.clone(),ss=this.root.scale.clone(),par=this.root.parent;if(par)par.remove(this.root);this.root.position.set(0,0,0);this.root.quaternion.identity();this.root.scale.set(1,1,1);this.root.updateMatrixWorld(true);
   // 骨头摆到模型姿势（父在前）
   c.updateMatrixWorld(true);const order=[];c.traverse(b=>{if(meta.bones.includes(b.name))order.push(b)});
   for(const b of order){const p=jointOf(J,b.name);if(!p)continue;b.parent.updateMatrixWorld(true);b.updateMatrixWorld(true);
@@ -109,7 +110,7 @@ export class Avatar{
   const mat=this.mat=makeMat(R);const mesh=this.mesh=new THREE.SkinnedMesh(R.geo,mat);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=false;
   c.add(mesh);c.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(meta.bones.map(n=>B[n])));
   this.bq={};meta.bones.forEach(n=>{this.bq[n]=B[n].quaternion.clone()});c.updateMatrixWorld(true);this.hipW=B.hips.getWorldQuaternion(new THREE.Quaternion());this.hipP=B.hips.getWorldPosition(new THREE.Vector3());this.hp0=B.hips.position.clone();this.rt0=B.root?[B.root.position.clone(),B.root.quaternion.clone()]:null;
-  if(par)par.add(this.root);this.root.position.copy(sp);this.root.quaternion.copy(sq);this.root.scale.copy(ss);this.root.updateMatrixWorld(true);
+  if(par)par.add(this.root);this.root.position.copy(sp);this.root.rotation.copy(sr);this.root.scale.copy(ss);this.root.updateMatrixWorld(true);
   const hr=B.handr;if(hr){hr.add(this.mug);this.mug.position.set(0,.035,.03);this.mug.rotation.set(0,0,0)}
   this.root.traverse(m=>{m.userData.person=this.root.userData.person});
   this.mixer=new THREE.AnimationMixer(c);this.acts={};this.cur=null;this.colors();
@@ -164,7 +165,24 @@ export class Avatar{
  update(dt){if(!this.mixer)return;this.mixer.update(dt);const B=this.bones;
   if(this._sit)this.sitPose(this.shin||0);
   if(this.cur==='eat'&&B.upperarmr){B.upperarmr.rotation.x+=EAT[0];B.upperarmr.rotation.z+=EAT[1];B.lowerarmr&&(B.lowerarmr.rotation.x+=EAT[2])}
-  if(this._lie&&B.upperarml){B.upperarml.rotation.z+=LIE[0];B.upperarmr.rotation.z-=LIE[0]}}
+  if(this._lie&&B.upperarml){B.upperarml.rotation.z+=LIE[0];B.upperarmr.rotation.z-=LIE[0]}
+  if(B.upperarml&&(this.pose||(this._pt&&this._pt.size)))this.applyPose(this.pose,this.poseSide||1)}
+ /* 合照姿势：在动画之上用骨骼方向覆盖（方向都在角色自身坐标里：+z 朝前、+x 是角色左手边、+y 朝上）；side=±1 表示双人姿势搭档在左(+1)/右(-1) */
+ applyPose(k,side){const B=this.bones;if(!B)return;this.iq=this.iq||new THREE.Quaternion();this.inner.updateWorldMatrix(true,false);this.inner.getWorldQuaternion(this.iq);
+  const A=(s,u,l)=>{const sx=s==='l'?1:-1;if(u&&B['upperarm'+s])this.dirW(B['upperarm'+s],_v3.set(u[0]*sx,u[1],u[2]));if(l&&B['lowerarm'+s])this.dirW(B['lowerarm'+s],_v3.set(l[0]*sx,l[1],l[2]))};
+  // 没有动画轨道的骨头每帧不会被重置：先还原上一帧叠上去的倾斜，避免越叠越歪
+  const PT=this._pt||(this._pt=new Map());PT.forEach((v,b)=>{if(b.quaternion.equals(v[1]))b.quaternion.copy(v[0])});PT.clear();
+  const tilt=(b,ang)=>{const o=B[b];if(!o)return;const pre=o.quaternion.clone();this.rotW(o,ZA,ang);PT.set(o,[pre,o.quaternion.clone()])};
+  switch(k){
+   case 'wave':A('r',[.88,.42,.22],[.42,.9,.12]);break;
+   case 'peace':A('r',[.5,-.15,.55],[-.25,.95,.25]);tilt('head',-.12);break;
+   case 'hips':A('l',[.92,-.3,-.18],[-.55,-.7,-.05]);A('r',[.92,-.3,-.18],[-.55,-.7,-.05]);break;
+   case 'fold':A('l',[.3,-.8,.4],[-.95,.08,.3]);A('r',[.3,-.8,.45],[-.95,.12,.25]);break;
+   case 'cheer':A('l',[.8,.55,.2],[.55,.82,.15]);A('r',[.8,.55,.2],[.55,.82,.15]);break;
+   case 'lean':tilt('spine',-.06*side);tilt('chest',-.05*side);tilt('head',-.14*side);A(side>0?'l':'r',[.15,-.98,.05],[.05,-1,.15]);break;
+   case 'hand':{const s=side>0?'l':'r';A(s,[.42,-.9,.12],[.55,-.82,.15]);tilt('head',-.1*side);break}
+  }}
+
  // 骨盆（坐下对齐座面用）：报屁股底面，这样坐下时贴着座面、不浮
  /* 坐下的落点：给座位信息（世界坐标：座面点 x,y,z、朝向 ry、靠背在座面点后方 back 米（null＝没靠背）、前沿在前方 edge 米），返回根节点该放的位置，并定好小腿弯度 */
  sitRoot(si,out){const S=this.drop&&this.drop.sit,h=this.outfit.h||1;if(!S)return null;const fx=Math.sin(si.ry),fz=Math.cos(si.ry);

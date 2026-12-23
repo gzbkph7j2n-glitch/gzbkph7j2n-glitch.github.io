@@ -5,7 +5,7 @@
    数据：appData.partitionsData.house = {layout,outfits:{me,[charId]},talk,guided,view,lights} */
 (function(){
 'use strict';
-const V='h6';
+const V='h7';
 const VP=()=>document.getElementById('phoneViewport');
 const AD=()=>{try{return appData}catch(e){return window.__hoMock||(window.__hoMock={partitionsData:{archiveProfiles:[]}})}};
 const PD=()=>AD().partitionsData||(AD().partitionsData={});
@@ -21,7 +21,7 @@ function shellProfile(){try{const d=window.scShell&&scShell.data&&scShell.data()
 function myName(){const p=shellProfile();return (p&&p.name)||(AD().account||{}).name||'我'}
 function nameOf(id){if(id==='me')return '我';const c=charOf(id);if(!c)return '';try{if(window.scConvo&&scConvo.displayName){const n=scConvo.displayName(id);if(n)return n}}catch(e){}return c.name||'TA'}
 function genderOf(c){const g=String((c&&(c.gender||c.sex))||'');return /女|female|^f$/i.test(g)?'F':/男|male|^m$/i.test(g)?'M':null}
-const SVG={bk:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',x:'<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>',
+const SVG={cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',bk:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',x:'<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>',
  sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
  moon:'<svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/></svg>',
  eye:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.8-3.6 3.4-5.6 6.5-5.6s5.7 2 6.5 5.6"/></svg>',
@@ -45,7 +45,10 @@ window.scOpenHouse=function(){
   <div class="xho-hd"><b>栖居</b><i>Sunroom Villa</i><small class="mn dn"></small></div>
   <div class="xho-load"><small class="mn">LOADING · 阳光房别墅</small><b>0%</b><i><s></s></i><small>第一次打开要下载约 5 MB，之后就快了</small></div>
   <div class="xho-rail"><div class="xho-fl gl"><button data-v="0">全景</button><button data-v="1">1F</button><button data-v="2">2F</button></div>
-   <button class="ic gl fo" aria-label="跟随我">${SVG.eye}</button><button class="ic gl dn2" aria-label="昼夜">${SVG.sun}</button></div>
+   <button class="ic gl fo" aria-label="跟随我">${SVG.eye}</button><button class="ic gl dn2" aria-label="昼夜">${SVG.sun}</button><button class="ic gl phb" aria-label="合照">${SVG.cam}</button></div>
+  <div class="xho-ph"><div class="phh"><button class="rb gl cx" aria-label="退出合照">${SVG.bk}</button><div class="t gl"><small class="mn">PHOTO · 拖动取景 双指缩放</small></div><button class="rb gl alb" aria-label="相册"><small class="mn n">0</small></button></div>
+   <div class="sheet gl"><div class="rows"></div></div><button class="shut" aria-label="拍照"><i></i></button>
+   <div class="pv"><img alt="合照"><div class="bt"><small class="mn st">SAVED · 已存入本地相册</small><div><button class="gl dl">下载</button><button class="gl sh">分享</button><button class="gl ok">继续拍</button></div></div></div><div class="fl"></div></div>
   <div class="xho-dock"><button class="ic gl crb">${SVG.hanger}<span>搭配</span></button><button class="ic gl edb">${SVG.sofa}<span>布置</span></button></div>
   <div class="xho-people"><div class="xho-ppl gl"></div></div>
   <div class="xho-joy gl" aria-label="摇杆：走动"><i></i></div><div class="xho-act"><button class="ic gl ja" aria-label="互动"><span>互动</span></button><button class="ic gl js" aria-label="坐下"><span>坐下</span></button></div>
@@ -61,6 +64,9 @@ window.scOpenHouse=function(){
  root.querySelectorAll('.xho-fl button').forEach(b=>b.onclick=()=>{if(!S.api)return;S.api.setView(+b.dataset.v);S.follow=null;S.api.follow(null);syncFollow()});
  $('.fo').onclick=()=>{if(!S.api)return;S.follow=S.follow?null:'me';S.api.follow(S.follow);syncFollow();toast(S.follow?'跟着你走':'自由视角')};
  $('.dn2').onclick=()=>{if(!S.api)return;const n=!S.api.night();S.api.setNight(n);st.night=n;st.nightSet=Date.now();save();applyNight(n);toast(n?'入夜了，灯都亮了':'天亮了')};
+ $('.phb').onclick=()=>openPhoto();$('.xho-ph .cx').onclick=()=>closePhoto();$('.xho-ph .shut').onclick=()=>shootPhoto();
+ $('.xho-ph .ok').onclick=()=>root.querySelector('.xho-ph').classList.remove('pvon');$('.xho-ph .alb').onclick=()=>showLast();
+ $('.xho-ph .dl').onclick=()=>phDownload();$('.xho-ph .sh').onclick=()=>phShare();
  $('.crb').onclick=()=>openCreator(S.follow&&S.follow!=='me'?S.follow:'me');
  $('.edb').onclick=()=>setEdit(true);
  $('.xho-ed .rt').onclick=()=>S.api&&S.api.rotateSel(Math.PI/4);
@@ -214,6 +220,32 @@ function guide(i){const g=root.querySelector('.xho-gd'),hole=g.querySelector('.h
  tip.innerHTML=`<small class="mn">${mn}</small><b>${t}</b><p>${p}</p><div class="bt"><div class="dots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div><button class="sk">跳过</button> <button class="nx">${i===GUIDE.length-1?'开始住':'下一步'}</button></div></div>`;
  const th=150;tip.style.top=(y+h+14+th<R.height?y+h+14:Math.max(70,y-th-14))+'px';
  tip.querySelector('.nx').onclick=()=>guide(i+1);tip.querySelector('.sk').onclick=()=>guide(GUIDE.length);g.classList.add('on')}
+/* ---------- 合照：选人、选姿势、拍照、存本地相册（IndexedDB；主程序暂无公共相册接口） ---------- */
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const POSES=[['stand','站立'],['wave','挥手'],['peace','比耶'],['hips','叉腰'],['fold','抱臂'],['cheer','欢呼'],['sit','并排坐'],['lean','靠肩'],['hand','牵手']];
+const PHS={on:false,sel:{},pose:{},last:null};
+function phDB(){return new Promise((ok,no)=>{const r=indexedDB.open('xho-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function phSave(blob,meta){const db=await phDB();return new Promise((ok,no)=>{const tx=db.transaction('p','readwrite');const q=tx.objectStore('p').add(Object.assign({t:Date.now(),blob},meta||{}));q.onsuccess=()=>ok(q.result);tx.onerror=()=>no(tx.error)})}
+async function phCount(){try{const db=await phDB();return await new Promise(ok=>{const q=db.transaction('p').objectStore('p').count();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(0)})}catch(e){return 0}}
+async function phLast(){const db=await phDB();return new Promise(ok=>{const q=db.transaction('p').objectStore('p').openCursor(null,'prev');q.onsuccess=()=>ok(q.result?q.result.value:null);q.onerror=()=>ok(null)})}
+window.xhoPhotos={list:async()=>{const db=await phDB();return new Promise(ok=>{const q=db.transaction('p').objectStore('p').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})},count:phCount};
+function phList(){return people().map(p=>({id:p.id,name:p.name}))}
+function phApply(){if(!S.api||!PHS.on)return;const L=phList().filter(p=>PHS.sel[p.id]!==false).map(p=>({id:p.id,pose:PHS.pose[p.id]||'stand'}));S.api.photoSet(L)}
+function phRender(){const box=root.querySelector('.xho-ph .rows');box.innerHTML='';
+ phList().forEach(p=>{const on=PHS.sel[p.id]!==false,cur=PHS.pose[p.id]||'stand';const r=document.createElement('div');r.className='row'+(on?' on':'');
+  r.innerHTML=`<button class="who"><i></i><span>${esc(p.name)}</span></button><div class="ps">${POSES.map(([k,n])=>`<button data-k="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')}</div>`;
+  r.querySelector('.who').onclick=()=>{const n=phList().filter(q=>PHS.sel[q.id]!==false).length;if(on&&n<=1){toast('至少留一个人');return}PHS.sel[p.id]=!on;phRender();phApply()};
+  r.querySelectorAll('.ps button').forEach(b=>b.onclick=()=>{PHS.pose[p.id]=b.dataset.k;if(PHS.sel[p.id]===false)PHS.sel[p.id]=true;phRender();phApply()});box.appendChild(r)})}
+async function phCountUI(){const n=await phCount();const e=root&&root.querySelector('.xho-ph .alb .n');if(e)e.textContent=n}
+function openPhoto(){if(!S.api||!root)return;if(S.card)closeCard();if(S.edit)setEdit(false);S.follow=null;S.api.follow(null);syncFollow&&syncFollow();PHS.on=true;S.api.photoStart();root.classList.add('ph');phRender();phApply();phCountUI()}
+function closePhoto(){if(!S.api||!root)return;PHS.on=false;root.classList.remove('ph');root.querySelector('.xho-ph').classList.remove('pvon');S.api.photoEnd()}
+async function shootPhoto(){if(!S.api||!root)return;const ph=root.querySelector('.xho-ph');ph.classList.add('flash');root.classList.add('shoot');
+ await new Promise(r=>requestAnimationFrame(()=>r()));let url='';try{url=S.api.shot(2)}catch(e){console.warn('[house] shot',e)}root.classList.remove('shoot');setTimeout(()=>ph.classList.remove('flash'),260);if(!url){toast('没拍成，再试一次');return}
+ const blob=await (await fetch(url)).blob();PHS.last={url,blob};ph.querySelector('.pv img').src=url;ph.classList.add('pvon');
+ try{await phSave(blob,{who:phList().filter(p=>PHS.sel[p.id]!==false).map(p=>p.name)});ph.querySelector('.st').textContent='SAVED · 已存入本地相册'}catch(e){ph.querySelector('.st').textContent='没存进相册，可以先下载'}phCountUI()}
+async function showLast(){const v=await phLast();if(!v){toast('还没有合照');return}const url=URL.createObjectURL(v.blob);PHS.last={url,blob:v.blob};const ph=root.querySelector('.xho-ph');ph.querySelector('.pv img').src=url;ph.querySelector('.st').textContent='LAST · 最近一张';ph.classList.add('pvon')}
+function phDownload(){const L=PHS.last;if(!L)return;const a=document.createElement('a');a.href=L.url;a.download='dwell-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.jpg';document.body.appendChild(a);a.click();a.remove()}
+async function phShare(){const L=PHS.last;if(!L)return;try{const f=new File([L.blob],'dwell.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'栖居 · 合照'});return}}catch(e){if(e&&e.name==='AbortError')return}phDownload()}
 function toast(t){if(!root)return;root.querySelectorAll('.xho-toast').forEach(e=>e.remove());const e=document.createElement('div');e.className='xho-toast gl';e.textContent=t;root.appendChild(e);setTimeout(()=>e.remove(),1950)}
 function close(){if(!root)return;const r=root,s=S;root=null;r.classList.remove('on');try{s.ro&&s.ro.disconnect();s.api&&s.api.joy&&s.api.joy(0,0);screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{s.mo&&s.mo.disconnect()}catch(e){}clearInterval(s.ppT);
  try{if(s.api){s.api.studio(false);s.api.edit(false);s.api.pause()}}catch(e){}

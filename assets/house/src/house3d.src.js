@@ -35,7 +35,7 @@ async function createWorld(base,o){
  const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
  R.setPixelRatio(Math.min(devicePixelRatio||1,o.dpr||1.75));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=.92;
  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
- const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(40,1,.1,300);
+ const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(40,1,.3,300);
  const pm=new THREE.PMREMGenerator(R);
  const rgbe=new RGBELoader();const envOf=k=>{const d=rgbe.parse(bufs['env/'+k+'.hdr']);const t=new THREE.DataTexture(d.data,d.width,d.height,THREE.RGBAFormat,d.type);t.colorSpace=THREE.LinearSRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;const e=pm.fromEquirectangular(t).texture;t.dispose();return e};
  // 照明用的环境光：用 HDRI 的天空亮度 + 暖色地面反射（避免草地把屋里染绿），背景仍是 HDRI
@@ -71,7 +71,7 @@ async function createWorld(base,o){
  {const rug=new THREE.Mesh(new THREE.BoxGeometry(2.6,.012,1.75),new THREE.MeshStandardMaterial({color:0xd9d1c3,roughness:1,map:T.paving.d}));rug.material.map=null;rug.position.set(-3.55,.006,-3.2);rug.receiveShadow=true;arch.G.f1.add(rug)}
  /* ---------- 天空与光 ---------- */
  scene.background=BG.day;scene.backgroundRotation=new THREE.Euler(0,0,0);const sky={material:{}};
- const sun=new THREE.DirectionalLight(0xfff0dc,3.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-13;sc.right=13;sc.top=13;sc.bottom=-13;sc.near=1;sc.far=60;sun.shadow.bias=-.0003;sun.shadow.normalBias=.025;sun.shadow.radius=3;
+ const sun=new THREE.DirectionalLight(0xfff0dc,3.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-13;sc.right=13;sc.top=13;sc.bottom=-13;sc.near=1;sc.far=60;sun.shadow.bias=-.0006;sun.shadow.normalBias=.045;sun.shadow.radius=3;
  // HDRI 太阳方位：u=.60 v=.35 → 高度角约 27°（稍抬高一点，让阳光照进阳光房）
  const sunDir=new THREE.Vector3();{const u=.60,el=.62,az=(u-.5)*Math.PI*2;sunDir.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)).normalize()}
  sun.position.copy(sunDir).multiplyScalar(30);sun.target.position.set(0,0,0);scene.add(sun,sun.target);
@@ -177,7 +177,7 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
    P.av.play(anim,.45,{restart:true});P.anchor=null;o.onActivity&&o.onActivity(P.id,kind,it.c.name);cb&&cb(true)})}
  function stand(P){if(P.task&&P.task.type==='seat'){const w=P.task.w;const fwd=[Math.sin(w.ry),Math.cos(w.ry)];freeSeat(P);P.x=w.x+fwd[0]*.62;P.z=w.z+fwd[1]*.62;P.ry=w.ry;placeP(P);P.anchor=null}P.task=null;P.av.play('idle',.4)}
  const angLerp=(a,b,t)=>{let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t};
- function stepP(P,dt){const av=P.av,T=P.task;if(T&&T.type==='joy'){P.blob.visible=true;return}
+ function stepP(P,dt){const av=P.av,T=P.task;if(T&&(T.type==='joy'||T.type==='photo')){P.blob.visible=true;return}
   if(T&&T.type==='walk'){const leg=T.legs[T.li];if(!leg){P.task=null;av.play('idle',.3);T.then&&T.then(true);return}
    if(leg.stair){const up=leg.stair==='up';T.st=(T.st||0)+dt*.42;const u=Math.min(1,T.st);const k=up?u:1-u;const x0=STAIR_BOT[0],x1=STAIR_TOP[0];P.x=x0+(x1-x0)*k;P.z=STAIR_BOT[1];
     const xr=(P.x-STAIR.x0)/(STAIR.x1-STAIR.x0);P.y=Math.max(0,Math.min(1,xr))*F2;P.ry=angLerp(P.ry,up?Math.PI/2:-Math.PI/2,Math.min(1,dt*8));
@@ -213,7 +213,7 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
   doAct(P,it,kind)}
  /* ---------- 镜头 ---------- */
  const camS={yaw:.5,pitch:.74,dist:38,at:new THREE.Vector3(.2,1.2,-.2)},goal={yaw:.5,pitch:.74,dist:38,at:new THREE.Vector3(.2,1.2,-.2)};
- let view=0,follow=null;
+ let view=0,follow=null;const PH={on:false,keep:{},cx:null,cz:null};
  const ovDist=()=>{const as=W.w&&W.h?W.w/W.h:.46;return Math.min(54,38*Math.max(1,Math.pow(.75/as,.62)))};
  function setView(v,fly=true){view=v;const vis2=v!==1,roof=v===0;arch.G.roof.visible=roof;arch.G.sunRoof.visible=roof;arch.G.f2.visible=vis2;
   Object.values(people).forEach(P=>{P.av.root.visible=!(v===1&&P.f===2&&!(P.task&&P.task.type==='walk'&&P.task.legs[P.task.li]&&P.task.legs[P.task.li].stair))});
@@ -240,7 +240,7 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
  const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.56,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=10;ring.visible=false;scene.add(ring);
  const target=new THREE.Mesh(new THREE.RingGeometry(.12,.17,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));target.rotation.x=-Math.PI/2;target.renderOrder=9;scene.add(target);let tgtT=0;
  /* 指针坐标 → 画布本地坐标（竖拿手机时整个视图转 90° 成横屏） */
- function loc(e){const r=W.el.getBoundingClientRect();return W.rot?{x:L.y-r.top,y:r.right-L.x}:{x:L.x-r.left,y:L.y-r.top}}
+ function loc(e){const r=W.el.getBoundingClientRect(),L={x:e.clientX,y:e.clientY};return W.rot?{x:L.y-r.top,y:r.right-L.x}:{x:L.x-r.left,y:L.y-r.top}}
  function setNdc(x,y){ndc.set(x/(W.w||1)*2-1,-y/(W.h||1)*2+1)}
  function pickAt(x,y){setNdc(x,y);ray.setFromCamera(ndc,cam);
   const objs=[];Object.values(people).forEach(P=>{if(P.av.root.visible)objs.push(P.hit)});items.forEach(it=>{if(it.obj.parent&&it.obj.parent.visible)objs.push(it.obj)});
@@ -250,7 +250,7 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
    if(h.object.userData.person)return {person:h.object.userData.person,point:h.point};if(h.object.userData.item)return {item:h.object.userData.item,point:h.point};
    const y=h.point.y;if(h.face&&h.face.normal&&Math.abs(h.object.getWorldDirection?1:1)){}return {floor:y>F2-.4&&view!==1?2:1,point:h.point,obj:h.object}}
   return null}
- function tap(x,y){const h=pickAt(x,y);if(!h)return;
+ function tap(x,y){if(PH.on)return;const h=pickAt(x,y);if(!h)return;
   if(edit){if(h.item&&h.item.c.place!=='ceiling'&&!h.item.c.lock){select(h.item)}else select(null);return}
   if(view===0){setView(1);return}
   if(h.person){o.onPerson&&o.onPerson(h.person.id);return}
@@ -287,18 +287,22 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
  const stCam=new THREE.PerspectiveCamera(26,1,.1,30);
  /* ---------- 摇杆：直接开着「我」走（按镜头方向），撞到墙/家具就沿着滑 ---------- */
  const joy={x:0,y:0,was:false};
- function drive(dt){const me=Object.values(people).find(P=>P.me);if(!me)return;const m=Math.hypot(joy.x,joy.y);
+ function drive(dt){const me=Object.values(people).find(P=>P.me);if(!me||PH.on)return;const m=Math.hypot(joy.x,joy.y);
   if(m<.12){if(joy.was){joy.was=false;if(me.task&&me.task.type==='joy'){me.task=null;me.av.play('idle',.25)}}return}
   if(edit||studio.on)return;if(navDirty)rebuildNav();
+  if(me.task&&me.task.stairJ)return;   // 摇杆触发的上下楼：走完楼梯前不打断
   if(me.task&&me.task.type==='seat')stand(me);if(me.task&&me.task.type!=='joy'){const T=me.task;me.task=null;T.then&&T.then(false)}
   if(!me.task){me.task={type:'joy'};joy.was=true}
-  const k=Math.min(1,m),run=k>.9;const sp=(me.av.walkSpeed||.8)*(run?1.8:1)*(.5+.5*k);
+  const k=Math.min(1,m),run=k>.85;const sp=(me.av.walkSpeed||.8)*1.8*(run?1.6:1)*(.5+.5*k);
   const c=Math.cos(camS.yaw),sn=Math.sin(camS.yaw);
   const jx=joy.x/m,jy=joy.y/m;const dx=jx*c+jy*sn,dz=-jx*sn+jy*c;
+  // 楼梯口：朝楼梯方向推摇杆就自动沿楼梯上/下，镜头跟着换层
+  {const up=me.f===1,E=up?STAIR_BOT:STAIR_TOP,dir=up?dx:-dx;if(dir>.45&&Math.hypot(me.x-E[0],me.z-E[1])<.85){me.task=null;const tf=up?2:1,T2=up?STAIR_TOP:STAIR_BOT;
+   if(walkTo(me,tf,T2[0]+(up?.35:-.35),T2[1])){me.task.stairJ=true;follow=me.id;if(view===0)setView(me.f,false);me.av.play(run?'jog':'walk',.2);return}me.task={type:'joy'}}}
   const G=nav[me.f];const ok=(x,z)=>G.ok(G.ix(x),G.iz(z))&&G.ok(G.ix(x+.14*Math.sign(x-me.x)),G.iz(z+.14*Math.sign(z-me.z)));const st=sp*dt;
   if(!G.ok(G.ix(me.x),G.iz(me.z))){const n=G.nearest(me.x,me.z,4);if(n){me.x=G.cx(n[0]);me.z=G.cz(n[1])}}
   const nx=me.x+dx*st,nz=me.z+dz*st;if(ok(nx,nz)){me.x=nx;me.z=nz}else if(ok(nx,me.z)){me.x=nx}else if(ok(me.x,nz)){me.z=nz}
-  me.ry=angLerp(me.ry,Math.atan2(dx,dz),Math.min(1,dt*10));const want=run?'jog':'walk';if(me.av.cur!==want)me.av.play(want,.2);me.av.speed(run?1:.75+.4*k);
+  me.ry=angLerp(me.ry,Math.atan2(dx,dz),Math.min(1,dt*10));const want=run?'jog':'walk';if(me.av.cur!==want)me.av.play(want,.2);me.av.speed(run?1.25:1.1+.5*k);
   me.y=me.f===2?F2:0;me.av.root.position.set(me.x,me.y,me.z);me.av.root.rotation.y=me.ry}
  function nearestItem(P,filter,maxD=1.8){let best=null,bd=maxD;items.forEach(it=>{if(it.f!==P.f||!filter(it))return;const lb=localBox(it);const cx=it.x+lb.cx,cz=it.z+lb.cz;const d=Math.max(0,Math.hypot(cx-P.x,cz-P.z)-Math.min(lb.hx,lb.hz));if(d<bd){bd=d;best=it}});return best}
  /* ---------- 循环 ---------- */
@@ -308,7 +312,8 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
   if(studio.on){studio.rot+=dt*(studio.drag?0:.35);if(studio.av){studio.av.root.rotation.y=studio.rot;studio.av.update(dt)}studio.scene.environment=ENV.day;studio.scene.environmentIntensity=.9;
    const bg=W.night?0x111112:0xe9ebe6;R.setClearColor(bg,1);studio.scene.background=new THREE.Color(bg);studio.disc.material.color.set(W.night?0x232325:0xdcdcd7);R.render(studio.scene,stCam);return}
   drive(dt);
-  Object.values(people).forEach(P=>{stepP(P,dt);P.av.update(dt);if(!o.reduced||true)autonomy(P,now);P.av.root.visible=!(view===1&&P.f===2)&&!(view===1&&P.y>2.4)});
+  {const me=Object.values(people).find(P=>P.me);if(me){if(me.f!==W.myF){if(W.myF&&view!==0)setView(me.f===2?2:1,false);W.myF=me.f}}}
+  Object.values(people).forEach(P=>{stepP(P,dt);P.av.update(dt);if(!o.reduced||true)autonomy(P,now);P.av.root.visible=!P.hide&&!(view===1&&P.f===2)&&!(view===1&&P.y>2.4)});
   items.forEach(it=>{if(it.c.rock){const P=Object.values(people).find(p=>p.seat&&p.seat.startsWith(it.uid+':'));it.obj.children[0].rotation.x=P&&!o.reduced?Math.sin(clock.t*1.6)*.045:0}});
   if(tgtT>0){tgtT-=dt*.8;target.material.opacity=Math.max(0,tgtT)*.9;target.scale.setScalar(1+(1-tgtT)*.8)}
   if(ring.visible)ring.material.opacity=.55+Math.sin(clock.t*4)*.25;
@@ -321,6 +326,23 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
   people:()=>Object.values(people).map(P=>({id:P.id,f:P.f,x:P.x,z:P.z,busy:!!P.task,kind:P.task&&P.task.kind})),
   setPeople(L){const ids=new Set(L.map(p=>p.id));Object.keys(people).forEach(id=>{if(!ids.has(id))removePerson(id)});L.forEach((p,i)=>{if(!people[p.id]){const spots=[[-2.6,-1.6],[1.2,-2.4],[-1.0,3.2],[-3.6,2.6],[1.6,1.9],[-4.2,-1.2],[2.4,-.4],[-.6,-.8]];const s=spots[i%spots.length];p.x=p.x??s[0];p.z=p.z??s[1]}addPerson(p)})},
   joy(x,y){joy.x=x||0;joy.y=y||0},
+  /* ---------- 合照 ---------- */
+  photoStart(){if(PH.on)return;PH.on=true;follow=null;Object.values(people).forEach(P=>{if(P.task&&P.task.type==='seat')stand(P);PH.keep[P.id]={f:P.f,x:P.x,z:P.z,ry:P.ry,next:P.next};P.task={type:'photo'};P.next=1e15;P.av.play('idle',.3)})},
+  photoSet(list){if(!PH.on)return;const me=people.me||Object.values(people)[0];const ids=list.map(q=>q.id).filter(id=>people[id]);const f=me.f,G=nav[f];if(navDirty)rebuildNav();
+   const ry=camS.yaw,ax=Math.cos(ry),az=-Math.sin(ry);const PAIR=new Set(['lean','hand']);
+   const gap=i=>{const a=list[i]&&list[i].pose,b=list[i+1]&&list[i+1].pose;return (PAIR.has(a)||PAIR.has(b))?.44:(a==='sit'&&b==='sit')?.5:.62};
+   let off=[0];for(let i=1;i<ids.length;i++)off.push(off[i-1]+gap(i-1));const mid=off[off.length-1]/2;
+   let cx=PH.cx??me.x,cz=PH.cz??me.z;if(PH.cx==null){PH.cx=cx;PH.cz=cz}
+   Object.values(people).forEach(P=>{P.hide=!ids.includes(P.id);P.av.pose=null});
+   ids.forEach((id,i)=>{const P=people[id],q=list[i];let x=cx+ax*(off[i]-mid),z=cz+az*(off[i]-mid);if(!G.ok(G.ix(x),G.iz(z))){const n=G.nearest(x,z,3);if(n){x=G.cx(n[0]);z=G.cz(n[1])}}
+    P.f=f;P.x=x;P.z=z;P.ry=ry;P.task={type:'photo'};placeP(P);P.anchor=null;
+    const side=i<ids.length-1?1:-1;P.av.poseSide=side;const k=q.pose||'stand';
+    if(k==='sit'){P.av.play('kneel',.3,{restart:true})}else{P.av.play('idle',.3);if(k!=='stand')P.av.pose=k}});
+   goal.at.set(cx,(f===2?F2:0)+.62,cz);goal.dist=Math.max(3.2,2.3+off[off.length-1]*.95);goal.pitch=.3;goal.yaw=ry;if(view===0||(f===2)!==(view===2))setView(f===2?2:1,false)},
+  photoEnd(){if(!PH.on)return;PH.on=false;PH.cx=PH.cz=null;Object.values(people).forEach(P=>{const k=PH.keep[P.id];P.hide=false;P.av.pose=null;if(k){P.f=k.f;P.x=k.x;P.z=k.z;P.ry=k.ry;P.next=performance.now()+3000}P.task=null;placeP(P);P.av.play('idle',.3)});PH.keep={}},
+  shot(scale=2,q=.92){const pr=R.getPixelRatio(),rv=ring.visible,tv=target.visible;ring.visible=false;target.visible=false;let url='';
+   try{R.setPixelRatio(Math.min(4,pr*scale));R.setSize(W.w,W.h,false);updCam(1);R.render(scene,cam);url=R.domElement.toDataURL('image/jpeg',q)}finally{R.setPixelRatio(pr);R.setSize(W.w,W.h,false);ring.visible=rv;target.visible=tv;R.render(scene,cam)}
+   return url},
   setRot(r){W.rot=!!r;W.w=W.h=0},
   interact(id){const P=people[id||'me'];if(!P)return null;const it=nearestItem(P,it=>(it.c.acts||[]).length>0,2.2);if(!it)return null;return {uid:it.uid,id:it.id,name:it.c.name,acts:it.c.acts||[],on:it.on!==false}},
   sitNear(id){const P=people[id||'me'];if(!P)return false;if(P.task&&P.task.type==='seat'){stand(P);return 'stood'}const KS=['sit','read','eat','tea'];const it=nearestItem(P,it=>(it.c.acts||[]).some(k=>KS.includes(k)),3.2);if(!it)return false;const k=(it.c.acts||[]).find(k=>KS.includes(k));return doAct(P,it,k,ok=>{if(ok===false)o.onToast&&o.onToast('那里现在用不了')})?it.c.name:false},

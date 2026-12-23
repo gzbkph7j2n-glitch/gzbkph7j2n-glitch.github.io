@@ -27,12 +27,13 @@ export function buildArch(T,M){ // T: 纹理表；M: 共享材质工厂
   segs.forEach(([a,b])=>{if(b-a<.05)return;const s=box(b-a,.09,.018,M.skirt,(a+b)/2,.045,th/2+.012,grp);s.castShadow=false;if(!ext){const s2=box(b-a,.09,.018,M.skirt,(a+b)/2,.045,-th/2-.012,grp);s2.castShadow=false}});
   // 窗框 / 门框（黑钢细框）+ 玻璃
   holes.forEach(q=>{const w=q.b-q.a,hh=q.y1-q.y0,cx=(q.a+q.b)/2,cy=(q.y0+q.y1)/2,f=.045,d=Math.min(th,.12);
-   const fr=[[w+f*2,f,cx,q.y1+f/2],[f,hh,q.a-f/2,cy],[f,hh,q.b+f/2,cy]];if(!q.door)fr.push([w+f*2,f,cx,q.y0-f/2]);
-   fr.forEach(([fw,fh,fx,fy])=>{const m=box(fw,fh,d,M.steel,fx,fy,0,grp);m.castShadow=false});
-   if(!q.door){const sill=box(w+.12,.035,th+.06,M.sill,cx,q.y0-.018,0,grp);sill.castShadow=false}
+   // 框比洞口边多伸进 6mm，不和墙洞内侧面共面（共面会 z-fighting 闪）
+   const o=.006,fr=[[w+f*2,f+o,cx,q.y1+f/2-o/2],[f+o,hh,q.a-f/2+o/2,cy],[f+o,hh,q.b+f/2-o/2,cy]];if(!q.door)fr.push([w+f*2,f+o,cx,q.y0-f/2+o/2]);
+   fr.forEach(([fw,fh,fx,fy])=>{const m=box(fw,fh,d,M.steel,fx,fy,0,grp);m.castShadow=false;m.receiveShadow=false});
+   if(!q.door){const sill=box(w+.12,.035,th+.06,M.sill,cx,q.y0-.0135,0,grp);sill.castShadow=false}
    if(q.glass!==false&&!q.door){const gl=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),M.glass);gl.position.set(cx,cy,0);grp.add(gl);
-    const nm=q.mull??(w>1.1?Math.round(w/.75)-1:0);for(let k=1;k<=nm;k++){const m=box(.03,hh,.05,M.steel,q.a+w*k/(nm+1),cy,0,grp);m.castShadow=false}
-    if(hh>1.6){const m=box(w,.03,.05,M.steel,cx,q.y0+hh*.72,0,grp);m.castShadow=false}}});
+    const nm=q.mull??(w>1.1?Math.round(w/.75)-1:0);for(let k=1;k<=nm;k++){const m=box(.03,hh-.002,.05,M.steel,q.a+w*k/(nm+1),cy,0,grp);m.castShadow=false;m.receiveShadow=false}
+    if(hh>1.6){const m=box(w-.002,.03,.05,M.steel,cx,q.y0+hh*.72,0,grp);m.castShadow=false;m.receiveShadow=false}}});
   const dx=(x1-x0)/L,dz=(z1-z0)/L;grp.position.set(x0,y0,z0);grp.rotation.y=-Math.atan2(dz,dx);
   parent.add(grp);const n=o.n||[dz,-dx];walls.push({grp,n,floor,kind:ext?'ext':'int',y0,h,cut:0});return grp}
  /* ---------- 一层 ---------- */

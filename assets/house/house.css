@@ -180,3 +180,30 @@
 .xho-cr .sw button.og i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 10px/1 ui-monospace,Menlo,monospace;font-style:normal;color:#fff;text-shadow:0 0 3px #0008}
 .xho-set .ab{padding:9px 12px 8px;margin-top:2px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font:400 9px/1.6 ui-monospace,Menlo,monospace;color:var(--t3);letter-spacing:.02em}
 .xho.land .xho-cr .mdl{grid-template-columns:repeat(4,1fr)}
+
+/* ---------- 合照 ---------- */
+.xho.ph .xho-chips,.xho.ph .xho-rail,.xho.ph .xho-people,.xho.ph .xho-dock,.xho.ph .xho-hd,.xho.ph .xho-joy,.xho.ph .xho-act,.xho.ph .xho-top .bk,.xho.ph .xho-card,.xho.ph .xho-bub{opacity:0!important;pointer-events:none!important}
+.xho-ph{position:absolute;inset:0;z-index:20;pointer-events:none}
+.xho-ph>*{opacity:0;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.xho.ph .xho-ph>.phh,.xho.ph .xho-ph>.sheet,.xho.ph .xho-ph>.shut{opacity:1;pointer-events:auto}
+.xho.shoot .xho-ph>*{opacity:0!important}
+.xho-ph .phh{position:absolute;left:16px;right:16px;top:calc(var(--sc-top,47px) + 6px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.xho-ph .phh>*{pointer-events:auto}.xho-ph .phh .t{padding:9px 14px;border-radius:18px}
+.xho-ph .alb .n{color:var(--ink);letter-spacing:.5px;font-size:10px}
+.xho-ph .sheet{position:absolute;left:12px;right:96px;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:22px;padding:8px 6px;max-height:46%;overflow:auto;-webkit-overflow-scrolling:touch}
+.xho-ph .row{display:flex;align-items:center;gap:6px;padding:4px 4px;opacity:.42;transition:opacity .25s}.xho-ph .row.on{opacity:1}
+.xho-ph .who{display:flex;align-items:center;gap:7px;min-width:72px;flex:none;font-size:12px;padding:6px 8px 6px 6px}
+.xho-ph .who i{width:14px;height:14px;border-radius:50%;background:var(--t3);flex:none;transition:background .25s,box-shadow .25s}
+.xho-ph .row.on .who i{background:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.xho-ph .ps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.xho-ph .ps::-webkit-scrollbar{display:none}
+.xho-ph .ps button{flex:none;font:400 9px/1 ui-monospace,Menlo,monospace;letter-spacing:1px;padding:8px 10px;border-radius:14px;color:var(--t2);background:color-mix(in srgb,var(--ink) 5%,transparent);transition:background .2s,color .2s}
+.xho-ph .ps button.on{background:var(--ink);color:var(--bg)}
+.xho-ph .shut{position:absolute;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--sh)}
+.xho-ph .shut i{width:50px;height:50px;border-radius:50%;background:var(--ink);transition:transform .15s}.xho-ph .shut:active i{transform:scale(.9)}
+.xho-ph .fl{position:absolute;inset:0;background:#fff;pointer-events:none}.xho-ph.flash .fl{opacity:.85;transition:none}
+.xho-ph .pv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 18px 18px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);pointer-events:none;transform:scale(1.02)}
+.xho-ph.pvon .pv{opacity:1;pointer-events:auto;transform:none}
+.xho-ph .pv img{max-width:100%;max-height:calc(100% - 64px);border-radius:14px;box-shadow:var(--sh);object-fit:contain}
+.xho-ph .pv .bt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.xho-ph .pv .bt div{display:flex;gap:8px}.xho-ph .pv .bt button{font-size:12px;padding:10px 16px;border-radius:18px}.xho-ph .pv .bt .ok{background:var(--ink);color:var(--bg)}
+.xho.land .xho-ph .sheet{right:104px;max-height:52%}
