@@ -225,19 +225,20 @@
   s.msgs.slice(-st.ctxN).forEach(m=>msgs.push({role:m.r==='u'?'user':'assistant',content:m.t}))
   if(mode==='continue')msgs.push({role:'user',content:'（接着上一段继续往下写，不要重复。）'})
   return msgs}
- async function call(msgs,maxT){const a=AD().chatApi||{},st=S()
+ async function call(msgs,maxT,sum){const a=sum&&window.scSumApi?window.scSumApi():(AD().chatApi||{}),st=S()
   if(!a.apiKey||!a.baseUrl)throw new Error('先在设置里填好聊天 API')
-  const r=await fetch(a.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.apiKey},body:JSON.stringify({model:st.model||a.model||'gpt-4o-mini',temperature:+st.temp,max_tokens:maxT,messages:msgs})})
+  const r=await fetch(a.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.apiKey},body:JSON.stringify({model:(sum&&a.own?a.model:'')||st.model||a.model||'gpt-4o-mini',temperature:+st.temp,max_tokens:maxT,messages:msgs})})
   if(!r.ok)throw new Error('请求失败 HTTP '+r.status);const d=await r.json();return String(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content||'').trim()}
  async function reply(mode){const s=cur;busy=true;renderChat()
-  try{const t=await call(buildPrompt(s,mode),Math.round(S().maxLen*2.2))
+  try{try{const VM=window.scVecMem;if(VM&&VM.usable()){let q=[...s.msgs].reverse().filter(m=>m.r==='u').slice(0,2).reverse().map(m=>m.t).join(' ');if(!q)q=s.scene||'';if(q)await VM.prepare(s.charId,q,{mode:'offline'})}}catch(e){}
+   const t=await call(buildPrompt(s,mode),Math.round(S().maxLen*2.2))
    if(mode==='continue'&&s.msgs.length&&s.msgs[s.msgs.length-1].r==='a')s.msgs[s.msgs.length-1].t+='\n\n'+t;else s.msgs.push({r:'a',t,ts:fmt(new Date()).slice(11)})
-   save();busy=false;if(cur===s)renderChat();summarize(s)}
+   save();busy=false;if(cur===s)renderChat();summarize(s);try{window.scVecMem&&window.scVecMem.schedule(s.charId)}catch(e){}}
   catch(e){busy=false;renderChat();toast(e.message)}}
  async function summarize(s){const st=S();if(!st.autoSum)return;const n=s.msgs.length;if(n<st.sumEvery||n%st.sumEvery>1)return
   const R=window.scMemRecall
-  try{const r=await call([{role:'system',content:'把下面的线下剧情压缩成 200 字以内的摘要，保留人物关系变化、关键事件和约定。'+(s.start?`这次见面开始于 ${s.start}，今天是 ${fmt(new Date()).slice(0,10)}。`:'')+(R?R.sumAddon(false):'')},{role:'user',content:(s.sum?'之前的摘要：'+s.sum+'\n':'')+s.msgs.slice(-st.sumEvery).map(m=>(m.r==='u'?st.userName:'对方')+'：'+m.t).join('\n')}],800)
-   if(R){const P=R.parseSum(r);s.sum=P.summary||r;R.addFacts(s.charId,P.facts,'off')}else s.sum=r;save()}catch(e){}}
+  try{const r=await call([{role:'system',content:'把下面的线下剧情压缩成 200 字以内的摘要，保留人物关系变化、关键事件和约定。'+(s.start?`这次见面开始于 ${s.start}，今天是 ${fmt(new Date()).slice(0,10)}。`:'')+(R?R.sumAddon(false):'')},{role:'user',content:(s.sum?'之前的摘要：'+s.sum+'\n':'')+s.msgs.slice(-st.sumEvery).map(m=>(m.r==='u'?st.userName:'对方')+'：'+m.t).join('\n')}],800,true)
+   if(R){const P=R.parseSum(r);s.sum=P.summary||r;R.addFacts(s.charId,P.facts,'off')}else s.sum=r;save();try{window.scVecMem&&window.scVecMem.schedule(s.charId,1500)}catch(e){}}catch(e){}}
 
  /* ================= 设置 ================= */
  function openSet(){renderSet();show('st')}

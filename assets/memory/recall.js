@@ -53,7 +53,7 @@ function corpus(id,o){const pd=PD(),c=charOf(id)||{},me=o.userName||'我',nm=c.n
    // 前后各带两句（同一段对话里，相隔 6 小时以内），让模型看到前因后果
    const nb=x=>x&&!ex.has(x.id)&&(!tm||!x.t||Math.abs(x.t-tm)<216e5)&&msgText(x)?(x.role==='user'?me:nm)+'：'+msgText(x):'';
    const bf=[nb(M[i-2]),nb(M[i-1])].filter(Boolean).join(' ／ '),af=[nb(M[i+1]),nb(M[i+2])].filter(Boolean).join(' ／ ');
-   docs.push({k:'m',src:'on',key:'on:'+i,t:tm,text:t,who:m.role==='user'?me:nm,before:bf,after:af,grp:'on',idx:i})});
+   docs.push({k:'m',src:'on',key:'on:'+i,mid:m.id,t:tm,text:t,who:m.role==='user'?me:nm,before:bf,after:af,grp:'on',idx:i})});
   const cv=(pd.chatConvo||{})[id]||{},mem=cv.mem||{};
   (mem.list||[]).forEach(x=>{if(x&&x.text&&!exL.has(String(x.id)))docs.push({k:'L',src:'on',key:'L:'+x.id,t:x.t||0,text:x.text,who:'',lab:'线上记忆'})});
   (mem.chapters||[]).forEach(x=>{if(x&&x.text&&!exL.has(String(x.id)))docs.push({k:'L',src:'on',key:'C:'+x.id,t:x.t||0,text:x.text,who:'',lab:'章节'})})}
@@ -84,7 +84,43 @@ function search(id,query,o){o=o||{};const q=terms(query);if(!q.length)return [];
  for(const d of scored){if(out.length>=(o.k||TOPK))break;if(out.some(x=>near(x,d)||x.text===d.text))continue;out.push(d)}
  return out}
 function clip(s,n){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s}
-function recallBlock(id,query,o){o=o||{};const hits=search(id,query,o);if(!hits.length)return '';let n=0;const lines=[];
+/* ---------- 向量 + 关键词混合（scVecMem 可用且已为这句话备好向量时）---------- */
+const CAP_HYB=800,W_VEC=.6,W_KW=.4,W_NEW=.1,Z0=1,Z_MIN=1.8; // 相似度高出平均 1 个标准差才算，单靠向量要 1.8 个
+function hybrid(id,query,o,V){const both=bridgeOn(id),wantOn=o.mode==='online'||both,wantOff=o.mode==='offline'||both;
+ const ex=o.exclude||new Set(),exL=o.excludeLayers||new Set();let fb='';try{fb=factsBlock(id,o.mode,o.factsCap)}catch(e){}
+ let cut=Infinity;if(o.offSess!=null){const s=((AD().offline||{}).sessions||[]).find(x=>x&&x.id===o.offSess);if(s)cut=Math.max(0,(s.msgs||[]).length-(o.offCtx||0))}
+ const okV=d=>{if(d.src==='pin')return false; // 铭记整段已在人设里
+  if(d.src==='on'&&!wantOn||d.src==='off'&&!wantOff)return false;
+  if(d.kind==='F')return !fb.includes(d.text);
+  if(d.kind==='m'&&d.src==='on')return !(d.mids||[]).some(x=>ex.has(x));
+  if(d.kind==='m'&&d.src==='off')return !(d.sess===o.offSess&&d.b>=cut);
+  if(d.k.startsWith('S:'))return !(exL.has('off:'+d.sess)||o.offSess===d.sess);
+  if(d.lid)return !exL.has(d.lid);return true};
+ const zOf=d=>(d.sim-V.mu)/V.sd;const all=V.hits.filter(okV),vh=all.filter(d=>zOf(d)>=Z0);
+ const kw=search(id,query,Object.assign({},o,{k:12}));const kmax=Math.max(0,...kw.map(x=>x.score))||1;
+ const items=new Map();const vnOf=d=>Math.max(0,Math.min(1,(zOf(d)-Z0)/2+.25));vh.forEach(d=>items.set(d.k,{key:d.k,v:d,vn:vnOf(d),kw:null,kn:0,t:d.t}));
+ kw.forEach(k=>{let ck=k.key;
+  if(k.k==='m'&&k.src==='on'){const c=all.find(d=>d.kind==='m'&&d.src==='on'&&(d.mids||[]).includes(k.mid));if(c)ck=c.k}
+  else if(k.k==='m'&&k.src==='off'){const sid=String(k.key).split(':')[1],c=all.find(d=>d.kind==='m'&&d.src==='off'&&String(d.sess)===sid&&k.idx>=d.a&&k.idx<=d.b);if(c)ck=c.k}
+  const it=items.get(ck);const kn=k.score/kmax;
+  if(it){if(!it.kw||kn>it.kn){it.kw=k;it.kn=kn}}else{const vd=all.find(d=>d.k===ck)||null;items.set(ck,{key:ck,v:vd,vn:vd&&zOf(vd)>=Z0?vnOf(vd):0,kw:k,kn,t:k.t})}});
+ const now=Date.now(),arr=[...items.values()].filter(x=>x.kw||zOf(x.v)>=Z_MIN).map(x=>{const age=x.t?Math.max(0,(now-x.t)/864e5):60;
+  let s=W_VEC*x.vn+W_KW*x.kn+W_NEW*Math.exp(-age/30);const k=x.v?x.v.kind:x.kw.k;if(k==='L')s*=.95;return Object.assign(x,{score:s})});
+ arr.sort((a,b)=>b.score-a.score||b.t-a.t);
+ const lines=[],dbg=[];let n=0;
+ for(const x of arr){if(lines.length>=(o.k||6))break;const src=x.v?x.v.src:x.kw.src;
+  const head=`· [${dLabel(x.t)||'较早'}${src==='off'?' · 线下见面':''}] `;let body;
+  if(x.kw&&x.kw.k==='m'){const h=x.kw;body=`${h.before?'（前）'+clip(h.before,90)+' ／ ':''}【${h.who}：${clip(h.text,100)}】${h.after?' ／ （后）'+clip(h.after,90):''}`}
+  else if(x.v&&x.v.kind==='m')body=`（片段）${clip(x.v.text.split('\n').join(' ／ '),220)}`;
+  else{const d=x.v||x.kw;body=`（${d.lab||'记忆'}）${clip(d.text,160)}`}
+  const l=head+body;if(n+l.length>(o.cap||CAP_HYB)&&lines.length)continue;lines.push(l);n+=l.length;
+  dbg.push(`${x.score.toFixed(3)} = 向量 ${x.v?x.v.sim.toFixed(3)+'（z '+zOf(x.v).toFixed(1)+'）':'—'} / 关键词 ${x.kw?x.kn.toFixed(2)+'（'+x.kw.hit.join('、')+'）':'—'} · ${x.key}\n    ${l}`)}
+ try{window.scVecMem.debug({id,query,mode:o.mode,ms:V.ms,indexed:V.n,candidates:arr.length,chars:n,lines:dbg})}catch(e){}
+ if(!lines.length)return '';
+ return `\n\n你记得的往事（相关）：\n下面是和用户刚才的话有关、你们以前聊过或经历过的事（带日期，今天是 ${ymd(new Date())} 周${WK[new Date().getDay()]}）。这些是按意思和字面找出来的片段，不一定真是同一件事：先看前后文、时间和说话人，确认和用户现在说的是同一件事、同一个人，才自然地提起或接上（比如问问后来怎样了）；只是话题相近就当没看见。拿不准就不要下结论，可以轻轻问一句。片段里没写的细节（结果、地点、人名、原因、感受）一律不要补、不要猜，用户没说过的就是不知道。不要逐条复述。\n`+lines.join('\n')}
+function recallBlock(id,query,o){o=o||{};
+ try{const VM=window.scVecMem,V=VM&&VM.usable()&&VM.peek(id,query);if(V)return hybrid(id,query,o,V)}catch(e){console.warn('[recall] 向量召回出错，改用关键词',e)}
+ const hits=search(id,query,o);if(!hits.length)return '';let n=0;const lines=[];
  for(const h of hits){const head=`· [${dLabel(h.t)||'较早'}${h.src==='off'?' · 线下见面':''}] `;
   const body=h.k==='m'?`${h.before?'（前）'+clip(h.before,90)+' ／ ':''}【${h.who}：${clip(h.text,100)}】${h.after?' ／ （后）'+clip(h.after,90):''}`:`（${h.lab}）${clip(h.text,140)}`;
   const l=head+body;if(n+l.length>(o.cap||CAP_RECALL)&&lines.length)break;lines.push(l);n+=l.length}
@@ -142,5 +178,5 @@ function chaptersBlock(mem,cap){const ch=(mem&&mem.chapters)||[];if(!ch.length)r
  return `\n\n更早的章节摘要（由远到近）：\n`+out.join('\n')}
 function dayMarked(lines){let last='';return lines.map(x=>{const d=x.t?new Date(x.t):null,k=d&&!isNaN(d)?ymd(d)+' 周'+WK[d.getDay()]:'';const pre=k&&k!==last?`—— ${k} ——\n`:'';if(k)last=k;return pre+x.line}).join('\n')}
 
-window.scMemRecall={terms,search,recallBlock,facts,factsFor,addFacts,editFact,delFact,factsBlock,near,sumAddon,parseSum,overflowLayers,applyChapter,chaptersBlock,dayMarked,dLabel,CAP_RECALL,CAP_FACTS};
+window.scMemRecall={terms,search,recallBlock,hybrid,facts,factsFor,addFacts,editFact,delFact,factsBlock,near,sumAddon,parseSum,overflowLayers,applyChapter,chaptersBlock,dayMarked,dLabel,CAP_RECALL,CAP_FACTS};
 })();

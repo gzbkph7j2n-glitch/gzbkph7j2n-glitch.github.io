@@ -402,7 +402,7 @@ const THEATER_FALLBACK=[['雨夜的门廊','【场景】旧城的雨落了一整
 
 /* ---------- AI ---------- */
 function apiOK(){const a=appData.chatApi||{};return !!(a.apiKey&&a.baseUrl)}
-async function callAI(messages,opt){opt=opt||{};const a=appData.chatApi||{};if(!a.apiKey||!a.baseUrl)return '';
+async function callAI(messages,opt){opt=opt||{};const a=opt.sum&&window.scSumApi?window.scSumApi():(appData.chatApi||{});if(!a.apiKey||!a.baseUrl)return '';
   try{const res=await fetch(a.baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',signal:opt.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+a.apiKey},
     body:JSON.stringify({model:a.model||'gpt-4o-mini',messages,temperature:opt.temperature??(a.temperature??0.7)})});
     if(!res.ok)return '';const d=await res.json();return String(d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content||'').trim()}catch(e){if(e&&e.name==='AbortError')throw e;return ''}}
@@ -505,7 +505,9 @@ async function generate(id,mode){if(V.gen){if(V.genId===id)return;toast('另一�
   const ctl=new AbortController();V.gen=ctl;V.genId=id;if(isOpen()&&V.id===id){drawBar();drawHead();draw()}
   let ok=false;
   try{let txt='';
-    if(apiOK()){const msgs=[{role:'system',content:sysPrompt(id,mode)},...contextLines(id,30)];if(mode==='proactive'&&(!msgs.length||msgs[msgs.length-1].role!=='user'))msgs.push({role:'user',content:'（用户暂时没有说话，请你主动发消息）'});
+    if(apiOK()){try{const VM=window.scVecMem;if(VM&&VM.usable())await VM.prepare(id,recallQuery(id),{mode:'online',signal:ctl.signal})}catch(e){}
+      if(ctl.signal.aborted)throw {name:'AbortError'};
+      const msgs=[{role:'system',content:sysPrompt(id,mode)},...contextLines(id,30)];if(mode==='proactive'&&(!msgs.length||msgs[msgs.length-1].role!=='user'))msgs.push({role:'user',content:'（用户暂时没有说话，请你主动发消息）'});
       txt=await callAI(msgs,{signal:ctl.signal});if(txt)avCommit(id);if(!txt&&!ctl.signal.aborted)toast('生成失败，检查 API 设置或网络')}
     if(!txt&&!ctl.signal.aborted){await sleep(700);const last=msgsOf(id).filter(m=>m.role==='user').pop();txt=mode==='proactive'?PRO_POOL[Math.floor(Math.random()*PRO_POOL.length)]:LOCAL_POOL[Math.floor(Math.random()*LOCAL_POOL.length)](last?(last.text||preview(last)):'')}
     if(ctl.signal.aborted)throw {name:'AbortError'};
@@ -550,14 +552,14 @@ async function maybeSummarize(id,force){const s=S(id);if(!force&&!s.mem.auto)ret
   let txt=R?R.dayMarked(L):L.map(x=>x.line).join('\n');
   // 放不进提示词的旧记忆层：顺带让这次总结把它们并成章节
   const over=R?R.overflowLayers(s.mem):[];if(over.length)txt+=`\n\n更早的记忆层（只用来写【章节】）：\n${over.map((x,i)=>`${i+1}. ${x.text}`).join('\n')}`;
-  const r=await callAI([{role:'system',content:`把下面这段聊天总结成一条记忆：保留关键事实、约定、称呼、情绪变化与重要细节，用第三人称，${baseName(c)} 与 ${myName()}，200 字以内。今天是 ${new Date().toLocaleDateString('zh-CN')}。`+(R?R.sumAddon(over.length>0):'只输出总结。')},{role:'user',content:txt}],{temperature:.3});
+  const r=await callAI([{role:'system',content:`把下面这段聊天总结成一条记忆：保留关键事实、约定、称呼、情绪变化与重要细节，用第三人称，${baseName(c)} 与 ${myName()}，200 字以内。今天是 ${new Date().toLocaleDateString('zh-CN')}。`+(R?R.sumAddon(over.length>0):'只输出总结。')},{role:'user',content:txt}],{temperature:.3,sum:true});
   if(!r){if(force)toast('总结失败');return}
   const P=R?R.parseSum(r):{summary:r,facts:[],chapter:''};
   s.mem.list.push({id:uid(),t:Date.now(),text:P.summary||r,count:pending.length});s.mem.upTo=pending[pending.length-1].id;
   if(R){R.addFacts(id,P.facts,'on');if(P.chapter&&over.length)R.applyChapter(s.mem,over,P.chapter)}
   // 兜底：层数太多（多次没能并章节）时，把已并入章节的旧层清掉
   const cap=Math.max(1,s.mem.layers||3)*6;if(s.mem.list.length>cap){const fo=s.mem.list.filter(x=>x.folded);fo.slice(0,s.mem.list.length-cap).forEach(x=>{const i=s.mem.list.indexOf(x);if(i>-1)s.mem.list.splice(i,1)})}
-  save();if(force)toast('已生成一条记忆总结');if(V.page==='mem')renderSetPage()}
+  save();try{window.scVecMem&&window.scVecMem.schedule(id,1500)}catch(e){}if(force)toast('已生成一条记忆总结');if(V.page==='mem')renderSetPage()}
 
 /* ---------- 主动发起对话 ---------- */
 function scheduleNext(id,from){const s=S(id);const a=Math.max(.1,+s.proactive.min||1),b=Math.max(a,+s.proactive.max||a);s.proactive.next=(from||Date.now())+(a+Math.random()*(b-a))*36e5;save()}

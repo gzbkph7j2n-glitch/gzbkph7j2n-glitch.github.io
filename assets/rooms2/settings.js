@@ -90,6 +90,7 @@ const API={
  image:{n:'生图',en:'IMAGE',d:()=>appData.imageApi,val:i=>i.size||'—'},
  memory:{n:'记忆',en:'MEMORY',d:()=>appData.memoryApi,val:m=>m.model||'—'}};
 const testing={};
+const HOME_API=['chat','voice','image'];
 function apiState(k){const d=API[k].d()||{},st=D().system.apiStat[k];
  if(testing[k])return {dot:'run',t:'测试中'};
  if(k==='memory'&&!d.enabled)return {dot:'off',t:'已关闭'};
@@ -114,16 +115,16 @@ async function testApi(k){const d=API[k].d()||{};testing[k]=1;rr();let res;
   else{await chk(await fetch(apiRoot(d.baseUrl)+'/models',{signal:ctl.signal,headers:H}));res={ok:true}}
  }catch(e){res={ok:false,msg:e&&e.name==='AbortError'?'超时':String(e&&e.message||e).slice(0,40)}}
  clearTimeout(tm);delete testing[k];res.t=Date.now();D().system.apiStat[k]=res;save();rr();return res}
-async function testAll(){const ks=Object.keys(API);await Promise.all(ks.map(testApi));const n=ks.filter(k=>(D().system.apiStat[k]||{}).ok===true).length;toast(`${n} / ${ks.length} 已连通`)}
+async function testAll(){const ks=HOME_API;await Promise.all(ks.map(testApi));const n=ks.filter(k=>(D().system.apiStat[k]||{}).ok===true).length;toast(`${n} / ${ks.length} 已连通`)}
 
 /* ================= 设置 · 首页 ================= */
 function sHome(bd){const a=appData.account||{},act=activated(),cs=chars(),sys=D().system;
- const ok=Object.keys(API).filter(k=>apiState(k).t==='已连通').length;
+ const ok=HOME_API.filter(k=>apiState(k).t==='已连通').length;
  let kb='—';try{kb=G('calcTotalMemoryKB')()+' KB'}catch(e){}
  bd.innerHTML=`<button class="blk acct" data-go="account">${avatar(52)}<span class="rl"><b>${E(a.name||'未命名')}</b><small><i class="dt ${act?'':'off'}"></i>${act?'已激活':'未激活'}${a.qq?' · QQ '+E(a.qq):''}</small></span>${IC.chev}</button>
  ${gh('API','MODELS')}
- <div class="blk api"><div class="sum"><span><small>已连通</small><div class="big">${ok}<span>/ 4</span></div></span><span class="mono">CONNECTED</span></div>
-  ${Object.keys(API).map(k=>{const s=apiState(k),d=API[k].d()||{};return row(`${API[k].n}`,`${E(API[k].val(d))}`,`<em>${E(s.t)}</em><i class="dt ${s.dot}"></i>${IC.chev}`,`data-go="api:${k}"`,'button')}).join('')}
+ <div class="blk api"><div class="sum"><span><small>已连通</small><div class="big">${ok}<span>/ ${HOME_API.length}</span></div></span><span class="mono">CONNECTED</span></div>
+  ${HOME_API.map(k=>{const s=apiState(k),d=API[k].d()||{};return row(`${API[k].n}`,`${E(API[k].val(d))}`,`<em>${E(s.t)}</em><i class="dt ${s.dot}"></i>${IC.chev}`,`data-go="api:${k}"`,'button')}).join('')}
   <button class="pill main wide" data-testall ${Object.keys(testing).length?'disabled':''}>一键测试</button></div>
  ${gh('角色','ROLES')}
  <div class="blk grp">${link('角色权限','每个角色能替你做什么',cs.length?cs.length+' 个角色':'还没有角色','perm')}</div>
@@ -164,7 +165,7 @@ function pApi(k){const A=API[k];push(A.n+' API',bd=>{const d=A.d(),s=apiState(k)
  if(k==='chat'){const ms=[...new Set([...(d.availableModels||[]),d.model].filter(Boolean))];
   h=`${head}${gh('接口','ENDPOINT')}<div class="blk grp">${fld('baseUrl','地址',{ph:'https://…/v1'})}${fld('apiKey','密钥',{t:'password',ph:'sk-…'})}<div style="height:6px"></div></div>
   ${gh('模型','MODEL')}<div class="blk grp"><label class="fld"><span>选择模型</span><div class="in2"><select data-msel>${ms.map(m=>`<option ${m===d.model?'selected':''}>${E(m)}</option>`).join('')}</select><button class="pill ghost sm fm">拉取列表</button></div></label>
-   ${fld('model','或手动填写模型 ID')}<div class="sl"><span>温度<em class="tv">${(+d.temperature||0).toFixed(1)}</em></span><input type="range" min="0" max="2" step="0.1" value="${+d.temperature||0}" data-temp></div><div class="stat ms"></div></div>${testBtn}${builtinBlock()}${presetBlock(d.presets)}`}
+   ${fld('model','或手动填写模型 ID')}<div class="sl"><span>温度<em class="tv">${(+d.temperature||0).toFixed(1)}</em></span><input type="range" min="0" max="2" step="0.1" value="${+d.temperature||0}" data-temp></div><div class="stat ms"></div></div>${testBtn}${sumBlock()}${vecBlock()}${builtinBlock()}${presetBlock(d.presets)}`}
  else if(k==='voice'){const vs=VOICES[d.provider]||VOICES.openai;
   h=`${head}${gh('服务商','PROVIDER')}${sg([['openai','OpenAI'],['elevenlabs','ElevenLabs'],['fishaudio','Fish Audio']],d.provider,'data-prov',1)}
   ${gh('接口','ENDPOINT')}<div class="blk grp">${fld('baseUrl','地址')}${fld('apiKey','密钥',{t:'password'})}<label class="fld"><span>音色</span><select data-voice>${[...new Set([...vs,d.voice].filter(Boolean))].map(v=>`<option ${v===d.voice?'selected':''}>${E(v)}</option>`).join('')}</select></label>
@@ -191,7 +192,31 @@ function pApi(k){const A=API[k];push(A.n+' API',bd=>{const d=A.d(),s=apiState(k)
   bd.querySelector('[data-voice]').onchange=e=>{d.voice=e.target.value;save()};const sp=bd.querySelector('[data-spd]');sp.oninput=()=>{d.speed=+sp.value;bd.querySelector('.sv2').textContent=(+sp.value).toFixed(1)+'x';save()}}
  if(k==='image')bindSeg(bd,'data-size',(_,v)=>{d.size=v;save();rr()});
  if(k==='memory'){bindTg(bd,'data-men',(_,on)=>{d.enabled=on;stale(k);save();rr()});bd.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{d.topK=Math.max(1,Math.min(20,(+d.topK||5)+ +b.dataset.tk));save();rr()})}
- if(k==='chat')bindBuiltin(bd);bindPresets(bd,k,d)},{en:A.en})}
+ if(k==='chat'){bindBuiltin(bd);bindSum(bd);bindVec(bd)}bindPresets(bd,k,d)},{en:A.en})}
+/* 记忆总结 API（appData.sumApi）与向量记忆（appData.vecMem，assets/memory/vecmem.js）：每项留空就用主 API 的 */
+const xfld=(attr,key,o,label,ph,pw)=>`<label class="fld"><span>${label}</span><input ${attr}="${key}" type="${pw?'password':'text'}" value="${E(o[key]||'')}" placeholder="${E(ph)}" autocomplete="off" spellcheck="false"></label>`;
+function sumBlock(){const s=appData.sumApi=appData.sumApi||{baseUrl:'',apiKey:'',model:''},c=appData.chatApi||{};
+ return `<div style="height:22px"></div>${gh('记忆总结','SUMMARY')}<div class="note" style="padding:0 6px 10px">整理记忆、事实和章节时用的接口。留空的项用主 API。</div>
+ <div class="blk grp">${xfld('data-sf','baseUrl',s,'接口地址','留空用主 API')}${xfld('data-sf','apiKey',s,'Key','留空用主 API',1)}${xfld('data-sf','model',s,'模型','留空用 '+(c.model||'主 API 的模型'))}<div style="height:6px"></div></div>`}
+function bindSum(bd){const s=appData.sumApi;bd.querySelectorAll('[data-sf]').forEach(i=>i.onchange=()=>{s[i.dataset.sf]=i.value.trim();save();toast('已保存')})}
+function vecInfo(){const VM=window.scVecMem;if(!VM)return {cnt:'—',st:''};const s=VM.state;
+ return {cnt:s.count==null?'—':s.count+' 条',st:s.running?`正在建立索引 ${s.done} / ${s.total}`:(s.unsupported||s.msg||'')}}
+function vecBlock(){const VM=window.scVecMem;if(!VM)return '';const v=VM.cfgRaw(),c=VM.cfg(),i=vecInfo(),run=VM.state.running;
+ if(VM.state.count==null)VM.refreshCount();
+ return `<div style="height:22px"></div>${gh('向量记忆','VECTOR')}<div class="note" style="padding:0 6px 10px">按意思找回以前聊过的事，和关键词一起用。地址、Key 留空用主 API；接口不可用时只用关键词。</div>
+ <div class="blk grp">${row('启用向量记忆','',tg(v.enabled,'data-ven'))}
+  ${xfld('data-vf','baseUrl',v,'接口地址','留空用主 API')}${xfld('data-vf','apiKey',v,'Key','留空用主 API',1)}${xfld('data-vf','model',v,'模型','留空用 '+VM.defModel(c.base))}
+  ${row('已索引','',`<em class="vcnt">${E(i.cnt)}</em>`)}<div class="stat vst">${E(i.st)}</div></div>
+ <div class="btns"><button class="pill main vrb" ${run?'disabled':''}>重建索引</button><button class="pill ghost vts">测试</button></div>`}
+let vecOff=null;
+function bindVec(bd){const VM=window.scVecMem;if(!VM)return;const v=VM.cfgRaw();
+ bd.querySelectorAll('[data-vf]').forEach(i=>i.onchange=()=>{v[i.dataset.vf]=i.value.trim();VM.state.unsupported='';VM.state.msg='';VM.state.count=null;save();VM.refreshCount();toast('已保存')});
+ bindTg(bd,'data-ven',(_,on)=>{v.enabled=on;VM.state.unsupported='';save();if(on)VM.schedule((appData.partitionsData||{}).activeCharId,500)});
+ const grab=()=>bd.querySelectorAll('[data-vf]').forEach(i=>{v[i.dataset.vf]=i.value.trim()});
+ bd.querySelector('.vrb').onclick=()=>{grab();save();VM.rebuild()};
+ bd.querySelector('.vts').onclick=async()=>{grab();save();const st=bd.querySelector('.vst');if(st)st.textContent='测试中…';const r=await VM.test();if(st)st.textContent=r.msg;toast(r.ok?'已连通':r.msg)};
+ if(vecOff)vecOff();vecOff=VM.on(()=>{if(!R)return;const i=vecInfo();R.root.querySelectorAll('.vcnt').forEach(e=>e.textContent=i.cnt);
+  R.root.querySelectorAll('.vst').forEach(e=>e.textContent=i.st);R.root.querySelectorAll('.vrb').forEach(e=>e.disabled=VM.state.running)})}
 /* 内置预设（assets/rooms2/preset-builtin.js）：每份只有查看、启用/停用；启用即写入 appData.builtinPreset，整份正文注入，聊天与线下下一次回复生效；与「保存设置」、自存预设分开 */
 const bpOpen={};
 function builtinBlock(){const BP=window.scBuiltinPreset;if(!BP)return '';const s=BP.state();
@@ -292,7 +317,7 @@ function pData(){push('导入与导出',bd=>{if(!partSel)partSel=new Set(PARTS.m
   if(sel.includes('worldbookEntries')){p.partitions.worldbookEntries=pd.worldbookEntries;p.partitions.worldbooks=pd.worldbooks||[]}
   if(sel.includes('archiveProfiles'))p.partitions.archiveProfiles=pd.archiveProfiles;
   if(sel.includes('theme')){p.partitions.theme=appData.theme;p.partitions.beauty2=appData.beauty2}
-  if(sel.includes('apis'))p.partitions.apis={chatApi:appData.chatApi,voiceApi:appData.voiceApi,imageApi:appData.imageApi,memoryApi:appData.memoryApi};
+  if(sel.includes('apis'))p.partitions.apis={chatApi:appData.chatApi,voiceApi:appData.voiceApi,imageApi:appData.imageApi,memoryApi:appData.memoryApi,sumApi:appData.sumApi,vecMem:appData.vecMem};
   if(sel.includes('account'))p.partitions.account=appData.account;
   download(`mini-phone-backup-${sel.length}parts.json`,p);toast('已导出')};
  bd.querySelector('.im').onclick=()=>{const inp=document.getElementById('backupFileInput');if(!inp)return;
@@ -313,13 +338,13 @@ function pReset(){push('清空与重置',bd=>{
  const act={chat:['清空聊天记录','所有对话的消息都会删除。',()=>{appData.partitionsData.chatHistory=[]}],
   bank:['清空银行数据','卡片、余额和所有明细都会删除。',()=>{delete appData.bank}],
   theme:['重置美化','壁纸、图标、主题与字体恢复默认。',()=>{appData.theme=cl(DP.theme);delete appData.beauty2;D()}],
-  api:['重置 API 设置','四个接口的地址、密钥与预设都会清空。',()=>{['chatApi','voiceApi','imageApi','memoryApi'].forEach(k=>appData[k]=cl(DP[k]));D().system.apiStat={}}],
+  api:['重置 API 设置','四个接口的地址、密钥与预设都会清空。',()=>{['chatApi','voiceApi','imageApi','memoryApi'].forEach(k=>appData[k]=cl(DP[k]));appData.sumApi={baseUrl:'',apiKey:'',model:''};appData.vecMem={enabled:false,baseUrl:'',apiKey:'',model:''};D().system.apiStat={}}],
   all:['抹掉全部数据','小手机会回到刚安装的样子，并重新载入。',()=>{try{localStorage.removeItem(G('STORAGE_KEY')||'mini_phone_companion_v2')}catch(e){}location.reload()}]};
  bd.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const [t,m,fn]=act[b.dataset.rs];confirmX(t,m,()=>{fn();if(b.dataset.rs!=='all'){save();applyAll();toast('已完成');rr()}},b.dataset.rs==='all'?'抹掉':'清空')})},{en:'RESET'})}
 
 window.scOpenSettings2=function(route){mount('settings','设置','SETTINGS',sHome);
  const m={account:pAccount,perm:pPerm,chatdef:pChatDef,notify:pNotify,privacy:pPrivacy,data:pData,storage:pStorage,reset:pReset};
- if(route&&route!=='home'){const[k,a]=String(route).split(':');if(k==='api'&&API[a])pApi(a);else if(m[k])m[k]()}};
+ if(route&&route!=='home'){const[k,a]=String(route).split(':');if(k==='api'&&API[a])pApi(a==='memory'?'chat':a);else if(m[k])m[k]()}};
 
 /* ================= 美化 ================= */
 const WT=[['lock','锁屏','LOCK'],['p1','桌面 1','HOME 1'],['p2','桌面 2','HOME 2'],['p3','桌面 3','HOME 3']];
