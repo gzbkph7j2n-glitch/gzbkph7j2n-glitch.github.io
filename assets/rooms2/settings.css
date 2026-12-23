@@ -199,3 +199,7 @@
 #phoneViewport[data-xst-cfs="s"] .scv-b{font-size:14px}
 #phoneViewport[data-xst-cfs="l"] .scv-b{font-size:17.5px}
 #phoneViewport[data-xst-lbl="mono"] .app-label{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;font-size:9.5px}
+/* 内置预设 */
+.xst .bpre .rl small{display:block;margin-top:2px;font-size:11.5px;line-height:1.45;color:var(--t2)}
+.xst .bpre{padding:8px 0}
+.xst .bptx{margin:0 0 12px;padding:12px 14px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.7;font-family:inherit;color:var(--t2);border-radius:12px;background:rgba(127,127,127,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}

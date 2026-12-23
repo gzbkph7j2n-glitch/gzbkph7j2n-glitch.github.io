@@ -450,8 +450,9 @@ function wbFor(id,text){const s=S(id);if(!s.wb.on)return '';const all=PD().world
   return list.map(w=>`[${w.title}] ${w.content}`).join('\n')}
 function sysPrompt(id,mode){const c=charOf(id),s=S(id);const recentText=msgsOf(id).slice(-6).map(m=>m.text||'').join(' ');
   const stk=stickerList().slice(0,40).map(x=>x.name).filter(Boolean);
-  let p=`你是${baseName(c)}${c.tag?'（'+c.tag+'）':''}。性格设定：${c.persona||''}。${c.background?`\n背景：${c.background}`:''}${c.style?`\n说话风格（回复时照这个语气和习惯）：${c.style}`:''}${c.background||c.style?'\n':''}当前好感度：${c.affinity??60}。${(c.memories||[]).length?'你们共同的回忆：'+c.memories.join('；')+'。':''}${window.charImport&&charImport.promptLines?charImport.promptLines(c):''}
-你正在用手机聊天软件（像 iMessage）和用户（${myName()}）聊天。像真人发消息那样回复：拆成 1 到 4 条短消息，每条单独一行；不要旁白、不要动作描写、不要加引号或名字前缀。
+  // 拼装顺序（前面的优先）：系统提示词 → 内置预设 → 人设 → 世界书 → 心声（思维链）→ 记忆、时间、扩展
+  const BP=window.scBuiltinPreset;let pre='';try{if(BP)pre=BP.online({id,char:baseName(c),user:myName(),persona:(appData.chatDefaults||{}).persona||'',affinity:c.affinity??60})}catch(e){console.warn('[scv] preset',e)}
+  let p=`你将扮演下面「人设」里的角色，正在用手机聊天软件（像 iMessage）和用户（${myName()}）聊天。${pre?'一行一个气泡，每条单独一行；不要旁白、不要动作描写、不要加引号或名字前缀。':'像真人发消息那样回复：拆成 1 到 4 条短消息，每条单独一行；不要旁白、不要动作描写、不要加引号或名字前缀。'}
 需要时可以单独一行使用这些格式：
 [图片:画面描述]  发一张照片（连续几行就是一次发几张）
 [语音:说的话]  发语音
@@ -459,14 +460,16 @@ function sysPrompt(id,mode){const c=charOf(id),s=S(id);const recentText=msgsOf(i
 [位置:地点]  分享位置
 [礼物:礼物名]  送礼物
 ${stk.length?`[表情包:名称]  发表情包，名称只能从这些里选：${stk.join('、')}\n`:''}[收款]  收下用户发来的待收转账（用户有待收转账时再用）`;
-  if(s.inner)p+=`\n最后一行必须写 [心声:此刻你没说出口的真实想法]，20 字以内，它不会被用户直接看到。`;
+  if(pre)p+=`\n\n【预设】\n${pre}`;
+  p+=`\n\n【人设】\n你是${baseName(c)}${c.tag?'（'+c.tag+'）':''}。性格设定：${c.persona||''}。${c.background?`\n背景：${c.background}`:''}${c.style?`\n说话风格（回复时照这个语气和习惯）：${c.style}`:''}${c.background||c.style?'\n':''}当前好感度：${c.affinity??60}。${(c.memories||[]).length?'你们共同的回忆：'+c.memories.join('；')+'。':''}${window.charImport&&charImport.promptLines?charImport.promptLines(c):''}`;
   const wb=wbFor(id,recentText);if(wb)p+=`\n\n世界书（以下规则与设定按顺序生效，必须遵守）：\n${wb}`;
+  if(s.inner)p+=`\n最后一行必须写 [心声:此刻你没说出口的真实想法]，20 字以内，它不会被用户直接看到。`;
   const R=window.scMemRecall;try{if(R)p+=R.chaptersBlock(s.mem)}catch(e){}
   const mem=s.mem.list.slice(-Math.max(1,s.mem.layers||3));if(mem.length)p+=`\n\n之前聊天的记忆总结：\n${mem.map((x,i)=>`${i+1}. ${x.text}`).join('\n')}`;
   try{if(window.scMemBridge)p+=window.scMemBridge.forOnline(id)||''}catch(e){}
   try{if(R){p+=R.factsBlock(id,'online');const q=recallQuery(id);if(q){const exL=new Set(mem.map(x=>String(x.id)));try{if(window.scMemBridge)window.scMemBridge.offlineItems(id).forEach(x=>exL.add('off:'+x.id))}catch(e){}
     p+=R.recallBlock(id,q,{mode:'online',exclude:ctxIds(id,30),excludeLayers:exL,userName:myName()})}}}catch(e){console.warn('[scv] recall',e)}
-  if(s.tz.on){p+=`\n\n时间感知：你所在地 ${tzName(themTz(s))}（${tzOffset(themTz(s))}）现在是 ${tzNow(themTz(s),true)}；用户所在地 ${tzName(meTz(s))}（${tzOffset(meTz(s))}）现在是 ${tzNow(meTz(s),true)}。请自然地意识到彼此的时间（早晚、作息、时差），但不要每句都提。`;
+  if(s.tz.on){p+=`\n\n时间感知：你所在地 ${tzName(themTz(s))}（${tzOffset(themTz(s))}）现在是 ${tzNow(themTz(s),true)}；用户所在地 ${tzName(meTz(s))}（${tzOffset(meTz(s))}）现在是 ${tzNow(meTz(s),true)}。请自然地意识到彼此的时间（早晚、${pre?'':'作息、'}时差），但不要每句都提。`;
     const M=msgsOf(id).filter(m=>m.t);if(M.length>1){const gapH=(Date.now()-M[M.length-1].t)/36e5;if(gapH>3)p+=`距离上一条消息已经过去约 ${Math.round(gapH)} 小时。`}}
   if(s.tr.on&&s.tr.from&&s.tr.from!=='自动')p+=`\n\n请全程用${s.tr.from}回复（心声除外）。`;
   if(mode==='proactive')p+=`\n\n现在是你主动给用户发消息（用户没有发新消息）。结合时间和你们的关系，自然地开启一个话题或表达想念，1 到 3 条。`;

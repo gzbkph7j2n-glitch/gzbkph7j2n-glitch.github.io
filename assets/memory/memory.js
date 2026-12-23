@@ -111,7 +111,6 @@ window.scOpenMemory=function(){
   <div class="xmem-pond"></div>
   <div class="xmem-cos"></div>
   <div class="xmem-floats"></div>
-  <div class="xmem-empty"><b></b><small class="mn"></small></div>
   <div class="xmem-ft"></div>
   <div class="xmem-scrim"></div><div class="xmem-sh"></div>`;
  const $=s=>root.querySelector(s);
@@ -176,9 +175,6 @@ function renderCallouts(){const box=root.querySelector('.xmem-cos'),V=coVals();S
  box.innerHTML=S.cos.map((c,i)=>`<button class="xmem-co ${c.side}${S.dev&&S.dev.i===i?' dev':''}" data-i="${i}" data-k="${c.k}"><i class="o">${c.o}</i><b>${c.t}</b>${c.txt!=null?`<em class="${c.w?'w':c.d?'d':''}">${E(c.txt)}</em>`:`<em><span class="n">0</span><u>${c.unit}</u></em>`}<small>${E(c.sub)}</small><s class="c1"></s><s class="c2"></s><s class="c3"></s><s class="c4"></s></button>`).join('');
  box.querySelectorAll('.xmem-co').forEach(b=>b.onclick=e=>{e.stopPropagation();coTap(+b.dataset.i)});
  S.cos.forEach((c,i)=>c.el=box.children[i]);placeCallouts();
- const D=S.data,emp=root.querySelector('.xmem-empty');const none=!D.c||(!D.on.length&&!D.off.length&&!D.pins.length);
- emp.classList.toggle('on',none);emp.style.top=(S.hero.y+S.hero.h*.42)+'px';
- emp.querySelector('b').innerHTML=!D.c?'还没有角色':'还没有记忆层';emp.querySelector('small').textContent=!D.c?'NO SUBJECT · 先去档案里创建':'聊得久一点，海螺会长出第一层';
  setCounts(S.intro?0:1)}
 function placeCallouts(){const h=S.hero;S.cos.forEach(c=>{const el=c.el;if(!el)return;let y=h.y+h.h*c.fy;y=Math.max(S.top+118,Math.min(S.H-S.bot-128,y));c.ly=y;el.style.top=y+'px';
  if(c.side==='l'){el.style.left='14px';el.style.right='auto'}else{el.style.right='14px';el.style.left='auto'}})}
@@ -194,7 +190,7 @@ function toXray(){if(S.tr||!S.data)return;S.mode='xray';S.tr={dir:1,t0:performan
 function toPond(){if(S.tr)return;closeSheet(true);S.dev=null;S.hold=null;S.intro=null;S.grow=null;root.classList.remove('ready','scan');clearFloats();
  S.tr={dir:-1,t0:performance.now(),dur:RM()?1:700,from:S.pond&&S.pond.p&&S.pond.p.hsBox};root.querySelector('.tg2').textContent='HIPPOCAMPUS // 07';
  setTimeout(()=>{if(!root)return;S.tr=null;S.mode='pond';root.classList.remove('lv2');root.querySelector('.xmem-cos').innerHTML='';S.cos=null;root.querySelector('.xmem-ft').innerHTML='';
-  root.querySelector('.xmem-empty').classList.remove('on');renderPondUI();root.querySelector('.xmem-pond').style.opacity=1;root.classList.add('ready')},RM()?0:700)}
+  renderPondUI();root.querySelector('.xmem-pond').style.opacity=1;root.classList.add('ready')},RM()?0:700)}
 function startIntro(){const D=S.data;S.grow=null;
  // 巩固：层数比上次多 → 扫完后一道光沿螺轴爬到新的那一层，那一圈亮起来
  const q=[];if(D.c){if(D.on.length>S.prev.on)q.push({part:'on',w:Math.min(D.on.length,WH.length)-1});if(D.off.length>S.prev.off)q.push({part:'off',w:Math.min(D.off.length,CANAL.length)-1})}
@@ -490,7 +486,7 @@ function renderSheet(){const sh=root.querySelector('.xmem-sh'),st=S.sheet;if(!st
  const P=window.scMemBridge&&c?window.scMemBridge.picks(c.id):{on:new Set(),off:new Set()},BR='<i class="br" title="线下也会带上这一条">⇄ 互通</i>',BR2='<i class="br" title="线上聊天也会带上这一条">⇄ 互通</i>';
  const onItem=(x,i)=>item('on:'+x.id,`L.${pad(i+1)} · ${fmtD(x.t)}`,`${x.folded?'<i class="br fd">↳ 章节</i>':''}${P.on.has(String(x.id))?BR:''}${x.count||0} MSG`,x.text,onActs(x));
  const offItem=(s,i)=>item('off:'+s.id,`L.${pad(i+1)} · ${E(String(s.start||'').slice(0,10).replace(/-/g,'.'))}`,`${P.off.has(String(s.id))?BR2:''}${(s.msgs||[]).length} MSG`,s.sum,offActs(s));
- let hd='',body='';const none=t=>`<div class="none">${t}</div>`;
+ let hd='',body='';const none=()=>`<div class="none"></div>`; // 空列表保持干净：不显示「还没有…」之类的提示
  if(st.k==='pin'){hd=['object (01) · APEX','头冠 · 铭记',`${D.pins.length} PINNED · 与档案「记忆碎片」同步`];
   body=D.pins.length?D.pins.map(p=>item('pin:'+p.i,`N° ${pad(p.i+1)}`,'',p.text,[['edit','编辑'],['del',st.del==='pin:'+p.i?'再点一次移出':'移出铭记',st.del==='pin:'+p.i?'warn':'']])).join(''):none('还没有铭记的记忆<br>在其他记忆上点「铭记」就会放到这里');
   body+=factsHtml(item,st,none)}

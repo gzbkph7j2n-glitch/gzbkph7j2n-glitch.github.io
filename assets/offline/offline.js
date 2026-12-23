@@ -204,18 +204,22 @@
   let wb=[];try{const all=(pd.worldbookEntries||[]).filter(w=>w.enabled!==false)
    wb=st.wbFollow?(typeof window.wbkActive==='function'?window.wbkActive(c.id,key):all.filter(w=>(w.keywords||'').split(/[,，]/).some(k=>k.trim()&&key.includes(k.trim())))):all.filter(w=>st.wbOn.includes(w.id))}catch(e){}
   const style=st.style==='自定义'?st.styleCustom:STYLES[st.style]
+  // 拼装顺序（前面的优先）：系统提示词（场景说明与文风/人称/字数设置）→ 内置预设 → 人设 → 世界书 → 场景与记忆
+  let pre='';try{const BP=window.scBuiltinPreset;if(BP)pre=BP.offline({id:c.id,char:c.name,user:st.userName||'我',persona:st.userPersona,affinity:c.affinity})}catch(e){console.warn('[off] preset',e)}
   const sys=[`现在是线下见面的场景，用小说叙事的方式写。你扮演${c.name}${c.tag?`（${c.tag}）`:''}。`,
-   c.persona?`角色设定：${c.persona}`:'',(c.memories&&c.memories.length)?`角色记得的事：${c.memories.join('；')}`:'',
-   `对方是「${st.userName||'我'}」。${st.userPersona?'对方设定：'+st.userPersona:''}`,
    `文风：${style}`,`人称：用${st.person}叙述。对白用${st.quote==='「」'?'「」':'“”'}。`,
    `每条回复 ${st.minLen}–${st.maxLen} 字。`,st.noSpeak?`不要替「${st.userName||'我'}」说话、做决定或写心理，只写${c.name}和环境。`:'',
+   pre?`【预设】\n${pre}`:'',
+   '【人设】',
+   c.persona?`角色设定：${c.persona}`:'',(c.memories&&c.memories.length)?`角色记得的事：${c.memories.join('；')}`:'',
+   `对方是「${st.userName||'我'}」。${st.userPersona?'对方设定：'+st.userPersona:''}`,
+   wb.length?`世界书：\n${wb.map(w=>`[${w.title}] ${w.content}`).join('\n')}`:'',
    s.scene?`场景：${s.scene}`:'',st.longMem?`长期记忆：\n${st.longMem}`:'',s.sum?`前情摘要：\n${s.sum}`:'',
    (()=>{try{return window.scMemBridge?window.scMemBridge.forOffline(c.id):''}catch(e){return ''}})(),
    (()=>{try{const R=window.scMemRecall;if(!R)return '';let q=[...s.msgs].reverse().filter(m=>m.r==='u').slice(0,2).reverse().map(m=>m.t).join(' ');if(!q)q=s.scene||'';
     const ex=new Set(st.readChat?(pd.chatHistory||[]).filter(m=>!m.charId||m.charId===c.id).slice(-st.readChatN).map(m=>m.id):[]),exL=new Set();
     try{if(window.scMemBridge)window.scMemBridge.onlineItems(c.id).forEach(x=>exL.add(String(x.id)))}catch(e){}
-    return (R.factsBlock(c.id,'offline')+(q?R.recallBlock(c.id,q,{mode:'offline',exclude:ex,excludeLayers:exL,offSess:s.id,offCtx:st.ctxN,userName:st.userName}):'')).trim()}catch(e){console.warn('[off] recall',e);return ''}})(),
-   wb.length?`世界书：\n${wb.map(w=>`[${w.title}] ${w.content}`).join('\n')}`:''].filter(Boolean).join('\n')
+    return (R.factsBlock(c.id,'offline')+(q?R.recallBlock(c.id,q,{mode:'offline',exclude:ex,excludeLayers:exL,offSess:s.id,offCtx:st.ctxN,userName:st.userName}):'')).trim()}catch(e){console.warn('[off] recall',e);return ''}})()].filter(Boolean).join('\n')
   const msgs=[{role:'system',content:sys}]
   if(st.readChat){const h=(pd.chatHistory||[]).filter(m=>!m.charId||m.charId===c.id).slice(-st.readChatN);if(h.length)msgs.push({role:'system',content:'线上聊天最近的记录（供参考）：\n'+h.map(m=>(m.role==='user'?st.userName:c.name)+'：'+m.text).join('\n')})}
   s.msgs.slice(-st.ctxN).forEach(m=>msgs.push({role:m.r==='u'?'user':'assistant',content:m.t}))

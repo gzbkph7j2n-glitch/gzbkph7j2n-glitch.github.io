@@ -164,7 +164,7 @@ function pApi(k){const A=API[k];push(A.n+' API',bd=>{const d=A.d(),s=apiState(k)
  if(k==='chat'){const ms=[...new Set([...(d.availableModels||[]),d.model].filter(Boolean))];
   h=`${head}${gh('接口','ENDPOINT')}<div class="blk grp">${fld('baseUrl','地址',{ph:'https://…/v1'})}${fld('apiKey','密钥',{t:'password',ph:'sk-…'})}<div style="height:6px"></div></div>
   ${gh('模型','MODEL')}<div class="blk grp"><label class="fld"><span>选择模型</span><div class="in2"><select data-msel>${ms.map(m=>`<option ${m===d.model?'selected':''}>${E(m)}</option>`).join('')}</select><button class="pill ghost sm fm">拉取列表</button></div></label>
-   ${fld('model','或手动填写模型 ID')}<div class="sl"><span>温度<em class="tv">${(+d.temperature||0).toFixed(1)}</em></span><input type="range" min="0" max="2" step="0.1" value="${+d.temperature||0}" data-temp></div><div class="stat ms"></div></div>${testBtn}${presetBlock(d.presets)}`}
+   ${fld('model','或手动填写模型 ID')}<div class="sl"><span>温度<em class="tv">${(+d.temperature||0).toFixed(1)}</em></span><input type="range" min="0" max="2" step="0.1" value="${+d.temperature||0}" data-temp></div><div class="stat ms"></div></div>${testBtn}${builtinBlock()}${presetBlock(d.presets)}`}
  else if(k==='voice'){const vs=VOICES[d.provider]||VOICES.openai;
   h=`${head}${gh('服务商','PROVIDER')}${sg([['openai','OpenAI'],['elevenlabs','ElevenLabs'],['fishaudio','Fish Audio']],d.provider,'data-prov',1)}
   ${gh('接口','ENDPOINT')}<div class="blk grp">${fld('baseUrl','地址')}${fld('apiKey','密钥',{t:'password'})}<label class="fld"><span>音色</span><select data-voice>${[...new Set([...vs,d.voice].filter(Boolean))].map(v=>`<option ${v===d.voice?'selected':''}>${E(v)}</option>`).join('')}</select></label>
@@ -191,7 +191,15 @@ function pApi(k){const A=API[k];push(A.n+' API',bd=>{const d=A.d(),s=apiState(k)
   bd.querySelector('[data-voice]').onchange=e=>{d.voice=e.target.value;save()};const sp=bd.querySelector('[data-spd]');sp.oninput=()=>{d.speed=+sp.value;bd.querySelector('.sv2').textContent=(+sp.value).toFixed(1)+'x';save()}}
  if(k==='image')bindSeg(bd,'data-size',(_,v)=>{d.size=v;save();rr()});
  if(k==='memory'){bindTg(bd,'data-men',(_,on)=>{d.enabled=on;stale(k);save();rr()});bd.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{d.topK=Math.max(1,Math.min(20,(+d.topK||5)+ +b.dataset.tk));save();rr()})}
- bindPresets(bd,k,d)},{en:A.en})}
+ if(k==='chat')bindBuiltin(bd);bindPresets(bd,k,d)},{en:A.en})}
+/* 内置预设（assets/rooms2/preset-builtin.js）：每份只有查看、启用/停用；启用即写入 appData.builtinPreset，整份正文注入，聊天与线下下一次回复生效；与「保存设置」、自存预设分开 */
+const bpOpen={};
+function builtinBlock(){const BP=window.scBuiltinPreset;if(!BP)return '';const s=BP.state();
+ return `<div style="height:22px"></div>${gh('内置预设','BUILT-IN')}<div class="note" style="padding:0 6px 10px">启用后整份生效，各部分按自身触发条件起作用。线上用于聊天，线下用于线下见面，可以同时启用。</div><div class="blk grp">${BP.LIST.map(p=>`<div class="pre bpre"><span class="rl">${E(p.name)}<small>${E(p.sub)}</small></span>${s[p.k]?'<i class="dt"></i>':''}<button class="pill ghost sm" data-bpv="${p.k}">${bpOpen[p.k]?'收起':'查看'}</button><button class="pill ${s[p.k]?'main':'ghost'} sm" data-bpe="${p.k}">${s[p.k]?'停用':'启用'}</button></div>
+  ${bpOpen[p.k]?`<pre class="bptx">${E(BP.full(p.k))}</pre>`:''}`).join('')}</div>`}
+function bindBuiltin(bd){const BP=window.scBuiltinPreset;if(!BP)return;
+ bd.querySelectorAll('[data-bpe]').forEach(b=>b.onclick=()=>{const k=b.dataset.bpe,on=!BP.state()[k];BP.set(k,on);const n=(BP.LIST.find(x=>x.k===k)||{}).name;toast(on?'已启用「'+n+'」':'已停用「'+n+'」');rr()});
+ bd.querySelectorAll('[data-bpv]').forEach(b=>b.onclick=()=>{const k=b.dataset.bpv;bpOpen[k]=!bpOpen[k];rr()})}
 function presetBlock(list){list=list||[];return `<div style="height:22px"></div>${gh('预设','PRESETS')}<div class="note" style="padding:0 6px 10px">预设单独保存，把当前这套配置存一份，之后可一键切换；不影响上面的「保存设置」。</div><div class="blk grp">${list.length?list.map((p,i)=>`<div class="pre"><span class="rl">${E(p.name)}</span><button class="pill ghost sm" data-pl="${i}">使用</button><button class="pill ghost sm" data-pd="${i}">删除</button></div>`).join(''):'<div class="empty" style="padding:16px">还没有预设</div>'}
  <label class="fld"><div class="in2"><input class="pn" placeholder="预设名字"><button class="pill ghost sm ps">存为预设</button></div></label></div>`}
 function bindPresets(bd,k,d){const ps=bd.querySelector('.ps');if(!ps)return;d.presets=d.presets||[];
