@@ -273,3 +273,10 @@
 .xho.land .xho-ph .sheet{left:var(--gL);bottom:var(--gB);right:calc(var(--gR) + 84px*var(--k))}
 .xho.land .xho-ph .shut{right:var(--gR);bottom:var(--gB);width:calc(58px*var(--k));height:calc(58px*var(--k))}
 .xho.land .xho-ph .shut i{width:calc(44px*var(--k));height:calc(44px*var(--k))}
+
+/* ---------- h9 搭配页修复：iOS 上整体旋转 + WebGL 画布时，面板必须单独成层，否则面板底色/内容/按钮可能画不出来、点不到 ---------- */
+.xho-cr{isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.xho-cr .sheet,.xho-cr .crh,.xho-cr .who{will-change:transform,opacity}
+.xho-cr .opts,.xho-cr .tabs,.xho-cr .who{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.xho.land .xho-cr .sheet{min-width:0;box-sizing:border-box}
+.xho.land .xho-cr .opts{min-height:0}

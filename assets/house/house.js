@@ -5,7 +5,7 @@
    数据：appData.partitionsData.house = {layout,outfits:{me,[charId]},talk,guided,view,lights} */
 (function(){
 'use strict';
-const V='h8';
+const V='h9';
 const VP=()=>document.getElementById('phoneViewport');
 const AD=()=>{try{return appData}catch(e){return window.__hoMock||(window.__hoMock={partitionsData:{archiveProfiles:[]}})}};
 const PD=()=>AD().partitionsData||(AD().partitionsData={});
@@ -39,7 +39,7 @@ window.scOpenHouse=function(){
  const vp=VP();if(!vp)return;if(root){try{S.api&&S.api.dispose()}catch(e){}root.remove()}
  root=document.createElement('div');root.className='xho';vp.appendChild(root);
  const st=store();
- S={api:null,mod:null,card:null,sel:null,who:'me',bubbles:{},lines:{},lastFetch:0,fetching:false,crId:null,crOf:null,crTab:'body',edit:false,follow:null,mo:null};
+ S={api:null,mod:null,card:null,sel:null,who:'me',bubbles:{},lines:{},lastFetch:0,fetching:false,crId:null,crOf:null,crTab:'model',edit:false,follow:null,mo:null};
  root.innerHTML=`<div class="xho-stage"></div><div class="xho-bub"></div>
   <div class="xho-top"><button class="rb gl bk" aria-label="返回">${SVG.bk}</button><div class="xho-chips"><span class="gl">STRATUM CLAUSUM</span><span class="gl">DWELL // 09</span><button class="rb gl more" aria-label="设置">${SVG.more}</button></div></div>
   <div class="xho-hd"><b>栖居</b><i>Sunroom Villa</i><small class="mn dn"></small></div>
@@ -84,7 +84,8 @@ window.scOpenHouse=function(){
 /* 横屏：手机竖拿时把整个栖居转 90° 显示成横屏；真横屏直接铺满 */
 function landscape(){if(!root)return;const vp=VP();if(!vp)return;root.classList.add('land');
  try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
- const fit=()=>{if(!root)return;const w=vp.clientWidth,h=vp.clientHeight;const rot=h>w;root.classList.toggle('rot',rot);
+ let lw=-1,lh=-1;const fit=()=>{if(!root)return;const w=vp.clientWidth,h=vp.clientHeight;if(w===lw&&h===lh)return;lw=w;lh=h;const rot=h>w; // h9：尺寸没变就不重排，避免 ResizeObserver 反复触发
+ root.classList.toggle('rot',rot);
   root.style.setProperty('--k',String(Math.max(.82,Math.min(1.15,Math.min(w,h)/390)).toFixed(3))); // 控件按横屏短边缩放（390 → 1）
   if(rot){Object.assign(root.style,{inset:'auto',left:'0',top:'0',width:h+'px',height:w+'px',transformOrigin:'0 0',transform:`translate(${w}px,0) rotate(90deg)`})}
   else Object.assign(root.style,{inset:'',left:'',top:'',width:'',height:'',transformOrigin:'',transform:''});
@@ -171,11 +172,13 @@ async function fetchLines(force){if(!S||S.fetching||!store().talk||!aiOK())retur
 /* ---------- 搭配 ---------- */
 const TABS=[['model','造型'],['hair','发色'],['top','衣服'],['bottom','裤 / 裙'],['shoes','鞋'],['eyes','瞳色'],['skin','肤色'],['acc','配饰'],['body','身高']];
 function openCreator(id){if(!S.api||!S.mod)return;closeCard();if(S.edit)setEdit(false);const L=people();const p=L.find(x=>x.id===id)||L[0];S.crId=p.id;S.crOf=S.mod.normOutfit(JSON.parse(JSON.stringify(p.outfit||defOutfit(p.id,'F'))),hashStr(p.id));if(!S.crTab||!TABS.some(t=>t[0]===S.crTab))S.crTab='model';
- root.classList.add('cr');S.api.studio(true,S.crOf);renderCreator();
+ root.classList.add('cr');renderCreator();
  const sp=root.querySelector('.xho-cr .spin');let lx=null;sp.onpointerdown=e=>{lx=e.clientX;sp.setPointerCapture(e.pointerId)};sp.onpointermove=e=>{if(lx==null)return;S.api.studioSpin(e.clientX-lx);lx=e.clientX};sp.onpointerup=sp.onpointercancel=()=>{lx=null};
  root.querySelector('.xho-cr .cx').onclick=closeCreator;root.querySelector('.xho-cr .sv').onclick=()=>{const st=store();st.outfits[S.crId]=S.crOf;save();S.api.setOutfit(S.crId,S.crOf);toast('换好了');closeCreator()};
- root.querySelector('.xho-cr .rnd').onclick=()=>{const g=S.crOf.g;S.crOf=S.mod.defaultOutfit((Math.random()*1e9)|0,Math.random()<.85?g:null);S.api.studioOutfit(S.crOf);renderCreator()}}
-function closeCreator(){root.classList.remove('cr');S.api&&S.api.studio(false);S.crId=null}
+ root.querySelector('.xho-cr .rnd').onclick=()=>{const g=S.crOf.g;S.crOf=S.mod.defaultOutfit((Math.random()*1e9)|0,Math.random()<.85?g:null);S.api.studioOutfit(S.crOf);renderCreator()}
+ // h9：先画好面板、绑好按钮，下一帧再起预览（预览首帧编译着色器较重，不能挡住界面；出错也不让界面卡死）
+ const tok=S.crTok=(S.crTok||0)+1;requestAnimationFrame(()=>setTimeout(()=>{if(tok!==S.crTok||!root||!root.classList.contains('cr'))return;try{S.api.studio(true,S.crOf)}catch(e){console.warn('[house] studio',e)}},30))}
+function closeCreator(){S.crTok=(S.crTok||0)+1;root.classList.remove('cr');S.api&&S.api.studio(false);S.crId=null}
 function renderCreator(){const O=S.mod.OUT,RG=S.mod.REGIONS,MD=S.mod.MODELS,o=S.crOf,L=people();const md=MD.find(m=>m.id===o.model)||MD[0];
  root.querySelector('.xho-cr .t b').textContent='搭配 · '+(S.crId==='me'?'我':nameOf(S.crId));
  const who=root.querySelector('.xho-cr .who');who.innerHTML=L.map(p=>`<button data-id="${E(p.id)}" class="${p.id===S.crId?'on':''}">${E(p.id==='me'?'我':p.name)}</button>`).join('');
@@ -187,7 +190,7 @@ function renderCreator(){const O=S.mod.OUT,RG=S.mod.REGIONS,MD=S.mod.MODELS,o=S.
  const sw=(nm)=>{const [,key,pal,lab]=RG[nm];const cur=o[key]|0;return `<div class="grp"><small class="mn">COLOUR · ${E(lab)}</small><div class="sw">${pal.map((x,i)=>`<button data-set="${key}" data-v="${i}" class="${cur===i?'on':''}${i===0?' og':''}" title="${E(x[0])}" aria-label="${E(x[0])}" style="background:${i===0?(md.orig[nm]||'#ccc'):x[1]}">${i===0?'<i>原</i>':''}</button>`).join('')}</div></div>`};
  const base=new URL('assets/house/chr/',document.baseURI).href;
  let h='';switch(S.crTab){
-  case 'model':h=`<div class="grp"><small class="mn">LOOK · 造型（换色在后面几页）</small><div class="mdl">${MD.map(m=>`<button data-model="${E(m.id)}" class="${m.id===o.model?'on':''}"><img src="${base}m_${E(m.id)}_t.webp?v=${V}" alt="" loading="lazy"><span>${E(m.name)}</span></button>`).join('')}</div></div>`;break;
+  case 'model':h=`<div class="grp"><small class="mn">LOOK · 造型（换色在后面几页）</small><div class="mdl">${MD.map(m=>`<button data-model="${E(m.id)}" class="${m.id===o.model?'on':''}"><img src="${base}m_${E(m.id)}_t.webp?v=${V}" alt="" decoding="async" draggable="false"><span>${E(m.name)}</span></button>`).join('')}</div></div>`;break;
   case 'body':h=`<div class="grp"><small class="mn">HEIGHT · 身高</small><div class="sl"><input type="range" min="90" max="108" value="${Math.round((o.h||1)*100)}" data-r="h"><small>${hLab(o.h)}</small></div></div>`;break;
   default:h=sw(S.crTab)+(S.crTab==='eyes'?`<div class="grp"><small class="mn">NOTE</small><div style="font-size:12px;color:var(--t2);line-height:1.6">换色保留原来的明暗和高光；第一格是这个造型的原色。</div></div>`:'')}
  const opts=root.querySelector('.xho-cr .opts');opts.innerHTML=h;
