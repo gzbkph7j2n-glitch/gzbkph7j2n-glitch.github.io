@@ -624,9 +624,10 @@ function pBeautify(el){const t=S.bTab,k=D().skin[t];
   if(t==='contacts')opts=ch('shape',k.shape==='square'?'square':'circle',[['circle','圆形'],['square','方形']],'头像形状')+sw('sub',k.sub!==false,'显示副行')+bgRow;
   if(t==='me')opts=ch('ring',k.ring||'grey',[['grey','灰'],['green','绿'],['none','无']],'头像描边')+bgRow;
   el.innerHTML=`${subHead('美化','Ornamentum')}<div class="ccs-scroll ccs-bea"><div class="ccs-btabs">${Object.entries(BT).map(([x,n])=>`<button type="button" data-bt="${x}" class="${x===t?'on':''}">${n}</button>`).join('')}</div>
-   <div class="ccs-gt">教程 · ${BT[t]}美化怎么用</div><div class="ccs-group tut">${TUT[t].map((s,i)=>`<div class="ccs-step"><i>${['I','II','III','IV'][i]}</i><p>${s}</p></div>`).join('')}</div>
+   ${window.CCS_TUT?'':`<div class="ccs-gt">教程 · ${BT[t]}美化怎么用</div><div class="ccs-group tut">${TUT[t].map((s,i)=>`<div class="ccs-step"><i>${['I','II','III','IV'][i]}</i><p>${s}</p></div>`).join('')}</div>`}
    <div class="ccs-gt">${BT[t]}外观</div><div class="ccs-group">${opts}</div>
-   <div class="ccs-gt">自定义 CSS（高级）</div><div class="ccs-group"><textarea class="ccs-ta mono" id="bCss" rows="5" placeholder="#ccsShell .ccs-page[data-p=&quot;${t}&quot;] .ccs-box{ border-radius:30px }">${E(k.css||'')}</textarea><div class="ccs-btns in"><button type="button" class="ccs-btn" id="bCssOk">应用 CSS</button></div></div>
+   ${tutHTML(t)}
+   <div class="ccs-gt">自定义 CSS（高级）</div><div class="ccs-group"><textarea class="ccs-ta mono" id="bCss" rows="5" placeholder="#ccsShell .ccs-page[data-p=&quot;${t}&quot;] .ccs-box{ border-radius:30px }">${E(S.cssDraft&&S.cssDraft[t]!=null?S.cssDraft[t]:(k.css||''))}</textarea><div class="ccs-btns in"><button type="button" class="ccs-btn" id="bCssOk">应用 CSS</button></div></div>
    <div class="ccs-btns"><button type="button" class="ccs-btn wide" id="bPrev">${I('eye')} 去看看效果</button></div>
    <button type="button" class="ccs-link red c" id="bReset">恢复「${BT[t]}」默认美化</button></div>`;
   bindPop(el);const re=()=>{save('skin');applySkin();render();refreshSub(el)};
@@ -640,9 +641,34 @@ function pBeautify(el){const t=S.bTab,k=D().skin[t];
   const bgx=el.querySelector('[data-bgx]');bgx&&(bgx.onclick=()=>{k.bg='';if(t==='me')me().igBg='';re()});
   const ban=el.querySelector('[data-ban]');ban&&(ban.onclick=()=>pickImage(900,.8).then(u=>{me().banner=u;re()}).catch(()=>{}));
   const banx=el.querySelector('[data-banx]');banx&&(banx.onclick=()=>{me().banner='';re()});
-  el.querySelector('#bCssOk').onclick=()=>{k.css=el.querySelector('#bCss').value;re();toast('CSS 已应用')};
+  const ta=el.querySelector('#bCss');S.cssDraft=S.cssDraft||{};ta.addEventListener('input',()=>{S.cssDraft[t]=ta.value});
+  el.querySelector('#bCssOk').onclick=()=>{k.css=ta.value;delete S.cssDraft[t];re();toast('CSS 已应用')};
+  bindTut(el,t,ta);
   el.querySelector('#bPrev').onclick=()=>{S.tab=t;while(subs.firstChild)subs.firstChild.remove();render()};
-  el.querySelector('#bReset').onclick=()=>confirmDo('恢复默认',`恢复「${BT[t]}」的默认美化？不会删除任何聊天或资料。`,()=>{D().skin[t]={};if(t==='me')me().igBg='';re()});}
+  el.querySelector('#bReset').onclick=()=>confirmDo('恢复默认',`恢复「${BT[t]}」的默认美化？不会删除任何聊天或资料。`,()=>{D().skin[t]={};if(S.cssDraft)delete S.cssDraft[t];if(t==='me')me().igBg='';re()});}
+/* 代码解读教程（数据在 chat-shell-tut.js → window.CCS_TUT）：结构 / 变量 / 示例 / 常见坑，可折叠；示例可复制、可填入自定义 CSS */
+function tutHTML(t){const T=window.CCS_TUT;if(!T||!T[t])return '';const P=T[t];S.tutOpen=S.tutOpen||{};
+  const sec=(id,name,tag,sub,body)=>`<details class="ccs-td" data-ts="${id}"${S.tutOpen[t+':'+id]?' open':''}><summary><span>${name}</span><em class="ccs-tag">${tag}</em><small>${sub}</small></summary><div class="ccs-tdb">${body}</div></details>`;
+  const tree=P.tree.map(([d,sel,txt])=>`<div class="ccs-tr" style="--d:${d}"><code>${d?'└ ':''}${E(sel)}</code><small>${E(txt)}</small></div>`).join('');
+  const vr=([v,def,txt])=>`<div class="ccs-vr"><code>${E(v)}</code><span>${E(def)}</span><small>${E(txt)}</small></div>`;
+  const vars=(P.vars.length?`<p class="ccs-tdn">这一页专用</p>${P.vars.map(vr).join('')}<p class="ccs-tdn">四页通用（写在 #ccsShell 上；在某一页的 .ccs-page 上重写就只改那一页，记得同时写 color:var(--ink)）</p>`:`<p class="ccs-tdn">这一页没有专用变量，用下面四页通用的。写在 #ccsShell 上会改全部四页；写在 #ccsShell .ccs-page[data-p="${t}"] 上只改这一页（改字色变量时同一条里再写 color:var(--ink)）。</p>`)+T.vars.map(vr).join('');
+  const ex=P.ex.map((x,i)=>`<div class="ccs-ex"><h4><em class="ccs-tag">例 ${pad(i+1)}</em>${E(x.t)}</h4><pre class="ccs-code">${E(x.css)}</pre>
+    <div class="ccs-exb"><button type="button" data-excp="${i}">复制</button><button type="button" data-exfill="${i}">填入自定义 CSS</button></div>
+    <ol class="ccs-exn">${x.n.map(([a,b])=>`<li><code>${E(a)}</code>${E(b)}</li>`).join('')}</ol></div>`).join('');
+  const pits=T.pits.map(([a,b],i)=>`<div class="ccs-pit"><b><em class="ccs-tag">${pad(i+1)}</em>${a}</b><p>${b}</p></div>`).join('');
+  return `<div class="ccs-gt">代码解读教程 · ${BT[t]}</div><div class="ccs-tut"><p class="ccs-tut-in">${E(P.intro)}</p>
+   ${sec('tree','结构','DOM','这一页由哪些块组成',`<p class="ccs-tdn">缩进表示「在谁里面」。写选择器时从上往下挑：外层在前、内层在后，中间用空格隔开。</p>${tree}`)}
+   ${sec('vars','变量','VAR','改一个值，整页跟着变',vars)}
+   ${sec('ex','示例',`${P.ex.length} 段`,'复制或填入后点「应用 CSS」',ex)}
+   ${sec('pits','常见坑','FAQ','没生效、改坏了看这里',pits)}</div>`}
+function bindTut(el,t,ta){const T=window.CCS_TUT;if(!T||!T[t])return;const P=T[t];
+  el.querySelectorAll('.ccs-td').forEach(d=>d.addEventListener('toggle',()=>{S.tutOpen[t+':'+d.dataset.ts]=d.open}));
+  const copy=txt=>{const done=()=>toast('已复制');try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,fb);return}}catch(e){}fb();
+    function fb(){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('复制失败，请长按代码手动复制')}a.remove()}};
+  el.querySelectorAll('[data-excp]').forEach(b=>b.onclick=()=>copy(P.ex[+b.dataset.excp].css));
+  el.querySelectorAll('[data-exfill]').forEach(b=>b.onclick=()=>{const css=P.ex[+b.dataset.exfill].css;const cur=ta.value.replace(/\s+$/,'');
+    if(cur.includes(css))return toast('这段已经在自定义 CSS 里了');ta.value=(cur?cur+'\n\n':'')+css;S.cssDraft[t]=ta.value;
+    ta.scrollIntoView({block:'center',behavior:'smooth'});toast('已填入，点「应用 CSS」生效')});}
 /* 我的 页背景：编辑主页里的 igBg 与 skin.me.bg 同步 */
 
 /* ================= 收藏 / 相册 / 隐藏 / 设置 / 关于 ================= */

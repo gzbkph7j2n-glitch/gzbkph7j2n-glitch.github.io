@@ -207,3 +207,69 @@
 .xho-ph .pv .bt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
 .xho-ph .pv .bt div{display:flex;gap:8px}.xho-ph .pv .bt button{font-size:12px;padding:10px 16px;border-radius:18px}.xho-ph .pv .bt .ok{background:var(--ink);color:var(--bg)}
 .xho.land .xho-ph .sheet{right:104px;max-height:52%}
+
+/* ---------- h8 紧凑横屏：控件按横屏短边缩放（--k = 短边/390，house.js 写入），四角分区，中间不放控件 ----------
+   安全区：--sa-* 是设备方向（竖持时的 top=刘海/状态栏、bottom=Home 条）；--eT/R/B/L 是横屏画面四边。
+   CSS 旋转（.rot，顺时针 90°）时：画面左=设备上、画面右=设备下、画面上=设备右、画面下=设备左。 */
+.xho{--k:1;--sa-t:var(--sc-safe-t,env(safe-area-inset-top,0px));--sa-r:var(--sc-safe-r,env(safe-area-inset-right,0px));--sa-b:var(--sc-safe-b,env(safe-area-inset-bottom,0px));--sa-l:var(--sc-safe-l,env(safe-area-inset-left,0px));
+ --eT:var(--sa-t);--eR:var(--sa-r);--eB:var(--sa-b);--eL:var(--sa-l)}
+.xho.rot{--eL:var(--sa-t);--eB:var(--sa-l);--eR:var(--sa-b);--eT:var(--sa-r)}
+.xho.land{--m:calc(10px*var(--k));--gT:calc(var(--eT) + var(--m));--gR:calc(var(--eR) + var(--m));--gB:calc(max(var(--eB),4px) + var(--m));--gL:calc(var(--eL) + var(--m));--b36:calc(36px*var(--k));--sc-top:var(--eT)}
+.xho.land .mn{font-size:calc(8px*var(--k))}
+.xho.land .gl{background:color-mix(in srgb,var(--glass) 78%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 4px 14px #1c1d1c14,0 1px 2px #1c1d1c0a}
+.xho.nt.land .gl{box-shadow:0 4px 14px #0000003d}
+/* 左上：返回 + 搭配/布置；右上：标签 + ··· */
+.xho.land .xho-top{left:var(--gL);right:var(--gR);top:var(--gT);height:var(--b36)}
+.xho.land .rb{width:var(--b36);height:var(--b36)}
+.xho.land .rb svg,.xho.land .ic svg{width:calc(14px*var(--k));height:calc(14px*var(--k))}
+.xho.land .xho-chips{gap:calc(6px*var(--k))}
+.xho.land .xho-chips span{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 calc(2px*var(--k));font-size:calc(9px*var(--k));letter-spacing:1.2px;color:color-mix(in srgb,var(--ink) 52%,transparent);text-shadow:0 0 8px color-mix(in srgb,var(--bg) 80%,transparent)}
+.xho.land .xho-chips span+span::before{content:"·";margin-right:calc(6px*var(--k))}
+.xho.land .xho-dock{left:calc(var(--gL) + var(--b36) + 8px*var(--k));right:auto;top:calc(var(--gT) + 3px*var(--k));bottom:auto;display:flex;gap:calc(6px*var(--k))}
+.xho.land .xho-dock .ic{height:calc(30px*var(--k));border-radius:99px;padding:0 calc(11px*var(--k)) 0 calc(9px*var(--k));gap:calc(5px*var(--k));font-size:calc(12px*var(--k))}
+.xho.land .xho-dock .ic svg{width:calc(13px*var(--k));height:calc(13px*var(--k))}
+.xho.land .xho-hd{left:var(--gL);top:calc(var(--gT) + var(--b36) + 12px*var(--k))}
+.xho.land .xho-hd b{font-size:calc(18px*var(--k))}.xho.land .xho-hd i{font-size:calc(10px*var(--k));margin-top:calc(4px*var(--k))}.xho.land .xho-hd .mn{margin-top:calc(6px*var(--k))}
+/* 右上一列：视角 / 跟随 / 昼夜 / 合照 */
+.xho.land .xho-rail{right:var(--gR);top:calc(var(--gT) + var(--b36) + 8px*var(--k));grid-auto-flow:row;gap:calc(7px*var(--k));justify-items:center}
+.xho.land .xho-fl{grid-auto-flow:row;border-radius:calc(18px*var(--k));padding:calc(3px*var(--k));gap:1px}
+.xho.land .xho-fl button{width:calc(30px*var(--k));height:calc(24px*var(--k));border-radius:calc(12px*var(--k));font-size:calc(8.5px*var(--k));letter-spacing:.5px}
+.xho.land .xho-rail .ic{width:var(--b36);height:var(--b36)}
+/* 左下摇杆 */
+.xho.land .xho-joy{left:calc(var(--gL) + 4px*var(--k));bottom:calc(var(--gB) + 2px*var(--k));width:calc(96px*var(--k));height:calc(96px*var(--k));background:color-mix(in srgb,var(--glass) 55%,transparent)}
+.xho.land .xho-joy i{width:calc(40px*var(--k));height:calc(40px*var(--k));margin:calc(-20px*var(--k)) 0 0 calc(-20px*var(--k))}
+.xho.land .xho-joy::before{inset:22%}
+/* 右下：互动 / 坐下 */
+.xho.land .xho-act{right:calc(var(--gR) + 2px*var(--k));bottom:calc(var(--gB) + 2px*var(--k));gap:calc(10px*var(--k))}
+.xho.land .xho-act .ic{width:calc(44px*var(--k));height:calc(44px*var(--k));font-size:calc(11px*var(--k));letter-spacing:.04em}
+.xho.land .xho-act .js{width:calc(44px*var(--k));height:calc(44px*var(--k));margin-bottom:calc(26px*var(--k));font-size:calc(11px*var(--k))}
+/* 底部中间：住户条（可收成只剩头像） */
+.xho.land .xho-people{left:50%;right:auto;transform:translateX(-50%);bottom:var(--gB);max-width:calc(100% - 2*(var(--gL) + 130px*var(--k)));gap:calc(5px*var(--k))}
+.xho.land.cr .xho-people,.xho.land.edit .xho-people{transform:translate(-50%,12px)}
+.xho.land .xho-ppl{flex:0 1 auto;height:calc(40px*var(--k));box-sizing:border-box;border-radius:99px;padding:calc(4px*var(--k));gap:calc(2px*var(--k));align-items:center}
+.xho.land .xho-p{height:calc(32px*var(--k));padding:0 calc(9px*var(--k)) 0 calc(2px*var(--k));gap:calc(6px*var(--k));border-radius:99px}
+.xho.land .xho-p .av{width:calc(28px*var(--k));height:calc(28px*var(--k));font-size:calc(10px*var(--k))}
+.xho.land .xho-p span{font-size:calc(11px*var(--k));max-width:calc(56px*var(--k));display:block;line-height:1.1}
+.xho.land .xho-p small{font-size:calc(6.5px*var(--k));margin-top:1px}
+.xho-pt{display:none}
+.xho.land .xho-pt{display:grid;place-items:center;flex:none;width:calc(24px*var(--k));height:calc(24px*var(--k));border-radius:50%}
+.xho-pt i{width:calc(7px*var(--k,1));height:calc(7px*var(--k,1));border:solid currentColor;border-width:0 1.3px 1.3px 0;transform:translate(-1px,0) rotate(-45deg);color:var(--t2);transition:transform .3s}
+.xho.pmini .xho-pt i{transform:translate(1px,0) rotate(135deg)}
+.xho.land.pmini .xho-p>div{display:none}
+.xho.land.pmini .xho-p{padding:0 calc(2px*var(--k))}
+/* 卡片 / 布置 / 搭配 / 合照 / 设置 跟着安全区和缩放走 */
+.xho.land .xho-card{right:var(--gR);bottom:var(--gB);width:calc(256px*var(--k));padding:calc(13px*var(--k)) calc(13px*var(--k)) calc(11px*var(--k));border-radius:calc(18px*var(--k));max-height:calc(100% - var(--gT) - var(--gB) - 50px)}
+.xho.land .xho-card b{font-size:calc(16px*var(--k));margin-top:calc(6px*var(--k))}
+.xho.land .xho-card p{font-size:calc(11.5px*var(--k))}
+.xho.land .xho-card .acts{gap:calc(6px*var(--k));margin-top:calc(10px*var(--k))}
+.xho.land .xho-card .acts button{padding:calc(8px*var(--k)) calc(12px*var(--k));font-size:calc(12px*var(--k))}
+.xho.land .xho-card .who button{font-size:calc(11px*var(--k));padding:calc(5px*var(--k)) calc(9px*var(--k))}
+.xho.land .xho-ed{right:var(--eR);padding:0 var(--m) var(--gB);width:min(calc(380px*var(--k)),56%)}
+.xho.land .xho-cr .crh{left:var(--gL);top:var(--gT)}
+.xho.land .xho-cr .sheet{padding-right:var(--eR);padding-bottom:var(--gB)}
+.xho.land .xho-set{right:var(--gR);top:calc(var(--gT) + var(--b36) + 6px);width:calc(224px*var(--k))}
+.xho.land .xho-toast{top:calc(var(--gT) + 46px*var(--k));font-size:calc(11.5px*var(--k));padding:calc(8px*var(--k)) calc(13px*var(--k))}
+.xho.land .xho-ph .phh{left:var(--gL);right:var(--gR);top:var(--gT)}
+.xho.land .xho-ph .sheet{left:var(--gL);bottom:var(--gB);right:calc(var(--gR) + 84px*var(--k))}
+.xho.land .xho-ph .shut{right:var(--gR);bottom:var(--gB);width:calc(58px*var(--k));height:calc(58px*var(--k))}
+.xho.land .xho-ph .shut i{width:calc(44px*var(--k));height:calc(44px*var(--k))}

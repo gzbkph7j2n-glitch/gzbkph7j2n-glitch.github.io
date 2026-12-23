@@ -5,7 +5,7 @@
    数据：appData.partitionsData.house = {layout,outfits:{me,[charId]},talk,guided,view,lights} */
 (function(){
 'use strict';
-const V='h7';
+const V='h8';
 const VP=()=>document.getElementById('phoneViewport');
 const AD=()=>{try{return appData}catch(e){return window.__hoMock||(window.__hoMock={partitionsData:{archiveProfiles:[]}})}};
 const PD=()=>AD().partitionsData||(AD().partitionsData={});
@@ -50,7 +50,7 @@ window.scOpenHouse=function(){
    <div class="sheet gl"><div class="rows"></div></div><button class="shut" aria-label="拍照"><i></i></button>
    <div class="pv"><img alt="合照"><div class="bt"><small class="mn st">SAVED · 已存入本地相册</small><div><button class="gl dl">下载</button><button class="gl sh">分享</button><button class="gl ok">继续拍</button></div></div></div><div class="fl"></div></div>
   <div class="xho-dock"><button class="ic gl crb">${SVG.hanger}<span>搭配</span></button><button class="ic gl edb">${SVG.sofa}<span>布置</span></button></div>
-  <div class="xho-people"><div class="xho-ppl gl"></div></div>
+  <div class="xho-people"><button class="xho-pt gl" aria-label="收起 / 展开住户"><i></i></button><div class="xho-ppl gl"></div></div>
   <div class="xho-joy gl" aria-label="摇杆：走动"><i></i></div><div class="xho-act"><button class="ic gl ja" aria-label="互动"><span>互动</span></button><button class="ic gl js" aria-label="坐下"><span>坐下</span></button></div>
   <div class="xho-card gl" aria-live="polite"></div>
   <div class="xho-ed"><div class="bar gl"><div><small class="mn">ARRANGE · 拖动挪位置</small><b class="nm">轻点一件家具</b></div><div class="sb"><button class="rt" disabled>${'旋转'}</button><button class="del" disabled>删除</button></div></div>
@@ -69,6 +69,7 @@ window.scOpenHouse=function(){
  $('.xho-ph .dl').onclick=()=>phDownload();$('.xho-ph .sh').onclick=()=>phShare();
  $('.crb').onclick=()=>openCreator(S.follow&&S.follow!=='me'?S.follow:'me');
  $('.edb').onclick=()=>setEdit(true);
+ root.classList.toggle('pmini',!!st.pplMini);$('.xho-pt').onclick=()=>{const m=!root.classList.contains('pmini');root.classList.toggle('pmini',m);store().pplMini=m;save()};
  $('.xho-ed .rt').onclick=()=>S.api&&S.api.rotateSel(Math.PI/4);
  $('.xho-ed .del').onclick=()=>S.api&&S.api.deleteSel();
  $('.xho-ed .done').onclick=()=>setEdit(false);
@@ -84,15 +85,16 @@ window.scOpenHouse=function(){
 function landscape(){if(!root)return;const vp=VP();if(!vp)return;root.classList.add('land');
  try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  const fit=()=>{if(!root)return;const w=vp.clientWidth,h=vp.clientHeight;const rot=h>w;root.classList.toggle('rot',rot);
+  root.style.setProperty('--k',String(Math.max(.82,Math.min(1.15,Math.min(w,h)/390)).toFixed(3))); // 控件按横屏短边缩放（390 → 1）
   if(rot){Object.assign(root.style,{inset:'auto',left:'0',top:'0',width:h+'px',height:w+'px',transformOrigin:'0 0',transform:`translate(${w}px,0) rotate(90deg)`})}
   else Object.assign(root.style,{inset:'',left:'',top:'',width:'',height:'',transformOrigin:'',transform:''});
   S.rot=rot;S.api&&S.api.setRot&&S.api.setRot(rot)};
  fit();if(S.ro)S.ro.disconnect();if(window.ResizeObserver){S.ro=new ResizeObserver(fit);S.ro.observe(vp)}else window.addEventListener('resize',fit);S.fit=fit}
 /* 左下摇杆：拖动小圆点，「我」朝镜头方向走；推到边上会小跑 */
-function joystick(){const J=root.querySelector('.xho-joy'),dot=J.querySelector('i');let id=null,c=null;const R=44;
+function joystick(){const J=root.querySelector('.xho-joy'),dot=J.querySelector('i');let id=null,c=null;let R=28;
  const loc=e=>S.rot?{x:e.clientY,y:-e.clientX}:{x:e.clientX,y:e.clientY};
  const set=(x,y)=>{dot.style.transform=`translate(${x}px,${y}px)`;S.api&&S.api.joy&&S.api.joy(x/R,y/R)};
- J.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;J.setPointerCapture(e.pointerId);const r=J.getBoundingClientRect();c=loc({clientX:r.left+r.width/2,clientY:r.top+r.height/2});J.classList.add('on');mv(e)});
+ J.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;R=Math.max(20,(J.offsetWidth||96)*.3);J.setPointerCapture(e.pointerId);const r=J.getBoundingClientRect();c=loc({clientX:r.left+r.width/2,clientY:r.top+r.height/2});J.classList.add('on');mv(e)});
  const mv=e=>{if(e.pointerId!==id)return;const p=loc(e);let x=p.x-c.x,y=p.y-c.y;const d=Math.hypot(x,y);if(d>R){x*=R/d;y*=R/d}set(x,y)};
  J.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;J.classList.remove('on');set(0,0)};J.addEventListener('pointerup',up);J.addEventListener('pointercancel',up)}
 function nightPref(){const st=store();// 跟着手机的昼夜主题；在应用里手动切过的，2 小时内以手动为准

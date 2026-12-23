@@ -619,3 +619,42 @@
 #ccsShell .ccs-cardsheet .ccs-sec em{display:none}
 #ccsShell .ccs-cardsheet .ccs-chip{border:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
 #ccsShell .ccs-cardsheet .ccs-chip.on{background:var(--ink)!important;color:var(--bg)!important}
+
+/* 美化 · 代码解读教程（灰阶、磨砂、无边框；数据见 chat-shell-tut.js） */
+#ccsShell .ccs-tut{display:flex;flex-direction:column;gap:8px}
+#ccsShell .ccs-tut-in{margin:0 6px 2px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+#ccsShell .ccs-td{border-radius:18px;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);overflow:hidden}
+#ccsShell .ccs-td>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 16px;cursor:pointer;font-size:14px;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#ccsShell .ccs-td>summary::-webkit-details-marker{display:none}
+#ccsShell .ccs-td>summary small{font-size:11.5px;color:var(--ink3);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ccsShell .ccs-td>summary::after{content:"";flex:none;margin-left:auto;width:6px;height:6px;border-right:1.4px solid var(--ink3);border-bottom:1.4px solid var(--ink3);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+#ccsShell .ccs-td[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+#ccsShell .ccs-tag{flex:none;font:normal 500 9.5px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink2)}
+#ccsShell .ccs-tdb{padding:0 14px 14px}
+#ccsShell .ccs-tdn{margin:2px 2px 8px;font-size:11.5px;line-height:1.6;color:var(--ink3)}
+#ccsShell .ccs-tdn+.ccs-tdn{margin-top:-4px}
+#ccsShell .ccs-tr{display:flex;flex-direction:column;gap:2px;padding:5px 0 5px calc(var(--d) * 11px)}
+#ccsShell .ccs-tr code,#ccsShell .ccs-vr code{font:500 11.5px/1.45 ui-monospace,"SF Mono",Menlo,monospace;color:var(--ink);word-break:break-all}
+#ccsShell .ccs-tr small{font-size:11.5px;line-height:1.5;color:var(--ink3);padding-left:calc(min(var(--d),1) * 16px)}
+#ccsShell .ccs-vr{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;padding:6px 8px;border-radius:10px}
+#ccsShell .ccs-vr:nth-of-type(odd){background:color-mix(in srgb,var(--ink) 3%,transparent)}
+#ccsShell .ccs-vr span{font:10.5px/1.4 ui-monospace,"SF Mono",Menlo,monospace;color:var(--ink3);text-align:right;word-break:break-all}
+#ccsShell .ccs-vr small{grid-column:1/-1;font-size:11.5px;line-height:1.5;color:var(--ink2)}
+#ccsShell .ccs-vr+.ccs-tdn{margin-top:12px}
+#ccsShell .ccs-ex{padding:10px 0 6px}
+#ccsShell .ccs-ex+.ccs-ex{margin-top:6px}
+#ccsShell .ccs-ex h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13.5px;font-weight:600;line-height:1.4;color:var(--ink)}
+#ccsShell .ccs-code{margin:0;padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5.5%,transparent);font:11px/1.6 ui-monospace,"SF Mono",Menlo,monospace;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;-webkit-user-select:text;user-select:text;scrollbar-width:none}
+#ccsShell .ccs-code::-webkit-scrollbar{display:none}
+#ccsShell .ccs-exb{display:flex;gap:6px;justify-content:flex-end;margin:7px 0 6px}
+#ccsShell .ccs-exb button{height:26px;padding:0 11px;border-radius:13px;font:500 11px/26px var(--cn);letter-spacing:.04em;color:var(--ink2);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#ccsShell .ccs-exb button:active{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+#ccsShell .ccs-exb button[data-exfill]{color:var(--bg);background:var(--ink)}
+#ccsShell .ccs-exn{margin:0;padding:0;list-style:none;counter-reset:n}
+#ccsShell .ccs-exn li{position:relative;padding:4px 0 4px 20px;font-size:12px;line-height:1.65;color:var(--ink2);counter-increment:n}
+#ccsShell .ccs-exn li::before{content:counter(n);position:absolute;left:0;top:6px;width:14px;font:10px/1.5 ui-monospace,Menlo,monospace;color:var(--ink3);text-align:right}
+#ccsShell .ccs-exn code,#ccsShell .ccs-pit code{font:10.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);padding:1px 5px;border-radius:5px;margin-right:5px;word-break:break-all;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#ccsShell .ccs-pit code{margin:0 1px}
+#ccsShell .ccs-pit{padding:8px 0}
+#ccsShell .ccs-pit b{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+#ccsShell .ccs-pit p{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--ink2)}

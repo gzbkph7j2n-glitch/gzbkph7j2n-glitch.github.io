@@ -214,12 +214,14 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
  /* ---------- 镜头 ---------- */
  const camS={yaw:.5,pitch:.74,dist:38,at:new THREE.Vector3(.2,1.2,-.2)},goal={yaw:.5,pitch:.74,dist:38,at:new THREE.Vector3(.2,1.2,-.2)};
  let view=0,follow=null;const PH={on:false,keep:{},cx:null,cz:null};
- const ovDist=()=>{const as=W.w&&W.h?W.w/W.h:.46;return Math.min(54,38*Math.max(1,Math.pow(.75/as,.62)))};
+ const flDist=d=>{const as=W.w&&W.h?W.w/W.h:2;return d*Math.max(1,Math.pow(1.6/as,.5))}; // 楼层初始距离：进门就能看到整层（比原先贴近的视角远 ~25%），竖屏按宽高比再拉远
+ const ovDist=()=>{const as=W.w&&W.h?W.w/W.h:.46;return Math.min(68,38*Math.max(1,Math.pow(.75/as,.62)))};
  function setView(v,fly=true){view=v;const vis2=v!==1,roof=v===0;arch.G.roof.visible=roof;arch.G.sunRoof.visible=roof;arch.G.f2.visible=vis2;
   Object.values(people).forEach(P=>{P.av.root.visible=!(v===1&&P.f===2&&!(P.task&&P.task.type==='walk'&&P.task.legs[P.task.li]&&P.task.legs[P.task.li].stair))});
-  if(fly){if(v===0){goal.dist=ovDist();goal.pitch=.74;goal.at.set(.2,1.2,-.2)}else if(v===1){goal.dist=Math.min(goal.dist,25);goal.pitch=Math.max(goal.pitch,.82);goal.at.set(-.6,.6,.3)}else{goal.dist=Math.min(goal.dist,24);goal.pitch=Math.max(goal.pitch,.85);goal.at.set(0,F2+.6,-2)}}
+  if(fly){if(v===0){goal.dist=ovDist();goal.pitch=.74;goal.at.set(.2,1.2,-.2)}else if(v===1){goal.dist=flDist(17);goal.pitch=Math.max(goal.pitch,.82);goal.at.set(-.6,.6,.3)}else{goal.dist=flDist(16);goal.pitch=Math.max(goal.pitch,.85);goal.at.set(0,F2+.6,-2)}}
+  else if(v!==0&&!follow&&goal.dist<12){goal.dist=flDist(v===2?16:17)*.8}
   o.onView&&o.onView(v)}
- const clampCam=()=>{goal.pitch=Math.max(.3,Math.min(1.38,goal.pitch));goal.dist=Math.max(3.2,Math.min(56,goal.dist));goal.at.x=Math.max(-10,Math.min(10,goal.at.x));goal.at.z=Math.max(-8,Math.min(11,goal.at.z))};
+ const clampCam=()=>{goal.pitch=Math.max(.3,Math.min(1.38,goal.pitch));goal.dist=Math.max(3.2,Math.min(72,goal.dist));goal.at.x=Math.max(-10,Math.min(10,goal.at.x));goal.at.z=Math.max(-8,Math.min(11,goal.at.z))};
  function updCam(dt){const k=1-Math.pow(.0012,dt);
   if(follow&&people[follow]){const P=people[follow];goal.at.x+=(P.av.root.position.x-goal.at.x)*Math.min(1,dt*3);goal.at.z+=(P.av.root.position.z-goal.at.z)*Math.min(1,dt*3);goal.at.y+=(P.av.root.position.y+1-goal.at.y)*Math.min(1,dt*3)}
   camS.yaw+=(goal.yaw-camS.yaw)*k;camS.pitch+=(goal.pitch-camS.pitch)*k;camS.dist+=(goal.dist-camS.dist)*k;camS.at.lerp(goal.at,k);
@@ -348,7 +350,7 @@ function doSeat(P,it,s,key,kind,cb){const w=seatWorld(it,s);const fwd=[Math.sin(
   sitNear(id){const P=people[id||'me'];if(!P)return false;if(P.task&&P.task.type==='seat'){stand(P);return 'stood'}const KS=['sit','read','eat','tea'];const it=nearestItem(P,it=>(it.c.acts||[]).some(k=>KS.includes(k)),3.2);if(!it)return false;const k=(it.c.acts||[]).find(k=>KS.includes(k));return doAct(P,it,k,ok=>{if(ok===false)o.onToast&&o.onToast('那里现在用不了')})?it.c.name:false},
   setOutfit(id,of){const P=people[id];if(P)P.av.set(of)},
   setNight,night:()=>W.night,setView,view:()=>view,
-  follow(id){follow=id||null;if(id&&people[id]){const P=people[id];if(P.f===2&&view!==2)setView(2,false);if(P.f===1&&view===0)setView(1,false);goal.dist=Math.min(goal.dist,9);goal.pitch=Math.max(.55,Math.min(goal.pitch,.95))}},following:()=>follow,
+  follow(id){follow=id||null;if(id&&people[id]){const P=people[id];if(P.f===2&&view!==2)setView(2,false);if(P.f===1&&view===0)setView(1,false);goal.dist=Math.min(goal.dist,11.5);goal.pitch=Math.max(.55,Math.min(goal.pitch,.95))}},following:()=>follow,
   zoom(k){goal.dist*=k;clampCam()},
   act(id,uid,kind){const P=people[id],it=byUid[uid];if(!P||!it)return false;if(!P.me)P.next=performance.now()+(kind==='lie'?90000:50000)+Math.random()*20000;if(kind==='light'){it.on=it.on===false;syncLamps();o.onLayout&&o.onLayout(layout());return true}
    if(P.task&&P.task.type==='seat')stand(P);if(it.f===2&&view===1)setView(2,false);return doAct(P,it,kind,ok=>{if(ok===false)o.onToast&&o.onToast('那里现在用不了')})},
