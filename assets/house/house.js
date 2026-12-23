@@ -5,7 +5,7 @@
    数据：appData.partitionsData.house = {layout,outfits:{me,[charId]},talk,guided,view,lights} */
 (function(){
 'use strict';
-const V='h9';
+const V='h10';
 const VP=()=>document.getElementById('phoneViewport');
 const AD=()=>{try{return appData}catch(e){return window.__hoMock||(window.__hoMock={partitionsData:{archiveProfiles:[]}})}};
 const PD=()=>AD().partitionsData||(AD().partitionsData={});
@@ -173,7 +173,8 @@ async function fetchLines(force){if(!S||S.fetching||!store().talk||!aiOK())retur
 const TABS=[['model','造型'],['hair','发色'],['top','衣服'],['bottom','裤 / 裙'],['shoes','鞋'],['eyes','瞳色'],['skin','肤色'],['acc','配饰'],['body','身高']];
 function openCreator(id){if(!S.api||!S.mod)return;closeCard();if(S.edit)setEdit(false);const L=people();const p=L.find(x=>x.id===id)||L[0];S.crId=p.id;S.crOf=S.mod.normOutfit(JSON.parse(JSON.stringify(p.outfit||defOutfit(p.id,'F'))),hashStr(p.id));if(!S.crTab||!TABS.some(t=>t[0]===S.crTab))S.crTab='model';
  root.classList.add('cr');renderCreator();
- const sp=root.querySelector('.xho-cr .spin');let lx=null;sp.onpointerdown=e=>{lx=e.clientX;sp.setPointerCapture(e.pointerId)};sp.onpointermove=e=>{if(lx==null)return;S.api.studioSpin(e.clientX-lx);lx=e.clientX};sp.onpointerup=sp.onpointercancel=()=>{lx=null};
+ const sp=root.querySelector('.xho-cr .spin');let lx=null;const px=e=>S.rot?e.clientY:e.clientX; // h10：竖拿转横屏时，横向拖动对应屏幕的纵向
+ sp.onpointerdown=e=>{lx=px(e);try{sp.setPointerCapture(e.pointerId)}catch(_){}};sp.onpointermove=e=>{if(lx==null)return;const x=px(e);S.api.studioSpin(x-lx);lx=x};sp.onpointerup=sp.onpointercancel=()=>{lx=null};
  root.querySelector('.xho-cr .cx').onclick=closeCreator;root.querySelector('.xho-cr .sv').onclick=()=>{const st=store();st.outfits[S.crId]=S.crOf;save();S.api.setOutfit(S.crId,S.crOf);toast('换好了');closeCreator()};
  root.querySelector('.xho-cr .rnd').onclick=()=>{const g=S.crOf.g;S.crOf=S.mod.defaultOutfit((Math.random()*1e9)|0,Math.random()<.85?g:null);S.api.studioOutfit(S.crOf);renderCreator()}
  // h9：先画好面板、绑好按钮，下一帧再起预览（预览首帧编译着色器较重，不能挡住界面；出错也不让界面卡死）

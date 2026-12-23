@@ -188,7 +188,7 @@
 .xho.ph .xho-ph>.phh,.xho.ph .xho-ph>.sheet,.xho.ph .xho-ph>.shut{opacity:1;pointer-events:auto}
 .xho.shoot .xho-ph>*{opacity:0!important}
 .xho-ph .phh{position:absolute;left:16px;right:16px;top:calc(var(--sc-top,47px) + 6px);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-.xho-ph .phh>*{pointer-events:auto}.xho-ph .phh .t{padding:9px 14px;border-radius:18px}
+.xho.ph .xho-ph .phh>*{pointer-events:auto}.xho-ph .phh .t{padding:9px 14px;border-radius:18px}
 .xho-ph .alb .n{color:var(--ink);letter-spacing:.5px;font-size:10px}
 .xho-ph .sheet{position:absolute;left:12px;right:96px;bottom:calc(14px + env(safe-area-inset-bottom));border-radius:22px;padding:8px 6px;max-height:46%;overflow:auto;-webkit-overflow-scrolling:touch}
 .xho-ph .row{display:flex;align-items:center;gap:6px;padding:4px 4px;opacity:.42;transition:opacity .25s}.xho-ph .row.on{opacity:1}
