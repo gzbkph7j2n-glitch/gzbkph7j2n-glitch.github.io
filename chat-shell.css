@@ -658,3 +658,10 @@
 #ccsShell .ccs-pit{padding:8px 0}
 #ccsShell .ccs-pit b{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
 #ccsShell .ccs-pit p{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--ink2)}
+/* 底栏压低 + 页面底部留白，保证能滑到底 */
+#ccsShell .ccs-tabbar{bottom:max(6px,calc(var(--sc-safe-b,0px) - 14px))}
+#ccsShell .ccs-scroll{overscroll-behavior:contain}
+#ccsShell .ccs-main .ccs-page.ccs-scroll::after{content:"";display:block;height:40px}
+/* 滚动流畅：滚动区里的块不用实时模糊，子页滚动区允许收缩 */
+#ccsShell .ccs-sub>.ccs-scroll{min-height:0;touch-action:pan-y;overscroll-behavior:contain}
+#ccsShell .ccs-sub .ccs-td,#ccsShell .ccs-sub .ccs-group{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)}
