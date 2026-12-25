@@ -146,3 +146,5 @@ article{max-height:92vh;max-height:92dvh}
 #verBadge{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);-webkit-transform:translateX(-50%);font:10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#fff6dc;opacity:.78;pointer-events:none;text-shadow:0 1px 4px #000a;white-space:nowrap}
 @media(max-height:540px),(orientation:portrait){.verTag{margin:0 0 8px;font-size:10px;padding:2px 8px}}
 
+
+#verBadge{opacity:1;font-size:12px;padding:4px 10px;border-radius:99px;background:#0b1720b8;border:1px solid #ffe1a080;color:#fff2c0;letter-spacing:.06em}
