@@ -1,0 +1,75 @@
+外卖 App 菜品图片来源（全部为真实照片，裁成正方形并压缩为 400px WebP；未做生成或修改画面内容）
+格式：文件 | 菜品 | 原始文件 | 作者 | 许可 | 来源页
+
+bbq_kjc.webp | 烤鸡翅 | File:Skewer with marinated chicken wings bbq barbeque.jpg | Amin | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Skewer_with_marinated_chicken_wings_bbq_barbeque.jpg
+bbq_kqz.webp | 蒜蓉烤茄子 | File:Roasted eggplant (3339574020).jpg | Karen and Brad Emerson | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Roasted_eggplant_(3339574020).jpg
+bbq_ksh.webp | 蒜蓉烤生蚝 | File:Grilled oysters (14717836398).jpg | pelican from Tokyo, Japan | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Grilled_oysters_(14717836398).jpg
+bbq_pj.webp | 冰镇啤酒 | File:Beer wuerzburger hofbraue v.jpg | Christian "VisualBeo" Horvat | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Beer_wuerzburger_hofbraue_v.jpg
+bbq_xlx.webp | 麻辣小龙虾 | File:Spicy crayfish.jpg | Fumikas Sagisavas | CC0 | https://commons.wikimedia.org/wiki/File:Spicy_crayfish.jpg
+bbq_yrc.webp | 新疆羊肉串 | File:Lamb skewers, Iris, 183 Rue Saint-Martin, Paris 001.jpg | Guilhem Vellut from Paris, France | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lamb_skewers,_Iris,_183_Rue_Saint-Martin,_Paris_001.jpg
+breakfast_ccf.webp | 虾仁肠粉 | File:GD Rice Product 1.JPG | No machine-readable author provided. GS417~commonswiki assumed (based on copyrig | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:GD_Rice_Product_1.JPG
+breakfast_jbgz.webp | 煎饼果子 | File:Jianbing on plate.jpg | Alwaleed Khaled | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jianbing_on_plate.jpg
+breakfast_jjz2.webp | 煎饺 | File:Food 鮮肉鍋貼, 良品牛肉麵, 台北 (13511535434).jpg | bryan... | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Food_%E9%AE%AE%E8%82%89%E9%8D%8B%E8%B2%BC,_%E8%89%AF%E5%93%81%E7%89%9B%E8%82%89%E9%BA%B5,_%E5%8F%B0%E5%8C%97_(13511535434).jpg
+breakfast_sjb.webp | 生煎包 | File:Shengjian Mantou on a Pan.jpg | Luca Mascaro | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Shengjian_Mantou_on_a_Pan.jpg
+breakfast_sm.webp | 糯米烧卖 | File:China poblano sui mai.jpg | Krista | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:China_poblano_sui_mai.jpg
+breakfast_xlb.webp | 小笼包 | File:Xiao Long Bao by Junhao!.jpg | Junhao! | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Xiao_Long_Bao_by_Junhao!.jpg
+breakfast_ytdj.webp | 豆浆油条 | File:Doujiang and youtiao Taipei.jpg | KQuhen | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Doujiang_and_youtiao_Taipei.jpg
+burger_jk.webp | 鸡块 | File:Impossible chicken nuggets 1.jpg | Mx. Granger | CC0 | https://commons.wikimedia.org/wiki/File:Impossible_chicken_nuggets_1.jpg
+burger_kl.webp | 可乐 | File:Glass of Cola.jpg | Cocktailmarler | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Glass_of_Cola.jpg
+burger_nrb.webp | 双层牛肉芝士堡 | File:McDonald's McDouble burger.jpg | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:McDonald%27s_McDouble_burger.jpg
+burger_st.webp | 黄金薯条 | File:Truffle oil french fries (33024792848).jpg | Tony Webster from Minneapolis, Minnesota, United States | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Truffle_oil_french_fries_(33024792848).jpg
+burger_ycq.webp | 洋葱圈 | File:Flickr pancakejess 677476794--Onion rings.jpg | Jess Sawrey from Los Angeles, California, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Flickr_pancakejess_677476794--Onion_rings.jpg
+burger_zj.webp | 美式炸鸡 | File:Fried-Chicken-Set.jpg | Evan-Amos | CC0 | https://commons.wikimedia.org/wiki/File:Fried-Chicken-Set.jpg
+burger_zjb.webp | 香辣鸡腿堡 | File:Fried chicken Burger in Milan, Italy.jpg | Pava | CC BY-SA 3.0 it | https://commons.wikimedia.org/wiki/File:Fried_chicken_Burger_in_Milan,_Italy.jpg
+coffee_ab.webp | 澳白 | File:Flat white coffee at Sainsbury's, Chingford, London, England 4.jpg | Acabashi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Flat_white_coffee_at_Sainsbury%27s,_Chingford,_London,_England_4.jpg
+coffee_bsk.webp | 巴斯克芝士蛋糕 | File:スペインの北部の町サンセバスチャンにあるレストランLa Viñaのチーズケーキ.jpg | Yukio 12 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%E3%82%B9%E3%83%9A%E3%82%A4%E3%83%B3%E3%81%AE%E5%8C%97%E9%83%A8%E3%81%AE%E7%94%BA%E3%82%B5%E3%83%B3%E3%82%BB%E3%83%90%E3%82%B9%E3%83%81%E3%83%A3%E3%83%B3%E3%81%AB%E3%81%82%E3%82%8B%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3La_Vi%C3%B1a%E3%81%AE%E3%83%81%E3%83%BC%E3%82%BA%E3%82%B1%E3%83%BC%E3%82%AD.jpg
+coffee_kbqn.webp | 卡布奇诺 | File:Cappuccino-cup 20230110 104449.jpg | Ioacc1234red | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cappuccino-cup_20230110_104449.jpg
+coffee_kh.webp | 黄油可颂 | File:Croissant 3.jpg | Maffeth.opiana | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Croissant_3.jpg
+coffee_lc.webp | 冷萃咖啡 | File:Preparation of cold brew coffee 06.jpg | Sage Ross | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Preparation_of_cold_brew_coffee_06.jpg
+coffee_mk.webp | 摩卡 | File:Caffè Mocha by Phil.jpg | No machine-readable author provided. Evilphil77 assumed (based on copyright clai | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Caff%C3%A8_Mocha_by_Phil.jpg
+coffee_ms.webp | 冰美式 | File:Iced Americano 1.jpg | Challapramod | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Iced_Americano_1.jpg
+coffee_nt.webp | 拿铁 | File:Caffe latte (6064969604).jpg | cyclonebill from Copenhagen, Denmark | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Caffe_latte_(6064969604).jpg
+dessert_cmdg.webp | 草莓奶油蛋糕 | File:Shortcake slice.jpg | Shisma | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Shortcake_slice.jpg
+dessert_dt.webp | 葡式蛋挞 | File:Pastel de nata from Mandarin Oriental.jpg | Peachyeung316 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pastel_de_nata_from_Mandarin_Oriental.jpg
+dessert_mgbj.webp | 芒果班戟 | File:Mango pancake.jpg | Charles Haynes | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mango_pancake.jpg
+dessert_sfl.webp | 舒芙蕾松饼 | File:Pancakes in Musashino.jpg | Douglas Perkins | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Pancakes_in_Musashino.jpg
+dessert_spn.webp | 顺德双皮奶 | File:Double skin milk.jpg | Guanlin (Gary) He | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Double_skin_milk.jpg
+dessert_tlms.webp | 提拉米苏 | File:Classic Italian Tiramisu-3 (29989504485).jpg | Sharon Chen from Austin, United States | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Classic_Italian_Tiramisu-3_(29989504485).jpg
+dessert_yy.webp | 芋圆烧仙草 | File:Meet Fresh dessert in San Mateo, CA.jpg | Suiren2022 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Meet_Fresh_dessert_in_San_Mateo,_CA.jpg
+fruit_clz.webp | 智利车厘子 | File:Bing Cherries (USDA ARS).jpg | Peggy Greb, USDA ARS | Public domain | https://commons.wikimedia.org/wiki/File:Bing_Cherries_(USDA_ARS).jpg
+fruit_cm.webp | 丹东草莓 | File:Erdbeerschalen Viktualienmarkt München.jpg | Thomas Wolf, www.foto-tw.de | CC BY-SA 3.0 de | https://commons.wikimedia.org/wiki/File:Erdbeerschalen_Viktualienmarkt_M%C3%BCnchen.jpg
+fruit_cz.webp | 赣南脐橙 | File:Navel Lane Late.jpg | Francesc Fort | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Navel_Lane_Late.jpg
+fruit_gq.webp | 鲜切水果拼盘 | File:20241117 Fruit Platter anagoria.jpg | Anagoria | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:20241117_Fruit_Platter_anagoria.jpg
+fruit_lm.webp | 蓝莓 | File:Dish of blueberries.jpg | Petar Milošević | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dish_of_blueberries.jpg
+fruit_mg.webp | 小台芒 | File:Mango fruit Nam Dok Mai.jpg | Ivar Leidus | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mango_fruit_Nam_Dok_Mai.jpg
+fruit_pt.webp | 阳光玫瑰葡萄 | File:Green Grape 3.jpg | Martin Kozák | Public domain | https://commons.wikimedia.org/wiki/File:Green_Grape_3.jpg
+fruit_xg.webp | 西瓜切块 | File:Watermelon slices BNC.jpg | Prathyush Thomas | GFDL 1.2 | https://commons.wikimedia.org/wiki/File:Watermelon_slices_BNC.jpg
+noodle_ld.webp | 卤蛋 | File:Tea eggs ez.jpg | Dllu | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tea_eggs_ez.jpg
+noodle_lp.webp | 秦镇凉皮 | File:Shanxi Liangpi 陕西 凉皮.jpg | ウィキ太郎 ( Wiki Taro ) | Public domain | https://commons.wikimedia.org/wiki/File:Shanxi_Liangpi_%E9%99%95%E8%A5%BF_%E5%87%89%E7%9A%AE.jpg
+noodle_lzlm.webp | 兰州牛肉拉面 | File:Lanzhou La Mian.jpg | MDRX | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lanzhou_La_Mian.jpg
+noodle_nrm.webp | 红烧牛肉面 | File:Beef noodle soup.JPG | The original uploader was 未命名 at Chinese Wikipedia. | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Beef_noodle_soup.JPG
+noodle_rjm.webp | 腊汁肉夹馍 | File:King Baos - Roujiamo.jpg | Francesc Fort | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:King_Baos_-_Roujiamo.jpg
+noodle_slf.webp | 重庆酸辣粉 | File:Hot and sour noodles with pork intestines.jpg | Jpatokal | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hot_and_sour_noodles_with_pork_intestines.jpg
+noodle_zjm.webp | 老北京炸酱面 | File:Zhajiangmian in Handan.jpg | 我乃野云鹤 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Zhajiangmian_in_Handan.jpg
+sichuan_fqcd.webp | 番茄炒蛋 | File:Hunan cuisine, stir-fried tomato with eggs.jpg | Huangdan2060 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Hunan_cuisine,_stir-fried_tomato_with_eggs.jpg
+sichuan_gbjd.webp | 宫保鸡丁 | File:Kung-pao-shanghai.jpg | Steven G. Johnson | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Kung-pao-shanghai.jpg
+sichuan_hgr.webp | 回锅肉 | File:Twice-cooked Pork 回锅肉 (1648213963).jpg | Alpha from Melbourne, Australia | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Twice-cooked_Pork_%E5%9B%9E%E9%94%85%E8%82%89_(1648213963).jpg
+sichuan_mf.webp | 东北大米饭 | File:Steamed rice in bowl 01.jpg | Anna Frodesiak | CC0 | https://commons.wikimedia.org/wiki/File:Steamed_rice_in_bowl_01.jpg
+sichuan_mpdf.webp | 麻婆豆腐 | File:Vendels förlags planeringshelg 2–4 maj 2025 14.jpg | Johan Jönsson (Julle) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vendels_f%C3%B6rlags_planeringshelg_2%E2%80%934_maj_2025_14.jpg
+sichuan_scy.webp | 酸菜鱼 | File:A Boiled fish with pickled cabbage and chili from Royal Ming Graden Yuen Long.jpg | Peachyeung316 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:A_Boiled_fish_with_pickled_cabbage_and_chili_from_Royal_Ming_Graden_Yuen_Long.jpg
+sichuan_yxrs.webp | 鱼香肉丝 | File:Stir fried pork shreds with chilli sauce.jpg | gigijin of flickr | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Stir_fried_pork_shreds_with_chilli_sauce.jpg
+store_fbm.webp | 桶装方便面 | File:Fried Tofu Cup Ramyeon.jpg | The Pancake of Heaven! | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fried_Tofu_Cup_Ramyeon.jpg
+store_ft.webp | 金枪鱼饭团 | File:Onigiri 002.jpg | Ocdp | CC0 | https://commons.wikimedia.org/wiki/File:Onigiri_002.jpg
+store_gdz.webp | 关东煮 | File:Oden by Mori Chan.jpg | Mori Chan | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Oden_by_Mori_Chan.jpg
+store_jjz.webp | 抽纸 | File:TissueBOX.jpg | Clarkkent1234 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:TissueBOX.jpg
+store_kqs.webp | 矿泉水 | File:Plastic Water Bottle.jpg | Kykywinks | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Plastic_Water_Bottle.jpg
+store_nn.webp | 纯牛奶 | File:Milk-bottle.jpg | FiveRings (talk) | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Milk-bottle.jpg
+store_qkl.webp | 巧克力 | File:Green and Black's dark chocolate bar 1.jpg | Mx. Granger | CC0 | https://commons.wikimedia.org/wiki/File:Green_and_Black%27s_dark_chocolate_bar_1.jpg
+store_sp.webp | 薯片 | File:Potato-Chips.jpg | Evan-Amos          for those who dont know, this guy wrote this | Public domain | https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg
+tea_hts.webp | 黑糖珍珠鲜奶 | File:Regiustea Cheese Brown Sugar.jpg | Vincent60030 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Regiustea_Cheese_Brown_Sugar.jpg
+tea_mcnt.webp | 宇治抹茶拿铁 | File:ICED BLUEBERRY MATCHA - T @ The Dials 2025-07-18.jpg | Andy Li | CC0 | https://commons.wikimedia.org/wiki/File:ICED_BLUEBERRY_MATCHA_-_T_@_The_Dials_2025-07-18.jpg
+tea_nmc.webp | 暴打柠檬茶 | File:Lemon tea hk.jpg | Dustfreeworld | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lemon_tea_hk.jpg
+tea_sgc.webp | 暖壶鲜果茶 | File:Fruit tea (hot).jpg | Mk2010 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Fruit_tea_(hot).jpg
+tea_ynbb.webp | 芋泥波波奶茶 | File:Taro flavored milk tea.jpg | Fumikas Sagisavas | CC0 | https://commons.wikimedia.org/wiki/File:Taro_flavored_milk_tea.jpg
+tea_yzgl.webp | 杨枝甘露 | File:Mango Pomelo Sago with Mini Dango.jpg | Ceeseven | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mango_Pomelo_Sago_with_Mini_Dango.jpg
+tea_zznc.webp | 招牌珍珠奶茶 | File:Classic bubble tea.jpg | Oqmilteashop | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Classic_bubble_tea.jpg

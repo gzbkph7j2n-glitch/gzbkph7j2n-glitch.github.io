@@ -5,6 +5,7 @@ window.mountCanopy=function(pane,vp,actions){
    ['Map','地图','map'],['To-do','待办','todo'],['Bank','银行','bank'],['Fortune','今日签','fortune']
  ]
  const BASE='assets/'
+ const PET=[]
  pane.innerHTML=`<section class="can-page" aria-label="郁闭层 · 白树">
  <div class="can-header">
   <div class="can-title">Canopy<small>STRATUM CLAUSUM</small></div>
@@ -100,7 +101,6 @@ window.mountCanopy=function(pane,vp,actions){
  function fallback(){if(ready===2)return;ready=2;const i=new Image();i.src=BASE+'sc-door/tree-day.webp';i.className='can-flat';rig.insertBefore(i,canvas);canvas.remove();place()}
 
  /* ---------- 花瓣（三维纵深） ---------- */
- const PET=[]
  function petal(burst,x,y){
    const z=burst?40+Math.random()*120:(Math.random()<.5?-1:1)*(40+Math.random()*190)
    const el=document.createElement('div');el.className='can-pt';const im=document.createElement('i');el.appendChild(im)

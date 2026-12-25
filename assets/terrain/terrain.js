@@ -2,7 +2,7 @@
    高度图 → 每块区域按高度切成多层薄片（离屏画布），逐层仿射投影叠起来，形成不规则台地和条纹断面。
    六块区域从四周飞入拼合；瞳孔是低洼的湖，水在流动；鱼群绕岛；拖动岛可转到侧面；带框标签=应用（占位）。 */
 window.mountTerrain=function(pane,vp,O){O=O||{}
- const APPS=[['07','记忆','MEMORY'],['08','小屋','COTTAGE'],['09','栖居','DWELL'],['10','线下','OFFLINE'],['11','待定','SLOT-11'],['12','待定','SLOT-12']]
+ const APPS=[['07','记忆','MEMORY'],['08','小屋','COTTAGE'],['09','栖居','DWELL'],['10','线下','OFFLINE'],['11','冒险','FOLDFALL'],['12','待定','SLOT-12']]
  pane.innerHTML=`<section class="at tr">
   <div class="at-tags"><span>STRATUM CLAUSUM</span><span>OCULUS // 03</span></div>
   <div class="at-hd"><b>OCULUS</b><i>Terrain</i></div>
@@ -65,8 +65,57 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   if(bk<0)return null;const i=bk%GW,j=bk/GW|0;let top=0;for(let v=-12;v<=12;v++)for(let u=-12;u<=12;u++){const k=i+u+(j+v)*GW;if(Dm[k]===4&&Math.hypot(u,v)<12.5)top=Math.max(top,Hm[k])}
   for(let v=-12;v<=12;v++)for(let u=-12;u<=12;u++){const k=i+u+(j+v)*GW;if(Dm[k]===4&&Math.hypot(u,v)<12.5)Hm[k]=top} // 屋下整平
   return {x:i-OX,y:j-OY,h:top,a:.5}})()
+ /* 冒险 · 地形第 2 块。塔身用多边形投影，叶片围绕独立的轮轴转动。 */
+ let FFtop,FFbox
+ const FF=(()=>{let max=-1,best=0
+  for(let k=0;k<Dm.length;k++)if(Dm[k]===1&&Dist[k]>max){best=k;max=Dist[k]}
+  const i=best%GW,j=best/GW|0,top=Hm[best]
+  for(let u=-9;u<=9;u++)for(let v=-9;v<=9;v++){
+   let k=best+u+v*GW;if(Dm[k]===1&&u*u+v*v<82)Hm[k]=top
+  }
+  return [i-OX,j-OY,(Math.floor(top*L)+1)*MAXH/L]
+ })()
+ function mill(dx,dy,lift,t,nt,clock,anchorOnly=false){
+  const Q=(x,y,z)=>P(FF[0]+1.18*x+dx,FF[1]+1.18*y+dy,FF[2]+z*1.18+lift)
+  const base=Q(0,0,0);FFtop=Q(0,0,32);FFbox=[base[0],base[1],FFtop[1]]
+  if(anchorOnly)return
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=t
+  const edge=nt?'#b4c2ad':'#344d3e',frame=nt?'#a8a484':'#6b5037'
+  const poly=(pts,c,w=.32,ink=edge)=>{ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.lineWidth=w*S;ctx.strokeStyle=ink;if(w)ctx.stroke()}
+  const circle=(p,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(p[0],p[1],r*S,0,7);ctx.fill()}
+  const wall=(r,R,z,h,palette)=>{
+   const pt=(i,r,H)=>Q(Math.cos(i*Math.PI/6)*r,Math.sin(i*Math.PI/6)*r,H)
+   let faces=[]
+   for(let i=0;i<12;i++){const a=pt(i,r,z),b=pt(i+1,r,z)
+    faces.push({p:[a,b,pt(i+1,R,h),pt(i,R,h)],depth:a[2]+b[2],col:palette[Math.floor((1+Math.cos(i*Math.PI/6+yaw))*.499*palette.length)]})}
+   faces.sort((a,b)=>a.depth-b.depth).forEach(f=>poly(f.p,f.col,.18))
+  }
+  const sails=()=>{
+   for(let i=0;i<4;i++){
+    const a=clock*.71+i*Math.PI/2
+    const B=(u,v)=>Q(u*Math.cos(a)-v*Math.sin(a),7.2,19+u*Math.sin(a)+v*Math.cos(a))
+    poly([B(0,-.25),B(14,-.25),B(14,.25),B(0,.25)],frame,.27,frame)
+    poly([B(4,.1),B(13.9,.1),B(13.6,3),B(4,2.2)],nt?'#cabf94':'#f9efd8',.5,frame)
+    for(let j=6;j<=13;j+=2)poly([B(j,.1),B(j,2.48)],frame,.34,frame)
+   }
+   circle(Q(0,7.3,19),1.5,frame);circle(Q(0,7.4,19),.76,'#ffdb8d')
+  }
+  ctx.beginPath();ctx.ellipse(base[0],base[1],10*S,6*S,0,0,7);ctx.fillStyle='#122a2444';ctx.fill()
+  if(Math.cos(yaw)<0)sails()
+  wall(8,5.7,0,21,nt?['#878d79','#606c60','#495448']:['#eee8d1','#ccc6ad','#afa993'])
+  wall(7.3,7.3,20,21, [edge])
+  wall(7.9,.5,21,30,nt?['#405947','#263f38','#182e29']:['#597661','#3e584e','#263a34'])
+  circle(Q(0,0,30),.93,'#d59c50')
+  if(Math.cos(yaw)>=0){
+   poly([Q(-1.8,7.73,.6),Q(1.8,7.73,.6),Q(1.8,7.26,6),Q(-1.8,7.26,6)],frame)
+   poly([Q(-1.3,6.8,10),Q(1.3,6.8,10),Q(1.3,6.48,13.4),Q(-1.3,6.48,13.4)],'#ffdd86')
+   sails()
+  }
+  ctx.restore()
+ }
+
  /* 零散点阵植被（屏幕空间画小圆点，不随层堆叠） */
- const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(CT&&Math.hypot(i-OX-CT.x,j-OY-CT.y)<15)continue;if(v>.6&&Math.hypot(i-OX-LH[0],j-OY-LH[1])>9&&Math.hypot(i-PW.ci,j-PW.cj)>PW.R+4)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
+ const VEG=[];for(let j=1;j<GH;j+=3)for(let i=(j%2)*1.5|0;i<GW;i+=3){const k=i+j*GW;if(Dm[k]<0)continue;const v=fbm(i*.055+7,j*.055+13);if(Math.hypot(i-OX-FF[0],j-OY-FF[1])<10)continue;if(CT&&Math.hypot(i-OX-CT.x,j-OY-CT.y)<15)continue;if(v>.6&&Math.hypot(i-OX-LH[0],j-OY-LH[1])>9&&Math.hypot(i-PW.ci,j-PW.cj)>PW.R+4)VEG.push([i-OX,j-OY,Hm[k],Dm[k],v])}
  /* 每块区域的分层画布 */
  const pieces=seeds.map((s,i)=>({i,cx:0,cy:0,n:0,layers:[],dir:Math.atan2(s[1],s[0]),top:0}))
  for(let k=0;k<GW*GH;k++){const d=Dm[k];if(d<0)continue;const q=pieces[d];q.cx+=k%GW-OX;q.cy+=(k/GW|0)-OY;q.n++;q.top=Math.max(q.top,Hm[k])}
@@ -304,12 +353,13 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    else if(t>.6){ctx.fillStyle=nt?'#7f9c88':'#6d8a74';for(const [x,y,h,d,v] of VEG){if(d!==i)continue;const p=P(x+dx,y+dy,lift+(Math.floor(h*L)+1)*dz);ctx.globalAlpha=(t-.6)/.4*(v>.68?.95:.6);ctx.beginPath();ctx.arc(p[0],p[1],v>.68?1.15:.8,0,7);ctx.fill()}ctx.globalAlpha=1}
    if(O.bg)return t
    if(i===3&&!noLH)drawLighthouse(dx,dy,lift,t,nt,dt)
+   if(i===1)mill(dx,dy,lift,t,nt,T,noLH)
    if(i===4)drawCottage(dx,dy,lift,t,nt)
    return t}
    if(O.bg)return t
    ctx.setTransform(dpr,0,0,dpr,0,0) // 原流程此时已是这个变换；离屏画布需要显式设置
    // 标签：悬在区域上方，细线垂下
-   const a=i===3&&LHtop?LHtop:i===0&&PDtop?PDtop:i===4&&CT&&CTtop?CTtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[TI[i]],[ox,oy]=i===4&&CT?[34,-36]:TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
+   const a=i===1&&FFtop?FFtop:i===3&&LHtop?LHtop:i===0&&PDtop?PDtop:i===4&&CT&&CTtop?CTtop:P(q.cx+dx,q.cy+dy,lift+q.top*MAXH),tg=tags[TI[i]],[ox,oy]=i===4&&CT?[34,-36]:TAG[i],lx=Math.max(122,Math.min(W-122,a[0]+ox*S)),ly=a[1]+oy*S
    ctx.strokeStyle=ink;ctx.globalAlpha=.6*t;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[0],ly);ctx.lineTo(lx,ly);ctx.stroke()
    ctx.globalAlpha=t;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(a[0],a[1],1.8,0,7);ctx.fill();ctx.globalAlpha=1
    const tf=`translate(${Math.round(lx)}px,${Math.round(ly)}px) translate(${ox<0?'-100%':'0'},-50%)`;if(tg.style.transform!==tf)tg.style.transform=tf;if(+tg.style.opacity!==t)tg.style.opacity=t
@@ -324,6 +374,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    capHook=k=>{pdAnchor(0,0,0);cut(k)}
    try{ctx=tgt.getContext('2d')
      for(const {q} of order){pieceDraw(q,now,T,nt,dt,dz,ink,0,true)
+     if(q.i===1)cut('mill')
      if(q.i===3){lhAnchor();cut('lh')}
      ctx=tgt.getContext('2d');pieceDraw(q,now,T,nt,dt,dz,ink,1)}
      segs.push({c:tgt})}
@@ -350,7 +401,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   if(still){const key=[nt,cv.width,cv.height,dpr,S,W,H,tyaw,tpitch].join()
    if(!cap||cap.key!==key)buildCap(key,order,now,T,nt,dt,dz,ink)
    for(const sg of cap.segs){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1
-    if(sg.c)ctx.drawImage(sg.c,0,0);else if(sg.live==='pond')drawPond(0,0,0,1,nt);else drawLighthouse(0,0,0,1,nt,dt)}}
+    if(sg.c)ctx.drawImage(sg.c,0,0);else if(sg.live==='mill')mill(0,0,0,1,nt,T);else if(sg.live==='pond')drawPond(0,0,0,1,nt);else drawLighthouse(0,0,0,1,nt,dt)}}
   else{if(cap&&!O.bg)cap=null
   for(const {q} of order){if(pieceDraw(q,now,T,nt,dt,dz,ink,0)<1)done=false;pieceDraw(q,now,T,nt,dt,dz,ink,1)}}
   if(O.bg){O.anchor=P(LH[0],LH[1],(Math.floor(LH[2]*L)+1)*dz);jumps(T,dt,nt);return}
@@ -374,6 +425,39 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
   addEventListener('scdeskvis',wake);document.addEventListener('visibilitychange',wake)
  }
  /* ---------- 互动 ---------- */
+ const openAdventure=()=>{
+   if(O.bg||document.getElementById('scAdventure'))return
+   const f=document.createElement('iframe')
+   f.id='scAdventure';f.title='冒险 · FOLDFALL'
+   f.allow='autoplay; fullscreen'
+   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:15000;background:#f1ecd8;border:0;display:block;'
+   const theme=night()?'night':'day'
+   f.src='foldfall/index.html?embed=phone&build=windvale&theme='+theme
+   // Keep a way out even if the game document fails to load.
+   const exit=document.createElement('button')
+   exit.type='button';exit.textContent='返回桌面';exit.id='scAdventureBack'
+   exit.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:16px;z-index:15001;border:1px solid #e8ddba;background:#23443b;color:#fff7de;padding:9px 16px;border-radius:24px;'
+   exit.hidden=true
+   const rescue=setTimeout(()=>exit.hidden=false,9000)
+   const close=()=>{
+     clearTimeout(rescue)
+     window.removeEventListener('message',receive)
+     f.remove();exit.remove()
+     window.scDeskRecheck?.()
+     tags[4].focus({preventScroll:true})
+   }
+   function receive(e){
+     if(e.source!==f.contentWindow||e.origin!==location.origin)return
+     if(e.data==='foldfall:close')close()
+     else if(e.data==='foldfall:ready'){clearTimeout(rescue);exit.hidden=true}
+   }
+   exit.onclick=close
+   window.addEventListener('message',receive)
+   f.onload=()=>f.focus()
+   document.body.append(f,exit)
+   window.scDeskRecheck?.()
+ }
+ tags[4].onclick=openAdventure
  const openOff=()=>{window.scOpenOffline?window.scOpenOffline():null}
  tags[3].addEventListener('click',openOff)
  tags[0].addEventListener('click',()=>{window.scOpenMemory&&window.scOpenMemory()})
@@ -384,6 +468,8 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  const start=(x,y)=>{drag={x,y,yaw:tyaw,p:tpitch,m:0}}
  const move=(x,y)=>{if(!drag)return;drag.m=Math.max(drag.m,Math.hypot(x-drag.x,y-drag.y));tyaw=drag.yaw+(x-drag.x)*.01;tpitch=Math.max(.35,Math.min(1.3,drag.p-(y-drag.y)*.007))}
  const end=(x,y)=>{if(drag&&drag.m<6&&PDbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(((lx-PDbox[0])/(PDbox[2]+6))**2+((ly-PDbox[1])/(PDbox[3]+6))**2<1){drag=null;window.scOpenMemory&&window.scOpenMemory();return}}
+ if(drag&&drag.m<6&&FFbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top
+   if(Math.abs(lx-FFbox[0])<16*S&&ly<FFbox[1]+6&&ly>FFbox[2]-6){drag=null;return openAdventure()}}
  if(drag&&drag.m<6&&CTbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(lx>CTbox[0]-4&&lx<CTbox[2]+4&&ly>CTbox[1]-4&&ly<CTbox[3]+4){drag=null;return openCot()}}
  if(drag&&drag.m<6&&LHbox){const r=pane.getBoundingClientRect(),lx=x-r.left,ly=y-r.top;if(Math.abs(lx-LHbox[0])<14*S&&ly<LHbox[1]+6&&ly>LHbox[2]-6){drag=null;return openOff()}}
   if(drag&&drag.m<6){const r=pane.getBoundingClientRect(),o=P(0,0,1.5),d=Math.hypot(x-r.left-o[0],y-r.top-o[1])

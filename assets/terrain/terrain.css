@@ -16,3 +16,5 @@
 
 .at-bgmode .at-tag,.at-bgmode .at-hud,.at-bgmode .at-tags,.at-bgmode .at-hd,.at-bgmode .at-hit{display:none!important}
 .at-bgmode .at{background:none!important;pointer-events:none}
+
+#scDesk .at .at-tag{z-index:3;cursor:pointer}
