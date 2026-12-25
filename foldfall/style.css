@@ -38,7 +38,7 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;background:#0d1918}
 @media (orientation:portrait){
  #game{width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);--safeL:env(safe-area-inset-top);--safeR:env(safe-area-inset-bottom)}
 }
-#joystick,#skills{display:none}
+#joystick,#skills{display:block}
 #error,#retry{font-size:14px;line-height:1.5}#retry{padding:9px 22px;background:#29483e;color:#fff4dd}
 #hud,#hud *{touch-action:none}
 #message{top:21%;font-size:15px}#chapter{letter-spacing:.13em;font-size:12px}
@@ -46,7 +46,7 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;background:#0d1918}
 #panel{padding:6px}article{max-height:96%;padding:24px;overscroll-behavior:contain}
 #content{font-size:16px}#content button{padding:8px;color:#315647}
 #menu{gap:6px}#menu button,#finish button,#photos button,.links button{font-size:14px}
-@media (any-pointer:coarse),(max-width:920px),(orientation:portrait){
+@media all{
  #game{--unit:clamp(42px,13.7vmin,64px)}
  #joystick{display:grid;place-items:center;position:absolute;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);aspect-ratio:1;border-radius:50%;border:1px solid #fff6d4a3;background:radial-gradient(circle,#14232f60,#13232682 65%,#fff9dc42 67%,#1125224d 69%);box-shadow:0 2px 15px #1114,inset 0 0 0 5px #f6ecb229}
  #joystick:before,#joystick:after{content:'';width:1px;height:90%;position:absolute;background:#fffdd33d}
@@ -132,7 +132,7 @@ footer{bottom:4.5%;bottom:max(4.5%,env(safe-area-inset-bottom))}
 #view,#message{-webkit-transform:translateX(-50%);transform:translateX(-50%)}
 .deco:before{-webkit-transform:rotate(180deg);transform:rotate(180deg)}
 article{max-height:92vh;max-height:92dvh}
-@media (any-pointer:coarse),(max-width:920px),(orientation:portrait){
+@media all{
  #game{--unit:48px;--unit:clamp(42px,13.7vmin,64px)}
  #joystick{left:14px;bottom:20px;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);height:calc(var(--unit)*2.62)}
  #knob{width:42%;height:42%}
