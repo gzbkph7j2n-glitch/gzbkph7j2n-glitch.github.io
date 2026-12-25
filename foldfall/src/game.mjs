@@ -105,7 +105,7 @@ $('shoot').onclick=()=>{let a=document.createElement('a');a.href=$('world').toDa
 $('photos').onwheel=e=>zoom(e.deltaY<0?.92:1.08)
 let drag
 $('photos').onpointerdown=e=>{if(e.target.closest('button'))return;drag=point(e);$('photos').setPointerCapture(e.pointerId)}
-$('photos').onpointermove=e=>{if(!drag)return;photo.yaw-=(point(e)[0]-drag[0])*.009;photo.pitch=clamp(photo.pitch+(point(e)[1]-drag[1])*.005,-.34,.88);drag=point(e)}
+$('photos').onpointermove=e=>{if(!drag)return;photo.yaw+=(rotated()?-1:1)*(point(e)[0]-drag[0])*.009;photo.pitch=clamp(photo.pitch+(point(e)[1]-drag[1])*.005,-.34,.88);drag=point(e)}
 $('photos').onlostpointercapture=()=>drag=null
 function action(k){if(playing&&!paused&&!photo.on&&!photo.final)s.press(k)}
 addEventListener('keydown',e=>{
@@ -166,7 +166,7 @@ $('hud').onpointerdown=e=>{
 $('hud').onpointermove=e=>{
  if(orbit?.[0]!==e.pointerId||s.turn||s.side)return
  let [x,y]=point(e)
- s.yaw-=(x-orbit[1])*.007
+ s.yaw+=(rotated()?-1:1)*(x-orbit[1])*.007
  s.pitch=clamp(s.pitch+(y-orbit[2])*.004,-.24,.84)
  orbit=[e.pointerId,x,y]
 }

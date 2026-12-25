@@ -1,7 +1,7 @@
 /* 独立排查浮层：只读诊断信息，不修改任何游戏逻辑与布局 */
 (function () {
   'use strict';
-  var VER = '原版还原 · v1.5';
+  var VER = '原版还原 · v1.6';
   if (document.getElementById('diagRoot')) return;
 
   var root = document.createElement('div');
@@ -41,9 +41,18 @@
     }
     return line;
   }
+  var fps = 0, fCount = 0, fStart = 0;
+  function tick(t) {
+    if (!fStart) fStart = t;
+    fCount++;
+    if (t - fStart >= 1000) { fps = Math.round(fCount * 1000 / (t - fStart)); fCount = 0; fStart = t; }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
   function refresh() {
     var s = [];
     s.push('版本  ' + VER);
+    s.push('帧率  ' + (fps || '…') + ' fps');
     s.push('视口  ' + innerWidth + '×' + innerHeight + '  ' + (innerWidth > innerHeight ? '横屏' : '竖屏') + '  dpr:' + (devicePixelRatio || 1));
     s.push('屏幕  ' + (screen.width || '?') + '×' + (screen.height || '?') + '  angle:' +
       (screen.orientation ? screen.orientation.angle : (window.orientation || 0)));
