@@ -46,7 +46,7 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;background:#0d1918}
 #panel{padding:6px}article{max-height:96%;padding:24px;overscroll-behavior:contain}
 #content{font-size:16px}#content button{padding:8px;color:#315647}
 #menu{gap:6px}#menu button,#finish button,#photos button,.links button{font-size:14px}
-@media all{
+@media (any-pointer:coarse),(max-width:920px),(orientation:portrait){
  #game{--unit:clamp(42px,13.7vmin,64px)}
  #joystick{display:grid;place-items:center;position:absolute;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);aspect-ratio:1;border-radius:50%;border:1px solid #fff6d4a3;background:radial-gradient(circle,#14232f60,#13232682 65%,#fff9dc42 67%,#1125224d 69%);box-shadow:0 2px 15px #1114,inset 0 0 0 5px #f6ecb229}
  #joystick:before,#joystick:after{content:'';width:1px;height:90%;position:absolute;background:#fffdd33d}
@@ -127,18 +127,28 @@ html,body{top:0;right:0;bottom:0;left:0}
  #game{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}
  @supports (width:100dvh){#game{width:100dvh}}
 }
-header{top:22px;top:max(22px,env(safe-area-inset-top))}
-footer{bottom:4.5%;bottom:max(4.5%,env(safe-area-inset-bottom))}
-#view,#message{-webkit-transform:translateX(-50%);transform:translateX(-50%)}
 .deco:before{-webkit-transform:rotate(180deg);transform:rotate(180deg)}
 article{max-height:92vh;max-height:92dvh}
 @media all{
  #game{--unit:48px;--unit:clamp(42px,13.7vmin,64px)}
- #joystick{left:14px;bottom:20px;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);height:calc(var(--unit)*2.62)}
- #knob{width:42%;height:42%}
- #skills{right:10px;bottom:12px;right:max(calc(var(--safeR) + 7px),2%);bottom:max(3%,8px);width:calc(var(--unit)*4.21);height:calc(var(--unit)*3.12)}
- #skills button{width:var(--unit);height:var(--unit)}
- #skills [data-act=jump]{width:calc(var(--unit)*1.35);height:calc(var(--unit)*1.35)}
+ #joystick{display:grid;place-items:center;position:absolute;left:14px;bottom:20px;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);height:calc(var(--unit)*2.62);border-radius:50%;border:1px solid #fff6d4a3;background:radial-gradient(circle,#14232f60,#13232682 65%,#fff9dc42 67%,#1125224d 69%);box-shadow:0 2px 15px #1114,inset 0 0 0 5px #f6ecb229}
+ #joystick:before,#joystick:after{content:'';width:1px;height:90%;position:absolute;background:#fffdd33d}
+ #joystick:after{transform:rotate(90deg)}
+ #knob{width:42%;height:42%;border:1px solid #fff4ce;border-radius:50%;background:radial-gradient(circle at 32% 19%,#fff9e4ec,#cfaa63bb 56%,#5a4124cb);box-shadow:0 3px 12px #1b180f7a, inset 0 0 0 4px #f9f6dc35;pointer-events:none}
+ #skills{display:block;position:absolute;right:10px;bottom:12px;right:max(calc(var(--safeR) + 7px),2%);bottom:max(3%,8px);width:calc(var(--unit)*4.21);height:calc(var(--unit)*3.12);pointer-events:none}
+ #skills button{display:grid;place-items:center;align-content:center;gap:1px;position:absolute;width:var(--unit);height:var(--unit);border-radius:50%;background:linear-gradient(153deg,#233d3da8,#081311ac);box-shadow:inset 0 0 0 3px #ffedc018,0 3px 10px #0d191946;border:1px solid #fff0c7ab;color:#fffae9;padding:0;pointer-events:auto}
+ #skills button:after{content:attr(data-label);font:clamp(11px,3vmin,14px)/1.1 "Songti SC",serif;pointer-events:none}
+ #skills svg{width:42%;height:auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+ #skills [data-act=jump]{bottom:0;right:23%;width:calc(var(--unit)*1.35);height:calc(var(--unit)*1.35);background:#1d403dda;color:#ffe39a;border-color:#f5df9a}
+ #skills [data-act=e]{right:0;bottom:34%;background:#604428db;color:#ffe6ad}
+ #skills [data-act=dash]{right:59%;bottom:2%}
+ #skills [data-act=slam]{right:34%;bottom:47%}
+ #skills [data-act=shift]{right:3%;top:0}
+ #skills [data-act=echo]{right:76%;bottom:38%}
+ #skills [data-act=freeze]{right:57%;top:0}
+ #skills button.ready{border-color:#ffe192;box-shadow:0 0 12px #ffcb6975,inset 0 0 10px #ffca5349}
+ #skills button.pressed{background:#ae7126df;transform:scale(.92)}
+ #skills button.dim{opacity:.45}
 }
 
 /* ===== 测试版版本号标识 ===== */
