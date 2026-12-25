@@ -140,3 +140,9 @@ article{max-height:92vh;max-height:92dvh}
  #skills button{width:var(--unit);height:var(--unit)}
  #skills [data-act=jump]{width:calc(var(--unit)*1.35);height:calc(var(--unit)*1.35)}
 }
+
+/* ===== 测试版版本号标识 ===== */
+.verTag{display:inline-block;margin:2px 0 10px;padding:3px 10px;border:1px solid #967447;border-radius:99px;background:#fff6dcc4;color:#5a4325;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em}
+#verBadge{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);-webkit-transform:translateX(-50%);font:10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#fff6dc;opacity:.78;pointer-events:none;text-shadow:0 1px 4px #000a;white-space:nowrap}
+@media(max-height:540px),(orientation:portrait){.verTag{margin:0 0 8px;font-size:10px;padding:2px 8px}}
+

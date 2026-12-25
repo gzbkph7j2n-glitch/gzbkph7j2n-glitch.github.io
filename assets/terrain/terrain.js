@@ -432,7 +432,7 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    f.allow='autoplay; fullscreen'
    f.style.cssText='position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:15000;background:#f1ecd8;border:0;display:block;'
    const theme=night()?'night':'day'
-   f.src='foldfall/index.html?embed=phone&build=windvale&theme='+theme
+   f.src='foldfall/index.html?embed=phone&build=windvale&theme='+theme+'&v=11'
    // Keep a way out even if the game document fails to load.
    const exit=document.createElement('button')
    exit.type='button';exit.textContent='返回桌面';exit.id='scAdventureBack'
