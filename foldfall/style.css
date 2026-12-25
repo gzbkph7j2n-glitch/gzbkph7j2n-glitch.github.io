@@ -115,3 +115,28 @@ article:has(.chart) #menu{margin:7px auto 0}
 
 .links .leave{color:#224138;border-bottom:1px solid #967447;padding-inline:4px}
 @media(max-height:540px),(orientation:portrait){.links{flex-wrap:wrap;align-items:center}.links button{padding:6px 8px}.plate{max-width:96%}}
+
+/* ===== 旧版手机兼容层（iOS 12-14 / 老 Android WebView） =====
+   旧浏览器不支持 aspect-ratio / dvh / max() / 独立 translate、rotate，
+   会让摇杆与技能圆钮塌成细条或移出屏幕。以下用显式宽高和经典单位兜底。 */
+html,body{top:0;right:0;bottom:0;left:0}
+#world,#title,#hud,.grade,#flash,#panel,#photos,#finish{top:0;right:0;bottom:0;left:0}
+#game{width:100vw;height:100vh}
+@supports (height:100dvh){#game{height:100dvh}}
+@media (orientation:portrait){
+ #game{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}
+ @supports (width:100dvh){#game{width:100dvh}}
+}
+header{top:22px;top:max(22px,env(safe-area-inset-top))}
+footer{bottom:4.5%;bottom:max(4.5%,env(safe-area-inset-bottom))}
+#view,#message{-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+.deco:before{-webkit-transform:rotate(180deg);transform:rotate(180deg)}
+article{max-height:92vh;max-height:92dvh}
+@media (any-pointer:coarse),(max-width:920px),(orientation:portrait){
+ #game{--unit:48px;--unit:clamp(42px,13.7vmin,64px)}
+ #joystick{left:14px;bottom:20px;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);height:calc(var(--unit)*2.62)}
+ #knob{width:42%;height:42%}
+ #skills{right:10px;bottom:12px;right:max(calc(var(--safeR) + 7px),2%);bottom:max(3%,8px);width:calc(var(--unit)*4.21);height:calc(var(--unit)*3.12)}
+ #skills button{width:var(--unit);height:var(--unit)}
+ #skills [data-act=jump]{width:calc(var(--unit)*1.35);height:calc(var(--unit)*1.35)}
+}
