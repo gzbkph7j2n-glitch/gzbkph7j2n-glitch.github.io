@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>冒险 · FOLDFALL v1.3 测试版 — A World Between Dimensions</title><link rel="stylesheet" href="style.css?windvale-phone-v13"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>冒险 · FOLDFALL — A World Between Dimensions</title><link rel="stylesheet" href="style.css?windvale-phone-v14"></head>
 <body><main id="game">
 <canvas id="world" aria-label="浮岛冒险"></canvas><div class="grade"></div><div id="flash"></div>
 <section id="hud" hidden>
@@ -7,7 +7,7 @@
  <button id="music" aria-label="音乐">♫</button><button id="photo" aria-label="拍照"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
  <button id="pause" aria-label="暂停">❚❚</button></div></header>
  <div id="message"></div>
- <div id="verBadge">测试版 v1.3</div>
+ <div id="verBadge">原版还原 · v1.4</div>
  <footer><div id="hint"></div><small class="keyguide">WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift 折叠</small></footer>
  <div id="joystick" aria-label="方向摇杆"><div id="knob"></div></div>
  <div id="skills"><button data-act="jump" data-label="跳跃" aria-label="跳跃"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 12 9 19 16M5 10 12 3 19 10M5 21H19"/></svg></button>
@@ -20,9 +20,8 @@
 </div>
 </section>
 <section id="title">
- <div class="plate"><div class="imprint"><span>✧</span> STRATUM CLAUSUM</div>
+ <div class="plate"><div class="verTag">原版还原 · v1.4</div><div class="imprint"><span>✧</span> STRATUM CLAUSUM</div>
  <h1>F<span>O</span>LDFALL</h1><div class="subtitle">A World Between Dimensions</div>
- <div class="verTag">测试版 v1.3</div>
  <div class="deco">✧</div><p>循着风铃穿过树梢，<br>让灯塔再次亮起。</p>
  <button id="start" disabled>正在载入游戏…</button>
  <div class="links"><button id="stages" disabled>山谷地图</button><button id="manual">操作指南</button><button id="gallery">画廊</button><button class="leave" hidden>返回桌面</button></div>
@@ -51,5 +50,5 @@ window.loadDeadline=setTimeout(function(){
  window.showLoadError('载入时间较长。请检查网络，或复制网址到 Safari 打开。')
 },45000);
 </script>
-<script type="module" src="game.js?windvale-phone-v13" onerror="showLoadError('未能下载游戏，请检查网络后重试。')"></script>
+<script type="module" src="game.js?windvale-phone" onerror="showLoadError('未能下载游戏，请检查网络后重试。')"></script>
 </body></html>

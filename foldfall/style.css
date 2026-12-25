@@ -38,7 +38,7 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;background:#0d1918}
 @media (orientation:portrait){
  #game{width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);--safeL:env(safe-area-inset-top);--safeR:env(safe-area-inset-bottom)}
 }
-#joystick,#skills{display:block}
+#joystick,#skills{display:none}
 #error,#retry{font-size:14px;line-height:1.5}#retry{padding:9px 22px;background:#29483e;color:#fff4dd}
 #hud,#hud *{touch-action:none}
 #message{top:21%;font-size:15px}#chapter{letter-spacing:.13em;font-size:12px}
@@ -116,45 +116,6 @@ article:has(.chart) #menu{margin:7px auto 0}
 .links .leave{color:#224138;border-bottom:1px solid #967447;padding-inline:4px}
 @media(max-height:540px),(orientation:portrait){.links{flex-wrap:wrap;align-items:center}.links button{padding:6px 8px}.plate{max-width:96%}}
 
-/* ===== 旧版手机兼容层（iOS 12-14 / 老 Android WebView） =====
-   旧浏览器不支持 aspect-ratio / dvh / max() / 独立 translate、rotate，
-   会让摇杆与技能圆钮塌成细条或移出屏幕。以下用显式宽高和经典单位兜底。 */
-html,body{top:0;right:0;bottom:0;left:0}
-#world,#title,#hud,.grade,#flash,#panel,#photos,#finish{top:0;right:0;bottom:0;left:0}
-#game{width:100vw;height:100vh}
-@supports (height:100dvh){#game{height:100dvh}}
-@media (orientation:portrait){
- #game{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}
- @supports (width:100dvh){#game{width:100dvh}}
-}
-.deco:before{-webkit-transform:rotate(180deg);transform:rotate(180deg)}
-article{max-height:92vh;max-height:92dvh}
-@media all{
- #game{--unit:48px;--unit:clamp(42px,13.7vmin,64px)}
- #joystick{display:grid;place-items:center;position:absolute;left:14px;bottom:20px;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);height:calc(var(--unit)*2.62);border-radius:50%;border:1px solid #fff6d4a3;background:radial-gradient(circle,#14232f60,#13232682 65%,#fff9dc42 67%,#1125224d 69%);box-shadow:0 2px 15px #1114,inset 0 0 0 5px #f6ecb229}
- #joystick:before,#joystick:after{content:'';width:1px;height:90%;position:absolute;background:#fffdd33d}
- #joystick:after{transform:rotate(90deg)}
- #knob{width:42%;height:42%;border:1px solid #fff4ce;border-radius:50%;background:radial-gradient(circle at 32% 19%,#fff9e4ec,#cfaa63bb 56%,#5a4124cb);box-shadow:0 3px 12px #1b180f7a, inset 0 0 0 4px #f9f6dc35;pointer-events:none}
- #skills{display:block;position:absolute;right:10px;bottom:12px;right:max(calc(var(--safeR) + 7px),2%);bottom:max(3%,8px);width:calc(var(--unit)*4.21);height:calc(var(--unit)*3.12);pointer-events:none}
- #skills button{display:grid;place-items:center;align-content:center;gap:1px;position:absolute;width:var(--unit);height:var(--unit);border-radius:50%;background:linear-gradient(153deg,#233d3da8,#081311ac);box-shadow:inset 0 0 0 3px #ffedc018,0 3px 10px #0d191946;border:1px solid #fff0c7ab;color:#fffae9;padding:0;pointer-events:auto}
- #skills button:after{content:attr(data-label);font:clamp(11px,3vmin,14px)/1.1 "Songti SC",serif;pointer-events:none}
- #skills svg{width:42%;height:auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
- #skills [data-act=jump]{bottom:0;right:23%;width:calc(var(--unit)*1.35);height:calc(var(--unit)*1.35);background:#1d403dda;color:#ffe39a;border-color:#f5df9a}
- #skills [data-act=e]{right:0;bottom:34%;background:#604428db;color:#ffe6ad}
- #skills [data-act=dash]{right:59%;bottom:2%}
- #skills [data-act=slam]{right:34%;bottom:47%}
- #skills [data-act=shift]{right:3%;top:0}
- #skills [data-act=echo]{right:76%;bottom:38%}
- #skills [data-act=freeze]{right:57%;top:0}
- #skills button.ready{border-color:#ffe192;box-shadow:0 0 12px #ffcb6975,inset 0 0 10px #ffca5349}
- #skills button.pressed{background:#ae7126df;transform:scale(.92)}
- #skills button.dim{opacity:.45}
-}
-
-/* ===== 测试版版本号标识 ===== */
-.verTag{display:inline-block;margin:2px 0 10px;padding:3px 10px;border:1px solid #967447;border-radius:99px;background:#fff6dcc4;color:#5a4325;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em}
-#verBadge{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);-webkit-transform:translateX(-50%);font:10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#fff6dc;opacity:.78;pointer-events:none;text-shadow:0 1px 4px #000a;white-space:nowrap}
-@media(max-height:540px),(orientation:portrait){.verTag{margin:0 0 8px;font-size:10px;padding:2px 8px}}
-
-
-#verBadge{opacity:1;font-size:12px;padding:4px 10px;border-radius:99px;background:#0b1720b8;border:1px solid #ffe1a080;color:#fff2c0;letter-spacing:.06em}
+/* 仅显示版本号，不改动任何原版布局 */
+.verTag{display:inline-block;margin:4px 0 2px;padding:2px 9px;border:1px solid #967447;border-radius:99px;background:#fff6dcc4;color:#5a4325;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em}
+#verBadge{position:absolute;left:8px;bottom:4px;font:10px/1.4 ui-monospace,monospace;letter-spacing:.06em;color:#fff6dc;opacity:.75;pointer-events:none;text-shadow:0 1px 3px #000a;z-index:4}
