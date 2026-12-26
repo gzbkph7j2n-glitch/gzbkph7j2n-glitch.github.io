@@ -1,6 +1,7 @@
 /* 基础桌面（scDeskV2==='off'）。与「复杂」桌面同一套应用、同一种打开方式：
    第一页 聊天/档案/商城/美化/设置；底栏 论坛/应用/查手机/世界书；
-   第二页 短信/外卖/地图/待办/银行/今日签；第三页 07–12（07 记忆，08 小屋，09 栖居，10 线下，其余待定）；第四至六页是五个样式小组件（按原稿尺寸排版，整体等比缩小，像 iOS 的中号/大号小组件）。
+   第二页 短信/外卖/地图/待办/银行/今日签；第三页 07–12（07 记忆，08 小屋，09 栖居，10 线下，其余待定）；第四至六页是五个样式小组件（按原稿尺寸排版，整体等比缩放到与网格同宽，像 iOS 的中号/大号小组件）。
+   v7 网格：图标顶对齐、6 行铺满一页，小组件高度 = (行数-1)×行距 + 图标边长；配色只用灰阶（白天 #eceee9，夜里 #0b0b0c），无描边、柔和阴影、等宽小标签。
    小组件仿 ins 主页：appData.theme.activeWidgets 决定显示哪些；照片（压缩到 400px 内）、便签、倒数日等存在 appData.theme.xbs。 */
 (function(){
 'use strict';
@@ -80,8 +81,13 @@ const CAT=[
 const NEW3=['xb_lyric','xb_pcard','xb_star','xb_duet','xb_vcode'];
 window.XBS_WIDGETS=CAT;
 /* 每页的摆放顺序（网格 4 列，自动紧凑排布；关掉的小组件让位给图标） */
+/* 默认摆法（v7）：每页按 6 行排满——
+   第一页 ins 主页卡 / 大时钟+拍立得 / 聊天 档案 商城 美化 / 设置；
+   第二页 胶片条 / 短信 外卖 地图 待办 / 便利贴+小月历 / 最近在听 / 银行 今日签；
+   第三页 头像卡+倒数日 / 角色近况 / 07–10 / 11 12；
+   第四至六页 大号在上、中号在下（中号落在第 4 行，与前三页的格子对齐）。 */
 const LAYOUT=[
- ['xb_ins','xb_polar','xb_clock','@chat','@archive','@shop','@beautify','@settings'],
+ ['xb_ins','xb_clock','xb_polar','@chat','@archive','@shop','@beautify','@settings'],
  ['xb_film','@sms','@takeout','@map','@todo','xb_note','xb_cal','xb_music','@bank','@fortune'],
  ['xb_couple','xb_anniv','xb_role','@memory','@cottage','@house','@offline','#11','#12'],
  ['xb_duet','xb_lyric'],['xb_star','xb_pcard'],['xb_vcode']];
@@ -249,18 +255,30 @@ function render(){if(!root)return;const t=st();
  <nav class="xbs-dock">${DOCK.map(a=>icon(a[0],a[1])).join('')}</nav>`;
  main.querySelectorAll('.xbs-pg').forEach((p,i)=>p.inert=i!==pg);
  tick(true);lastSig=sig();fit()}
-function fit(){if(!root)return;const p=root.querySelector('.xbs-pg');if(!p)return;const cs=getComputedStyle(p);
+/* 网格：列宽 cw、图标 ic≈0.66×列距（与 iOS 60px 图标/84px 列距同比例）；行高取「2×2 小组件正好是正方形」的值，屏幕矮时压到 6 行放得下。
+   小组件高 = (行数-1)×行距 + 图标边长：底边与第二行图标的底边齐平，上下两块小组件之间空出的正好是一行名字的位置。 */
+let G={pitch:0,ic:50,w:0,h:0};
+function fit(){if(!root)return;const p=root.querySelector('.xbs-pg:not(.kp)')||root.querySelector('.xbs-pg');if(!p)return;const cs=getComputedStyle(p);
  const w=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
- if(!(w>0&&h>0))return;const gx=14,gy=12,cw=(w-3*gx)/4,rh=Math.max(56,Math.min(cw*.98,(h-5*gy)/6));root.style.setProperty('--r',rh.toFixed(1)+'px');scaleK(w,h)}
+ if(!(w>0&&h>0))return;const gx=14,gy=14,cw=(w-3*gx)/4,ic=Math.round(Math.max(44,Math.min(64,(cw+gx)*.66))),rh=Math.max(ic+24,Math.min(2*cw+gx-ic-gy,(h-5*gy)/6));
+ const S=root.style;S.setProperty('--r',rh.toFixed(1)+'px');S.setProperty('--gy',gy+'px');S.setProperty('--ic',ic+'px');S.setProperty('--u',Math.min(cw,rh).toFixed(1)+'px');
+ G={pitch:rh+gy,ic,w,h};scaleK(w,h)}
 /* 第四页起的样式小组件：原稿按固定尺寸排（中号 346×152、大号 346×316，即原来 4×2 / 4×4 格的大小），
    再整体等比缩小：大号约占屏宽 0.68 的高度（参照 iOS 主屏上大号小组件的比例），中号用同一个比例，宽度对齐。 */
 const KD={M:[346,152],L:[346,316]},KG=24;
+/* v7：宽度与网格同宽（和 ins 主页卡一样宽）；中号的高度与网格里 4×2 的小组件相同（内部按比例拉高一点，排版是弹性的），
+   大号保持原稿比例；上下两块之间的空隙与网格里上下两块小组件之间的空隙相同（行距−图标边长）。 */
 function scaleK(w,h){const P=[...root.querySelectorAll('.xbs-pg.kp')];if(!P.length)return;
- let k=Math.min(1,(root.clientWidth||390)*.68/KD.L[1],w/KD.L[0]);
- P.forEach(p=>{const z=[...p.querySelectorAll('.k-sz')];if(!z.length)return;const s=z.reduce((a,e)=>a+KD[e.classList.contains('kL')?'L':'M'][1],0);k=Math.min(k,(h-KG*(z.length-1)-4)/s)});
- root.style.setProperty('--kg',KG+'px');
- root.querySelectorAll('.k-sz').forEach(z=>{const d=KD[z.classList.contains('kL')?'L':'M'],o=z.parentElement;
-  o.style.width=(d[0]*k).toFixed(2)+'px';o.style.height=(d[1]*k).toFixed(2)+'px';z.style.transform=`scale(${k.toFixed(4)})`})}
+ const pitch=G.pitch||(h/6),ic=G.ic||50,mH=pitch+ic;
+ let k=w/KD.L[0];
+ P.forEach(p=>{const z=[...p.querySelectorAll('.k-sz')];if(!z.length)return;const nL=z.filter(e=>e.classList.contains('kL')).length,nM=z.length-nL;
+  if(nL)k=Math.min(k,(h-nM*mH-KG*(z.length-1)-4)/(nL*KD.L[1]))});
+ k=Math.max(.5,k);
+ P.forEach(p=>{const z=[...p.querySelectorAll('.k-sz')];let gap=KG;
+  if(z.length>1){const vg=pitch-ic,tot=z.reduce((a,e)=>a+(e.classList.contains('kL')?KD.L[1]*k:mH),0);gap=tot+vg*(z.length-1)<=h-2?vg:KG}
+  p.style.setProperty('--kg',gap.toFixed(1)+'px')});
+ root.querySelectorAll('.k-sz').forEach(z=>{const L=z.classList.contains('kL'),d=KD[L?'L':'M'],o=z.parentElement,oh=L?d[1]*k:mH;
+  o.style.width=(d[0]*k).toFixed(2)+'px';o.style.height=oh.toFixed(2)+'px';z.style.height=L?'':(oh/k).toFixed(2)+'px';z.style.transform=`scale(${k.toFixed(4)})`})}
 function tick(force){if(!root)return;const n=new Date(),q=s=>root.querySelector(s);
  const h=q('[data-h]'),m=q('[data-m]');if(h&&(force||h.textContent!==p2(n.getHours())))h.textContent=p2(n.getHours());if(m&&(force||m.textContent!==p2(n.getMinutes())))m.textContent=p2(n.getMinutes());
  const w=q('[data-wd]');if(w){const s=T('wd');if(w.textContent!==s)w.textContent=s}

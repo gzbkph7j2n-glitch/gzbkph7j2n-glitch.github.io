@@ -57,7 +57,7 @@
 /* 1 ins 主页卡 */
 .xbs-w.ins{display:flex;flex-direction:column;gap:9px;padding:12px 13px}
 .xbs-w.ins .hd{display:flex;align-items:center;gap:10px;min-width:0}
-.xbs-w.ins .av{flex:none;width:calc(var(--r,72px)*.62);height:calc(var(--r,72px)*.62);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--ph);color:var(--t2);box-shadow:0 0 0 2px var(--ring),0 0 0 3px rgba(127,168,134,.5)}
+.xbs-w.ins .av{flex:none;width:calc(var(--u,72px)*.62);height:calc(var(--u,72px)*.62);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--ph);color:var(--t2);box-shadow:0 0 0 2px var(--ring),0 0 0 3px rgba(127,168,134,.5)}
 .xbs-w.ins .av svg{width:18px;height:18px}.xbs-w.ins .av img{width:100%;height:100%;object-fit:cover}
 .xbs-w.ins .id{flex:1;min-width:0}
 .xbs-w.ins .nm{font-size:14px;font-weight:500;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -91,7 +91,7 @@
 /* 3 大时钟 */
 .xbs-w.clock{display:flex;flex-direction:column;padding:14px 16px 14px}
 .xbs-w.clock .wd{font:italic 400 13px var(--se);color:var(--t2);letter-spacing:.04em}
-.xbs-w.clock .tm{margin-top:auto;display:flex;flex-direction:column;font-size:calc(var(--r,72px)*.62);font-weight:200;line-height:.95;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.xbs-w.clock .tm{margin-top:auto;display:flex;flex-direction:column;font-size:calc(var(--u,72px)*.62);font-weight:200;line-height:.95;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .xbs-w.clock .dt{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:var(--t2);letter-spacing:.08em;white-space:nowrap}
 .xbs-w.clock .dt i{flex:none;width:5px;height:5px;border-radius:50%;background:var(--g)}
 /* 4 胶片条 */
@@ -144,7 +144,7 @@
 /* 8 头像卡 */
 .xbs-w.couple{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 12px 12px}
 .xbs-w.couple .avs{display:flex;align-items:center;gap:4px}
-.xbs-w.couple .av{width:calc(var(--r,72px)*.62);height:calc(var(--r,72px)*.62);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--ph);color:var(--t2);box-shadow:0 0 0 2px var(--ring)}
+.xbs-w.couple .av{width:calc(var(--u,72px)*.62);height:calc(var(--u,72px)*.62);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--ph);color:var(--t2);box-shadow:0 0 0 2px var(--ring)}
 .xbs-w.couple .av img{width:100%;height:100%;object-fit:cover}.xbs-w.couple .av b{font-weight:300;font-size:14px}
 .xbs-w.couple .amp{font:italic 400 15px var(--se);color:var(--g)}
 .xbs-w.couple .cnt{margin-top:auto;display:flex;align-items:baseline;gap:4px}
@@ -158,14 +158,14 @@
 .xbs-w.anniv small{font-size:10.5px;letter-spacing:.06em}
 .xbs-w.anniv.empty small{font:italic 400 12px var(--se);letter-spacing:.04em}
 .xbs-w.anniv .big{margin-top:auto;display:flex;align-items:baseline;gap:4px}
-.xbs-w.anniv .big b{font-weight:200;font-size:calc(var(--r,72px)*.66);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.xbs-w.anniv .big b{font-weight:200;font-size:calc(var(--u,72px)*.66);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .xbs-w.anniv .big b.td{font-size:28px}
 .xbs-w.anniv .big span{font-size:12px;color:var(--t2)}
 .xbs-w.anniv .sub{display:flex;align-items:center;gap:6px}
 .xbs-w.anniv .sub::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--g)}
 /* 10 角色近况 */
 .xbs-w.role{display:flex;align-items:center;gap:12px;padding:10px 14px}
-.xbs-w.role .av{flex:none;width:calc(var(--r,72px)*.58);height:calc(var(--r,72px)*.58);border-radius:50%;background:rgba(47,98,51,.1);display:grid;place-items:center;overflow:hidden;color:var(--g)}
+.xbs-w.role .av{flex:none;width:calc(var(--u,72px)*.58);height:calc(var(--u,72px)*.58);border-radius:50%;background:rgba(47,98,51,.1);display:grid;place-items:center;overflow:hidden;color:var(--g)}
 .night-mode #xbsHome .xbs-w.role .av{background:rgba(127,168,134,.14)}
 .xbs-w.role .av img{width:100%;height:100%;object-fit:cover}.xbs-w.role .av b{font-weight:300;font-size:16px}
 .xbs-w.role .tx{flex:1;min-width:0}
@@ -252,7 +252,7 @@
 /* 12 签名卡（长4宽2）：头像 + 文案，胶囊标签 + 三张照片 */
 .k-sz.xbsp{padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between;color:rgb(var(--ik));font-family:var(--app-font)}
 .xbsp .k-top{display:flex;align-items:center;gap:12px;width:100%;min-width:0}
-.xbsp .k-avb{position:relative;width:min(56px,calc(var(--r,72px)*.74));height:min(56px,calc(var(--r,72px)*.74));flex-shrink:0}
+.xbsp .k-avb{position:relative;width:min(56px,calc(var(--u,72px)*.74));height:min(56px,calc(var(--u,72px)*.74));flex-shrink:0}
 .xbsp .k-avi{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;box-sizing:border-box;border:1.5px solid rgba(var(--ik),.3);background:rgba(var(--ik),.06)}
 .night-mode #xbsHome .xbsp .k-avi{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
 .xbsp .k-avi.k-e svg{width:15px;height:15px}
@@ -270,7 +270,7 @@
 .xbsp .k-fi{width:10px;height:8px;box-sizing:border-box;border:1.1px solid rgba(var(--ik),.65);border-radius:2px;display:inline-block;position:relative}
 .xbsp .k-fi::after{content:"";position:absolute;width:1.5px;height:1.5px;background:rgba(var(--ik),.65);border-radius:50%;top:1px;right:1px}
 .xbsp .k-pg{display:flex;gap:6px;width:100%;justify-content:flex-end}
-.xbsp .k-pi{display:block;width:min(48px,calc(var(--r,72px)*.64));height:min(48px,calc(var(--r,72px)*.64));box-sizing:border-box;border-radius:4px;overflow:hidden;background:rgba(var(--ik),.05);border:1px solid rgba(var(--ik),.14);flex-shrink:0}
+.xbsp .k-pi{display:block;width:min(48px,calc(var(--u,72px)*.64));height:min(48px,calc(var(--u,72px)*.64));box-sizing:border-box;border-radius:4px;overflow:hidden;background:rgba(var(--ik),.05);border:1px solid rgba(var(--ik),.14);flex-shrink:0}
 .night-mode #xbsHome .xbsp .k-pi{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25)}
 .xbsp .k-pi.k-e svg{width:13px;height:13px}
 
@@ -403,7 +403,7 @@
 .xbs-pg.kp{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--kg,24px);padding-top:14px}
 .xbs-w.kh{flex:none;position:relative;padding:0;margin:0;background:transparent;border-radius:0;overflow:visible;box-shadow:none}
 #xbsHome.wall .xbs-w.kh{-webkit-backdrop-filter:none;backdrop-filter:none}
-.k-sz{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;--r:70px;border-radius:22px;background:var(--blk);padding:13px 15px;overflow:hidden;min-width:0}
+.k-sz{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;--u:70px;border-radius:22px;background:var(--blk);padding:13px 15px;overflow:hidden;min-width:0}
 .k-sz.kM{width:346px;height:152px}.k-sz.kL{width:346px;height:316px}
 #xbsHome .xbsl,#xbsHome .xbsp,#xbsHome .xbsk,#xbsHome .xbsd,#xbsHome .xbsv{--ik:255,255,255;
  --gl:linear-gradient(135deg,rgba(128,128,132,.66) 0%,rgba(84,84,88,.72) 48%,rgba(48,48,52,.8) 100%);
@@ -461,3 +461,57 @@
 #xbsHome .xbs-dock .xbs-app{gap:0;height:100%}
 #xbsHome .xbs-dock .xbs-app .lb{display:none}
 #xbsHome .xbs-dock .xbs-app .ic{width:54px;height:54px;border-radius:17px}
+
+/* ================= 基础版整理 v7：iOS 式网格 + 统一配色 =================
+   网格：4 列，行距按屏高铺满 6 行；图标顶对齐，小组件高 = (行数-1)×行距 + 图标边长（底边与第二行图标底边齐平，像 iOS）。
+   --r 行高、--gy 行距、--ic 图标边长、--u 小组件内部的尺寸单位（≈列宽），都由 basic.js 的 fit() 算好。
+   配色：白天纸色 #eceee9、夜里纯黑 #0b0b0c；只用灰阶，点缀色是墨色；不加描边，只用柔和阴影；小标签用等宽小字。 */
+#xbsHome{background:#eceee9;--g:#2a2b29;--t2:#878985;--t3:#b4b6b1;--blk:rgba(255,255,255,.62);--blk2:rgba(255,255,255,.4);--ph:rgba(26,27,25,.045);--tape:rgba(196,199,192,.78);--ring:#f7f8f5;
+ --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--wsh:0 1px 2px rgba(20,22,18,.03),0 12px 26px -18px rgba(20,22,18,.28)}
+.night-mode #xbsHome{background:#0b0b0c;--g:#dcdcda;--t2:#8a8b8e;--t3:#4c4d50;--blk:rgba(255,255,255,.075);--blk2:rgba(255,255,255,.045);--ph:rgba(255,255,255,.06);--tape:rgba(255,255,255,.16);--ring:rgba(255,255,255,.14);--wsh:none}
+#xbsHome.wall{background:transparent}
+.xbs-pg{row-gap:var(--gy,12px)}
+/* 应用：图标顶对齐，名字紧跟在下面 */
+#xbsHome .xbs-pg .xbs-app{justify-content:flex-start;gap:7px}
+#xbsHome .xbs-pg .xbs-app .ic{width:var(--ic,50px);height:var(--ic,50px);border-radius:calc(var(--ic,50px)*.3);box-shadow:var(--wsh)}
+#xbsHome .xbs-pg .xbs-app .ic svg{width:calc(var(--ic,50px)*.47);height:calc(var(--ic,50px)*.47)}
+#xbsHome .xbs-pg .xbs-app.vac .ic{box-shadow:none}
+.xbs-app .lb{font-size:10.5px}
+/* 小组件：统一高度，顶对齐 */
+.xbs-w{box-shadow:var(--wsh)}
+.xbs-w.w22,.xbs-w.w42{height:calc(var(--r,72px) + var(--gy,12px) + var(--ic,50px));align-self:start}
+.xbs-w.w41{height:calc(var(--ic,50px) + 18px);align-self:start}
+.xbs-w.polar,.xbs-w.film{box-shadow:none}
+.xbs-w.note{box-shadow:0 12px 24px -18px rgba(20,22,18,.4)}
+.night-mode #xbsHome .xbs-w.note{box-shadow:none}
+/* 小标签：等宽小字 */
+.xbs-w small,.xbs-w.note small,.xbs-w.anniv small,.xbs-w.anniv.empty small,.xbs-w.couple .cnt small,.xbs-w.role .rh{font:400 9.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+.xbs-w.clock .dt,.xbs-w.cal .mh>span:last-child,.xbs-w .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em}
+.xbs-w.cal .hd{font-family:var(--mono);font-size:7.5px}
+.xbs-w.role .tg{font-family:var(--mono);font-size:9px}
+/* 墨色小点缀（替换原来的绿） */
+.xbs-w.ins .av{box-shadow:0 0 0 2px var(--ring),0 0 0 3px rgba(26,27,25,.1)}
+.night-mode #xbsHome .xbs-w.ins .av{box-shadow:0 0 0 2px #0b0b0c,0 0 0 3px rgba(255,255,255,.16)}
+.xbs-w.role .av,.night-mode #xbsHome .xbs-w.role .av{background:var(--ph);color:var(--t2)}
+.xbs-w.couple .amp{color:var(--t2)}
+.xbs-w.cal .gd i.td{color:#eceee9}.night-mode #xbsHome .xbs-w.cal .gd i.td{color:#0b0b0c}
+.xbs-dots button.on{background:var(--g)!important;opacity:.85}
+.xbs-sheet .lk{color:var(--g)!important}
+/* 底栏：不要整条胶囊底板，四个图标直接立在桌面上 */
+#xbsHome .xbs-dock,.night-mode #xbsHome .xbs-dock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;left:22px;right:22px;padding:0;column-gap:14px}
+#xbsHome .xbs-dock .xbs-app .ic{width:var(--ic,54px);height:var(--ic,54px);border-radius:calc(var(--ic,54px)*.3);background:var(--blk);box-shadow:var(--wsh)}
+#xbsHome.wall .xbs-dock .xbs-app .ic{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* 第四页起：与上面网格同宽，从页顶同一条线开始 */
+.xbs-pg.kp{padding-top:12px}
+.xbs-pg.kp .xbs-w.kh{box-shadow:none}
+/* 样式小组件里去掉描边，只留底色 */
+#xbsHome .xbsp .k-cap,#xbsHome .xbsp .k-pi,#xbsHome .xbsp .k-avi,#xbsHome .xbsd .k-ai,#xbsHome .xbsd .k-cpz,#xbsHome .xbsd .k-spk,#xbsHome .xbsd .k-ip,#xbsHome .xbsp .k-eb{border:0}
+#xbsHome .xbsp .k-avi{background:rgba(255,255,255,.12)}
+#xbsHome .xbsp .k-pi{background:rgba(255,255,255,.12)}
+#xbsHome .xbsp .k-cap{background:rgba(255,255,255,.16)}
+#xbsHome .xbsd .k-ai{background:rgba(255,255,255,.1)}
+#xbsHome .xbsd .k-cpz,#xbsHome .xbsd .k-ip{background:rgba(255,255,255,.14)}
+#xbsHome .xbsd .k-tt,#xbsHome .xbsp .k-dr{font-family:var(--mono)}
+#xbsHome .xbsl .k-aw{box-shadow:none}
+#xbsHome .xbsl,#xbsHome .xbsp,#xbsHome .xbsk,#xbsHome .xbsd,#xbsHome .xbsv{--glh:inset 0 1px 0 rgba(255,255,255,.22),0 12px 28px -16px rgba(20,22,18,.45)}
+.night-mode #xbsHome .xbsl,.night-mode #xbsHome .xbsp,.night-mode #xbsHome .xbsk,.night-mode #xbsHome .xbsd,.night-mode #xbsHome .xbsv{--glh:inset 0 1px 0 rgba(255,255,255,.14),0 12px 28px -14px rgba(0,0,0,.7)}
