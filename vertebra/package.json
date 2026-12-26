@@ -1,0 +1,13 @@
+{
+  "name": "vertebra-presets",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/switches.cjs",
+    "test:gestures": "node tests/gestures.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "sharp": "0.35.6"
+  }
+}

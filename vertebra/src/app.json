@@ -1,0 +1,10 @@
+{
+  "name": "预设",
+  "id": "sc.vertebra.presets",
+  "author": "郁闭层",
+  "version": "1.2",
+  "permissions": [
+    "storage"
+  ],
+  "description": "脊骨显影 · 内置白咪饭《如果你懂得我 2.0》年下版与年上版，可随时切换"
+}

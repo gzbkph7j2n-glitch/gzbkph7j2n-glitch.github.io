@@ -2,7 +2,7 @@
    高度图 → 每块区域按高度切成多层薄片（离屏画布），逐层仿射投影叠起来，形成不规则台地和条纹断面。
    六块区域从四周飞入拼合；瞳孔是低洼的湖，水在流动；鱼群绕岛；拖动岛可转到侧面；带框标签=应用（占位）。 */
 window.mountTerrain=function(pane,vp,O){O=O||{}
- const APPS=[['07','记忆','MEMORY'],['08','小屋','COTTAGE'],['09','栖居','DWELL'],['10','线下','OFFLINE'],['11','冒险','FOLDFALL'],['12','待定','SLOT-12']]
+ const APPS=[['07','记忆','MEMORY'],['08','小屋','COTTAGE'],['09','栖居','DWELL'],['10','线下','OFFLINE'],['11','冒险','FOLDFALL'],['12','预设','VERTEBRA']]
  pane.innerHTML=`<section class="at tr">
   <div class="at-tags"><span>STRATUM CLAUSUM</span><span>OCULUS // 03</span></div>
   <div class="at-hd"><b>OCULUS</b><i>Terrain</i></div>
@@ -458,6 +458,37 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
    window.scDeskRecheck?.()
  }
  tags[4].onclick=openAdventure
+ // 12 号「预设 · 脊骨显影」：同源全屏 iframe，应用内左上角返回键 postMessage('vertebra:close') 回到岛
+ const openVertebra=()=>{
+   if(O.bg||document.getElementById('scVertebra'))return
+   const nt=night(),f=document.createElement('iframe')
+   f.id='scVertebra';f.title='预设 · VERTEBRA'
+   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:15000;border:0;display:block;background:'+(nt?'#101318':'#f5f3ed')
+   f.src='vertebra/index.html?embed=phone&t='+Date.now()+'&theme='+(nt?'night':'day')
+   const exit=document.createElement('button')
+   exit.type='button';exit.textContent='返回岛屿';exit.id='scVertebraBack'
+   exit.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:16px;z-index:15001;border:0;padding:9px 16px;border-radius:24px;font:400 11px/1 ui-monospace,Menlo,monospace;letter-spacing:1.2px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(0,0,0,.14);'+(nt?'background:rgba(30,30,32,.62);color:#e9e9e6;':'background:rgba(255,255,255,.62);color:#2a2b2a;')
+   exit.hidden=true
+   const rescue=setTimeout(()=>exit.hidden=false,9000)
+   const close=()=>{
+     clearTimeout(rescue)
+     window.removeEventListener('message',receive)
+     f.remove();exit.remove()
+     window.scDeskRecheck?.()
+     tags[5].focus({preventScroll:true})
+   }
+   function receive(e){
+     if(e.source!==f.contentWindow||e.origin!==location.origin)return
+     if(e.data==='vertebra:close')close()
+     else if(e.data==='vertebra:ready'){clearTimeout(rescue);exit.hidden=true}
+   }
+   exit.onclick=close
+   window.addEventListener('message',receive)
+   f.onload=()=>f.focus()
+   document.body.append(f,exit)
+   window.scDeskRecheck?.()
+ }
+ tags[5].onclick=openVertebra
  const openOff=()=>{window.scOpenOffline?window.scOpenOffline():null}
  tags[3].addEventListener('click',openOff)
  tags[0].addEventListener('click',()=>{window.scOpenMemory&&window.scOpenMemory()})
