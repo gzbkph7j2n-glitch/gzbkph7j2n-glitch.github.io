@@ -479,7 +479,11 @@ window.mountTerrain=function(pane,vp,O){O=O||{}
  hit.addEventListener('touchend',e=>{const t=e.changedTouches[0];end(t.clientX,t.clientY)},{passive:true})
  hit.addEventListener('mousedown',e=>start(e.clientX,e.clientY));addEventListener('mousemove',e=>move(e.clientX,e.clientY));addEventListener('mouseup',e=>end(e.clientX,e.clientY))
  addEventListener('resize',size)
+ /* 旧 iPhone：挂载时面板高度还没定，画布按错误高度绘制后被拉伸、点按坐标错位。尺寸变化时重算。 */
+ if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(()=>{const r=pane.getBoundingClientRect();if(Math.abs(r.width-rw)>.5||Math.abs(r.height-rh)>.5){rw=r.width;rh=r.height;size();if(act){last=0;wake()}}}).observe(pane)}
+ const resync=()=>{const r=pane.getBoundingClientRect();if(r.width&&r.height&&(Math.abs(r.width-W)>.5||Math.abs(r.height-H)>.5))size()}
+ addEventListener('orientationchange',()=>setTimeout(resync,300));addEventListener('pageshow',resync)
  if(O.bg){pane.classList.add('at-bgmode');return}
  window.__eyeland={restart(){t0=performance.now()},ripple(){ripples.push({u:.2,v:-.1,t:performance.now()/1000})},rot(y,p){tyaw=y;tpitch=p},frame(n){last=n;draw(n)},cv}
- return {active(on){on=!!on;if(on===act)return;act=on;if(on){last=0;wake()}else{cap=null;if(raf){cancelAnimationFrame(raf);raf=0}}}}
+ return {active(on){on=!!on;if(on===act)return;act=on;if(on){resync();last=0;wake()}else{cap=null;if(raf){cancelAnimationFrame(raf);raf=0}}}}
 }
