@@ -1,175 +1,321 @@
+import {floor,dive,swim,command,depthHint,target} from './lagoon.mjs'
 import {clamp} from './valley.mjs'
 export const chapters=['风谷群岛','圣诞雪镇','月海星宫']
-export const regions=[null,['雪松邮局','双铃广场','冰封湖','极光山巅','平安夜之树'],['月相庭','流星湾','双星镜','星盘塔','鲸歌神殿']]
+export const regions=[null,['雪松邮局','双铃钟楼','冰下藏湾','极光悬链站','平安夜之树'],['月相花园','流星回廊','双生镜湖','逆转星盘','鲸歌神殿']]
 const {sin,cos,PI,hypot,abs}=Math
 export const center=(n,i)=>({x:i*34,y:(n===1?[0,-4,-7,-5,-9]:[0,4,7,11,16])[i],z:[0,-8,5,-6,0][i]})
-export const route=(n,i,t)=>{
+export function route(n,i,t){
  const a=center(n,i),b=center(n,i+1),f=sin(t*PI)
  return {x:a.x+6.5+21*t,z:a.z+(b.z-a.z)*t+(i%2?-1:1)*(stepping(n,i)?1:4)*f,y:a.y+(b.y-a.y)*t+f*(n===1?2.3+1.8*sin(2*t*PI):stepping(n,i)?2.5:5)}
 }
 export const stepping=(n,i)=>n===2&&(i===1||i===3)
-export const rocks=i=>[.2,.4,.6,.8].map((t,k)=>({...route(2,i,t),phase:k%2}))
-// offsets, elevation, action, name
+export const rocks=i=>[.2,.4,.6,.8].map((t,k)=>({...route(2,i,t),phase:(i===1?[0,1,0,1]:[1,0,0,1])[k]}))
+export const chain=(n,i)=>n===1&&i===3
+export const gates=(n,i)=>chain(n,i)?[{t:.32,type:'chain',side:1},{t:.68,type:'chain',side:0}]:n===1?[
+ {t:.28,type:'lane',side:i%2?1:-1},{t:.56,type:'jump'},{t:.84,type:'lane',side:i%2?-1:1}
+]:[{t:.33,type:'phase',side:i?1:0},{t:.76,type:'phase',side:i?0:1}]
+export const radius=(n,i,a)=>9.65+1.16*sin(3*a+i*2+n)+.54*sin(7*a+i)+.34*cos(11*a+n)
+export const trench=(n,i)=>n===1?(i===1?1.35:i===2?4.5:0):i===2?1.75:i===4?3.35:0
+export const width=(n,i,a)=>radius(n,i,a)*(n===1&&i===2?1.08:1)
+export function top(n,i,x,z){
+ const r=hypot(x,z)
+ if(r>width(n,i,Math.atan2(z,x)))return null
+ if(abs(x)<trench(n,i))return null
+ return .17*sin(x*.68+i)*sin(z*.72)+.47*clamp((abs(z)-4.7)*.62,0,1)+.12*cos(x*1.13-z)*clamp(r-6,0,1)
+}
 const snow=[
- [[-2,-3,0,'e','红礼盒'],[0,3,0,'e','绿礼盒'],[3,-1,0,'e','金礼盒']],
- [[-2,-2,0,'echo','银铃'],[2,2,0,'e','金铃']],
- [[-2,2,0,'slam','冰晶'],[0,-3,0,'slam','冰晶'],[3,1,0,'slam','冰晶']],
- [[0,0,0,'freeze','飞星']],
- [[-2,3,0,'e','彩灯'],[-1,-3,0,'e','花环'],[1,0,0,'e','树顶星']]
+ [[3.4,-3,1.25,'e','金包裹'],[-3.6,-4.4,.74,'e','红包裹'],[.3,4.6,1.68,'e','绿包裹']],
+ [[-3.15,-3.85,1.38,'echo','西钟'],[3.3,3.75,2.15,'e','东钟']],
+ [[-3.15,2,.38,'slam','冰闸'],[-.1,-2.25,.62,'slam','冰闸'],[3.25,1.6,.28,'slam','冰闸']],
+ [[-3,-3.55,1.18,'e','缆车闸'],[2.8,1.35,4.25,'freeze','极光星']],
+ [[-3.2,3.2,1.25,'echo','雪人基座'],[2.9,-2.35,3.72,'e','树灯'],[-.9,-3.5,6.12,'e','树顶星']]
 ]
 const moon=[
- [[-2,-2,1.05,'e','新月',0],[1,2,1.75,'e','满月',1],[4,-1,2.45,'e','残月',0]],
- [[0,0,0,'freeze','流星']],
- [[-2,3,0,'echo','蓝星',0],[2,-3,0,'e','金星',1]],
- [[-2,-2,1.2,'slam','内环',1],[0,2,2.1,'slam','中环',0],[3,-1,2.9,'slam','外环',1]],
- [[-2,2,1.7,'e','鲸歌',1],[1,-2,3,'e','潮声',0],[4,0,4.2,'e','星门',1]]
+ [[-3.3,-3.45,1.9,'e','新月',0],[.4,2.6,3.52,'e','满月',1],[4.3,-1.8,5.3,'e','残月',0]],
+ [[0,0,1.2,'freeze','蓝彗星',0],[0,0,1.2,'freeze','金彗星',1]],
+ [[-3.85,0,.45,'echo','镜心'],[-3.52,-4,1.75,'e','双生北镜',1],[-3.52,4,2.96,'e','双生南镜',0]],
+ [[-3.85,-2.45,1.08,'slam','西环'],[.1,3.55,1.08,'slam','南环'],[3.85,-2.45,1.08,'slam','东环']],
+ [[-4.8,-3.1,2,'echo','潮汐之眼',1],[.35,2.2,5.5,'e','鲸背',0],[4.9,-1.5,8.6,'e','鲸歌之门',1]]
 ]
-export function marks(n,i,env=0){
+export const dist=(p,q)=>hypot(p.x-q.x,p.z-q.z)
+export function marks(n,i,time=0){
  const c=center(n,i)
  return (n===1?snow:moon)[i].map(([x,z,y,act,name,phase],j)=>{
-  if(act==='freeze'){x=3.5*cos(env*1.17);z=3.5*sin(env*1.17)}
-  return {x:x+c.x,y:y+c.y,z:z+c.z,act,name,phase,j}
+  if(n===2&&i===1){const a=time*.82+j*PI;x=4.28*cos(a);z=4.28*sin(a)}
+  if(n===1&&i===3&&j===1){x=2.8+1.96*cos(time*1.17);z=1.35+1.96*sin(time*1.17)}
+  if(n===2&&i===4&&j===1)x+=1.15*sin(.7*time)
+  return {x:x+c.x,y:y+c.y,z:z+c.z,act,name,phase,j,r:n===1&&i===2?1.75:n===2&&i===4?1.88:1.6}
  })
 }
+// Extra landings and moving elevators. Rendering, map and collisions share these coordinates.
+export function stairs(n,i,time=0){
+ const c=center(n,i)
+ const rows=(n===1?[
+  [[-1,3,.8,1.1],[3,4,1.2,1.1],[-.4,-5.65,1,1.3]],
+  [[-1.65,-2.12,1.48,1.15],[0,0,1.65,1.55],[1.7,2,1.86,1.36]],
+  [[-5.22,-2,.12,1.15],[5.18,-1,.23,1.26]],
+  [[-.65,-2.6,2.32+1.48*sin(time*1.03),1.52],[2.8,1.35,4.25,2.76]],
+  [[-.75,4.17,2.35,1.33],[2.55,3.4,3.07,1.42],[4.15,.72,3.42,1.37],[1.85,-4.67,4.93,1.38]]
+ ]:[
+  [[-.82,-.6,2.69,1.45,1],[3,1.8,4.22,1.22,0]],
+  [[-4.28,0,1.16,1.98],[4.28,0,1.16,1.98]],
+  [[3.52,4,1.75,1.6],[3.52,-4,2.96,1.6],[0,0,.5,2.08]],
+  [[0,-.36,.23,1.62]],
+  [[-2.45,.08,3.56,1.34,0],[2.64,-.36,6.84,1.28,1]]
+ ])[i]
+ return rows.map(([x,z,y,r,phase],j)=>({x:x+c.x,y:y+c.y,z:z+c.z,r,j,phase}))
+}
+export const bridgeOn=(n,i,parts,flags)=>flags[i]||parts[i]>0
+export const bellBeat=t=>Math.sin(t*2.12)
 export function motes(n,i){
  const c=center(n,i)
- return [[-4,3.8],[3,-4.6],[-3,-4]].map(([x,z],k)=>{
+ return [[-5.2,4.3],[5.3,-3.85],[-5.1,-4.18]].map(([x,z],k)=>{
   if(k===2&&i<4){
    const p=route(n,i,stepping(n,i)?.6:.55)
-   if(!stepping(n,i))p.z+=i%2?-1.6:1.6
+   if(!stepping(n,i))p.z+=chain(n,i)?1.35:n===1?(i%2?-1.6:1.6):0
    return p
   }
-  return {x:c.x+x,z:c.z+z,y:c.y}
+  return {x:c.x+x,z:c.z+z,y:c.y+(top(n,i,x,z)||0)}
  })
 }
-const prompts={e:'互动',echo:'留影',slam:'跳起下砸',freeze:'定时后互动'}
-const distance=(p,q)=>hypot(p.x-q.x,p.z-q.z)
 export class Expedition{
  constructor(n,file={},emit=()=>{}){
   this.level=n;this.emit=emit;this.flags=regions[n].map((_,i)=>!!file.flags?.[i])
-  this.collected=new Set(file.collected||[])
-  this.i=clamp(file.i|0,0,4)
+  this.collected=new Set(file.collected||[]);this.i=clamp(file.i|0,0,4)
   this.phase=file.phase===1?1:0
   this.parts=regions[n].map((_,i)=>this.flags[i]?marks(n,i).length:clamp(file.parts?.[i]|0,0,marks(n,i).length-1))
+  this.found=!!file.found;this.pearl=!!file.pearl;this.pole=0
+  this.cells=[0,1].map(j=>clamp(+file.cells?.[j]||0,0,1))
+  if(n===1&&!this.flags[2])this.parts[2]=0
+  this.dials=file.dials==null?2:file.dials&7
   this.clock=this.env=this.stepTime=this.fold=0;this.side=false
   this.reset()
  }
- save(){return {flags:this.flags,parts:this.parts,collected:[...this.collected],i:this.i,phase:this.phase}}
+ save(){return {cells:this.cells,found:this.found,pearl:this.pearl,flags:this.flags,parts:this.parts,collected:[...this.collected],i:this.i,phase:this.phase,dials:this.dials}}
  reset(){
   const c=this.base
-  Object.assign(this,{...c,x:c.x-5.25,speed:0,vy:0,air:0,dir:[1,0],ground:true,rail:null,yaw:0,pitch:0,dash:0,cool:0,freeze:0,freezeCD:0,slam:false,impact:0,hit:0,echo:null,magnet:0})
-  if(this.parts[this.i]===1&&this.items[0].act==='echo')this.echo=this.items[0]
+  Object.assign(this,{...c,x:c.x-6.1,speed:0,vy:0,air:0,dir:[1,0],ground:true,rail:null,yaw:0,pitch:0,dash:0,cool:0,freeze:0,freezeCD:0,slam:false,impact:0,hit:0,echo:null,magnet:0,wet:false,locked:null,pulse:0,grace:.12,standing:null})
+  this.y=c.y+top(this.level,this.i,-6.1,0)
+  this.resume()
+ }
+ resume(){
+  this.echo=null
+  if(this.parts[this.i]&&!this.flags[this.i]&&this.items[0].act==='echo')this.echo=this.items[0]
+
  }
  get base(){return center(this.level,this.i)}
  get items(){return marks(this.level,this.i,this.env)}
- get task(){return this.items[this.parts[this.i]]}
+ get hanging(){return this.rail&&chain(this.level,this.rail.i)}
+ get task(){return this.flags[this.i]?null:this.items[this.parts[this.i]]}
  get location(){return regions[this.level][this.i]}
- get canFold(){return !this.magnet}
+ get canFold(){return this.wet||this.hanging||!this.magnet}
+ get lens(){return this.level===2&&this.i===2&&!!this.echo}
+ get reflected(){if(this.locked&&this.freeze)return this.locked;const c=this.base;return {x:2*c.x-this.x,y:this.y,z:2*c.z-this.z}}
+ get puzzle(){return this.level===2&&this.i===3&&!this.flags[3]}
+ get sync(){return abs(bellBeat(this.env))<.36}
+ get nearby(){return this.items.find(p=>this.near(p,p.act==='freeze'?1.39:1.66))}
  get terrain(){
+  if(this.wet)return null
   if(this.rail)return {h:this.y}
   let best=null
-  const test=(p,r,i)=>{if(distance(this,p)<=r&&(!best||p.y>best.h))best={h:p.y,i}}
+  const n=this.level
+  const test=(p,r,i,key)=>{if(dist(this,p)<=r&&this.y>=p.y-.23&&(!best||p.y>best.h))best={h:p.y,i,key}}
   for(let i=Math.max(0,this.i-1);i<=Math.min(4,this.i+1);i++){
-   const c=center(this.level,i)
-   test(c,8.1,i)
-   if(this.level===2){
-    for(let p of marks(2,i,this.env))if(p.y>c.y&&this.y>=p.y-.23)test(p,1.54,i)
-    if(stepping(2,i)&&this.flags[i])for(const p of rocks(i))if(this.phase===p.phase&&this.y>=p.y-.23)test(p,1.94,this.i)
+   if(i>this.i&&!this.flags[this.i])continue
+   const c=center(n,i),x=this.x-c.x,z=this.z-c.z
+   if(abs(x)<12){
+    const y=top(n,i,x,z)
+    if(y!=null&&this.y>=c.y+y-.23&&(!best||c.y+y>best.h))best={h:c.y+y,i}
+    const active=bridgeOn(n,i,this.parts,this.flags)
+    if(active||!(n===1&&(i===1||i===3||i===4)||n===2&&(i===2||i===4))){
+     for(const p of stairs(n,i,this.env))if(p.phase==null||p.phase===this.phase||this.flags[i])test(p,p.r,i,'s'+p.j)
+    }
+    for(const p of marks(n,i,this.env)){
+     if(p.act==='freeze'||n===1&&i===2&&p.j!==0&&!this.flags[i])continue
+     if(n===2&&(i===0||i===4)&&p.phase!==this.phase&&!this.flags[i])continue
+     test(p,p.r,i,'p'+p.j)
+    }
    }
+   if(stepping(n,i)&&this.flags[i])for(const p of rocks(i))if(this.phase===p.phase&&this.y>=p.y-.23)test(p,1.94,this.i)
   }
   return best
  }
- near(p,r=1.58){return !!p&&distance(this,p)<r&&abs(this.y-p.y)<1}
+ near(p,r=1.61){return !!p&&dist(this,p)<r&&abs(this.y-p.y)<.85}
  get action(){
   if(!this.ground||this.rail)return null
-  if(this.near(this.task))return {kind:'task'}
+  if(this.task&&(this.near(this.task)||this.nearby))return {kind:'task'}
   for(const d of [1,-1]){
    const i=this.i-(d<0?1:0)
    if(i<0||i>3||!this.flags[i]||stepping(this.level,i))continue
-   if(this.near(route(this.level,i,d>0?0:1),1.82))return {kind:'ride',d,i}
+   if(this.near(route(this.level,i,d>0?0:1),1.78))return {kind:'ride',d,i}
   }
   return null
  }
  get objective(){
+  if(this.wet){const p=target(this),c=this.base;return {...p,x:p.x+c.x,y:p.y+c.y+floor,z:p.z+c.z}}
   if(this.rail)return null
-  if(this.task)return this.task
   const i=this.i
+  if(this.puzzle)return {...this.base,name:'三环同亮'}
+  if(this.lens&&this.parts[2]===2&&!(this.locked&&this.freeze))return this.items[1]
+  if(this.task){
+   if(!this.i&&this.level===1)return {...this.base,name:'投递密码'}
+   if(this.i===1&&this.level===2)return {...stairs(2,1)[this.parts[1]],name:this.task.name}
+   return this.task
+  }
   if(stepping(this.level,i)){
    const p=rocks(i).find(q=>q.x>this.x+1.4)
-   return p?{...p,name:p.phase?'金色星阶':'蓝色星阶'}:{...route(2,i,1),name:'对岸'}
+   return p?{...p,name:p.phase?'金色星阶':'蓝色星阶'}:{...route(this.level,i,1),name:'对岸'}
   }
-  if(i<4)return {...route(this.level,i,0),name:this.level===1?'雪橇':'星轨'}
+  if(i<4)return {...route(this.level,i,0),name:chain(this.level,i)?'悬链':this.level===1?'雪橇':'星轨'}
   const p=motes(this.level,i).find((p,j)=>!this.collected.has(i*3+j))
   return p?{...p,name:'光灵'}:null
  }
  get hint(){
-  const p=this.task,a=this.action
-  if(this.rail)return '左右移动收集光灵　·　冲刺加速'
-  if(a?.kind==='ride'&&(!p||a.d>0))return '按互动'+(this.level===1?'乘雪橇':'乘星轨')+(a.d>0?'出发':'返回')
-  if(this.level===2){
-   for(let k of [1,3])if(k===this.i&&this.flags[k]&&this.x>34*k+5&&this.x<34*(k+1)-5)
-    return this.objective.name==='对岸'?'跳向对岸的星门':('跳向'+this.objective.name+'，落地前切成同色')
+  if(this.wet)return depthHint(this)
+  const p=this.task,a=this.action,j=this.parts[this.i]
+  if(this.rail){
+   const r=this.rail,g=r.checks[r.next]
+   if(this.hanging&&g)return '换到'+(g.side?'红':'蓝')+'链 · 切成异色极 · '+(abs(g.t-r.t)<.135?'现在跳跃！':'接近时跳跃')
+   if(this.hanging)return '悬链已接通 · 准备靠岸'
+   return !g?'前方靠岸 · 冲刺加速':g.type==='lane'?'前方木栅 · 靠'+(g.side*r.d>0?'右':'左')+'走':g.type==='jump'?'横杆 · 靠近时跳跃':'穿过星门前切成'+(g.side?'金月':'蓝月')
   }
-  if(!p)return this.i===4?'点地名切换关卡，或继续找光灵':stepping(this.level,this.i)?'去前方蓝色星阶，跳跃切换月相':'走到前方金环，按互动出发'
-  if(p.act==='freeze')return this.freeze?'靠近'+p.name+'，按互动捕获':'靠近旋转的'+p.name+'，按定时让它停住'
-  let phase=p.phase===undefined?'':p.phase===this.phase?'':('切换到'+(p.phase?'金月':'蓝月')+' · ')
-  const count=this.items.length>1?' '+(this.parts[this.i]+1)+'/'+this.items.length:''
-  return phase+p.name+count+' · '+(p.act==='echo'?'站在光圈里留影':p.act==='slam'?'在光圈上方跳起下砸':p.y>this.y+.45?'跳上石台互动':'靠近光柱按互动')
+  if(a?.kind==='ride'&&(!p||a.d>0))return '按互动'+(chain(this.level,a.i)?'挂上悬链':this.level===1?'乘雪橇':'乘星轨')+(a.d>0?'出发':'返回')
+  if(this.level===1&&this.i===2&&this.flags[2]&&this.near(this.items[0]))return '从这里再次下砸，可以返回冰下寻宝'
+  if(!p)return this.i===4?'点地名查看路线，或寻找光灵':stepping(this.level,this.i)?'看星阶的颜色，落地前切换月相':'去前方金环，按互动出发'
+  if(this.level===1)return [
+   '邮戳顺序：日光、炉火、松针 · '+j+'/3',
+   !j?'跳上西钟台，留个雪人压住绳索':this.near(p)?(this.sync?'钟锤居中！现在按互动':'等摆锤划过中心 · 可用定时'):'踏上亮起的木桥，去东钟台',
+   '跳到蓝冰上方，空中下砸潜入水底',
+   !j?'登上左侧绞盘，互动启动升降台':this.freeze?'跳上高台，靠近飞星互动':'乘升降台上山，定住飞星再互动',
+   !j?'留影压住树根的雪花纹章':j===1?'沿树旁亮起的木台向上，点亮树灯':'从树灯后方绕到顶层，挂上星星'
+  ][this.i]
+  return [
+   '同色平台才能落脚 · '+p.name+' · '+(p.phase?'金月':'蓝月'),
+   (j?'金星入东环':'蓝星入西环')+'时定住，再同色互动',
+   !j?'在西岸镜心留影，唤醒镜像':j===1?'登北镜，切金月与对岸镜像共鸣':this.locked&&this.freeze?'赶到南镜，切蓝月互动 · '+this.freeze.toFixed(1)+' 秒':this.freezeCD?'回北镜，等定时恢复':'站回北镜，按定时锁住对岸的影子',
+   '下砸会翻转相邻环 · '+[1,2,4].map(b=>this.dials&b?'◆':'◇').join('  ')+' · 全亮解锁',
+   !j?'切金月，跳上潮汐之眼留影':j===1?'切蓝月，借上升气流跳上鲸背互动':'向星门跳，落地前切金月并互动'
+  ][this.i]
  }
- solve(k){
-  let p=this.task
-  if(!this.near(p)||!this.ground)return false
-  if(p.phase!==undefined&&this.phase!==p.phase){this.emit('tip','切换到'+(p.phase?'金月':'蓝月'));return false}
-  if(p.act==='freeze'&&!this.freeze){this.emit('tip','先按定时');return false}
-  if(k!==(p.act==='freeze'?'e':p.act)){this.emit('tip',prompts[p.act]);return false}
-  if(p.act==='echo')this.echo={...p}
-  this.parts[this.i]++
-  this.impact=.34
-  if(!this.task){
-   this.flags[this.i]=true;this.echo=null
-   this.emit(this.i===4?'final':'seal',this.i)
-  }else{this.emit('tone',p.j);this.emit('tip',p.act==='echo'?'影子留下了，去另一边互动':p.name+'已点亮');this.emit('camp')}
+ fail(msg){this.emit('tip',msg);return false}
+ solve(key){
+  const i=this.i,n=this.level,k=this.parts[i],p=this.task,b=this.nearby
+  if(!p&&this.ground&&n===1&&i===2&&key==='slam'&&this.near(this.items[0])){
+   dive(this);return true
+  }
+  if(!p||!this.ground)return false
+  if(this.puzzle&&b&&key==='slam'){
+   this.dials^=[3,7,6][b.j];this.impact=.38;this.emit('tone',b.j)
+   if(this.dials!==7){this.emit('camp');this.emit('tip','相邻的星环也反转了');return true}
+  }else{
+   if(!this.near(p)){
+    if(n===1&&i===0&&b&&key==='e')return this.fail('邮戳不符 · 日光、炉火、松针分别对应哪种颜色？')
+    return false
+   }
+   if(p.phase!==undefined&&this.phase!==p.phase)return this.fail('切换到'+(p.phase?'金月':'蓝月'))
+   if(p.act==='freeze'){
+    if(!this.freeze)return this.fail('先按定时')
+    if(n===2&&dist(p,stairs(n,i)[k])>1.66)return this.fail('彗星没有对准星环，再试一次')
+   }
+   if(key!==(p.act==='freeze'?'e':p.act))return this.fail(this.hint)
+   if(n===1&&i===1&&k&&!this.sync)return this.fail('没对上钟摆，等它回到中间')
+   if(n===2&&i===2&&k&&(!this.lens||!this.near(p,1.32)||dist(this.reflected,stairs(n,i)[0])>1.32||k===2&&!(this.locked&&this.freeze)))return this.fail('移动到镜台中央，让对岸的影子也站稳')
+   if(n===1&&i===2){dive(this);return true}
+   if(p.act==='echo')this.echo={...p}
+  }
+  this.parts[i]=this.puzzle?3:k+1;this.impact=.34
+  if(this.parts[i]===this.items.length){
+   this.flags[i]=true;this.echo=null
+   this.emit(i===4?'final':'seal',i)
+  }else{this.emit('tone',p.j);this.emit('tip',p.act==='echo'?'留影已就位':p.name+'已启动');this.emit('camp')}
   return true
  }
  press(k){
-  if(this.rail){if(k==='dash'){this.rail.boost=1;this.emit('boost');return true}return false}
+  if(this.wet&&k!=='dash'&&k!=='freeze')return command(this,k)
+  if(this.hanging){
+   const r=this.rail,g=r.checks[r.next]
+   if(k==='shift'){this.pole=1-this.pole;return true}
+   if(k==='jump'&&g){
+    if(abs(g.t-r.t)>.135)return this.fail('等两条链靠近，再跳跃')
+    if(this.pole===g.side)return this.fail('同色会弹开，先切换到异色磁极')
+    r.jump=1;r.next++;this.emit('jump');return true
+   }
+   return false
+  }
+  if(this.rail){
+   if(k==='dash'){this.rail.boost=.6;this.emit('boost');return true}
+   if(k==='jump'&&!this.rail.jump){this.rail.jump=1;this.emit('jump');return true}
+   if(k!=='shift'||this.level!==2)return false
+  }
   if(k==='shift'){
    if(this.level===2){this.phase=1-this.phase;this.emit('tip',this.phase?'金月':'蓝月')}
    else if(!this.magnet){this.magnet=3;this.emit('tip','铃声吸引附近的光灵')}else return false
    this.emit('shift',false);return true
   }
-  if(k==='jump'&&(this.ground||this.air<2)){this.air=this.ground?1:this.air+1;this.ground=false;this.vy=8.4;this.slam=false;this.emit('jump');return true}
+  if(k==='jump'&&(this.ground||this.grace>0||this.air<2)){
+   this.air=this.ground||this.grace>0?1:this.air+1;this.grace=0;this.ground=false;this.slam=false;this.standing=null
+   this.vy=this.level===2&&this.i===4&&this.echo&&abs(this.x-this.base.x+2.45)<1.5?11.4:8.4;this.emit('jump');return true
+  }
   if(k==='dash'&&!this.cool){this.cool=.86;this.dash=.19;this.emit('boost');return true}
   if(k==='slam'&&!this.ground){this.vy=-17;this.slam=true;return true}
-  if(k==='freeze'&&!this.freezeCD){this.freeze=4;this.freezeCD=5.5;this.emit('tone',2);return true}
+  if(k==='freeze'&&!this.freezeCD){
+   this.locked=null
+   if(this.lens&&this.parts[2]===2){
+    if(!this.near(this.items[1],1.32))return this.fail('先站到北镜中心，再定住影子')
+    this.locked=this.reflected
+   }
+   this.freeze=this.locked?6:4;this.freezeCD=this.freeze+1.5;this.emit('tone',2);return true}
   if(k==='echo'||k==='e'){
    const a=this.action
    if(k==='e'&&a?.kind==='ride'){
-    this.rail={...a,t:a.d>0?0:1,lane:0,boost:0};this.ground=false;this.dash=0;this.emit('grind');return true
+    const checks=gates(this.level,a.i);if(a.d<0)checks.reverse()
+    this.rail={...a,t:a.d>0?0:1,lane:0,jump:0,boost:0,next:0,checks}
+    if(this.hanging){this.pole=1;checks[0].side=1;checks[1].side=0}
+    this.ground=false;this.dash=0;this.emit('grind');return true
    }
    if(a?.kind==='task')return this.solve(k)
-   this.emit('tip',this.hint)
+   return this.fail(this.hint)
   }
   return false
  }
  tick(dt,u=0,v=0){while(dt>1e-7){const d=Math.min(1/90,dt);this.step(d,u,v);dt-=d}}
+ ride(dt,u){
+  const r=this.rail
+  r.t=clamp(r.t+dt*r.d*(r.boost?.29:.163),0,1);r.boost=Math.max(0,r.boost-dt)
+  if(!this.hanging)r.lane=clamp(r.lane+u*dt*r.d*4.6,-2,2);r.jump=Math.max(0,r.jump-dt*1.08)
+  const g=r.checks[r.next]
+  if(g&&(r.t-g.t)*r.d>=0){
+   if(this.hanging){
+    r.t=g.t-r.d*.015
+   }else if(g.type==='jump'?sin(PI*r.jump)<.38:g.type==='phase'?g.side!==this.phase:r.lane*g.side<.48){
+    r.t=clamp(g.t-r.d*.235,.02,.98);r.boost=0;r.jump=0;this.hit=.45
+    this.emit('tip',g.type==='lane'?'移到灯笼一侧再过栅栏':g.type==='jump'?'离横杆一辆雪橇时起跳':'穿门前切换月相')
+   }else{r.next++;this.emit('tone',r.next)}
+  }
+  const p=route(this.level,r.i,r.t),q=route(this.level,r.i,r.t+.005*r.d)
+  if(this.hanging){
+   const to=r.next===1?1:-1
+   r.lane+=(to*1.35-r.lane)*(1-Math.exp(-dt*7))
+  }
+  Object.assign(this,p);this.z+=r.lane*sin(PI*r.t);this.y+=1.95*sin(PI*r.jump)
+  const a=Math.atan2(q.z-p.z,q.x-p.x)
+  this.dir=[cos(a),sin(a)];this.yaw+=Math.atan2(sin(a-this.yaw),cos(a-this.yaw))*(1-Math.exp(-dt*6))
+  if(r.t===0||r.t===1){
+   this.i=r.i+r.t;this.rail=null;this.ground=true;this.yaw=r.d===1?0:PI;this.vy=0;this.speed=0
+   this.y=this.base.y+top(this.level,this.i,this.x-this.base.x,0)
+   this.resume();this.emit('land');this.emit('arrive',this.i)
+  }
+ }
  step(dt,u,v){
   this.clock+=dt
-  for(const k of ['freeze','freezeCD','dash','cool','impact','hit','magnet'])this[k]=Math.max(0,this[k]-dt)
+  for(const k of ['freeze','freezeCD','dash','cool','impact','pulse','hit','magnet','grace'])this[k]=Math.max(0,this[k]-dt)
+  const old=this.env
   if(!this.freeze)this.env+=dt
-  if(this.rail){
-   const r=this.rail
-   r.t=clamp(r.t+dt*r.d*(r.boost?.49:.255),0,1);r.boost=Math.max(0,r.boost-dt)
-   r.lane=clamp(r.lane+u*dt*r.d*3.8,-2,2)
-   const p=route(this.level,r.i,r.t),q=route(this.level,r.i,r.t+.005*r.d)
-   Object.assign(this,p);this.z+=r.lane*sin(PI*r.t)
-   const a=Math.atan2(q.z-p.z,q.x-p.x)
-   this.dir=[cos(a),sin(a)];this.yaw+=Math.atan2(sin(a-this.yaw),cos(a-this.yaw))*(1-Math.exp(-dt*6))
-   if(r.t===0||r.t===1){
-    this.i=r.i+r.t;this.rail=null;this.ground=true;this.yaw=r.d===1?0:PI;this.vy=0;this.speed=0
-    this.emit('land');this.emit('arrive',this.i)
-   }
-  }else{
+  if(this.wet)return swim(this,dt,u,v)
+  if(this.rail)this.ride(dt,u)
+  else{
+   if(this.ground&&this.standing==='s0'&&this.level===1&&this.i===3)this.y+=1.48*(sin(this.env*1.03)-sin(old*1.03))
+   if(this.ground&&this.standing==='p1'&&this.level===2&&this.i===4)this.x+=1.15*(sin(this.env*.7)-sin(old*.7))
    const m=Math.max(1,hypot(u,v)),a=this.yaw
    let dx=(-v*cos(a)-u*sin(a))/m,dz=(u*cos(a)-v*sin(a))/m
    this.speed=hypot(dx,dz)
@@ -178,17 +324,18 @@ export class Expedition{
    this.x+=dx*dt*(this.dash?15:5.6);this.z+=dz*dt*(this.dash?15:5.6)
    const q=this.terrain,was=this.ground
    this.vy-=dt*(this.level===2?10:22);this.y+=this.vy*dt;this.ground=false
-   if(q&&this.vy<=0&&this.y<=q.h&&this.y>q.h-.48){
-    this.ground=true;this.air=0;this.y=q.h;this.vy=0
-    if(q.i!==this.i){this.i=q.i;this.emit('arrive',q.i)}
+   if(q&&this.vy<=0&&this.y<=q.h+(was?.14:0)&&this.y>q.h-.48){
+    this.ground=true;this.air=0;this.y=q.h;this.vy=0;this.grace=.11;this.standing=q.key
+    if(q.i!==this.i){this.i=q.i;this.resume();this.emit('arrive',q.i)}
     if(!was){this.emit(this.slam?'crash':'land');if(this.slam)this.solve('slam');this.slam=false}
     if(this.speed&&(this.stepTime-=dt)<=0){this.emit('step');this.stepTime=.3}
    }
+   if(this.wet)return
    if(this.y<this.base.y-5){this.reset();this.hit=.36;this.emit('tip','回到了'+this.location);return}
   }
-  for(const i of new Set([this.i,this.i-1]))if(i>=0)motes(this.level,i).forEach((p,j)=>{
+  for(const i of [this.i,this.i-1])if(i>=0)motes(this.level,i).forEach((p,j)=>{
    const id=i*3+j
-   if(!this.collected.has(id)&&distance(this,p)<(this.magnet?4.5:1.25)&&abs(p.y-this.y)<2){this.collected.add(id);this.emit('light')}
+   if(!this.collected.has(id)&&dist(this,p)<(this.magnet?4.5:1.25)&&abs(p.y-this.y)<2.25){this.collected.add(id);this.emit('light')}
   })
  }
 }

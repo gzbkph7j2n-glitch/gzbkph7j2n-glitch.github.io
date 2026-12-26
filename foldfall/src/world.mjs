@@ -720,7 +720,7 @@ export async function build(canvas,progress=()=>{}){
   if(level===current)return
   current=level;follow=0
   forest.visible=!level
-  if(level&&!realms[level])realms[level]=realm(level,{scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand})
+  if(level&&!realms[level])realms[level]=realm(level,{scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand,timber,metal,slate})
   realms.forEach((o,i)=>o.root.visible=level===i)
   scene.background=level?realms[level].sky:bg
   scene.fog.color.set(level===1?0x546993:level===2?0x765898:0xffdeb4)
@@ -832,6 +832,10 @@ export async function build(canvas,progress=()=>{}){
    flex('Arm_L',-2.69+.37*up);flex('Arm_R',-2.69-.37*up)
    flex('Boot_L',.36+.51*up);flex('Boot_R',.36-.51*up)
   }
+  if(s.wet){
+   flex('Chest',-.75);flex('Arm_L',sin(t*4),.78);flex('Arm_R',-sin(t*4),-.78)
+   flex('Boot_L',.5*sin(t*6));flex('Boot_R',-.5*sin(t*6))
+  }
   if(s.rail){
    flex('Arm_L',-.15,1.04);flex('Arm_R',-.19,-1.13);flex('Boot_L',.47);flex('Boot_R',-.42);flex('Chest',-.31,.16*sin(t*5))
   }
@@ -870,13 +874,13 @@ export async function build(canvas,progress=()=>{}){
 
   const endPan=photo.final?clamp(end/5,0,1):0
   const cx=s.x,cz=s.z
-  const pitch=clamp((s.climbing?.23:s.rail?.48:s.swing?.22:level===2?.49:winter?.32:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
+  const pitch=clamp((s.wet?.26:s.hanging?.19:s.climbing?.23:s.rail?.43:s.swing?.22:level===2?.36:winter?.28:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
   const az=azimuth(s.yaw,photo.yaw,s.swing?1.41*sin(PI*s.swing.t)**.65:0,endPan,f)
-  const h0=((level===2?9.4:winter?7.85:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
+  const h0=((s.wet?6.3:level===2?9.4:winter?8.4:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
   const height=(1-f)*h0+f*Math.max(9.7,8.8/aspect)*(photo.lensZoom??photo.zoom),dist=(1-f)*h0*(s.rail?.89:1.018)+f*48
   const lead=photo.on?0:f*1.25+(1-f)*(s.climbing?.08:s.rail?1.7:1.36)
   target.set(s.x+(photo.pan||0)*f+lead*cos(s.yaw),s.y+1.13+2.24*endPan-(s.swing?.31*sin(s.swing.t*PI):0)+(s.climbing?.68:0),s.z+lead*sin(s.yaw)*(1-f))
-  if(!follow||Math.abs(target.x-look.x)>5||s.turn||f>0||photo.on||photo.final||dt>.18){look.copy(target);follow=1}
+  if(!follow||Math.abs(target.y-look.y)>10||Math.abs(target.x-look.x)>5||s.turn||f>0||photo.on||photo.final||dt>.18){look.copy(target);follow=1}
   else look.lerp(target,1-Math.exp(-dt*12))
   offset.set(sin(az)*cos(pitch),sin(pitch),cos(az)*cos(pitch)).multiplyScalar(dist)
   camera.position.copy(look).add(offset);camera.lookAt(look)
@@ -911,6 +915,11 @@ export async function build(canvas,progress=()=>{}){
    sun.color.set(winter?0xffdfc8:0xffdaef)
    sun.intensity=(winter?1.96:2.05)+restore*.66
    rim.intensity=1.45
+   scene.background=realms[level].sky
+   if(s.wet){
+    scene.fog.density=.057;scene.fog.color.set(0x075674);scene.background=scene.fog.color
+    hemi.color.set(0x8cefee);sun.color.set(0x94edff);sun.intensity=2.6;lantern.intensity=3.6
+   }
    realms[level].draw(s,t,restore)
   }else{
   tiles.forEach((o,i)=>{

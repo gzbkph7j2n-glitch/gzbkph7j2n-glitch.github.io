@@ -1,11 +1,13 @@
+import {district} from './district.mjs'
+import {reef} from './reef.mjs'
 import * as T from './vendor/three.module.min.js'
-import {center,marks,motes,route,rocks,stepping} from './expedition.mjs'
+import {center,marks,motes,route,rocks,stepping,gates,chain} from './expedition.mjs'
 const {sin,cos,PI,hypot}=Math,TAU=PI*2
 const red=0xc6233f,ever=0x156055,snow=0xe6f6ff,night=0x24224c,brass=0xc88947,white=0xffedac,cyan=0x66eeff,pink=0xf990da
 const phaseColor=[cyan,0xffb13d]
 export function realm(n,kit){
  const {scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand}=kit
- const winter=n===1,root=group(scene),areas=[],jobs=[],objects=[],links=[],lights=[]
+ const winter=n===1,root=group(scene),areas=[],jobs=[],objects=[],links=[],lights=[],barriers=[]
  const shade=winter?0x354f82:0x514078
  const ring=(p,x,y,z,r,w,c,lit=false)=>mesh(p,new T.TorusGeometry(r,w,6,48),c,x,y,z,1,1,1,lit)
  function circle(p,x,y,z,r,w,c,lit){ring(p,x,y,z,r,w,c,lit).rotation.x=PI/2}
@@ -24,45 +26,7 @@ export function realm(n,kit){
   box(g,0,.45,0,1.09,.89,.13,white,true);box(g,0,.45,0,.13,.9,1.09,white,true)
   for(let d of [-1,1])ring(g,0,1,.16*d,.16,.043,white,true).rotation.y=PI/2
  }
- function pine(p,x,z,h,festive=false){
-  const q=group(p,x,0,z);q.scale.setScalar(h/5)
-  cyl(q,0,.63,0,.18,.26,1.4,0x663448,9)
-  for(let j=0;j<4;j++){
-   let w=1.58-.29*j,y=1.68+.84*j
-   cyl(q,0,y,0,.08,w,1.96,festive?ever:0x124351,11)
-   cyl(q,0,y+.23,0,.04,w*.91,1.77,snow,11)
-   if(festive)for(let k=0;k<20;k++){
-    const a=k*TAU/20+j
-    let r=w*(.94+.07*sin(4*a))
-    orb(q,r*sin(a),y-.78-.13*sin(4*a),r*cos(a),.071,.071,.071,[red,white,0xffb728,white][k%4],true)
-   }
-  }
-  if(festive)star(q,0,5.34,0,.46,white)
- }
- function lodge(p,x,z,scale){
-  const g=group(p,x,0,z);g.scale.setScalar(scale);g.rotation.y=z>0?-2.54:-.46
-  box(g,0,1,0,3.6,2,2.6,red)
-  for(let j=0;j<9;j++)box(g,0,2+j*.166,0,3.6-.4*j,.18,2.6,red)
-  box(g,1,3,-.6,.5,1.7,.5,0x70424a);box(g,1,3.82,-.6,.68,.16,.68,snow)
-  for(let d of [-1,1]){
-   box(g,d,2.78,0,2.84,.32,3.2,snow).rotation.z=-d*.71
-   box(g,d,1,1.32,.68,.91,.08,white,true)
-   box(g,d,1,1.38,.062,.95,.07,brass);box(g,d,1,1.38,.74,.07,.07,brass)
-   for(let j=0;j<10;j++)orb(g,d*j*.21,3.38-j*.18,1.55,.062,.062,.062,j%3?white:0xff4824,true)
-  }
-  box(g,0,.84,1.34,.83,1.68,.1,ever);ring(g,0,1.26,1.44,.23,.05,white,true)
-  ring(g,0,2.4,1.32,.29,.07,white,true)
- }
- function arch(p,x,z,scale){
-  const g=group(p,x,0,z);g.scale.setScalar(scale);g.rotation.y=-PI/2
-  for(const d of [-1,1]){
-   cyl(g,d*2,1.95,0,.18,.34,4,brass,9)
-   cyl(g,d*2,2,0,.13,.13,4,white,8,true)
-   rock(g,d*2,4.9,0,.42,1,.42,cyan,true)
-  }
-  for(const r of [1.74,2,2.24])ring(g,0,3.5,0,r,r===2?.12:.025,r===2?brass:white,r!==2)
-  star(g,0,5.75,0,.53,white).rotation.y=0
- }
+ const build=district(n,kit),updates=[],abyss=winter?reef(root,kit):null
  const sky=texture(2048,1024,(g,w,h)=>{
   const grad=g.createLinearGradient(0,0,0,h)
   ;(winter?['#060f35','#143667','#5888af','#967eaa','#2a4269']:['#110935','#332359','#79459d','#e68daa','#362966']).forEach((c,i)=>grad.addColorStop(i/4,c))
@@ -99,71 +63,34 @@ export function realm(n,kit){
  for(let i=0;i<5;i++){
   const c=center(n,i),area=group(root,c.x,c.y,c.z),p=group(area)
   areas.push(area)
-  cyl(p,0,-.34,0,8.13,7.92,.68,winter?(i===2?0x8dd8ff:snow):0x655389,64)
-  cyl(p,0,-2.31,0,7.92,4.65,3.32,shade,18)
-  for(let j=0;j<30;j++){
-   const a=TAU*j/30,r=rand(6.38,7.18)
-   rock(p,r*cos(a),-1.95,r*sin(a),1.12,rand(1.5,3.15),1.21,winter?0x759aca:night)
-   if(j%3===0)rock(p,7.78*cos(a),-1.3,7.78*sin(a),.27,rand(.8,2.4),.27,winter?0xb5e6ff:0xc09afb)
-  }
-  circle(p,0,.015,0,7.74,.038,white,true)
-  if(winter){
-   for(let j=0;j<10;j++){
-    let a=.59+(j%5)*.47+(j>=5?PI:0),r=7.53
-    if(j%5===2&&i!==2)lodge(p,r*cos(a),r*sin(a),1.04+i*.079)
-    else pine(p,r*cos(a),r*sin(a),rand(2.4,5.4),j%3===1)
-   }
-   for(let j=0;j<35;j++){
-    let a=rand(0,TAU),r=rand(9,17)
-    if(Math.abs(sin(a))>.66){rock(p,r*cos(a),-2,r*sin(a),3,2.2,3,shade);pine(p,r*cos(a),r*sin(a),rand(3,10))}
-   }
-   for(let x of [-3.9,4.5]){
-    for(let d of [-1,1]){
-     cyl(p,x,2.6,5*d,.08,.1,5.2,red,10)
-     for(let k=0;k<10;k++)cyl(p,x,.27+k*.52,5*d,.11,.11,.18,snow,8)
-    }
-    const point=k=>[x,4.22+.99*(k/15-1)**2,k/3-5]
-    for(let k=0;k<30;k++){let a=point(k);beam(p,a,point(k+1),.019,ever);orb(p,a[0],a[1]-.08,a[2],.072,.115,.072,k%3?white:0xff5145,true)}
-   }
-   for(let d of [-1,1])for(let j=0;j<27;j++){
-    let x=j*.42-5.7;box(p,x,.012,d*(.77+.15*sin(x)),.23,.025,.074,0x86a4ce)
-   }
-   if(i===4){
-    pine(p,4.38,0,8.55,true)
-    for(let k=0;k<12;k++)gift(p,4.38+2.12*cos(k*.524),0,2.12*sin(k*.524),rand(.42,.92),[red,ever,brass][k%3])
-   }
-   if(i===3)circle(p,0,.028,0,3.5,.043,0x6897b5)
-  }else{
-   for(let j=0;j<24;j++){
-    let a=j*PI/12
-    const g=group(p,0,0,0);g.rotation.y=a
-    box(g,0,.014,6.7,j%3?.044:.12,.03,j%3?.42:1.22,j%3?brass:white,true)
-    if(j%3===0&&j%6!==0){
-     let h=3.5+(j%5)
-     cyl(g,0,h/2,7.35,.2,.42,h,night,8)
-     cyl(g,0,h,7.35,.5,.35,.3,brass,8)
-     rock(g,0,h+.91,7.35,.35,.83,.35,j%2?cyan:pink,true)
-    }
-   }
-   for(let r of [2.35,3.5,5.93,7.3])circle(p,0,.026,0,r,.027,brass,true)
-   arch(p,6.86,0,i===4?1.6:.92)
-   for(let j=0;j<23;j++){
-    let a=rand(0,TAU),r=rand(12,28),h=rand(-10,8)
-    if(Math.abs(sin(a))>.48)rock(p,r*cos(a),h,r*sin(a),1,rand(1,4),1,j%2?0x65498b:0x9c789e)
-   }
-  }
+  updates.push(build(area,p,i))
   batch(p)
   marks(n,i).forEach((m,j)=>{
    let q=group(area,m.x-c.x,m.y-c.y,m.z-c.z),base=group(q),head=group(q),active=group(q)
    const color=m.phase===undefined?white:phaseColor[m.phase]
-   if(m.y>c.y){
-    cyl(base,0,-.22,0,1.54,1.43,.44,night,24)
-    cyl(base,0,-.44,0,1.44,1.26,.09,color,24,true)
-    cyl(base,0,-.82,0,1.22,.2,.7,shade,8)
+   if(m.act!=='freeze'){
+    cyl(base,0,-.22,0,m.r,m.r*.94,.44,winter&&i===2?0x308dbe:night,24)
+    cyl(base,0,-.44,0,m.r*.94,m.r*.8,.09,color,24,true)
+    if(!winter||i!==0)cyl(base,0,-.82,0,1.22,.2,.7,shade,8)
    }
-   circle(base,0,.046,0,1.16,.067,color,true)
+   if(winter&&i===0){
+    for(let d of [-1,1])box(base,0,-m.y/2+c.y/2,d*.81,.21,m.y-c.y,.21,0x7c4838,kit.timber)
+    cyl(base,0,-.12,0,m.r,m.r,.22,0x98604d,12,kit.timber)
+   }
+   if(!winter&&i===4&&j===1){
+    orb(base,0,-.88,0,2.34,1,1.71,0x647abb);orb(base,0,-1.37,0,2,.68,1.32,0xaddbff)
+    for(let d of [-1,1]){
+     orb(base,1.57,-.66,1.23*d,.12,.13,.12,white,true)
+     orb(base,-.51,-1,1.74*d,1.04,.14,.65,0x8266bd).rotation.y=.64*d
+     orb(base,-2.6,-.72,d*.71,.91,.14,.5,0x7fa9cd).rotation.y=.76*d
+    }
+   }
+   if(!winter&&i===3)for(let a=0;a<12;a++){
+    const h=a*PI/6;box(base,1.55*cos(h),-.16,1.55*sin(h),.53,.23,.24,brass).rotation.y=-h
+   }
+   circle(base,0,.046,0,1.16,.038,color,true)
    circle(base,0,.05,0,.94,.02,brass)
-   if(winter&&i===0)gift(head,0,0,0,.96,[red,ever,0xdf8123][j])
+   if(winter&&i===0)gift(head,0,0,0,.96,[0xffb823,red,ever][j])
    else if(winter&&i===1){
     cyl(head,0,.57,0,.31,.52,.79,0xfaca46,18)
     orb(head,0,.91,0,.32,.26,.32,brass);orb(head,0,.12,0,.15,.16,.15,white,true)
@@ -181,7 +108,9 @@ export function realm(n,kit){
    star(active,0,2.79,0,.25,color)
    batch(base);batch(head);batch(active)
    const aura=glow(active,0,.68,0,2.54,color)
-   jobs.push({q,head,active,i,j,base,c,aura,dynamic:m.act==='freeze'})
+   const outline=group(q)
+   circle(outline,0,.04,0,m.r,.031,color,true);batch(outline)
+   jobs.push({q,head,active,i,j,base,c,aura,m,outline,dynamic:m.act==='freeze'||(!winter&&i===4&&j===1)})
   })
   motes(n,i).forEach((p,j)=>{
    const g=group(root,p.x,p.y+.8,p.z)
@@ -201,7 +130,16 @@ export function realm(n,kit){
     objects.push({disc,phase:p.phase})
    }
   }else{
-   for(let k=0;k<52;k++){
+   if(chain(n,i)){
+    for(let d of [-1,1])for(let k=0;k<80;k++){
+     const t=k/80
+     if(d<0&&t>.35&&t<.65||d>0&&(t<.17||t>.83))continue
+     const a=route(n,i,t),col=d>0?0xff4a53:0x32dbff
+     const q=ring(path,a.x,a.y+3.84,a.z+d*1.35*sin(PI*t),.205,.048,k%4?brass:col,k%4===0)
+     q.scale.x=1.53;q.rotation.x=k%2?PI/2:0
+     if(k%7===0)orb(path,a.x,a.y+3.26,a.z+d*1.35*sin(PI*t),.18,.27,.18,col,true)
+    }
+   }else for(let k=0;k<52;k++){
     const a=route(n,i,k/52),b=route(n,i,(k+1)/52)
     for(const d of [-1,1]){
      beam(path,[a.x,a.y-.04,a.z+2.28*d],[b.x,b.y-.04,b.z+2.28*d],.065,winter?brass:0x76cffc)
@@ -210,10 +148,25 @@ export function realm(n,kit){
     if(winter){
      const board=box(path,(a.x+b.x)/2,(a.y+b.y)/2-.12,(a.z+b.z)/2,.58,.15,4.66,k%5===0?0x975052:0x915036)
      board.rotation.z=Math.atan2(b.y-a.y,b.x-a.x)
-    }else if(k%4===0)ring(path,a.x,a.y+1.37,a.z,2.71,.03,k%8?pink:cyan,true).rotation.y=PI/2
+    }else if(k%8===0&&Math.abs(k-16)>2&&Math.abs(k-40)>2)ring(path,a.x,a.y+1.37,a.z,2.71,.03,brass,true).rotation.y=PI/2
+   }
+   for(let g of gates(n,i)){
+    const a=route(n,i,g.t),gate=group(link);barriers.push({gate,i})
+    if(g.type==='lane'){
+     box(gate,a.x,a.y+.65,a.z-g.side*.99,.19,1.27,2.56,red)
+     for(let k=0;k<6;k++)box(gate,a.x,a.y+.63,a.z-g.side*(k*.4),.21,1.02,.17,snow).rotation.x=-.36
+     orb(gate,a.x,a.y+1.04,a.z+g.side*1.69,.2,.35,.2,white,true)
+    }else if(g.type==='jump'){
+     box(gate,a.x,a.y+.45,a.z,.31,.75,4.4,red)
+     box(gate,a.x,a.y+.85,a.z,.33,.093,4.44,white,true)
+    }else if(g.type==='phase'){
+     for(let k of [1.95,2.18])ring(gate,a.x,a.y+1.45,a.z,k,.106,phaseColor[g.side],true).rotation.y=PI/2
+     star(gate,a.x,a.y+2.81,a.z,.47,phaseColor[g.side])
+    }
+    batch(gate)
    }
    for(let t of [0,1]){
-    const a=route(n,i,t);ring(path,a.x,a.y+1.34,a.z,1.37,.081,white,true).rotation.y=PI/2
+    const a=route(n,i,t);circle(path,a.x,a.y+.17,a.z,1.16,.052,white,true)
    }
    batch(path)
   }
@@ -230,6 +183,15 @@ export function realm(n,kit){
   gift(sled,-.66,0,0,.51,ever)
  }else{circle(sled,0,0,0,.85,.052,cyan,true);circle(sled,0,0,0,1.11,.027,white,true)}
  batch(sled)
+ const grip=group(root),crown=group(root)
+ if(winter){
+  for(let d of [-1,1]){
+   beam(grip,[0,0,d*.55],[0,3.89,0],.042,brass)
+   box(grip,0,-.055,d*.28,1.21,.13,.56,ever)
+  }
+  ring(grip,0,3.62,0,.33,.08,white,true);batch(grip)
+  circle(crown,0,0,0,.54,.021,cyan,true);batch(crown)
+ }
  const echo=group(root);circle(echo,0,.12,0,.72,.036,cyan,true)
  if(winter){
   orb(echo,0,.48,0,.46,.5,.46,snow);orb(echo,0,1.1,0,.34,.34,.34,snow)
@@ -239,7 +201,7 @@ export function realm(n,kit){
  }else rock(echo,0,.84,0,.46,.9,.46,cyan,true)
  batch(echo)
  const finale=group(root),last=center(n,4)
- finale.position.set(last.x+(winter?4.38:6.86),last.y+(winter?9.12:5.6),last.z)
+ finale.position.set(last.x+(winter?.32:7.7),last.y+(winter?9.69:10),last.z)
  for(let j=0;j<24;j++){
   const a=TAU*j/24
   star(finale,4*cos(a),4*sin(a),0,j%2?.13:.29,j%3?white:cyan)
@@ -258,21 +220,33 @@ export function realm(n,kit){
   batch(body);batch(tail)
  }else whale.visible=false
  function draw(s,t,f){
-  areas.forEach((g,i)=>g.visible=Math.abs(i-s.i)<2)
-  links.forEach((g,i)=>g.visible=s.flags[i]&&Math.abs(i-s.i)<2)
+  abyss?.(s,t)
+  grip.visible=!!s.hanging;grip.position.set(s.x,s.y,s.z)
+  crown.visible=winter&&!!s.pearl;crown.position.set(s.x,s.y+1.91,s.z)
+  areas.forEach((g,i)=>{
+   g.visible=!s.wet&&Math.abs(i-s.i)<2&&Math.abs(s.x-center(n,i).x)<37
+   if(g.visible)updates[i](s)
+  })
+  links.forEach((g,i)=>g.visible=!s.wet&&s.flags[i]&&Math.abs(i-s.i)<2)
+  for(const {gate,i} of barriers)gate.visible=s.rail?.i===i||s.i===i
   for(const {disc,phase} of objects)disc.visible=s.phase===phase
-  for(let {q,i,j,head,active,base,c,aura,dynamic} of jobs){
-   if(dynamic){let p=marks(n,i,s.env)[j];q.position.set(p.x-c.x,0,p.z-c.z)}
-   head.visible=j>=s.parts[i];active.visible=i===s.i&&j===s.parts[i]
+  for(let {q,i,j,head,active,base,c,aura,dynamic,m,outline} of jobs){
+   if(dynamic){let p=marks(n,i,s.env)[j];q.position.set(p.x-c.x,p.y-c.y,p.z-c.z)}
+   const dial=!winter&&i===3
+   q.visible=!(winter&&i===2&&j>0&&!s.flags[2])
+   base.visible=s.flags[i]||winter||i!==0&&i!==4||m.phase===s.phase
+   outline.visible=!base.visible
+   head.visible=dial?s.flags[i]||!!(s.dials&(1<<j)):j>=s.parts[i]
+   active.visible=!dial&&!(winter&&!i)&&i===s.i&&j===s.parts[i]
    head.position.y=.24+.12*sin(t*2+j)
    head.rotation.y=.45*sin(t+j)
    aura.material.opacity=.66+.27*sin(t*3)
    active.position.y=.06*sin(3*t)
   }
-  sled.visible=!!s.rail;sled.position.set(s.x,s.y,s.z);sled.rotation.y=-Math.atan2(s.dir[1],s.dir[0])
-  echo.visible=!!s.echo;if(s.echo)echo.position.set(s.echo.x,s.echo.y,s.echo.z)
+  sled.visible=!!s.rail&&!s.hanging;sled.position.set(s.x,s.y,s.z);sled.rotation.y=-Math.atan2(s.dir[1],s.dir[0])
+  echo.visible=!!s.echo;if(s.echo){const e=s.lens?s.reflected:s.echo;echo.position.set(e.x,e.y,e.z);echo.scale.setScalar(s.lens&&s.locked&&s.freeze?1.55:1)}
   lights.forEach(({g,k,p})=>{
-   g.visible=!s.collected.has(k)&&Math.abs(p.x-s.x)<32
+   g.visible=!s.wet&&!s.collected.has(k)&&Math.abs(p.x-s.x)<32
    g.position.y=p.y+.82+.17*sin(t*2+k)
   })
   whale.position.set(s.x+16+4*sin(t*.19),s.y+4.7+1.43*sin(t*.67),s.z+10*cos(t*.21))

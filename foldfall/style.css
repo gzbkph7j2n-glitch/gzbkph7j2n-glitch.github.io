@@ -213,3 +213,7 @@ article:has(.chapters){width:min(740px,97%);text-align:center}
  .build{margin:0}
 }
 
+#hud [data-pole="red"]{background:#932c41e8;border-color:#ffba99;color:#fff3cd}
+#hud [data-pole="blue"]{background:#105780e8;border-color:#80edff;color:#f1ffff}
+.route{justify-content:center;font-size:13px}
+

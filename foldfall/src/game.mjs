@@ -1,6 +1,7 @@
+import {control,diagram} from './charts.mjs'
 import {lookRight} from './look.mjs'
 import {lesson} from './guide.mjs'
-let guide=null,practice=null,preview=false,observing=false
+let guide=null,practice=null,trial=false,preview=false,observing=false
 const guideKey='sc.foldfall.guide.1'
 function needsGuide(){
  try{return !localStorage.getItem(guideKey)}catch{return true}
@@ -16,7 +17,7 @@ const $=id=>document.getElementById(id),sound=new Soundscape(),keys=new Set()
 const book=campaign({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)})
 let level=book.active,storageError=false
 const read=()=>book.load(level)
-const save=()=>{if(practice||preview)return;if(!book.save(level,s.save())&&!storageError){storageError=true;tell('当前窗口无法保存，进度仅在本次游戏有效')}}
+const save=()=>{if(practice||preview||trial)return;if(!book.save(level,s.save())&&!storageError){storageError=true;tell('当前窗口无法保存，进度仅在本次游戏有效')}}
 const places=()=>level?regions[level]:names
 const label=i=>['第一关','第二关','第三关'][i]+' · '+chapters[i]
 const startText=()=>book.next!==level?'前往'+chapters[book.next]:read().flags?'继续旅途':'开始冒险'
@@ -35,7 +36,7 @@ function emit(k,data){
  if(k==='shift'){sound.fx(k);sound.adapt(s.i,data)}
  if(k==='arrive')tell(places()[data])
  if(k==='sun'){sound.fx(k);tell('日之印已亮，荡到对岸寻找月印')}
- if(k==='seal'){sound.fx(k);tell(level?(level===1?['礼物装上了雪橇','双铃齐鸣','湖面的冰融化了','飞星落进了提灯']:['三轮月亮重合了','流星化成了星阶','双星相映','星盘已归位'])[data]:['拱门已苏醒　·　可以折叠世界了','风帆转动了','钟声传遍山谷','日月重逢　·　听见海潮了吗'][data])}
+ if(k==='seal'){sound.fx(k);tell(level?(level===1?['礼物装上了雪橇','双铃齐鸣','藏湾通电，极光站亮了','飞星落进了提灯']:['三轮月亮重合了','流星化成了星阶','双星相映','星盘已归位'])[data]:['拱门已苏醒　·　可以折叠世界了','风帆转动了','钟声传遍山谷','日月重逢　·　听见海潮了吗'][data])}
  if(k==='final'){sound.fx(k);photo.final=true;end=0;release();$('hud').hidden=true}
  if(k==='settled'){release();tell(data?'沿金桥走到对岸':'山谷已展开')}
  if(k!=='shift')sound.adapt(s.i+Number(s.flags[4]),s.side)
@@ -79,7 +80,7 @@ function ui(){
  $('needle').style.transform='rotate('+theta+'rad)'
  $('needle').hidden=!obj||s.side
  $('chapter').textContent=obj?obj.name:chapters[level]
- $('name').textContent=s.location
+ $('name').textContent=(trial?'试玩 · ':'')+s.location
  $('count').textContent=s.collected.size+' / 15'
  let msg=s.hint
  if(touchMode())msg=msg.replaceAll('按 Shift ','点').replaceAll('Shift ','点').replaceAll('按 E ','按互动').replaceAll('空格','跳跃')
@@ -88,9 +89,12 @@ function ui(){
  $('view').textContent=s.turn?'✧':s.side?'侧 影':label(level)
  for(const button of document.querySelectorAll('[data-act]')){
   const k=button.dataset.act
-  const label=k==='shift'? (level===1?'摇铃':level===2?(s.phase?'金月':'蓝月'):s.side?'展开':'折叠'):k==='e'?(level?(s.action?.kind==='ride'?(level===1?'雪橇':'星轨'):'互动'):s.rail?'掉头':s.climbing?'攀爬':({rail:'滑轨',climb:'攀爬',rope:'荡绳'})[s.action?.kind]||'互动'):button.getAttribute('aria-label')
+  const original=button.dataset.original||(button.dataset.original=button.getAttribute('aria-label'))
+  const normal=k==='shift'? (level===1?'摇铃':level===2?(s.phase?'金月':'蓝月'):s.side?'展开':'折叠'):k==='e'?(level?(s.action?.kind==='ride'?(level===1?'雪橇':'星轨'):'互动'):s.rail?'掉头':s.climbing?'攀爬':({rail:'滑轨',climb:'攀爬',rope:'荡绳'})[s.action?.kind]||'互动'):original
+  const label=level?control(s,k,normal):normal
+  if(k==='shift')button.dataset.pole=s.wet||s.hanging?(s.pole?'red':'blue'):''
   if(button.dataset.label!==label){button.dataset.label=label;button.setAttribute('aria-label',label)}
-  button.classList.toggle('dim',!!(s.turn||s.side&&k!=='shift'&&k!=='e'&&k!=='jump'||k==='freeze'&&s.freezeCD&&!s.freeze||k==='dash'&&s.cool||k==='shift'&&(!s.canFold&&!s.side)))
+  button.classList.toggle('dim',!!(s.hanging&&k!=='jump'&&k!=='shift'||s.turn||s.side&&k!=='shift'&&k!=='e'&&k!=='jump'||k==='freeze'&&s.freezeCD&&!s.freeze||k==='dash'&&s.cool||k==='shift'&&(!s.canFold&&!s.side)))
   button.classList.toggle('ready',!!(k==='freeze'&&s.freeze||k==='e'&&(s.action||s.rail)||k==='echo'&&s.echo||k==='shift'&&(s.side||s.magnet||s.phase)))
  }
  $('message').style.opacity=Math.min(1,notice*2)
@@ -104,13 +108,13 @@ function chapterMenu(){
  modal('选择关卡','<div class="chapters">'+chapters.map((a,i)=>{
   const data=book.load(i),lock=i>book.unlocked
   return '<button data-level="'+i+'" '+(lock?'disabled':'')+'><svg viewBox="0 0 152 62">'+icons[i]+'</svg><strong>'+label(i)+'</strong><span>'+(lock?'通关上一关解锁':(data.flags?.[4]?'已唤醒':data.flags?'继续':'出发')+'　✧ '+(data.collected?.length||0)+'/15')+'</span></button>'
- }).join('')+'</div>')
+ }).join('')+'</div>',[['试玩冰下藏湾',()=>begin(1,false,2)],['试玩双生镜湖',()=>begin(2,false,2)]])
  for(const b of document.querySelectorAll('[data-level]'))b.onclick=()=>{close();begin(+b.dataset.level)}
 }
 function map(){
  if(practice)return manual()
  if(level){
-  return modal(label(level),'<div class="route">'+places().map((a,i)=>'<span class="'+(s.i===i?'here':'')+'">'+(s.flags[i]?'✦ ':'◇ ')+a+'</span>').join('')+'</div><p>'+s.hint+'</p>',[['选择关卡',chapterMenu]])
+  return modal(label(level),'<div class="route">'+places().map((a,i)=>'<span class="'+(s.i===i?'here':'')+'">'+(s.flags[i]?'✦ ':'◇ ')+a+'</span>').join('')+'</div>'+diagram(s),[['操作',manual],['选择关卡',chapterMenu]])
  }
  const m=playing?s:new Journey(read())
  const route=(line,rail=false)=>Array.from({length:48},(_,j)=>{const p=curve(line,j/47,rail);return p.x+','+p.z}).join(' ')
@@ -121,23 +125,24 @@ function map(){
 }
 $('stages').onclick=chapterMenu
 $('location').onclick=map
-function begin(index=book.next,restart=false){
- if(index<0||index>book.unlocked)return
+function begin(index=book.next,restart=false,sample=null){
+ if(index<0||index>2||sample===null&&index>book.unlocked)return
+ trial=sample!==null
  release();guide=null;practice=null;preview=observing=false;level=index;paused=false;notice=0
  $('panel').hidden=$('finish').hidden=$('photos').hidden=true
  Object.assign(photo,{on:false,final:false,yaw:0,pitch:0,zoom:1})
- const file=restart?{}:read()
+ const file=trial?{i:sample,flags:Array.from({length:5},(_,j)=>j<sample)}:restart?{}:read()
  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
  s=level?new Expedition(level,file,emit):new Journey(file,emit);end=s.flags[4]?6:0;photo.final=false
  if(!level&&!s.flags[0]&&!s.i&&needsGuide())guide=lesson(s)
  playing=true;$('title').hidden=true;$('hud').hidden=false
  $('game').dataset.realm=level
- document.querySelector('.keyguide').textContent='WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift '+['折叠','摇铃','切换月相'][level]
- tell(label(level));save();sound.start();sound.adapt(s.i,s.side);ui();last=performance.now()
+ document.querySelector('.keyguide').textContent='WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift '+['折叠','摇铃 / 切极','切换月相'][level]
+ tell(trial?'试玩中 · 不会覆盖存档':label(level));save();sound.start();sound.adapt(s.i,s.side);ui();last=performance.now()
 }
 function home(){
  if(practice)endGuide(false)
- guide=null;playing=false;photo.final=false;paused=false;release();$('hud').hidden=$('finish').hidden=$('panel').hidden=true;$('title').hidden=false
+ trial=false;guide=null;playing=false;photo.final=false;paused=false;release();$('hud').hidden=$('finish').hidden=$('panel').hidden=true;$('title').hidden=false
  sound.track?.pause();$('start').textContent=startText()
 }
 function modal(title,html,buttons=[]){
@@ -151,9 +156,9 @@ function modal(title,html,buttons=[]){
 }
 function close(){paused=false;$('panel').hidden=true;if(s)sound.adapt(s.i,s.side);last=performance.now()}
 function manual(){
- if(playing&&level)return modal(label(level),'摇杆 / WASD 移动，拖动转向，双击回正。按地名查看路线。<br>空格连跳，E 互动，R 冲刺，C 空中下砸，Q 留影，F 定时。<br>'+(level===1?'按摇铃 / Shift 吸引光灵。循着光柱解开机关，再到金环内乘雪橇，左右控制方向。':'按蓝月或金月 / Shift 切换月相。光圈的颜色要和你当前的月相一致。跳向空心星阶时，在落地前切换颜色。'))
+ if(playing&&level)return modal(label(level),'摇杆 / WASD 移动，拖动转向，双击回正。按地名查看路线。<br>空格连跳，E 互动，R 冲刺，C 空中下砸，Q 留影，F 定时。<br>'+(level===1?'摇铃吸引光灵。乘雪橇时往灯笼侧避开栅栏，跳过横杆。<br>冰下用跳跃上浮、下砸下潜，定时可暂时停住水流。开箱后用 Shift 切换磁极。沿轨道靠近磁芯，互动时同色推、异色拉。<br>乘悬链时切成与下一条链相反的磁极，靠近后按跳跃换链。':'按蓝月或金月 / Shift 切换月相。光圈的颜色要和你当前的月相一致。落到星阶前切换颜色。<br>镜湖先留影，再站在金色北镜互动。按定时把影子留在对岸，赶到南镜切蓝月互动。<br>星盘下砸会同时翻转相邻环。鲸歌神殿的上升气流能把你送上鲸背。'))
  modal('操作指南','<b>摇杆 / WASD</b>自由移动。向右滑向右看，双击回正。点观察可拉远<br><b>地名 / M</b>查看地图。罗盘指向未苏醒的印记<br><b>互动 / E</b>在金环抓绳、滑轨或抓藤，推摇杆上下爬<br><b>跳跃 / 空格</b>空中可再跳，也能提前松手<br><b>冲刺 / R</b>加速滑轨，滑行中按互动可掉头<br><b>下砸 / C</b>腾空后敲响钟台<br><b>留影 / Q</b>用影子压住风阀<br><b>定时 / F</b>暂停风车和风阀<br><b>折叠 / Shift</b>唤醒拱门后在村中木路上使用，沿金桥换岸<br><b>摄影 / P</b>旋转与缩放。Esc 暂停。旅途自动保存。')}
-function pause(){modal('暂歇片刻','练习新手教学时会保留原来的位置和进度。',practice?[['重新练习',train],['退出练习',()=>endGuide(false)],['操作',manual]]:[['新手教学',train],['操作',manual],['选择关卡',chapterMenu],['本关地图',map],['镜头回正',()=>{s.yaw=s.pitch=0}],['画质',qualityMenu],['返回落脚处',()=>{s.reset();sound.adapt(s.i,false)}],['回扉页',home],['重玩本关',()=>modal('重玩本关','仅重置'+chapters[level]+'的进度和光灵，保留已解锁的关卡。',[['确认重玩',()=>begin(level,true)]])],...(embedded?[['返回桌面',leave]]:[])])}
+function pause(){modal('暂歇片刻','练习新手教学时会保留原来的位置和进度。',practice?[['重新练习',train],['退出练习',()=>endGuide(false)],['操作',manual]]:[['新手教学',train],['操作',manual],['选择关卡',chapterMenu],['本关地图',map],['镜头回正',()=>{s.yaw=s.pitch=0}],['画质',qualityMenu],['返回落脚处',()=>{s.reset();sound.adapt(s.i,false)}],['回扉页',home],trial?['重新试玩',()=>begin(level,false,2)]:['重玩本关',()=>modal('重玩本关','仅重置'+chapters[level]+'的进度和光灵，保留已解锁的关卡。',[['确认重玩',()=>begin(level,true)]])],...(embedded?[['返回桌面',leave]]:[])])}
 const embedded=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="phone"
 function leave(){release();if(s&&playing)save();sound.track?.pause();try{screen.orientation?.unlock?.()}catch{}window.parent.postMessage('foldfall:close',location.origin)}
 if(embedded){document.querySelector('.leave').hidden=false;document.querySelector('.leave').onclick=leave}
@@ -162,10 +167,10 @@ $('lights').onclick=()=>modal('提灯里的光灵',places().map((a,i)=>'<b>'+a+'
 $('pause').onclick=pause;$('music').onclick=()=>{sound.toggle();$('music').textContent=sound.muted?'×':'♫'}
 $('explore').onclick=()=>{photo.final=false;$('finish').hidden=true;$('hud').hidden=false}
 $('endhome').onclick=home
-$('next').onclick=()=>level<2?begin(level+1):chapterMenu()
+$('next').onclick=()=>!trial&&level<2?begin(level+1):chapterMenu()
 function finish(){
  $('finish').hidden=false
- $('next').textContent=level===2?'选择关卡':'下一关 · '+chapters[level+1]
+ $('next').textContent=trial||level===2?'选择关卡':'下一关 · '+chapters[level+1]
  $('finishTitle').textContent=['群岛复苏','圣诞快乐，Lumi','星海苏醒'][level]
  $('ending').textContent=['Where light returns','A Christmas wish','Beyond the tide'][level]
  $('finishMsg').textContent=['越过云海，雪镇的第一声铃响传来了。','树顶的星星落进月海，鲸群正等你回家。','三段旅程，三盏灯。随时可以回来看看。'][level]+'　✧ '+s.collected.size+' / 15'
