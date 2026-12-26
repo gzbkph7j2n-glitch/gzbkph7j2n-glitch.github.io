@@ -31,4 +31,3 @@ assert.equal(legacy.turned(),true)
 assert.deepEqual(legacy.point({clientX:240,clientY:50}),[50,80])
 assert.equal(measure(0,375),null)
 console.log('PASS portrait lock, delayed native rotation, zero-height transient, relock, visible area, touch mapping and legacy fallback')
-

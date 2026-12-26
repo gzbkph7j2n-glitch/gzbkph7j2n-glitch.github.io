@@ -59,4 +59,3 @@ walk(85,0);use();assert.ok(s.flags.every(Boolean)&&finished,show())
 let reload=new Journey(JSON.parse(JSON.stringify(s.save())))
 assert.ok(reload.flags.every(Boolean)&&reload.ground)
 console.log('PASS uninterrupted route from fresh save to finale and reload')
-

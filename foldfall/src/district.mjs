@@ -1,3 +1,4 @@
+import {borough} from './noel.mjs'
 import * as T from './vendor/three.module.min.js'
 import {center,width,trench,top,stairs,marks,dist,bridgeOn,bellBeat} from './expedition.mjs'
 const {PI,sin,cos,abs,sqrt,hypot}=Math,tau=2*PI
@@ -5,12 +6,13 @@ const wood=0x88554a,walnut=0x563641,blue=0x25334a,ice=0xaadef5,frost=0xe9f8ff,gi
 export function district(n,K){
  const {group,batch,mesh,box,cyl,rock,orb,beam,glow,texture,rand,timber,metal,slate:stone}=K
  const winter=n===1
- const ring=(p,x,y,z,r,w,c,lit=false)=>mesh(p,new T.TorusGeometry(r,w,5,36),c,x,y,z,1,1,1,lit)
+ const ring=(p,x,y,z,r,w,c,lit=false)=>mesh(p,new T.TorusGeometry(r,w,K.lite?4:5,K.lite?22:36),c,x,y,z,1,1,1,lit)
  function circle(...a){const obj=ring(...a);obj.rotation.x=PI/2;return obj}
- const detail=new T.IcosahedronGeometry(1,0)
+ const detail=K.lite?new T.OctahedronGeometry(1):new T.IcosahedronGeometry(1,0)
  const dot=(p,x,y,z,r,c,light=true)=>mesh(p,detail,c,x,y,z,r,r,r,light)
  const arch=(p,x,y,z,r,w,c,lit=false)=>mesh(p,new T.TorusGeometry(r,w,5,24,PI),c,x,y,z,1,1,1,lit)
- const ground=texture(1024,1024,(g,w,h)=>{
+ const wh=K.lite?512:1024,ground=texture(wh,wh,(g,w,h)=>{
+  g.scale(wh/1024,wh/1024);w=h=1024
   let hue=winter?'#d2e0ef':'#514c76'
   g.fillStyle=hue;g.fillRect(0,0,w,h)
   function spot(x,y,r,color){
@@ -27,8 +29,22 @@ export function district(n,K){
    let x=rand(0,w),y=rand(0,h)
    spot(x,y,rand(22,115),winter?(i%3?'#f9ffffdc':'#b4d4f9bc'):(i%2?'#2d255880':'#969ede64'))
   }
-  for(let i=0;i<46000;i++){
+  for(let i=0;i<(K.lite?12000:46000);i++){
    g.fillStyle=i%2?'#4d567423':'#ffffff45';g.fillRect(rand(0,w),rand(0,h),rand(.6,2.1),rand(.6,2.1))
+  }
+  if(winter){
+   // Cobblestones show through the snow along the walking route.
+   for(let j=-17;j<=17;j++){
+    let x=512+j*13.8
+    for(let k=-4;k<=4;k++){
+     const y=512+k*22+9*sin(j*.28)
+     const X=x+rand(-1,1),Y=y+rand(-1,1)
+     g.globalAlpha=(1-Math.pow(Math.abs(k)/5,2))*.91
+     g.fillStyle='#778096';g.fillRect(X,Y,13.3,21.5)
+     g.fillStyle=['#93a5b7','#a6b2c5','#b6c0cf'][Math.floor(rand(0,3))];g.fillRect(X+.7,Y+.7,11.9,19.6)
+    }
+   }
+   g.globalAlpha=1
   }
   if(!winter){
    g.translate(w/2,h/2)
@@ -43,9 +59,10 @@ export function district(n,K){
    }
   }
  })
- const floorMat=new T.MeshStandardMaterial({map:ground,bumpMap:ground,bumpScale:.023,roughness:winter?.86:.34,metalness:winter?.01:.22,side:T.DoubleSide})
+ const floorMat=new T.MeshStandardMaterial({map:ground,bumpMap:K.lite?null:ground,bumpScale:.023,roughness:winter?.86:.34,metalness:winter?.01:.22,side:T.DoubleSide})
+ K.shared.add(ground);K.shared.add(floorMat)
  function terrain(area,p,i){
-  const geo=new T.PlaneGeometry(26,26,96,96);geo.rotateX(-PI/2)
+  const geo=new T.PlaneGeometry(26,26,K.lite?56:96,K.lite?56:96);geo.rotateX(-PI/2)
   const pos=geo.attributes.position,indices=[],gap=trench(n,i)
   for(let k=0;k<pos.count;k++){
    const x=pos.getX(k),z=pos.getZ(k);pos.setY(k,top(n,i,x,z)??-.08)
@@ -59,7 +76,7 @@ export function district(n,K){
   const floor=new T.Mesh(geo,floorMat);floor.receiveShadow=true;area.add(floor)
   for(let j=0;j<76;j++){
    const a=tau*j/76,r=width(n,i,a),x=r*cos(a),z=r*sin(a)
-   if(abs(x)<gap||abs(z)<2.78)continue
+   if(abs(x)<gap||abs(z)<2.78&&(!winter||x>0&&i<4))continue
    const y=(top(n,i,x*.96,z*.96)??0)
    rock(p,x,y-1.85,z,rand(.84,1.55),rand(1.65,2.25),1.45,winter?0x596886:slate,stone)
    if(winter){
@@ -77,10 +94,10 @@ export function district(n,K){
    if(winter)rock(p,x,-.15,j,.72,.26,.68,frost)
    else box(p,x,-.11,j,1.14,.14,1.03,gilt,metal)
   }
-  if(winter&&i!==2){
+  if(winter&&(i===1||i===3)){
    for(let j=-17;j<=17;j++){
     const x=j*.4
-    if(abs(x)<gap+.1)continue
+    if(gap&&abs(x)<gap+.1)continue
     for(const d of [-1,1]){
      const z=d*.65+.26*sin(x*.8),y=top(n,i,x,z)
      if(y==null)continue
@@ -103,8 +120,8 @@ export function district(n,K){
   cyl(q,0,1.46,0,.11,.24,2.93,wood,7,timber)
   for(let j=0;j<6;j++){
    let r=1.66-.237*j,Y=1.68+j*.76
-   for(let k=0;k<7;k++){
-    const b=group(q,0,Y,0);b.rotation.y=k*tau/7+j*2.4
+   for(let k=0;k<(K.lite?5:7);k++){
+    const b=group(q,0,Y,0);b.rotation.y=k*tau/(K.lite?5:7)+j*2.4
     const h=rand(.89,1.13)
     rock(b,r*.52,-.26,r*.08,.7*r*h,.46,.34*r,j%2?0x185052:0x0d3d44).rotation.z=-.48
     rock(b,r*.55,-.06,r*.08,.61*r*h,.34,.3*r,frost).rotation.z=-.46
@@ -217,13 +234,15 @@ export function district(n,K){
    beam(q,d,[d[0],d[1]-1.28,d[2]],.014,gilt);dot(q,d[0],d[1]-1.28,d[2],.082,ivory)
   }
  }
+ const market=winter?borough(K,K.art,{dot,circle,ring,lightString}):null
  function build(area,p,i){
   const c=center(n,i),animate=[]
   terrain(area,p,i)
+  if(winter)market.build(area,p,i,animate)
   // Offset the skyline behind the playable terraces. Keep the east-west sightline open.
   for(let d of [-1,1]){
    const ang=d>0?PI:0
-   for(let k=0;k<9;k++){
+   for(let k=0;k<(winter?3:9);k++){
     const x=rand(-16,16),z=d*rand(17,32),h=rand(6,21)
     if(winter){
      cyl(p,x,h/2-10,z,.08,rand(5,10),h,k%2?0x475381:0x627da0,6)
@@ -235,17 +254,18 @@ export function district(n,K){
    }
    if(winter){
     for(let k=0;k<4;k++){
-     const x=k*5-6.5+rand(-.42,.42),z=d*(k%2===i%2?10:13.2),y=k%2===i%2?.02:2
+     if(K.lite&&(k===0||k===3))continue
+     const x=k*5-6.5+rand(-.42,.42),z=d*(k%2===i%2?13:16.2),y=k%2===i%2?1.7:3.4
      box(p,x,y-3.1,z,5.2,6.22,4.5,slate,stone)
      box(p,x,y,z,5.3,.23,4.59,frost)
      if(k===2&&i===1||k===3&&d<0&&i===3)belfry(p,x,y,z,1.11,ang,true)
      else facade(p,x,y,z,rand(.78,1.13),k+i+(d+1),ang+rand(-.21,.21))
     }
-    const x=i===2?6:3.6
-    fir(p,-x,d*7.1,rand(4.5,7),0,d>0);fir(p,x,d*7.21,rand(4,6.5))
+    const x=i===2?9.22:4.54
+    fir(p,-x,d*7.64,rand(4.5,6),0,true);if(i!==1)fir(p,x,d*8.47,rand(4,6.5))
     if(i!==2)lightString(p,[-x,4.2,d*6.66],[x,4.21,d*6.66],.94,25)
     for(let j of [-1,1]){
-     lantern(p,6.24*j,.14,3.16*d);glow(area,6.24*j,2.87,3.16*d,2.85)
+     if(i!==2||j>0){lantern(p,6.24*j,.14,3.16*d);glow(area,6.24*j,2.87,3.16*d,2.85)}
      for(let k=0;k<5;k++){
       let x=(5.2+.64*k)*j,z=d*(5.7-k*.42)
       box(p,x,.62,z,.14,1.04,.14,wood,timber);dot(p,x,1.18,z,.105,ivory)
@@ -271,7 +291,7 @@ export function district(n,K){
    }
   }
   if(winter){
-   if(!i||i===4)belfry(p,10,-2,-8,.94,-1.24,true)
+   if(!i||i===4)belfry(p,10,0,-9.6,1.03,-1.24,true)
    if(i===1){
     const swing=group(area,3.3,5.76,3.75)
     for(const d of [-1,1]){
@@ -318,7 +338,7 @@ export function district(n,K){
    }
    if(i===4){
     const tree=group(area,.32,0,0)
-    fir(tree,0,0,9,0,true);batch(tree)
+    market.decorateTree(tree,animate);batch(tree)
     const bulbs=group(area,.32,0,0)
     for(let k=0;k<165;k++){
      const a=k*.21,r=2.8-.0148*k
@@ -395,4 +415,3 @@ export function district(n,K){
  }
  return build
 }
-

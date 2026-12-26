@@ -5,4 +5,3 @@ esbuild.buildSync({
   bundle: true, format: 'esm', minify: true,
   target: ['safari15'], outfile: 'game.js'
 })
-

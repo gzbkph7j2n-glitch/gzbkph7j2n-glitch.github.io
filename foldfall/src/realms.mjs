@@ -1,3 +1,4 @@
+import {winterArt} from './noel.mjs'
 import {district} from './district.mjs'
 import {reef} from './reef.mjs'
 import * as T from './vendor/three.module.min.js'
@@ -9,7 +10,7 @@ export function realm(n,kit){
  const {scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand}=kit
  const winter=n===1,root=group(scene),areas=[],jobs=[],objects=[],links=[],lights=[],barriers=[]
  const shade=winter?0x354f82:0x514078
- const ring=(p,x,y,z,r,w,c,lit=false)=>mesh(p,new T.TorusGeometry(r,w,6,48),c,x,y,z,1,1,1,lit)
+ const ring=(p,x,y,z,r,w,c,lit=false)=>mesh(p,new T.TorusGeometry(r,w,kit.lite?4:6,kit.lite?24:48),c,x,y,z,1,1,1,lit)
  function circle(p,x,y,z,r,w,c,lit){ring(p,x,y,z,r,w,c,lit).rotation.x=PI/2}
  function star(p,x,y,z,r,c){
   const g=group(p,x,y,z)
@@ -26,8 +27,45 @@ export function realm(n,kit){
   box(g,0,.45,0,1.09,.89,.13,white,true);box(g,0,.45,0,.13,.9,1.09,white,true)
   for(let d of [-1,1])ring(g,0,1,.16*d,.16,.043,white,true).rotation.y=PI/2
  }
- const build=district(n,kit),updates=[],abyss=winter?reef(root,kit):null
- const sky=texture(2048,1024,(g,w,h)=>{
+ kit.shared=new Set(kit.core)
+ if(winter){
+  kit.art=winterArt(kit)
+  for(const m of [kit.art.enamel,kit.art.glass]){kit.shared.add(m);kit.shared.add(m.map)}
+ }
+ const build=district(n,kit),chunks=new Map()
+ let abyss=null
+ // Keep decoration and terrain only at the current stop and the approach to the next stop.
+ function stream(s){
+  const wanted=new Set([s.i])
+  if(s.rail)wanted.add(s.rail.i+(s.rail.d>0?1:0))
+  else if(!s.wet){
+   const dx=s.x-center(n,s.i).x
+   const margin=kit.lite?3.4:1
+   if(s.i<4&&s.flags[s.i]&&dx>margin)wanted.add(s.i+1)
+   else if(s.i&&dx< -margin&&Math.cos(s.yaw)<-.25)wanted.add(s.i-1)
+  }
+  for(const [i,tile] of chunks)if(!wanted.has(i)&&(wanted.size===2||Math.abs(s.x-center(n,i).x)>33)){
+   kit.release(tile.root,kit.shared);chunks.delete(i)
+  }
+  if(abyss&&s.i!==2){kit.release(abyss.root,kit.shared);abyss=null}
+  if(s.wet&&!abyss){
+   const dive=group(root);kit.reseed(74555)
+   abyss={root:dive,draw:reef(dive,kit)}
+  }
+  for(const i of wanted)if(!chunks.has(i)){
+   kit.reseed(73100+n*100+i)
+   const tile=group(areas[i]),p=group(tile)
+   const update=build(tile,p,i)
+   batch(p);chunks.set(i,{root:tile,update})
+  }
+  for(const [i,tile] of chunks){
+   tile.root.visible=wanted.has(i)
+   if(tile.root.visible&&!s.wet)tile.update(s)
+  }
+  return wanted
+ }
+ const W=winter?512:kit.lite?1024:2048
+ const sky=texture(W,W/2,(g,w,h)=>{
   const grad=g.createLinearGradient(0,0,0,h)
   ;(winter?['#060f35','#143667','#5888af','#967eaa','#2a4269']:['#110935','#332359','#79459d','#e68daa','#362966']).forEach((c,i)=>grad.addColorStop(i/4,c))
   g.fillStyle=grad;g.fillRect(0,0,w,h)
@@ -38,7 +76,7 @@ export function realm(n,kit){
    f.addColorStop(0,'rgba('+col+',0)');f.addColorStop(.88,'rgba('+col+','+(.14+.12*sin(t*28))+')');f.addColorStop(1,'rgba('+col+',0)')
    g.fillStyle=f;g.fillRect(i,y-l,2,l+32)
   }
-  for(let j=0;j<2400;j++){
+  for(let j=0;j<(kit.lite?650:2400);j++){
    let x=rand(0,w),y=rand(0,h*.74),r=rand(.4,2.2)
    g.fillStyle='rgba(255,241,209,'+rand(.2,.96)+')';g.fillRect(x,y,r,r)
    if(j%30===0){g.fillRect(x-5,y,12,1);g.fillRect(x,y-5,1,12)}
@@ -51,7 +89,7 @@ export function realm(n,kit){
    g.lineTo(w,h);g.fill()
   }
   g.translate(w*.736,h*.215);g.rotate(-.33)
-  let r=winter?58:136
+  let r=W*(winter?58:136)/2048
   g.shadowColor='#ffedc2';g.shadowBlur=37
   const disc=g.createLinearGradient(0,-r,0,r);disc.addColorStop(0,'#fff5ca');disc.addColorStop(1,winter?'#ffeacc':'#d87cbb')
   g.fillStyle=disc;g.beginPath();g.arc(0,0,r,0,TAU);g.fill()
@@ -61,21 +99,26 @@ export function realm(n,kit){
   }
  })
  for(let i=0;i<5;i++){
-  const c=center(n,i),area=group(root,c.x,c.y,c.z),p=group(area)
+  const c=center(n,i),area=group(root,c.x,c.y,c.z)
   areas.push(area)
-  updates.push(build(area,p,i))
-  batch(p)
   marks(n,i).forEach((m,j)=>{
    let q=group(area,m.x-c.x,m.y-c.y,m.z-c.z),base=group(q),head=group(q),active=group(q)
    const color=m.phase===undefined?white:phaseColor[m.phase]
-   if(m.act!=='freeze'){
-    cyl(base,0,-.22,0,m.r,m.r*.94,.44,winter&&i===2?0x308dbe:night,24)
+   if(winter&&i===0){
+    // Snow-capped parcels rest on timber platforms with red and brass trim.
+    for(let k=-4;k<=4;k++){
+     const x=k*.339
+     box(base,x,-.128,0,.334,.256,2*Math.sqrt(m.r*m.r-x*x),k%2?0x965743:0xa87052,kit.timber)
+    }
+    cyl(base,0,-.32,0,m.r,m.r*.91,.18,red,12)
+   }else if(m.act!=='freeze'){
+    cyl(base,0,-.22,0,m.r,m.r*.94,.44,winter?i===2?0x308dbe:ever:night,24)
     cyl(base,0,-.44,0,m.r*.94,m.r*.8,.09,color,24,true)
     if(!winter||i!==0)cyl(base,0,-.82,0,1.22,.2,.7,shade,8)
    }
    if(winter&&i===0){
-    for(let d of [-1,1])box(base,0,-m.y/2+c.y/2,d*.81,.21,m.y-c.y,.21,0x7c4838,kit.timber)
-    cyl(base,0,-.12,0,m.r,m.r,.22,0x98604d,12,kit.timber)
+    for(let d of [-1,1])for(let e of [-1,1])box(base,e*.74,-m.y/2+c.y/2-.14,d*.81,.25,m.y-c.y+.11,.25,0x7c4838,kit.timber)
+
    }
    if(!winter&&i===4&&j===1){
     orb(base,0,-.88,0,2.34,1,1.71,0x647abb);orb(base,0,-1.37,0,2,.68,1.32,0xaddbff)
@@ -88,9 +131,22 @@ export function realm(n,kit){
    if(!winter&&i===3)for(let a=0;a<12;a++){
     const h=a*PI/6;box(base,1.55*cos(h),-.16,1.55*sin(h),.53,.23,.24,brass).rotation.y=-h
    }
-   circle(base,0,.046,0,1.16,.038,color,true)
+   if(winter&&i===1){
+    for(let k=0;k<8;k++){
+     const a=k*PI/4
+     cyl(base,1.23*cos(a),-(m.y-c.y)/2-.24,1.23*sin(a),.107,.166,m.y-c.y+.3,0x654131,8,kit.timber)
+    }
+   }
+   circle(base,0,.046,0,1.16,winter?.023:.038,color,true)
    circle(base,0,.05,0,.94,.02,brass)
-   if(winter&&i===0)gift(head,0,0,0,.96,[0xffb823,red,ever][j])
+   if(winter&&i!==2&&m.act!=='freeze'){
+    for(let d=0;d<16;d++){
+     const a=d*PI/8
+     rock(base,m.r*cos(a),-.214,m.r*sin(a),.057,.1,.057,d%2?white:red,true)
+    }
+    circle(base,0,-.045,0,m.r,.045,brass,kit.metal)
+   }
+   if(winter&&i===0)gift(head,0,0,0,1.15,[0xffb823,red,ever][j])
    else if(winter&&i===1){
     cyl(head,0,.57,0,.31,.52,.79,0xfaca46,18)
     orb(head,0,.91,0,.32,.26,.32,brass);orb(head,0,.12,0,.15,.16,.15,white,true)
@@ -146,8 +202,13 @@ export function realm(n,kit){
      if(k%3===0)orb(path,a.x,a.y+.07,a.z+2.28*d,.112,.112,.112,white,true)
     }
     if(winter){
-     const board=box(path,(a.x+b.x)/2,(a.y+b.y)/2-.12,(a.z+b.z)/2,.58,.15,4.66,k%5===0?0x975052:0x915036)
-     board.rotation.z=Math.atan2(b.y-a.y,b.x-a.x)
+     const plank=new T.BoxGeometry(),v=plank.attributes.position
+     for(let j=0;j<v.count;j++){
+      const t=.5+v.getX(j)*.983
+      v.setXYZ(j,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t-.12+v.getY(j)*.17,a.z+(b.z-a.z)*t+v.getZ(j)*4.62)
+     }
+     plank.computeVertexNormals()
+     mesh(path,plank,k%5===0?0xa7755b:0x92614a,0,0,0,1,1,1,kit.timber)
     }else if(k%8===0&&Math.abs(k-16)>2&&Math.abs(k-40)>2)ring(path,a.x,a.y+1.37,a.z,2.71,.03,brass,true).rotation.y=PI/2
    }
    for(let g of gates(n,i)){
@@ -220,17 +281,18 @@ export function realm(n,kit){
   batch(body);batch(tail)
  }else whale.visible=false
  function draw(s,t,f){
-  abyss?.(s,t)
+  const wanted=stream(s)
+  abyss?.draw(s,t)
   grip.visible=!!s.hanging;grip.position.set(s.x,s.y,s.z)
   crown.visible=winter&&!!s.pearl;crown.position.set(s.x,s.y+1.91,s.z)
   areas.forEach((g,i)=>{
-   g.visible=!s.wet&&Math.abs(i-s.i)<2&&Math.abs(s.x-center(n,i).x)<37
-   if(g.visible)updates[i](s)
+   g.visible=!s.wet&&wanted.has(i)
   })
-  links.forEach((g,i)=>g.visible=!s.wet&&s.flags[i]&&Math.abs(i-s.i)<2)
+  links.forEach((g,i)=>g.visible=!s.wet&&s.flags[i]&&Math.abs(i-s.i)<2&&!(winter&&i===3&&s.i===4&&!s.rail&&Math.cos(s.yaw)>.24))
   for(const {gate,i} of barriers)gate.visible=s.rail?.i===i||s.i===i
   for(const {disc,phase} of objects)disc.visible=s.phase===phase
   for(let {q,i,j,head,active,base,c,aura,dynamic,m,outline} of jobs){
+   if(!areas[i].visible)continue
    if(dynamic){let p=marks(n,i,s.env)[j];q.position.set(p.x-c.x,p.y-c.y,p.z-c.z)}
    const dial=!winter&&i===3
    q.visible=!(winter&&i===2&&j>0&&!s.flags[2])
@@ -253,6 +315,5 @@ export function realm(n,kit){
   whale.rotation.y=PI/2+.42*sin(t*.21);whale.rotation.z=.14*cos(t*.67);tail.rotation.z=.42*sin(t*1.55)
   finale.visible=f>0;finale.rotation.set(t*.4,PI/2,.4);finale.scale.setScalar(.01+f)
  }
- return {root,sky,draw}
+ return {root,sky,draw,panorama:kit.art?.sky,extra:[...kit.shared].filter(v=>!kit.core.has(v))}
 }
-

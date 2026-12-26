@@ -143,4 +143,3 @@ const load=new Expedition(1,JSON.parse(JSON.stringify(ice.save())))
 assert.equal(load.wet,false);assert.ok(load.pearl&&load.found)
 assert.deepEqual(load.cells,[1,.5])
 console.log('PASS charts, fall recovery, obstacle setback, reverse chain, dive checkpoint')
-
