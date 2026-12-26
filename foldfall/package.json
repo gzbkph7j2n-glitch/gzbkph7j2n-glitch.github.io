@@ -1,11 +1,12 @@
 {
   "name": "foldfall-windvale",
-  "version": "2.6.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node tests/guide.mjs && node tests/viewport.mjs && node tests/windvale.mjs && node tests/expedition.mjs && node tests/budget.mjs && node tests/pacing.mjs && node tests/winter.mjs && node tests/powder.mjs && node tests/moon-guide.mjs"
+    "test": "node tests/guide.mjs && node tests/viewport.mjs && node tests/windvale.mjs && node tests/expedition.mjs && node tests/budget.mjs && node tests/pacing.mjs && node tests/winter.mjs && node tests/powder.mjs && node tests/moon-guide.mjs && node tests/panorama.mjs && node tests/festival.mjs"
   },
   "devDependencies": {"esbuild": "0.28.2"}
 }
+

@@ -257,3 +257,46 @@ article:has(.chapters) #menu button{padding:11px 2px;font-size:14px;letter-spaci
 #game[data-realm="2"] #skills button.moonCue{border:2px solid #fff9de;color:white;box-shadow:0 0 0 3px #f8c665ae,0 0 22px #ffcd78c2,inset 0 0 15px #ffd57957;background:#835221dd;animation:moonCue 1.45s ease-in-out infinite alternate}
 @keyframes moonCue{from{transform:scale(.98)}to{transform:scale(1.065)}}
 #game[data-realm="2"] #hint{background:linear-gradient(90deg,transparent,#122138ea 9%,#142135ed 91%,transparent);color:#fff1cb;padding:5px 24px}
+
+
+/* Camera settings remain available during ordinary skating. */
+#skiSettings{display:none}
+#game[data-realm="ski"] #skiSettings{display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+.ski-atlas #menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ski-atlas #menu button{padding:11px 5px;white-space:normal}
+.ski-atlas #menu button:last-child{grid-column:1/-1;background:#eee5ca;color:#264537}
+.ski-settings article{width:min(530px,98%);padding:19px 24px}
+.ski-settings .imprint{display:none}
+.ski-settings h2{font-size:22px;margin:0 0 8px}
+.ski-settings-note{font-size:13px;line-height:1.45;margin:4px 0 12px;color:#526652}
+.ski-slider{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin:6px 0;font-size:14px;color:#29483e}
+.ski-slider output{font-variant-numeric:tabular-nums;color:#8b6536;font-weight:bold}
+.ski-slider input{grid-column:1/-1;width:100%;height:25px;margin:0;accent-color:#315f68;touch-action:none;cursor:pointer}
+.ski-settings #menu{margin:8px 0 0}
+.ski-settings #menu button{flex:1;padding:12px 6px;letter-spacing:.02em;min-width:100px}
+@media(max-height:390px){.ski-settings article{padding:12px 18px}.ski-settings h2{font-size:18px}.ski-slider{margin:2px 0;font-size:12px}.ski-slider input{height:21px}.ski-settings-note{font-size:11px;margin:1px 0 5px}.ski-settings #menu button{padding:8px 3px}}
+#photos>div{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%}
+#photos #pano,#photos #elevate{background:#27536a}
+#game[data-realm="ski"] .grade{opacity:.12}
+#game[data-realm="ski"] #photos button{letter-spacing:.04em;padding:12px 15px}
+.ski-atlas #menu button:nth-last-child(2){background:#255264;color:#fff4dd}
+@media(max-height:440px),(max-width:440px){
+ #game[data-realm="ski"] #photos button{font-size:13px;padding:10px 9px}
+ #game[data-realm="ski"] .tools{gap:4px}
+ .ski-atlas #menu button{padding:7px 3px}
+}
+/* A portrait-locked phone rotates the game inside its layout viewport. */
+@media(max-height:450px),(max-width:450px){
+ #panel.ski-settings article{padding:13px 20px}
+ #panel.ski-settings h2{font-size:18px;margin:0 0 4px}
+ #panel.ski-settings #content{line-height:1.35}
+ .ski-settings-note{font-size:12px;margin:2px 0 5px}
+ .ski-slider{margin:4px 0;font-size:13px;gap:1px 12px}
+ .ski-slider input{height:24px}
+ .ski-settings #menu button{padding:10px 3px;min-width:0}
+}
+@media(max-height:350px),(max-width:350px){
+ .ski-settings-note:first-child{display:none}
+ .ski-slider{margin:1px 0}
+ .ski-slider input{height:21px}
+}

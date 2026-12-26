@@ -1,62 +1,7 @@
 import * as T from './vendor/three.module.min.js'
-import {height,iceDistance,tunnel,line,width,canopy,caves,deepIce,step,oldTown} from './range.mjs'
+import {height,line,width,canopy,caves} from './range.mjs'
 const {hypot,abs,max,min,sin,cos,PI}=Math
-// Only the local tiles use a fine grid. Boundary skirts seal changes in sample rate.
-function tiles(root,K,mat){
- const cache=new Map(),lite=K.lite
- function make(x,z,n){
-  const count=n+1,total=count*count+4*count,pt=new Float32Array(total*3),col=new Float32Array(total*3),tri=[]
-  let v=0
-  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
-   const X=x+i*48/n,Z=z+j*48/n,d=iceDistance(X,Z)
-   const Y=d<0?max(-1,d*.33):height(X,Z)
-   pt.set([X,Y,Z],v*3)
-   const c=tunnel(X,Z)
-   const shade=c?step(0,8,min(X-c.a,c.b-X)):0
-   col.set([deepIce(X,Z),shade,oldTown(X,Z)],v*3)
-   if(j&&i)tri.push(v-count-1,v-1,v,v-count-1,v,v-count)
-   v++
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.BufferAttribute(pt,3));geo.setAttribute('climate',new T.BufferAttribute(col,3))
-  geo.setIndex(tri);geo.computeVertexNormals()
-  const normal=geo.attributes.normal.array
-  for(let d=0;d<4;d++)for(let i=0;i<=n;i++){
-   const w=[i,n+i*count,n*count+n-i,(n-i)*count][d]
-   for(let j=0;j<3;j++){
-    pt[3*v+j]=pt[3*w+j];col[3*v+j]=col[3*w+j];normal[3*v+j]=normal[3*w+j]
-   }
-   pt[3*v+1]-=n<16?34:14
-   if(i){
-    const a=w-[1,count,-1,-count][d]
-    tri.push(w,a,v,v,a,v-1)
-   }
-   v++
-  }
-  geo.setIndex(tri);geo.computeBoundingSphere()
-  const part=new T.Mesh(geo,mat);part.receiveShadow=n>16;root.add(part)
-  return {part,n}
- }
- let prev=''
- function update(s){
-  const X=Math.floor(s.x/24),Z=Math.floor(s.z/24),key=X+','+Z
-  if(key===prev)return
-  prev=key
-  const active=new Set(),r=lite?5:7
-  for(let a=Math.floor(X/2)-r;a<=Math.floor(X/2)+r;a++)for(let b=Math.floor(Z/2)-r;b<=Math.floor(Z/2)+r;b++){
-   const d=hypot(48*a+24-(24*X+12),48*b+24-(24*Z+12))
-   if(d>(lite?231:328))continue
-   const n=d<52?(lite?32:48):d<93?(lite?16:24):d<158?12:6
-   const id=a*256+b
-   let tile=cache.get(id)
-   if(tile&&tile.n!==n){tile.part.removeFromParent();tile.part.geometry.dispose();tile=null}
-   if(!tile)cache.set(id,make(48*a,48*b,n))
-   active.add(id)
-  }
-  for(const [id,{part}] of cache)if(!active.has(id)){part.removeFromParent();part.geometry.dispose();cache.delete(id)}
- }
- return update
-}
+import {tiles} from './terrain.mjs'
 const vein=`
 uniform sampler2D iceNoise;
 uniform float skyNight;
@@ -66,12 +11,13 @@ float bands(vec2 uv){
  float y=uv.y+2.1*curl(uv*.8)+.31*sin(uv.x*2.);
  return .5+.5*cos(y*7.+cos(y*2.6)+.4*wave(uv*8.));
 }`
-function landMaterial(noise,dusk){
+function landMaterial(noise,dusk,reach,glassUniforms){
  const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
  mat.onBeforeCompile=sh=>{
-  sh.uniforms.iceNoise={value:noise};sh.uniforms.skyNight=dusk
-  sh.vertexShader='attribute vec3 climate;varying vec3 vGround,vZone,vSlope;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround=position;vZone=climate;vSlope=normal;')
-  sh.fragmentShader=vein+'varying vec3 vGround,vZone,vSlope;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+  Object.assign(sh.uniforms,glassUniforms)
+  sh.uniforms.reach=reach;sh.uniforms.iceNoise={value:noise};sh.uniforms.skyNight=dusk
+  sh.vertexShader='attribute vec3 climate,detail;varying vec3 vGround,vZone,vSlope,vDetail;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDetail=detail;vGround=position;vZone=climate;vSlope=normal;')
+  sh.fragmentShader=vein+'uniform sampler2D iceView;uniform vec2 iceScreen;uniform float iceWeight,reach;varying vec3 vGround,vZone,vSlope,vDetail;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 P=vGround;
    vec2 uv=P.xz;
    float grit=texture2D(iceNoise,uv*.22).r;
@@ -81,28 +27,89 @@ function landMaterial(noise,dusk){
    float slope=1.-smoothstep(.52,.82,elevation+.29*(bank-.5)+.1*(grit-.5));
    float g=vZone.x;
    float cave=vZone.y;
-   vec3 daylight=outgoingLight;
+   vec3 daylight=outgoingLight*mix(vec3(.87,.9,.95),vec3(.43,.56,.78),vDetail.z);
+   float distanceXZ=length(P.xz-cameraPosition.xz);
+   float nearDetail=1.-smoothstep(36.,135.,distanceXZ);
+   slope*=.55+.45*nearDetail;
    vec2 cliffUV=vec2(abs(N.x)>abs(N.z)?P.z:P.x,P.y);
-   float ledges=bands(cliffUV*vec2(.26,.45));
+   float ledges=mix(.5,bands(cliffUV*vec2(.26,.45)),nearDetail);
    vec3 shale=mix(vec3(.048,.067,.107),vec3(.31,.36,.43),.6*curl(cliffUV*.69)+.4*ledges);
    float glacier=clamp(g+.57*cave,0.,1.);
-   vec3 snow=vec3(.8,.914,1.)*(.88+.14*bank+.076*grit);
+   float drift=curl(uv*.032+vec2(.27,.42)*bank);
+   vec3 snow=mix(vec3(.48,.65,.81),vec3(.93,.95,.96),smoothstep(.19,.79,drift+.19*(bank-.5)));
+   snow*=.91+.09*bank+.045*grit;
    float veins=bands(vec2(uv.y,uv.x)*vec2(.37,.18));
    float cracks=smoothstep(.865,.998,veins)*(.24+.76*bank);
    vec3 ice=mix(vec3(.034,.276,.428),vec3(.436,.893,.985),bank+.21*cracks);
    ice*=.85+.15*veins;
    ice+=vec3(.14,.27,.32)*pow(cracks,3.);
    vec3 pigment=mix(snow,shale,slope*(1.-vZone.z*.85));
-   pigment=mix(pigment,ice,glacier*(.77+.23*cave));
+   pigment=mix(pigment,ice,glacier*(.86+.14*cave));
+   float coast=vDetail.x*(1.-smoothstep(48.1,58.,P.y)),shore=vDetail.y;
+   vec3 sand=mix(vec3(.012,.018,.028),vec3(.081,.088,.11),bank*.66+.34*grit);
+   float beach=smoothstep(-32.,-16.,shore+6.*drift)*(1.-smoothstep(-1.,2.,shore));
+   pigment=mix(pigment,sand,coast*beach);
    outgoingLight=daylight*pigment;
    float rim=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.);
    outgoingLight+=vec3(.16,.35,.43)*glacier*(.065+.68*rim*rim);
-   outgoingLight+=smoothstep(.915,.996,grit)*.47*elevation*(1.-.8*skyNight);
+   vec3 V=normalize(cameraPosition-P);
+   vec3 L=normalize(vec3(1.,.49,-.33));
+   float spark=pow(max(0.,dot(reflect(-L,N),V)),68.);
+   outgoingLight+=vec3(1.,.78,.49)*spark*(.11+.44*glacier)*(1.-vDetail.z)*(1.-.74*skyNight);
+   outgoingLight+=smoothstep(.943,.999,grit)*.31*elevation*nearDetail*(1.-.8*skyNight);
+   if(coast>0.){
+    float frost=smoothstep(.72,.99,veins)*smoothstep(.27,.82,drift)*nearDetail;
+    float scar=1.-smoothstep(.0,.032+fwidth(drift),abs(drift-.483));
+    vec3 sea=mix(vec3(.012,.079,.111),vec3(.117,.414,.493),drift);
+    sea+=vec3(.36,.68,.76)*(.49*frost+.18*scar+.13*bank);
+    sea*=mix(vec3(1.),vec3(.22,.36,.55),skyNight);
+    sea=mix(sea,vec3(.49,.71,.87)*(1.-.79*skyNight),.62*rim*rim);
+    sea+=vec3(1.,.71,.39)*spark*(.31+.7*bank)*(1.-.76*skyNight);
+    sea+=vec3(.21,.32,.39)*(1.-smoothstep(0.,3.8,abs(shore-2.+bank*2.+drift*1.3)))*(1.-skyNight*.76);
+    outgoingLight=mix(outgoingLight,sea,coast*smoothstep(-.45,2.,shore));
+   }
+   if(P.x< -60.&&P.z>155.&&P.z<310.){
+    float river=glacier*(1.-smoothstep(.018,.36,abs(P.y-58.)));
+    vec2 q=gl_FragCoord.xy/iceScreen;
+    q.y=1.-q.y;
+    vec3 mirrorLight=texture2D(iceView,q+vec2(bank-.5,grit-.5)*vec2(.009,.018)).rgb;
+    outgoingLight*=mix(vec3(1.),vec3(.43,.55,.72),river*skyNight);
+    outgoingLight=mix(outgoingLight,mirrorLight,river*iceWeight*(.11+.41*rim*rim));
+    if(P.x< -265.&&P.x> -475.){
+     float lane=abs(mod(P.x+316.5,29.)-14.5);
+     vec3 hue=mix(vec3(.064,.59,.73),vec3(.78,.094,.51),.5+.5*cos((P.x+302.)*.108));
+     outgoingLight+=hue*exp(-lane*.44)*exp(-abs(P.z-225.)*.09)*.64;
+    }
+    float R=length(P.xz+vec2(552.,-225.));
+    outgoingLight+=vec3(.96,.42,.074)*exp(-R*.21)+vec3(.026,.32,.45)*exp(-abs(R-34.)*.74);
+   }
    float pool=.44+.44*cos(P.x*.34+sin(P.z*.68)+bank);
+   if(uv.x>-232.&&uv.x< -73.&&abs(uv.y-225.)<35.){
+    float home=clamp(round((uv.x+211.)/17.),0.,7.);
+    vec2 center=vec2(-211.+17.*home,225.+(uv.y<225.?-1.:1.)*(28.+3.*mod(home,2.)));
+    if(uv.y<225.||home<3.||home>4.){
+     vec2 D=uv-center;
+     outgoingLight*=1.-.58*exp(-.033*dot(D,D));
+     D.y+=uv.y<225.?-5.7:5.7;
+     outgoingLight+=vec3(.59,.218,.04)*exp(-.078*dot(D,D))*(.17+.83*skyNight);
+    }
+    vec2 lamp=vec2(clamp(round((uv.x+220.)/15.),0.,9.)*15.-220.,uv.y<225.?210.:240.);
+    vec2 gap=uv-lamp;
+    outgoingLight+=vec3(.64,.29,.085)*exp(-dot(gap,gap)*.078)*(.24+.76*skyNight);
+    float glint=abs(mod(uv.x+212.5,45.)-22.5+bank*.3);
+    outgoingLight+=vec3(.34,.135,.061)*skyNight*glacier*exp(-glint*1.56)*(.48+.66*bank);
+   }
+   float music=length(uv-vec2(-150.,267.));
+   outgoingLight+=vec3(.74,.269,.036)*exp(-.48*abs(music-7.62));
    vec3 cavern=(ice*vec3(.056,.39,.62))*(.25+pool*.81)+vec3(.027,.25,.42)*pow(rim,2.);
    cavern+=vec3(.46,.74,1.)*pow(cracks,5.)*.56;
    outgoingLight=mix(outgoingLight,cavern+outgoingLight*.075,cave);
    #include <opaque_fragment>
+  `).replace('#include <fog_fragment>',`
+   // Radial atmospheric perspective also covers the corners of a wide lens.
+   float haze=1.-exp(-pow(fogDensity*length(cameraPosition-vGround),2.));
+   float fade=smoothstep(reach*.58,reach-68.,distanceXZ);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(haze,1.,fade));
   `)
  }
  return mat
@@ -225,9 +232,9 @@ function chamber(c,scene,K,noise,dusk){
  root.add(stars)
  return s=>{root.visible=abs(s.x-(c.a+c.b)/2)<360&&abs(s.z-c.z)<286;stars.position.y=sin(s.env*.59)*.23}
 }
-export function highlands(parent,K,noise,dusk){
+export function highlands(parent,K,noise,dusk,glassUniforms){
  const {group,batch,rock,cyl,glow,box,rand}=K
- const land=group(parent),update=tiles(land,K,landMaterial(noise,dusk))
+ const reach={value:360},land=group(parent),update=tiles(land,K,landMaterial(noise,dusk,reach,glassUniforms))
  const tunnels=caves.map(c=>chamber(c,parent,K,noise,dusk))
  const pillars=group(parent),glass=new T.MeshPhongMaterial({vertexColors:true,specular:0xbaecff,emissive:0x062846,shininess:68,flatShading:true})
  const blockColors=[0x327bb9,0x87d0e7,0x54abc9,0x2b719c,0xabe1f7]
@@ -252,6 +259,7 @@ export function highlands(parent,K,noise,dusk){
   }
  }
  batch(pillars)
- return {land,update(s){update(s);for(const f of tunnels)f(s)}}
+ return {land,update(s,wide){reach.value=wide?(K.lite?395:568):(K.lite?272:371);update(s,wide);for(const f of tunnels)f(s)}}
 }
 const snowTint=0xe7f6ff
+

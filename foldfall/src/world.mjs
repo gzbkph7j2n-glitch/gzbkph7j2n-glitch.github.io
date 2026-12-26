@@ -1,7 +1,8 @@
-import {tunnel,canopy,support,step as alpineEase} from './range.mjs'
+import {tunnel,canopy,step as alpineEase} from './range.mjs'
 import {alpine} from './alpine.mjs'
 import {height as snowHeight,bend,bridgeX} from './powder.mjs'
 import {azimuth} from './look.mjs'
+import {skiView} from './ski-camera.mjs'
 import {realm} from './realms.mjs'
 import * as T from './vendor/three.module.min.js'
 import {automatic,profiles,key,readProfile,ratioFor,pack,release} from './budget.mjs'
@@ -834,22 +835,23 @@ export async function build(canvas,progress=()=>{}){
  const screen=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),type:T.UnsignedByteType})
  screen.texture.colorSpace=T.SRGBColorSpace
  const lens=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,2)
- const uniform={src:{value:screen.texture},depth:{value:screen.depthTexture},px:{value:new T.Vector2()},focus:{value:5},fold:{value:0},tint:{value:new T.Vector3(1,1,1)},hurt:{value:0},dark:{value:0}}
+ const uniform={alpine:{value:0},src:{value:screen.texture},depth:{value:screen.depthTexture},px:{value:new T.Vector2()},focus:{value:5},fold:{value:0},tint:{value:new T.Vector3(1,1,1)},hurt:{value:0},dark:{value:0}}
  const glass=new T.ShaderMaterial({uniforms:uniform,depthTest:false,depthWrite:false,vertexShader:`
  varying vec2 v;
  void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}
  `,fragmentShader:`
  uniform sampler2D src,depth;
  uniform vec2 px;
- uniform float focus,fold,hurt,dark;
+ uniform float focus,fold,hurt,dark,alpine;
  uniform vec3 tint;
  varying vec2 v;
  void main(){
   vec3 center=texture2D(src,v).rgb;
   float d=texture2D(depth,v).r;
-  float z=16.2/(180.-d*179.91);
+  float farClip=mix(180.,1120.,alpine);
+  float z=.09*farClip/(farClip-d*(farClip-.09));
   float coc=clamp(abs(1.-focus/max(.1,z))-.23,0.,1.)*(1.-smoothstep(.0,.43,fold));
-  float radius=.49+coc*2.47;
+  float radius=.49+coc*mix(2.47,.28,alpine);
   vec3 col=center*2.,glare=vec3(0.);
   vec2 dir=vec2(1.,0.);
   for(int j=0;j<9;j++){
@@ -860,14 +862,14 @@ export async function build(canvas,progress=()=>{}){
    vec3 b=texture2D(src,v+dir*t*11.*px).rgb;
    glare+=max(b-.64,0.);
   }
-  col=col/11.+glare*.056;
+  col=col/11.+glare*mix(.056,.019,alpine);
   vec2 q=(v-.5)*vec2(1.13,1.);
   float edge=dot(q,q);
   float l=dot(col,vec3(.2126,.7152,.0722));
   col=mix(vec3(l),col,1.12);
-  col=col*(.83+.37*smoothstep(.015,.62,l))*tint+vec3(.002,.005,.011);
+  col=col*mix(.83+.37*smoothstep(.015,.62,l),.99,alpine)*tint+vec3(.002,.005,.011);
   col+=vec3(1.,.52,.15)*exp(-length((v-vec2(.13,.98))*vec2(5.,4.)))*.21*(1.-dark);
-  col*=1.-.73*edge;
+  col*=1.-mix(.73,.36,alpine)*edge;
   col+=vec3(1.,.13,.05)*hurt*edge;
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
@@ -885,8 +887,9 @@ export async function build(canvas,progress=()=>{}){
  }
 
  function draw(s,dt,photo,end){
-  const level=s.level||0,winter=level===1
+  const level=s.level||0,winter=level===1,panoramic=!!(s.ski&&photo.on&&photo.pano)
   activate(level)
+  uniform.alpine.value=s.ski?1:0
   frostMetal.value=winter?(s.wet?.44:1.):0
   time+=dt;const t=time,f=s.fold,night=level||photo.night,restore=s.flags[4]?clamp(end/4,0,1):0
   let walking=!s.ski&&s.speed>.008&&s.ground
@@ -896,7 +899,8 @@ export async function build(canvas,progress=()=>{}){
   const under=s.terrain?.h??-10
   shade.position.set(s.x,under+.096,s.z)
   shade.scale.setScalar(clamp(1-.14*(s.y-under),.18,1))
-  shade.visible=!s.swing&&!s.climbing&&!s.rail&&(under>-9||s.ski)
+  lumi.visible=dust.visible=!panoramic
+  shade.visible=!panoramic&&!s.swing&&!s.climbing&&!s.rail&&(under>-9||s.ski)
   pivot.position.y=(walking?.056*Math.abs(cos(stride)):.017*sin(t*2.6))
   let gait=walking?sin(stride):0
   const flex=(bone,x,z=0)=>{let b=bones[bone];b.quaternion.copy(b.userData.base).multiply(qtemp.setFromEuler(new T.Euler(x,0,z)))}
@@ -946,9 +950,10 @@ export async function build(canvas,progress=()=>{}){
 
   const endPan=photo.final?clamp(end/5,0,1):0
   const cx=s.x,cz=s.z
-  const pitch=clamp((s.ski?.176:s.wheelTime!=null?.14:s.wet?.26:s.hanging?.19:s.climbing?.23:s.rail?.43:s.swing?.22:level===2?.225:winter?.26:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
+  const ski=s.ski?skiView(s.camera,s.pitch,photo.lensPitch??photo.pitch,photo.on):null
+  const pitch=ski?ski.boom:clamp((s.wheelTime!=null?.14:s.wet?.26:s.hanging?.19:s.climbing?.23:s.rail?.43:s.swing?.22:level===2?.225:winter?.26:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
   const az=azimuth(s.yaw,photo.yaw,s.swing?1.41*sin(PI*s.swing.t)**.65:0,endPan,f)
-  const h0=((s.ski?6.16:s.wet?6.3:level===2?9.4:winter?8.4:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
+  const h0=((s.ski?6.16:s.wet?6.3:level===2?9.4:winter?8.4:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)*(ski?.distance??1)+endPan*10
   const height=(1-f)*h0+f*Math.max(9.7,8.8/aspect)*(photo.lensZoom??photo.zoom),dist=(1-f)*h0*(s.rail?.89:1.018)+f*48
   const lead=photo.on||s.wheelTime!=null?0:f*1.25+(1-f)*(s.climbing?.08:s.rail?1.7:1.36)
   target.set(s.x+(photo.pan||0)*f+lead*cos(s.yaw),s.y+1.13+2.24*endPan-(s.ski&&!s.ground&&!photo.on?clamp(-s.vy*.04,0,1.1):0)-(s.swing?.31*sin(s.swing.t*PI):0)+(s.climbing?.68:0),s.z+lead*sin(s.yaw)*(1-f))
@@ -966,15 +971,15 @@ export async function build(canvas,progress=()=>{}){
    let shrink=1
    for(let k=1;k<=12;k++){
     const u=k/12,x=s.x+u*(pos.x-s.x),z=s.z+u*(pos.z-s.z)
-    const c=tunnel(x,z),floor=support(x,z,s.upper)
+    const c=tunnel(x,z),floor=s.floorAt(x,z)
     let py=s.y+1.13+u*(pos.y-s.y-1.13)
-    if(floor>py-1.02&&u>.22)pos.y+=(floor+1.02-py)/u
+    if(floor>py-.79&&u>.08)pos.y+=(floor+.79-py)/u
     if(!s.upper&&c&&py<canopy(c,x,z)+6&&py>canopy(c,x,z)-1.08||inside&&!c&&x>inside.a&&x<inside.b){
      shrink=Math.max(.14,(k-1)/12);break
     }
    }
    if(shrink<1)pos.lerp(look,1-shrink)
-   pos.y=Math.max(pos.y,support(pos.x,pos.z,s.upper)+1.62)
+   pos.y=Math.max(pos.y,s.floorAt(pos.x,pos.z)+1.62)
    const shell=tunnel(pos.x,pos.z)
    if(!s.upper&&shell&&(inside||pos.y<canopy(shell,pos.x,pos.z)+3))pos.y=Math.min(pos.y,canopy(shell,pos.x,pos.z)-.94)
 
@@ -984,10 +989,20 @@ export async function build(canvas,progress=()=>{}){
     }
    }
   }
-  camera.lookAt(look)
-  camera.near=.09;camera.far=s.ski?432:180;camera.aspect=aspect
+  if(panoramic){
+   const y=s.y+(photo.lift??18)
+   const eye=s.inCave?Math.min(y,canopy(s.inCave,s.x,s.z)-1.4):y
+   camera.position.set(s.x,eye,s.z)
+   const tilt=clamp(photo.lensPitch??photo.pitch,-1.54,1.54)
+   camera.lookAt(s.x-sin(az)*cos(tilt),eye-sin(tilt),s.z-cos(az)*cos(tilt))
+  }else if(ski&&ski.aim<.14){
+   // Keep the boom safely above the terrain, but aim independently into the sky.
+   const horizontal=Math.hypot(camera.position.x-look.x,camera.position.z-look.z)
+   camera.lookAt(look.x,camera.position.y-horizontal*Math.tan(ski.aim),look.z)
+  }else camera.lookAt(look)
+  camera.near=.09;camera.far=s.ski?1120:180;camera.aspect=aspect
   baseCamera.aspect=aspect;baseCamera.near=camera.near;baseCamera.far=camera.far
-  baseCamera.fov=Math.atan(height/(dist*2))*360/PI;baseCamera.updateProjectionMatrix()
+  baseCamera.fov=panoramic?2*Math.atan(.55*photo.zoom)*180/PI:ski?ski.fov:Math.atan(height/(dist*2))*360/PI;baseCamera.updateProjectionMatrix()
   ortho.left=-(ortho.right=height*aspect/2);ortho.top=-(ortho.bottom=-height/2);ortho.near=.09;ortho.far=camera.far;ortho.updateProjectionMatrix()
   for(let j=0;j<16;j++)camera.projectionMatrix.elements[j]=(1-f)*baseCamera.projectionMatrix.elements[j]/dist+f*ortho.projectionMatrix.elements[j]
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld()
@@ -1011,17 +1026,18 @@ export async function build(canvas,progress=()=>{}){
   if(s.ski){
    const distant=alpineEase(75,158,Math.hypot(s.x,s.z))
    const cave=s.inCave,depth=cave?alpineEase(0,13,Math.min(s.x-cave.a,cave.b-s.x)):0
-   scene.fog.color.set(s.dusk?0x303d74:0xb8d2e7)
-   scene.fog.density=(s.dusk?.015:.0127)*(1-.62*distant)
+   scene.fog.color.set(s.dusk?0x394977:0xc6d9e6)
+   scene.fog.density=panoramic?(s.dusk?.0039:.0032):(s.dusk?.012:.01)*(1-.56*distant)
    if(lite)scene.fog.density*=1.26
    if(depth){scene.fog.color.lerp(new T.Color(cave.z<0?0x49348d:0x076690),depth);scene.fog.density+=depth*.013}
-   hemi.color.set(s.dusk?0x8698ea:0xc1dbff);hemi.intensity=s.dusk?1.09:1.81
-   sun.color.set(s.dusk?0x8bbefe:0xffdeba);sun.intensity=s.dusk?1.37:2.18
-   sun.position.set(cx+14,s.y+12,cz-7)
-   rim.intensity=s.dusk?.56:.64
+   hemi.color.set(s.dusk?0x899de7:0xb2d2f6);hemi.intensity=s.dusk?.98:1.57
+   sun.color.set(s.dusk?0x93c8ff:0xffd3a1);sun.intensity=s.dusk?1.18:2.04
+   sun.position.set(cx+21,s.y+10.3,cz-7)
+   rim.intensity=s.dusk?.43:.48
    sun.intensity*=1-depth*.88;hemi.intensity*=1-depth*.57;rim.intensity*=1-depth*.78
-   lantern.intensity=(s.dusk?3:.9)+depth*5;lantern.distance=2.26+depth*2.8;dust.material.size=.157
-   realms[level].draw(s,t,restore,yaw)
+   lantern.intensity=(s.dusk?3:.9)+depth*5;lantern.distance=2.26+depth*2.8;dust.material.size=.089
+   if(panoramic)lantern.intensity=0
+   realms[level].draw(s,t,restore,yaw,panoramic)
   }else if(level){
    scene.backgroundIntensity=1
    scene.fog.density=photo.final?.016:.025
@@ -1064,7 +1080,9 @@ export async function build(canvas,progress=()=>{}){
   if(photo.wide)scene.fog.density*=.68
   if(s.freeze>0){sun.color.set(0xa4e4ff);rim.color.set(0x65e3ff)}
   else rim.color.set(level===2?0x92d4ff:0xffdb86)
-  finishFrame(dist,f,s.i,s.hit,night,restore)
+  if(panoramic){
+   renderer.setRenderTarget(null);renderer.render(scene,camera)
+  }else finishFrame(dist,f,s.i,s.hit,night,restore)
  }
  function budget(){
   sun.castShadow=renderer.shadowMap.enabled=!!q.shadow
@@ -1089,3 +1107,4 @@ export async function build(canvas,progress=()=>{}){
  budget()
  return {draw,resize,renderer,bones,scene,camera,setQuality,unload,get index(){return idx},get preset(){return pref},get profile(){return q}}
 }
+

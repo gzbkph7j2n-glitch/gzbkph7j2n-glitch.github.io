@@ -1,5 +1,7 @@
+import {capture180} from './panorama.mjs'
 import {atlas} from './atlas.mjs'
 import {Powder,spots} from './powder.mjs'
+import {cameraDefaults,readCamera,saveCamera,validateCamera,skiDrag} from './ski-camera.mjs'
 import {frameAdvisor} from './pacing.mjs'
 const advisor=frameAdvisor()
 import {profiles} from './budget.mjs'
@@ -47,7 +49,7 @@ function emit(k,data){
  if(k!=='shift')sound.adapt(s.i+Number(s.flags[4]),s.side)
  if(['arrive','seal','light','sun','final'].includes(k))save()
 }
-function release(){clearStick();orbit=drag=null;keys.clear();document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
+function release(){clearStick();fingers.clear();orbit=null;keys.clear();document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
 function coach(){
  let step=guide?.prompt(touchMode())
  if(guide&&!step){endGuide(true);return}
@@ -89,11 +91,26 @@ function enterSnow(){
  else returning=null
  begin(1,false,0,true)
 }
-function skiMap(){
- const places=[6,7,8,9,10,11,12,13,14,15,0,1,2,3,4,5]
- modal('雪山漫游　·　选景','<canvas id="atlas" width="800" height="500" aria-label="雪场地形图"></canvas>红箭头是你。点地图标方向，点地名直接出发。',[...places.map(i=>[spots[i][0],()=>{s.reset(i);tell(spots[i][0])}]),[s.objective?'清除标记':'滑雪操作',()=>{if(s.objective){s.objective=null;return}modal('自由滑雪','推摇杆滑行，松开后会顺坡滑一段。拖动转向，双击空白处看向滑行方向。点刹车停下。<br>悬崖两侧可以绕行，冰洞两头都能进出。没有计时，路线由你决定。',[['选景',skiMap]])}]])
- $('panel').classList.add('atlas')
+function skiMap(section='destinations'){
+ const routes=[['空中花园 · 冬日灯会',[24,27,28,25]],['星灯港 · 钟楼长街',[22,26,19,21,20,23]],['黑沙湾 · 海岸与冻海',[16,17,18]],['雪山 · 冰川与峡谷',[6,7,8,9,10,11,12,13,14,15]],['镜光湖 · 松林与谷地',[0,1,2,3,4,5]]]
+ if(section==='destinations'){
+  modal('自由滑冰 · 地图与选景','<canvas id="atlas" width="800" height="500" aria-label="滑冰世界地图"></canvas>点击地图标记方向，或选择区域直接出发。',[...routes.map(([name,ids])=>[name,()=>skiMap(ids)]),...(s.objective?[['清除标记',()=>s.objective=null]]:[])])
+ }else{
+  modal('选择出发地点','<canvas id="atlas" width="800" height="500" aria-label="滑冰世界地图"></canvas>每个区域可自由滑行。',[...section.map(i=>[spots[i][0],()=>{s.reset(i);tell(spots[i][0])}]),['全部景区',skiMap]])
+ }
+ $('panel').classList.add('atlas','ski-atlas')
  atlas($('atlas'),s,rotated,()=>{close();tell('已标记方向　·　沿左上角箭头探索')})
+}
+function skiSettings(){
+ const config=s.camera
+ const ranges=[['distance','镜头距离',.65,2.6,.05,v=>Math.round(v*100)+'%'],['fov','视野范围',45,90,1,v=>Math.round(v)+'°'],['tilt','默认俯仰角',-65,60,1,v=>v<0?'仰视 '+(-v)+'°':v===0?'水平附近':'俯视 '+v+'°'],['sensitivity','镜头灵敏度',.45,1.8,.05,v=>Math.round(v*100)+'%']]
+ const settings=ranges.map(([id,name,min,max,step,fmt])=>'<label class="ski-slider" for="ski-'+id+'"><span>'+name+'</span><output id="ski-val-'+id+'">'+fmt(config[id])+'</output><input type="range" id="ski-'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+config[id]+'"></label>').join('')
+ modal('设置 · 滑冰视角','<p class="ski-settings-note">拉大镜头距离看得更远，调宽视野能看到更多两侧景物。</p>'+settings+'<p class="ski-settings-note">上下拖动抬头或俯视，双指缩放，双击回正。设置自动保存在本机。</p>',[['恢复默认',()=>{s.camera={...cameraDefaults};s.pitch=0;saveCamera({setItem:(k,v)=>localStorage.setItem(k,v)},s.camera);skiSettings()}],['镜头回正',()=>{s.pitch=0;s.yaw=Math.atan2(s.dir[1],s.dir[0]);tell('镜头已回正')}],['全景拍照',()=>{camera(true);togglePano()}]])
+ $('panel').classList.add('ski-settings')
+ for(const [id,name,min,max,step,fmt] of ranges){
+  const node=$('ski-'+id)
+  node.oninput=()=>{s.camera=validateCamera({...s.camera,[id]:Number(node.value)});if(id==='tilt')s.pitch=0;$('ski-val-'+id).textContent=fmt(s.camera[id]);saveCamera({setItem:(k,v)=>localStorage.setItem(k,v)},s.camera)}
+ }
 }
 function leaveSnow(){
  if(!returning)return home()
@@ -112,7 +129,7 @@ function ui(){
  const theta=obj?Math.atan2(obj.z-s.z,obj.x-s.x)-s.yaw-Math.PI/2:0
  $('needle').style.transform='rotate('+theta+'rad)'
  $('needle').hidden=!obj||s.side
- writeLabel('chapter',s.ski?(obj?'标记 · '+Math.round(Math.hypot(obj.x-s.x,obj.z-s.z)):'自由滑雪'):obj?obj.name:chapters[level])
+ writeLabel('chapter',s.ski?(obj?'标记 · '+Math.round(Math.hypot(obj.x-s.x,obj.z-s.z)):'自由滑冰'):obj?obj.name:chapters[level])
  writeLabel('name',(trial&&!s.ski?'试玩 · ':'')+s.location)
  writeLabel('count',s.ski?'选景':s.collected.size+' / 15')
  let msg=s.hint
@@ -150,14 +167,14 @@ function chapterMenu(){
  modal('选择关卡','<div class="chapters">'+chapters.map((a,i)=>{
   const data=book.load(i),lock=i>book.unlocked
   return '<button data-level="'+i+'" '+(lock?'disabled':'')+'><svg viewBox="0 0 152 62">'+icons[i]+'</svg><strong>'+label(i)+'</strong><span>'+(lock?'通关上一关解锁':(data.flags?.[4]?'已唤醒':data.flags?'继续':'出发')+'　✧ '+(data.collected?.length||0)+'/15')+'</span></button>'
- }).join('')+'</div>',[['试玩圣诞街',()=>begin(1,false,0)],['试玩冰下藏湾',()=>begin(1,false,2)],...regions[2].map((name,i)=>[i===0?'试玩月海钟城':'试玩'+name,()=>begin(2,false,i)]),['自由滑雪 · 探景',enterSnow]])
+ }).join('')+'</div>',[['试玩圣诞街',()=>begin(1,false,0)],['试玩冰下藏湾',()=>begin(1,false,2)],...regions[2].map((name,i)=>[i===0?'试玩月海钟城':'试玩'+name,()=>begin(2,false,i)]),['自由滑冰 · 探景',enterSnow]])
  for(const b of document.querySelectorAll('[data-level]'))b.onclick=()=>{close();begin(+b.dataset.level)}
 }
 function map(){
  if(s.ski)return skiMap()
  if(practice)return manual()
  if(level){
-  return modal(label(level),'<div class="route">'+places().map((a,i)=>'<span class="'+(s.i===i?'here':'')+'">'+(s.flags[i]?'✦ ':'◇ ')+a+'</span>').join('')+'</div>'+diagram(s),[...(level===1?[['自由滑雪 · 探景',enterSnow]]:[]),['操作',manual],['选择关卡',chapterMenu]])
+  return modal(label(level),'<div class="route">'+places().map((a,i)=>'<span class="'+(s.i===i?'here':'')+'">'+(s.flags[i]?'✦ ':'◇ ')+a+'</span>').join('')+'</div>'+diagram(s),[...(level===1?[['自由滑冰 · 探景',enterSnow]]:[]),['操作',manual],['选择关卡',chapterMenu]])
  }
  const m=playing?s:new Journey(read())
  const route=(line,rail=false)=>Array.from({length:48},(_,j)=>{const p=curve(line,j/47,rail);return p.x+','+p.z}).join(' ')
@@ -174,18 +191,20 @@ function begin(index=book.next,restart=false,sample=null,snow=false){
  advisor.reset();trial=sample!==null;trialStart=sample??0
  release();guide=null;practice=null;preview=observing=false;level=index;paused=false;notice=0
  $('panel').hidden=$('finish').hidden=$('photos').hidden=true
- Object.assign(photo,{on:false,final:false,yaw:0,pitch:0,zoom:1})
+ Object.assign(photo,{on:false,final:false,yaw:0,pitch:0,zoom:1,pano:false,lensZoom:1,lensPitch:0})
  const file=trial?{i:sample,flags:Array.from({length:5},(_,j)=>j<sample)}:restart?{}:read()
  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
- s=snow?new Powder(k=>k==='echo'?camera(true,true):skiMap()):level?new Expedition(level,file,emit):new Journey(file,emit);end=s.flags[4]?6:0;photo.final=false
+ s=snow?new Powder((k,v)=>k==='echo'?camera(true,true):k==='freeze'?skiMap():emit(k,v)):level?new Expedition(level,file,emit):new Journey(file,emit);end=s.flags[4]?6:0;photo.final=false
  if(!level&&!s.flags[0]&&!s.i&&needsGuide())guide=lesson(s)
  playing=true;$('title').hidden=true;$('hud').hidden=false
  $('game').dataset.realm=level
  document.querySelector('.keyguide').textContent='WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift '+['折叠','摇铃 / 切极','切换月相'][level]
  if(snow){
+  s.camera=readCamera({getItem:k=>localStorage.getItem(k)})
+  s.reset(24);s.dusk=true
   $('game').dataset.realm='ski'
   document.querySelector('.keyguide').textContent='WASD 滑行　空格 跳跃　C 刹车　R 加速　F 选景　E 山顶　Shift 晴天 / 极光'
-  tell('自由滑雪 · 点左上角地名选景')
+  tell('霜华花园 · 直行点亮星门，选景可上冰桥')
  }else tell(trial?'试玩中 · 不会覆盖存档':level===2&&!s.flags[0]?'让五座时钟重新走动，唤回鲸群。':label(level));save();sound.start();sound.adapt(s.i,s.side);ui();last=performance.now()
 }
 function home(){
@@ -196,7 +215,7 @@ function home(){
 }
 function modal(title,html,buttons=[],suggestion=false){
  advisor.reset()
- $('panel').classList.remove('atlas')
+ $('panel').classList.remove('atlas','ski-atlas','ski-settings')
  $('panel').classList.toggle('suggestion',suggestion)
  release();paused=true;sound.adapt(0,false,true);$('heading').textContent=title;$('content').innerHTML=html
  $('menu').replaceChildren()
@@ -211,14 +230,14 @@ function manual(){
  if(playing&&level)return modal(label(level),(level===2?'月相花园 · 蓝月新月台、金月满月台、蓝月残月台。按「引路」可飞到当前月台，落地按「互动」。点亮三座后按「星轨」，先过蓝门，再切金月。<br>双生镜湖 · 镜心留影，北镜切金月互动。留在原地按锁影，去南镜切蓝月互动。没有倒计时。<br>钟摆回廊按回拨（Q）让彗星倒转，按定时锁住，再切换同色月相互动。<br>':'')+'摇杆 / WASD 移动，拖动转向，双击回正。按地名查看路线。<br>空格连跳，E 互动，R 冲刺，C 空中下砸，Q 留影，F 定时。<br>'+(level===1?'摇铃吸引光灵。乘雪橇时往灯笼侧避开栅栏，跳过横杆。<br>冰下用跳跃上浮、下砸下潜，定时可暂时停住水流。开箱后用 Shift 切换磁极。沿轨道靠近磁芯，互动时同色推、异色拉。<br>乘悬链时切成与下一条链相反的磁极，靠近后按跳跃换链。':'按蓝月或金月 / Shift 切换月相。光圈的颜色要和你当前的月相一致。落到星阶前切换颜色。<br>镜湖先留影，再站在金色北镜互动。按定时把影子留在对岸，赶到南镜切蓝月互动。<br>星盘下砸会同时翻转相邻环。鲸歌神殿的上升气流能把你送上鲸背。'))
  modal('操作指南','<b>摇杆 / WASD</b>自由移动。向右滑向右看，双击回正。点观察可拉远<br><b>地名 / M</b>查看地图。罗盘指向未苏醒的印记<br><b>互动 / E</b>在金环抓绳、滑轨或抓藤，推摇杆上下爬<br><b>跳跃 / 空格</b>空中可再跳，也能提前松手<br><b>冲刺 / R</b>加速滑轨，滑行中按互动可掉头<br><b>下砸 / C</b>腾空后敲响钟台<br><b>留影 / Q</b>用影子压住风阀<br><b>定时 / F</b>暂停风车和风阀<br><b>折叠 / Shift</b>唤醒拱门后在村中木路上使用，沿金桥换岸<br><b>摄影 / P</b>旋转与缩放。Esc 暂停。旅途自动保存。')}
 function pause(){
- if(s.ski)return modal('自由滑雪','随时换个起点，或者停在这里看一会儿。',[['选景',skiMap],['画质',qualityMenu],['回山顶',()=>s.reset()],['拍照',()=>camera(true)],[returning?'回到雪镇':'回扉页',leaveSnow],['选择关卡',chapterMenu]])
- modal('暂歇片刻','练习新手教学时会保留原来的位置和进度。',practice?[['重新练习',train],['退出练习',()=>endGuide(false)],['操作',manual]]:[...(level===1?[['自由滑雪 · 探景',enterSnow]]:[]),['新手教学',train],['操作',manual],['选择关卡',chapterMenu],['本关地图',map],['镜头回正',()=>{s.yaw=s.pitch=0}],['画质',qualityMenu],['返回落脚处',()=>{s.reset();sound.adapt(s.i,false)}],['回扉页',home],trial?['重新试玩',()=>begin(level,false,trialStart)]:['重玩本关',()=>modal('重玩本关','仅重置'+chapters[level]+'的进度和光灵，保留已解锁的关卡。',[['确认重玩',()=>begin(level,true)]])],...(embedded?[['返回桌面',leave]]:[])])}
+ if(s.ski)return modal('自由滑冰','选择不同景区漫游，或者调整镜头看一会儿。',[['设置 · 滑冰视角',skiSettings],['选景',skiMap],['画质',qualityMenu],['回山顶',()=>s.reset()],['拍照',()=>camera(true)],[returning?'回到雪镇':'回扉页',leaveSnow],['选择关卡',chapterMenu]])
+ modal('暂歇片刻','练习新手教学时会保留原来的位置和进度。',practice?[['重新练习',train],['退出练习',()=>endGuide(false)],['操作',manual]]:[...(level===1?[['自由滑冰 · 探景',enterSnow]]:[]),['新手教学',train],['操作',manual],['选择关卡',chapterMenu],['本关地图',map],['镜头回正',()=>{s.yaw=s.pitch=0}],['画质',qualityMenu],['返回落脚处',()=>{s.reset();sound.adapt(s.i,false)}],['回扉页',home],trial?['重新试玩',()=>begin(level,false,trialStart)]:['重玩本关',()=>modal('重玩本关','仅重置'+chapters[level]+'的进度和光灵，保留已解锁的关卡。',[['确认重玩',()=>begin(level,true)]])],...(embedded?[['返回桌面',leave]]:[])])}
 const embedded=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="phone"
 function leave(){release();if(s&&playing&&!preview)save();if(playing)home();else stage?.unload();sound.track?.pause();try{screen.orientation?.unlock?.()}catch{}window.parent.postMessage('foldfall:close',location.origin)}
 if(embedded){document.querySelector('.leave').hidden=false;document.querySelector('.leave').onclick=leave}
 $('manual').onclick=manual;$('gallery').onclick=()=>modal('群岛画廊','<img src="assets/cover.png">风车原 · 概念原画<br><a href="gallery/index.html" target="_blank" rel="noopener">查看风景与角色图册 ↗</a>')
 $('lights').onclick=()=>s.ski?skiMap():modal('提灯里的光灵',places().map((a,i)=>'<b>'+a+'</b>'+[0,1,2].map(k=>s.collected.has(3*i+k)?'✦':'◇').join('　')).join('<br>')+(level?'<br><br>留意岛屿边缘和途中漂浮的光灵。':'<br><br>到村口、山脊和水岸听一听。'))
-$('pause').onclick=pause;$('music').onclick=()=>{sound.toggle();$('music').textContent=sound.muted?'×':'♫'}
+$('pause').onclick=pause;$('skiSettings').onclick=()=>s?.ski&&skiSettings();$('music').onclick=()=>{sound.toggle();$('music').textContent=sound.muted?'×':'♫'}
 $('explore').onclick=()=>{photo.final=false;$('finish').hidden=true;$('hud').hidden=false}
 $('endhome').onclick=home
 $('next').onclick=()=>!trial&&level<2?begin(level+1):chapterMenu()
@@ -233,6 +252,11 @@ function camera(on,wide=false){
  advisor.reset()
  if(on&&(s.turn||photo.final))return
  observing=on&&wide
+ photo.pano=false
+ $('pano').hidden=!s.ski||observing
+ $('elevate').hidden=true
+ $('pano').textContent='全景'
+ $('shoot').textContent='保存照片'
  $('photoTitle').textContent=observing?(s.side?'观察 · 左右查看金桥，＋ / − 缩放':'观察 · 拖动环顾，＋ / − 缩放'):'拖动旋转视角　·　滚轮或 ± 缩放'
  $('centerCam').hidden=!observing;$('shoot').hidden=observing
  $('pback').textContent=preview?'回到扉页':observing?'回到角色':'返回'
@@ -246,7 +270,7 @@ function camera(on,wide=false){
  }
  photo.wide=observing;photo.pan=0
  release();photo.on=on;$('hud').hidden=on;$('photos').hidden=!on
- if(!on)Object.assign(photo,{yaw:0,pitch:0,zoom:1})
+ if(!on)Object.assign(photo,{yaw:0,pitch:0,zoom:1,lensPitch:0,lensZoom:1})
 }
 function resetView(){
  Object.assign(photo,{yaw:0,pitch:clamp(.36-s.pitch,-.35,.9),zoom:1.95,pan:0})
@@ -260,14 +284,90 @@ $('peek').onclick=()=>{
  $('title').hidden=true;last=performance.now();camera(true,true)
 }
 $('photo').onclick=()=>camera(true);$('pback').onclick=()=>camera(false)
-const zoom=v=>photo.zoom=clamp(photo.zoom*v,observing?1:.36,observing?3.2:2.6)
+function togglePano(){
+ const wide=photo.pano=!photo.pano
+ Object.assign(photo,{zoom:1,lensZoom:1,pitch:wide?.29:0,lensPitch:wide?.29:0,lift:s.inCave?3:18})
+ $('pano').textContent=wide?'普通':'全景'
+ $('elevate').hidden=!wide||!!s.inCave
+ $('elevate').textContent='机位 18 m'
+ $('shoot').textContent=wide?'保存 180°':'保存照片'
+ $('photoTitle').textContent=wide?'全景 · 拖动取景，保存时向左右各展开 90°':'拖动旋转视角　·　双指或 ± 缩放'
+}
+$('pano').onclick=togglePano
+$('elevate').onclick=()=>{
+ photo.lift=photo.lift===18?48:photo.lift===48?2:photo.lift===2?8:18
+ $('elevate').textContent='机位 '+photo.lift+' m'
+}
+function zoom(v){
+ if(photo.pano)photo.zoom=clamp(photo.zoom*v,.46,1.3)
+ else photo.zoom=clamp(photo.zoom*v,observing?1:.36,observing?3.2:2.6)
+}
 $('closer').onclick=()=>zoom(.85);$('farther').onclick=()=>zoom(1.15)
-$('shoot').onclick=()=>{let a=document.createElement('a');a.href=$('world').toDataURL('image/png');a.download='Foldfall-'+(s.i+1)+'-'+Date.now()+'.png';a.click()}
+$('shoot').onclick=()=>{
+ try{
+  photo.lensPitch=photo.pitch;photo.lensZoom=photo.zoom
+  stage.draw(s,0,photo,end)
+  const pic=photo.pano?capture180(stage,photo.zoom):$('world')
+  const a=document.createElement('a')
+  a.href=pic.toDataURL('image/png')
+  a.download='Foldfall-'+(photo.pano?'180':s.i+1)+'-'+Date.now()+'.png'
+  a.click()
+ }catch(err){console.error(err);$('photoTitle').textContent='保存失败，请调低画质或使用普通拍照'}
+}
 $('photos').onwheel=e=>zoom(e.deltaY<0?.92:1.08)
-let drag
-$('photos').onpointerdown=e=>{if(e.target.closest('button')||drag)return;drag=[...point(e),e.pointerId];capture($('photos'),e.pointerId)}
-$('photos').onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;const dx=point(e)[0]-drag[0];if(s.side)photo.pan=clamp((photo.pan||0)+dx*.025,-7,7);else photo.yaw+=lookRight(dx,.009);photo.pitch=clamp(photo.pitch+(point(e)[1]-drag[1])*.005,-.34,.88);drag=[...point(e),e.pointerId]}
-$('photos').onpointerup=$('photos').onpointercancel=$('photos').onlostpointercapture=e=>{if(drag?.[2]===e.pointerId)drag=null}
+const fingers=new Map()
+function pinchSpan(){
+ const [[x,y],[a,b]]=fingers.values()
+ return Math.max(8,Math.hypot(a-x,b-y))
+}
+function adjustDistance(v){
+ s.camera=validateCamera({...s.camera,distance:s.camera.distance*v})
+}
+function panStart(e){
+ if(e.target.closest('button,#joystick,#skills,#location,#coach')||fingers.size>=2||(!s.ski&&fingers.size))return
+ if(!photo.on&&(s.side||s.turn||photo.final))return
+ fingers.set(e.pointerId,point(e))
+ capture(photo.on?$('photos'):$('hud'),e.pointerId)
+ if(!photo.on)orbit=true
+}
+function panMove(e){
+ const start=fingers.get(e.pointerId)
+ if(!start)return
+ const dest=point(e),span=fingers.size===2?pinchSpan():0
+ fingers.set(e.pointerId,dest)
+ if(span){
+  const factor=span/pinchSpan()
+  if(photo.on)zoom(factor)
+  else adjustDistance(factor)
+  return
+ }
+ const dx=dest[0]-start[0],dy=dest[1]-start[1],gain=s.ski?s.camera.sensitivity:1
+ if(photo.on){
+  if(s.side)photo.pan=clamp((photo.pan||0)+dx*.025,-7,7)
+  else photo.yaw+=lookRight(dx,.009*gain)
+  const base=photo.pano||!s.ski?0:s.pitch+s.camera.tilt*Math.PI/180+.176
+  photo.pitch=clamp(photo.pitch+dy*.005*gain,s.ski?-1.54-base:-.34,s.ski?1.54-base:.88)
+ }else if(!s.turn&&!s.side){
+  if(s.garden)s.moonLook=0
+  s.yaw+=lookRight(dx,s.ski ? .009*gain : undefined)
+  s.pitch=s.ski?skiDrag(s.pitch,dy,gain,s.camera.tilt):clamp(s.pitch+dy*.004,-.24,.84)
+  guide?.turn(s.yaw,s.pitch)
+ }
+}
+function panEnd(e){
+ if(!fingers.delete(e.pointerId))return
+ if(s.ski&&!photo.on&&fingers.size===1)saveCamera({setItem:(k,v)=>localStorage.setItem(k,v)},s.camera)
+ if(!fingers.size)orbit=null
+}
+for(const el of [$('hud'),$('photos')]){
+ el.onpointerdown=panStart;el.onpointermove=panMove
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=panEnd
+}
+$('hud').onwheel=e=>{
+ if(!s.ski)return
+ adjustDistance(e.deltaY<0?.92:1.08)
+ saveCamera({setItem:(k,v)=>localStorage.setItem(k,v)},s.camera)
+}
 function action(k){
  if(!playing||paused||photo.on||photo.final)return
  if(s.ski&&(k==='slam'||k==='e')){clearStick();keys.clear()}
@@ -328,20 +428,6 @@ for(const name of ['contextmenu','selectstart','dragstart'])document.addEventLis
 document.addEventListener('selectionchange',()=>{const sel=window.getSelection();if(sel&&!sel.isCollapsed)sel.removeAllRanges()})
 for(const el of [pad,$('skills')])el.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
 addEventListener('pagehide',release)
-$('hud').onpointerdown=e=>{
- if(e.target.closest('button,#joystick,#skills,#location,#coach')||s.side||s.turn||photo.final||orbit)return
- orbit=[e.pointerId,...point(e)];capture($('hud'),e.pointerId)
-}
-$('hud').onpointermove=e=>{
- if(orbit?.[0]!==e.pointerId||s.turn||s.side)return
- let [x,y]=point(e)
- if(s.garden)s.moonLook=0
- s.yaw+=lookRight(x-orbit[1])
- s.pitch=clamp(s.pitch+(y-orbit[2])*.004,-.24,.84)
- guide?.turn(s.yaw,s.pitch)
- orbit=[e.pointerId,x,y]
-}
-$('hud').onpointerup=$('hud').onpointercancel=$('hud').onlostpointercapture=e=>{if(e.pointerId===orbit?.[0])orbit=null}
 $('hud').ondblclick=e=>{if(!e.target.closest('button,#joystick')){s.yaw=s.ski?Math.atan2(s.dir[1],s.dir[0]):0;s.pitch=0}}
 // Old embedded WebKit without Pointer Events needs touch handling as well.
 if(!window.PointerEvent){
@@ -429,3 +515,4 @@ function qualityMenu(){
  }])
  modal('画质','当前为「'+status+'」。'+(advisor.muted?'本次已关闭卡顿提醒。':'持续卡顿时会先询问你。')+'<br>高清保留实时阴影，均衡保留高清贴图。选择会保存在本机。',buttons)
 }
+

@@ -3,7 +3,7 @@ import {Powder,height,spots} from '../src/powder.mjs'
 const s=new Powder()
 for(let j=0;j<spots.length;j++){
  s.reset(j)
- assert.equal(s.y,height(s.x,s.z));assert.ok(s.park)
+ assert.equal(s.y,s.floorAt(s.x,s.z));assert.ok(s.park)
  const x=s.x,z=s.z
  s.tick(2);assert.deepEqual([s.x,s.z],[x,z])
  // Brake before the take-off edge at the two narrow summits.
@@ -44,4 +44,5 @@ for(const [x,z,yaw] of [[767,0,0],[-767,0,Math.PI],[0,479,Math.PI/2],[0,-479,-Ma
  s.tick(1,0,-1)
  assert.ok(Math.abs(s.x)<=768&&Math.abs(s.z)<=480)
 }
-console.log('PASS 16 ski starts, turning, ice momentum, braking, jumping, daylight, cliff flight, both tunnels both ways, lake, town, four boundaries')
+console.log('PASS 29 ski starts, turning, ice momentum, braking, jumping, daylight, cliff flight, both tunnels both ways, lake, town, four boundaries')
+

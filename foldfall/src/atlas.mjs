@@ -1,4 +1,4 @@
-import {bounds,height,deepIce,caves,line} from './range.mjs'
+import {bounds,height,deepIce,caves,line,coast,beach,harbor} from './range.mjs'
 let base
 const [bx,bz]=bounds
 function relief(){
@@ -8,8 +8,8 @@ function relief(){
   const x=i%w*4.8-bx,z=Math.floor(i/w)*4.8-bz,y=buf[i]=height(x,z)
   const v=Math.tanh(((i%w?buf[i-1]:y)+(i>=w?buf[i-w]:y)-2*y)*.071)
   const ice=deepIce(x,z),b= Math.min(1,y/270)
-  const l=59*v+(y%24<1.45?-15:0)
-  img.data.set([Math.max(0,48+b*178+l-ice*39),112+b*128+l+ice*57,124+b*124+l+ice*88,255].map(n=>Math.max(0,Math.min(255,n))),4*i)
+  const l=59*v+(y%24<1.45?-15:0),sand=beach(x,z),town=harbor(x,z)
+  img.data.set([Math.max(0,48+b*178+l-ice*39+town*70-sand*18),112+b*128+l+ice*57-sand*75,124+b*124+l+ice*88-sand*79,255].map(n=>Math.max(0,Math.min(255,n))),4*i)
  }
  g.putImageData(img,0,0)
  return c
@@ -27,7 +27,7 @@ export function atlas(el,s,rotated,finish){
  }
  ctx.font='bold 26px sans-serif';ctx.lineWidth=5;ctx.lineJoin='round'
  ctx.strokeStyle='#173847';ctx.fillStyle='#fffaea';ctx.textAlign='center'
- for(const [text,x,z] of [['北风群峰',143,-331],['双峰峡谷',-37,380],['星河冰窟',-510,-225],['蓝鲸冰洞',318,77],['落星断崖',517,-82],['云海之巅',637,104],['镜光湖',17,-51],['回声崖',-309,126]]){
+ for(const [text,x,z] of [['北风群峰',143,-331],['双峰峡谷',-37,380],['星河冰窟',-510,-225],['蓝鲸冰洞',318,77],['落星断崖',517,-82],['云海之巅',637,104],['镜光湖',17,-51],['回声崖',-309,126],['星灯港',-150,235],['空中花园',-361,264],['天文台',-572,233],['黑沙湾',371,292],['海岬',646,241]]){
   ctx.strokeText(text,X(x),Z(z));ctx.fillText(text,X(x),Z(z))
  }
  if(s.objective){
@@ -43,3 +43,4 @@ export function atlas(el,s,rotated,finish){
   finish()
  }
 }
+

@@ -1,3 +1,5 @@
+import {westBasin,westIce} from './festival.mjs'
+import {bay,coastHeight,freeze,shoreLine} from './shore.mjs'
 const {min,max,abs,sin,cos,hypot,exp,floor}=Math
 export const bounds=[768,480]
 export const clamp=(x,l,h)=>max(l,min(h,x))
@@ -22,8 +24,17 @@ export function canopy(c,x,z,top=false){
  const u=(z-line(c,x))/width(c,x),f=Math.sqrt(max(0,1-u*u))
  return height(x,z)+(top?6.5+4*sin(x*.09)+2.3*cos(.43*z)+3*gauss(x-c.a,8):0)+3.82+(c.h+2.1*cos(x*.129)+1.5*sin(x*.31))*f
 }
+// Two broad, seamlessly blended destinations away from the existing mountain routes.
+export const coastCenter=[365,285],villageCenter=[-150,225]
+export const coastLine=shoreLine
+const ellipse=(x,z,c,rx,rz)=>hypot((x-c[0])/rx,(z-c[1])/rz)
+export const coast=bay
+export const harbor=(x,z)=>1-step(.72,1.15,ellipse(x,z,villageCenter,112,97))
+export const seaIce=freeze
+export const canalIce=(x,z)=>harbor(x,z)*max(1-step(9,14,abs(z-225-3*sin((x+150)*.03))),1-step(18,24,hypot(x+150,z-235)),1-step(14,19,hypot(x+150,z-267)))
+export const beach=(x,z)=>coast(x,z)*(1-step(-5,5,z-coastLine(x)))
 export function deepIce(x,z){
- return max(step(131,192,x)*step(628,529,x)*step(54,17,abs(z-8*sin(.039*x))),
+ return max(westIce(x,z),seaIce(x,z),canalIce(x,z),step(131,192,x)*step(628,529,x)*step(54,17,abs(z-8*sin(.039*x))),
  step(-284,-372,x)*step(-669,-590,x)*step(39,12,abs(z+158+7*sin(x*.05))))
 }
 export function oldTown(x,z){return 1-step(0,1,max((abs(x)-101)/48,(abs(z)-51)/49))}
@@ -35,6 +46,7 @@ function village(x,z){
 }
 // Valley floor and both lower glacier beds are continuous with the old lake.
 export function height(x,z){
+ if(x>=286&&z>=211)return coastHeight(x,z,0)
  const town=oldTown(x,z)
  if(town>=1)return village(x,z)
  const az=abs(z),ax=abs(x),east=step(68,202,x),west=step(-210,-360,x)
@@ -67,7 +79,18 @@ export function height(x,z){
  }
  // High, broken cirques form navigable border ranges rather than a flat rim.
  h+=step(.86,1.095,max(ax/768,az/480))*(104+64*shale)
- return max(.05,h)*(1-town)+(town>0?village(x,z)*town:0)
+ // Gentle foothills frame the lanterns and leave room above the orrery.
+ const western=1-step(75,181,hypot(x-clamp(x,-567,-141),z-225))
+ if(western>0){
+  const ledge=step(15,47,hypot(x+309,z-126))
+  const blend=western*ledge*step(100,163,z)*step(-14,-65,x)
+  h+=(min(h,60+.105*max(0,h-60)+2.4*cos(x*.11+z*.07))-h)*blend
+ }
+ const port=harbor(x,z)
+ if(port)h=h*(1-port)+port*(58+.29*(1-canalIce(x,z)))
+ const basinWest=westBasin(x,z)
+ if(basinWest)h=h*(1-basinWest)+basinWest*(58+.48*(1-westIce(x,z)))
+ return coastHeight(x,z,max(.05,h)*(1-town)+(town>0?village(x,z)*town:0))
 }
 // Each cave is a separate upper and lower skiing surface. Choose by the way the
 // skier crossed its entrance, never by instantaneous velocity.
@@ -76,6 +99,10 @@ export function support(x,z,upper=false){
  return c?canopy(c,x,z,true):height(x,z)
 }
 export function zone(x,z,upper){
+ if(coast(x,z)>.6)return z>=coastLine(x)+2?'黑沙湾 · 冻海':x>570?'海岬观景台':'黑沙湾 · 玄武岩海岸'
+ if(hypot(x+150,z-267)<23)return '鲸歌八音盒'
+ if(westBasin(x,z)>.48&&x< -251)return x< -473?'星环天文台':'霜华空中花园'
+ if(harbor(x,z)>.7)return abs(z-225)<14?'星灯港 · 冰河街':'星灯港 · 北境小镇'
  const c=tunnel(x,z)
  if(c)return upper?'冰冠山脊':c.name
  if(x>536&&abs(z)<110)return x>614?'云海之巅':'落星断崖'
@@ -87,3 +114,4 @@ export function zone(x,z,upper){
  if(x< -108||abs(z)>70||x>101)return '白桦山口'
  return x< -68?'风铃山巅':x< -25?'银松雪坡':x<22?'双桥冰河':hypot(x-48,z+19)<9||hypot(x-58,z+10)<8||hypot(x-70,z+3)<7?'蓝晶拱廊':'镜光湖'
 }
+
