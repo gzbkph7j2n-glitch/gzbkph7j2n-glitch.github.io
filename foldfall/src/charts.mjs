@@ -1,6 +1,9 @@
 import {width,stairs,trench,motes,chain,stepping,rocks,route} from './expedition.mjs'
 import {cache,launch,rails,basin} from './lagoon.mjs'
 export function control(s,k,base){
+ if(s.lake&&k==='freeze')return '锁影'
+ if(s.lake&&k==='echo')return !s.parts[2]&&s.near(s.items[0],1.31)?'留影':'引路'
+ if(s.garden&&k==='echo')return '引路'
  if(k==='echo'&&s.winding)return s.reverse?'顺行':'回拨'
  if(s.wet||s.hanging){
   if(k==='shift')return s.pole?'红极':'蓝极'

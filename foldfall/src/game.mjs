@@ -1,3 +1,4 @@
+import {atlas} from './atlas.mjs'
 import {Powder,spots} from './powder.mjs'
 import {frameAdvisor} from './pacing.mjs'
 const advisor=frameAdvisor()
@@ -40,7 +41,7 @@ function emit(k,data){
  if(k==='shift'){sound.fx(k);sound.adapt(s.i,data)}
  if(k==='arrive')tell(level===2&&data===1?'错过彗星时，按回拨让时间倒流。':places()[data])
  if(k==='sun'){sound.fx(k);tell('日之印已亮，荡到对岸寻找月印')}
- if(k==='seal'){sound.fx(k);tell(level?(level===1?['礼物装上了雪橇','双铃齐鸣','藏湾通电，极光站亮了','飞星落进了提灯']:['三轮月亮重合了','流星化成了星阶','双星相映','星盘已归位'])[data]:['拱门已苏醒　·　可以折叠世界了','风帆转动了','钟声传遍山谷','日月重逢　·　听见海潮了吗'][data])}
+ if(k==='seal'){sound.fx(k);tell(level?(level===1?['礼物装上了雪橇','双铃齐鸣','藏湾通电，极光站亮了','飞星落进了提灯']:['月门已开，星轨已接通','流星化成了星阶','双星相映','星盘已归位'])[data]:['拱门已苏醒　·　可以折叠世界了','风帆转动了','钟声传遍山谷','日月重逢　·　听见海潮了吗'][data])}
  if(k==='final'){sound.fx(k);photo.final=true;end=0;release();$('hud').hidden=true}
  if(k==='settled'){release();tell(data?'沿金桥走到对岸':'山谷已展开')}
  if(k!=='shift')sound.adapt(s.i+Number(s.flags[4]),s.side)
@@ -89,7 +90,10 @@ function enterSnow(){
  begin(1,false,0,true)
 }
 function skiMap(){
- modal('自由滑雪 · 选景','雪坡、河道与冰湖互相连通。可以一路滑过去，也可以直接选个起点。<br>推摇杆自由滑行，松手后会滑一段。点刹车停下，拖动画面环顾，观察和拍照时会停在原地。',spots.map(([title],i)=>[title,()=>{s.reset(i);tell(title)}]))
+ const places=[6,7,8,9,10,11,12,13,14,15,0,1,2,3,4,5]
+ modal('雪山漫游　·　选景','<canvas id="atlas" width="800" height="500" aria-label="雪场地形图"></canvas>红箭头是你。点地图标方向，点地名直接出发。',[...places.map(i=>[spots[i][0],()=>{s.reset(i);tell(spots[i][0])}]),[s.objective?'清除标记':'滑雪操作',()=>{if(s.objective){s.objective=null;return}modal('自由滑雪','推摇杆滑行，松开后会顺坡滑一段。拖动转向，双击空白处看向滑行方向。点刹车停下。<br>悬崖两侧可以绕行，冰洞两头都能进出。没有计时，路线由你决定。',[['选景',skiMap]])}]])
+ $('panel').classList.add('atlas')
+ atlas($('atlas'),s,rotated,()=>{close();tell('已标记方向　·　沿左上角箭头探索')})
 }
 function leaveSnow(){
  if(!returning)return home()
@@ -98,22 +102,35 @@ function leaveSnow(){
  $('game').dataset.realm=1;release();notice=0;ui();sound.adapt(s.i,s.side)
  document.querySelector('.keyguide').textContent='WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift 摇铃 / 切极'
 }
+function writeKeys(text){
+ const k=document.querySelector('.keyguide')
+ if(k.textContent!==text)k.textContent=text
+}
 function ui(){
  coach()
  const obj=s.objective
  const theta=obj?Math.atan2(obj.z-s.z,obj.x-s.x)-s.yaw-Math.PI/2:0
  $('needle').style.transform='rotate('+theta+'rad)'
  $('needle').hidden=!obj||s.side
- writeLabel('chapter',s.ski?'自由滑雪':obj?obj.name:chapters[level])
+ writeLabel('chapter',s.ski?(obj?'标记 · '+Math.round(Math.hypot(obj.x-s.x,obj.z-s.z)):'自由滑雪'):obj?obj.name:chapters[level])
  writeLabel('name',(trial&&!s.ski?'试玩 · ':'')+s.location)
  writeLabel('count',s.ski?'选景':s.collected.size+' / 15')
  let msg=s.hint
+ if(level===2&&!s.ski&&!touchMode()){
+  msg=msg.replace('点「锁影」','按 F 锁影').replace('点「留影」','按 Q 留影').replace('点「引路」','按 Q 引路').replace('点「互动」','按 E ').replace('点「星轨」','按 E 乘星轨').replace(/点「[金蓝]月」/,'按 Shift ')
+ }
+ if(level===2&&!s.ski){
+  writeKeys(s.lake?'WASD 移动　Q 引路或留影　F 锁影　E 互动或乘星轨　Shift 切换月相':s.garden?'WASD 移动　Q 引路　E 互动或登上星轨　Shift 切换月相　空格 跳跃':s.rail?'Shift 切换月相　R 加速':'WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影或回拨　F 定时　E 互动　Shift 切换月相')
+ }
  if(touchMode())msg=msg.replaceAll('按 Shift ','点').replaceAll('Shift ','点').replaceAll('按 E ','按互动').replaceAll('空格','跳跃')
  writeLabel('hint',msg)
  writeLabel('progress',s.ski?'':s.flags.map(a=>a?'◆':'◇').join(' '))
  writeLabel('view',s.ski?(s.dusk?'极光之夜':'冬日晴空'):s.turn?'✧':s.side?'侧 影':label(level))
  for(const button of document.querySelectorAll('[data-act]')){
   const k=button.dataset.act
+  button.classList.toggle('moonCue',s.gardenStep===k||s.lakeStep===k||level===2&&s.rail&&k==='shift'&&s.rail.checks[s.rail.next]!=null&&s.rail.checks[s.rail.next].side!==s.phase)
+  const hide=s.lake&&(k==='slam'||k==='freeze'&&s.lakeStep!=='freeze'||k==='e'&&s.lakeStep!=='e'||k==='echo'&&s.lakeStep!=='echo'||k==='shift'&&s.lakeStep!=='shift')||s.garden&&(k==='freeze'||k==='slam'||k==='echo'&&s.flags[0])||level===2&&s.rail&&!['shift','dash'].includes(k)
+  button.style.visibility=hide?'hidden':''
   const original=button.dataset.original||(button.dataset.original=button.getAttribute('aria-label'))
   const normal=k==='shift'? (level===1?'摇铃':level===2?(s.phase?'金月':'蓝月'):s.side?'展开':'折叠'):k==='e'?(level?(s.action?.kind==='wheel'?(s.wheelTime!=null?'下车':'乘坐'):s.action?.kind==='ride'?(level===1?'雪橇':'星轨'):'互动'):s.rail?'掉头':s.climbing?'攀爬':({rail:'滑轨',climb:'攀爬',rope:'荡绳'})[s.action?.kind]||'互动'):original
   const label=s.ski?(k==="shift"&&s.dusk?"晴天":skiLabels[k]):level?control(s,k,normal):normal
@@ -179,6 +196,7 @@ function home(){
 }
 function modal(title,html,buttons=[],suggestion=false){
  advisor.reset()
+ $('panel').classList.remove('atlas')
  $('panel').classList.toggle('suggestion',suggestion)
  release();paused=true;sound.adapt(0,false,true);$('heading').textContent=title;$('content').innerHTML=html
  $('menu').replaceChildren()
@@ -190,7 +208,7 @@ function modal(title,html,buttons=[],suggestion=false){
 }
 function close(){advisor.reset();deadline=0;paused=false;$('panel').hidden=true;if(s)sound.adapt(s.i,s.side);last=performance.now()}
 function manual(){
- if(playing&&level)return modal(label(level),(level===2?'钟摆回廊按回拨（Q）让彗星倒转，按定时锁住，再切换同色月相互动。<br>':'')+'摇杆 / WASD 移动，拖动转向，双击回正。按地名查看路线。<br>空格连跳，E 互动，R 冲刺，C 空中下砸，Q 留影，F 定时。<br>'+(level===1?'摇铃吸引光灵。乘雪橇时往灯笼侧避开栅栏，跳过横杆。<br>冰下用跳跃上浮、下砸下潜，定时可暂时停住水流。开箱后用 Shift 切换磁极。沿轨道靠近磁芯，互动时同色推、异色拉。<br>乘悬链时切成与下一条链相反的磁极，靠近后按跳跃换链。':'按蓝月或金月 / Shift 切换月相。光圈的颜色要和你当前的月相一致。落到星阶前切换颜色。<br>镜湖先留影，再站在金色北镜互动。按定时把影子留在对岸，赶到南镜切蓝月互动。<br>星盘下砸会同时翻转相邻环。鲸歌神殿的上升气流能把你送上鲸背。'))
+ if(playing&&level)return modal(label(level),(level===2?'月相花园 · 蓝月新月台、金月满月台、蓝月残月台。按「引路」可飞到当前月台，落地按「互动」。点亮三座后按「星轨」，先过蓝门，再切金月。<br>双生镜湖 · 镜心留影，北镜切金月互动。留在原地按锁影，去南镜切蓝月互动。没有倒计时。<br>钟摆回廊按回拨（Q）让彗星倒转，按定时锁住，再切换同色月相互动。<br>':'')+'摇杆 / WASD 移动，拖动转向，双击回正。按地名查看路线。<br>空格连跳，E 互动，R 冲刺，C 空中下砸，Q 留影，F 定时。<br>'+(level===1?'摇铃吸引光灵。乘雪橇时往灯笼侧避开栅栏，跳过横杆。<br>冰下用跳跃上浮、下砸下潜，定时可暂时停住水流。开箱后用 Shift 切换磁极。沿轨道靠近磁芯，互动时同色推、异色拉。<br>乘悬链时切成与下一条链相反的磁极，靠近后按跳跃换链。':'按蓝月或金月 / Shift 切换月相。光圈的颜色要和你当前的月相一致。落到星阶前切换颜色。<br>镜湖先留影，再站在金色北镜互动。按定时把影子留在对岸，赶到南镜切蓝月互动。<br>星盘下砸会同时翻转相邻环。鲸歌神殿的上升气流能把你送上鲸背。'))
  modal('操作指南','<b>摇杆 / WASD</b>自由移动。向右滑向右看，双击回正。点观察可拉远<br><b>地名 / M</b>查看地图。罗盘指向未苏醒的印记<br><b>互动 / E</b>在金环抓绳、滑轨或抓藤，推摇杆上下爬<br><b>跳跃 / 空格</b>空中可再跳，也能提前松手<br><b>冲刺 / R</b>加速滑轨，滑行中按互动可掉头<br><b>下砸 / C</b>腾空后敲响钟台<br><b>留影 / Q</b>用影子压住风阀<br><b>定时 / F</b>暂停风车和风阀<br><b>折叠 / Shift</b>唤醒拱门后在村中木路上使用，沿金桥换岸<br><b>摄影 / P</b>旋转与缩放。Esc 暂停。旅途自动保存。')}
 function pause(){
  if(s.ski)return modal('自由滑雪','随时换个起点，或者停在这里看一会儿。',[['选景',skiMap],['画质',qualityMenu],['回山顶',()=>s.reset()],['拍照',()=>camera(true)],[returning?'回到雪镇':'回扉页',leaveSnow],['选择关卡',chapterMenu]])
@@ -317,13 +335,14 @@ $('hud').onpointerdown=e=>{
 $('hud').onpointermove=e=>{
  if(orbit?.[0]!==e.pointerId||s.turn||s.side)return
  let [x,y]=point(e)
+ if(s.garden)s.moonLook=0
  s.yaw+=lookRight(x-orbit[1])
  s.pitch=clamp(s.pitch+(y-orbit[2])*.004,-.24,.84)
  guide?.turn(s.yaw,s.pitch)
  orbit=[e.pointerId,x,y]
 }
 $('hud').onpointerup=$('hud').onpointercancel=$('hud').onlostpointercapture=e=>{if(e.pointerId===orbit?.[0])orbit=null}
-$('hud').ondblclick=e=>{if(!e.target.closest('button,#joystick'))s.yaw=s.pitch=0}
+$('hud').ondblclick=e=>{if(!e.target.closest('button,#joystick')){s.yaw=s.ski?Math.atan2(s.dir[1],s.dir[0]):0;s.pitch=0}}
 // Old embedded WebKit without Pointer Events needs touch handling as well.
 if(!window.PointerEvent){
  for(const el of [pad,...document.querySelectorAll('[data-act]'),$('hud'),$('photos')]){

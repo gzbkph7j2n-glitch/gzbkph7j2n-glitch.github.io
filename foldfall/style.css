@@ -243,3 +243,17 @@ article:has(.chapters) #menu button{padding:11px 2px;font-size:14px;letter-spaci
 #game[data-realm=ski] #lights i{display:none}
 #title .links{flex-wrap:wrap}
 #title .links #skiNow{color:#80441a;font-weight:bold}
+#panel.atlas{padding:5px}
+.atlas article{width:min(860px,99%);max-height:98%;padding:19px;display:grid;grid-template-columns:1.12fr 1fr;column-gap:15px;align-items:center}
+.atlas .imprint{display:none}
+.atlas h2{grid-column:1/-1;margin:0 0 8px;font-size:18px}
+.atlas #content{line-height:1.45;font-size:12px}
+#atlas{display:block;width:100%;margin:0 auto 5px;cursor:crosshair;border-radius:5px;touch-action:manipulation}
+.atlas #menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.atlas #menu button{padding:10px 0;font-size:13px;letter-spacing:.02em;min-width:0}
+.atlas #menu button:nth-child(-n+10){background:#255264}
+.atlas #menu button:nth-last-child(-n+2){background:#eee5ca;color:#264537;outline:none;border-color:#aa976b}
+@media(max-height:390px),(max-width:390px){.atlas #menu button{padding:7px 0;font-size:12px}.atlas article{padding:14px;column-gap:9px}.atlas h2{font-size:16px;margin-bottom:4px}#atlas{max-width:328px}}
+#game[data-realm="2"] #skills button.moonCue{border:2px solid #fff9de;color:white;box-shadow:0 0 0 3px #f8c665ae,0 0 22px #ffcd78c2,inset 0 0 15px #ffd57957;background:#835221dd;animation:moonCue 1.45s ease-in-out infinite alternate}
+@keyframes moonCue{from{transform:scale(.98)}to{transform:scale(1.065)}}
+#game[data-realm="2"] #hint{background:linear-gradient(90deg,transparent,#122138ea 9%,#142135ed 91%,transparent);color:#fff1cb;padding:5px 24px}

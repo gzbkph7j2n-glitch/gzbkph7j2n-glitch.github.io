@@ -94,7 +94,7 @@ export class Expedition{
  save(){return {cells:this.cells,found:this.found,pearl:this.pearl,flags:this.flags,parts:this.parts,collected:[...this.collected],i:this.i,phase:this.phase,dials:this.dials}}
  reset(){
   const c=this.base
-  Object.assign(this,{...c,x:c.x-6.1,speed:0,vy:0,air:0,dir:[1,0],ground:true,rail:null,yaw:0,pitch:0,dash:0,cool:0,freeze:0,freezeCD:0,slam:false,impact:0,hit:0,echo:null,magnet:0,wet:false,locked:null,pulse:0,grace:.12,standing:null})
+  Object.assign(this,{...c,x:c.x-6.1,speed:0,vy:0,air:0,dir:[1,0],ground:true,rail:null,glide:null,assisted:false,moonLook:0,yaw:0,pitch:0,dash:0,cool:0,freeze:0,freezeCD:0,slam:false,impact:0,hit:0,echo:null,magnet:0,wet:false,locked:null,pulse:0,grace:.12,standing:null})
   this.y=c.y+top(this.level,this.i,-6.1,0)
   this.resume()
  }
@@ -111,7 +111,7 @@ export class Expedition{
  get canFold(){return this.wet||this.hanging||!this.magnet}
  get winding(){return this.level===2&&this.i===1&&!this.flags[1]&&!this.rail}
  get lens(){return this.level===2&&this.i===2&&!!this.echo}
- get reflected(){if(this.locked&&this.freeze)return this.locked;const c=this.base;return {x:2*c.x-this.x,y:this.y,z:2*c.z-this.z}}
+ get reflected(){if(this.locked)return this.locked;const c=this.base;return {x:2*c.x-this.x,y:this.y,z:2*c.z-this.z}}
  get puzzle(){return this.level===2&&this.i===3&&!this.flags[3]}
  get sync(){return abs(bellBeat(this.env))<.36}
  get nearby(){return this.items.find(p=>this.near(p,p.act==='freeze'?1.39:1.66))}
@@ -133,7 +133,7 @@ export class Expedition{
     }
     for(const p of marks(n,i,this.env)){
      if(p.act==='freeze'||n===1&&i===2&&p.j!==0&&!this.flags[i])continue
-     if(n===2&&(i===0||i===4)&&p.phase!==this.phase&&!this.flags[i])continue
+     if(n===2&&(i===0||i===4)&&p.phase!==this.phase&&!this.flags[i]&&!(i===0&&p.j<this.parts[i]))continue
      test(p,p.r,i,'p'+p.j)
     }
    }
@@ -145,9 +145,46 @@ export class Expedition{
  get boarding(){
   return this.level===1&&this.i===2&&this.flags[2]&&!this.wet&&!this.rail&&this.ground&&this.near({...this.base,x:this.base.x+7,z:this.base.z-4.55},1.88)
  }
+ get lake(){return this.level===2&&this.i===2&&!this.rail}
+ get lakeStep(){
+  if(!this.lake||this.glide||!this.ground)return ''
+  if(this.flags[2])return 'e'
+  const p=this.objective
+  if(!this.near(p,1.31))return 'echo'
+  if(this.parts[2]===2&&!this.locked)return 'freeze'
+  if(p.phase!=null&&this.phase!==p.phase)return 'shift'
+  return p.act
+ }
+ get lakeHint(){
+  if(this.glide)return this.glide.board?'前往星轨':'前往'+this.glide.to.name
+  if(this.flags[2])return '双镜已亮，点「星轨」出发'
+  const p=this.objective,title=p.name.replace('双生','')
+  if(!this.ground)return '落在'+title+'中央'
+  if(!this.near(p,1.31))return '点「引路」去'+title
+  if(this.parts[2]===2&&!this.locked)return '在北镜点「锁影」，影子会留在对岸'
+  if(p.phase!=null&&this.phase!==p.phase)return '点「'+(this.phase?'金月':'蓝月')+'」换成'+(p.phase?'金月':'蓝月')
+  return !this.parts[2]?'点「留影」唤醒倒影':'点「互动」点亮'+title
+ }
+ get garden(){return this.level===2&&this.i===0&&!this.rail}
+ get gardenStep(){
+  if(!this.garden||this.glide||!this.ground)return ''
+  if(this.flags[0])return 'e'
+  if(this.phase!==this.task.phase)return 'shift'
+  return this.near(this.task)?'e':'echo'
+ }
+ glideTo(to,board=false){
+  const {x,y,z}=this
+  this.assisted=true;this.glide={x,y,z,to,board,t:0,duration:clamp(.38+dist(this,to)*.057,.6,1.23)}
+  this.dir=[(to.x-x)/(dist(this,to)||1),(to.z-z)/(dist(this,to)||1)]
+  this.vy=this.speed=this.dash=0;this.slam=this.ground=false;this.standing=null
+  this.emit('jump')
+  return true
+ }
  get action(){
   if(this.wheelTime!=null||this.boarding)return {kind:'wheel'}
   if(!this.ground||this.rail)return null
+  if(this.lake&&this.flags[2])return {kind:'ride',d:1,i:2}
+  if(this.garden&&this.flags[0])return {kind:'ride',d:1,i:0}
   if(this.task&&(this.near(this.task)||this.nearby))return {kind:'task'}
   for(const d of [1,-1]){
    const i=this.i-(d<0?1:0)
@@ -161,7 +198,7 @@ export class Expedition{
   if(this.rail||this.wheelTime!=null)return null
   const i=this.i
   if(this.puzzle)return {...this.base,name:'三环同亮'}
-  if(this.lens&&this.parts[2]===2&&!(this.locked&&this.freeze))return this.items[1]
+  if(this.lens&&this.parts[2]===2&&!this.locked)return this.items[1]
   if(this.task){
    if(!this.i&&this.level===1)return {...this.base,name:'投递密码'}
    if(this.i===1&&this.level===2)return {...stairs(2,1)[this.parts[1]],name:this.task.name}
@@ -180,8 +217,18 @@ export class Expedition{
   if(this.boarding)return '摩天轮已通电 · 按互动登上金色吊篮'
   if(this.wet)return depthHint(this)
   const p=this.task,a=this.action,j=this.parts[this.i]
+  if(this.lake)return this.lakeHint
+  if(this.garden){
+   if(this.glide)return this.glide.board?'正在登上星轨':'飞向'+p.name+'台'
+   if(!p)return '三月已亮 · 点「星轨」去钟摆回廊'
+   const prefix=(j+1)+'/3　'+p.name+'台 · '
+   if(this.phase!==p.phase)return prefix+'点「'+(this.phase?'金月':'蓝月')+'」切到'+(p.phase?'金月':'蓝月')
+   if(!this.ground)return prefix+'落在光圈中'
+   return prefix+(this.near(p)?'点「互动」点亮':'跳上光圈或点「引路」')
+  }
   if(this.rail){
    const r=this.rail,g=r.checks[r.next]
+   if(this.level===2&&g)return (r.next+1)+'/2　'+(g.side?'金':'蓝')+'门 · '+(this.phase===g.side?'保持当前月相':'点「'+(this.phase?'金月':'蓝月')+'」切换')
    if(this.hanging&&g)return '换到'+(g.side?'红':'蓝')+'链 · 切成异色极 · '+(abs(g.t-r.t)<.135?'现在跳跃！':'接近时跳跃')
    if(this.hanging)return '悬链已接通 · 准备靠岸'
    return !g?'前方靠岸 · 冲刺加速':g.type==='lane'?'前方木栅 · 靠'+(g.side*r.d>0?'右':'左')+'走':g.type==='jump'?'横杆 · 靠近时跳跃':'穿过星门前切成'+(g.side?'金月':'蓝月')
@@ -199,7 +246,7 @@ export class Expedition{
   return [
    '同色平台才能落脚 · '+p.name+' · '+(p.phase?'金月':'蓝月'),
    (j?'金星入东环':'蓝星入西环')+'时定住，同色互动 · '+(this.reverse?'回拨中':'错过可回拨'),
-   !j?'在西岸镜心留影，唤醒镜像':j===1?'登北镜，切金月与对岸镜像共鸣':this.locked&&this.freeze?'赶到南镜，切蓝月互动 · '+this.freeze.toFixed(1)+' 秒':this.freezeCD?'回北镜，等定时恢复':'站回北镜，按定时锁住对岸的影子',
+   '',
    '下砸会翻转相邻环 · '+[1,2,4].map(b=>this.dials&b?'◆':'◇').join('  ')+' · 全亮解锁',
    !j?'切金月，跳上潮汐之眼留影':j===1?'切蓝月，借上升气流跳上鲸背互动':'向星门跳，落地前切金月并互动'
   ][this.i]
@@ -226,15 +273,16 @@ export class Expedition{
    }
    if(key!==(p.act==='freeze'?'e':p.act))return this.fail(this.hint)
    if(n===1&&i===1&&k&&!this.sync)return this.fail('没对上钟摆，等它回到中间')
-   if(n===2&&i===2&&k&&(!this.lens||!this.near(p,1.32)||dist(this.reflected,stairs(n,i)[0])>1.32||k===2&&!(this.locked&&this.freeze)))return this.fail('移动到镜台中央，让对岸的影子也站稳')
+   if(n===2&&i===2&&k&&(!this.lens||!this.near(p,1.32)||dist(this.reflected,stairs(n,i)[0])>1.32||k===2&&!this.locked))return this.fail('移动到镜台中央，让对岸的影子也站稳')
    if(n===1&&i===2){dive(this);return true}
    if(p.act==='echo')this.echo={...p}
   }
+  if(this.garden&&this.assisted)this.moonLook=.66
   this.parts[i]=this.puzzle?3:k+1;this.impact=.34
   if(this.parts[i]===this.items.length){
    this.flags[i]=true;this.echo=null
    this.emit(i===4?'final':'seal',i)
-  }else{this.emit('tone',p.j);this.emit('tip',p.act==='echo'?'留影已就位':p.name+'已启动');this.emit('camp')}
+  }else{this.emit('tone',p.j);this.emit('tip',this.lake?(k?'北镜已亮':'看对岸，影子会跟着你移动'):p.act==='echo'?'留影已就位':p.name+'已启动');this.emit('camp')}
   return true
  }
  disembark(){
@@ -243,6 +291,23 @@ export class Expedition{
   this.emit('land')
  }
  press(k){
+  if(this.glide)return false
+  if(this.lake&&this.ground){
+   if(this.flags[2]&&k==='e'&&!this.near(route(2,2,0),1.78))return this.glideTo(route(2,2,0),true)
+   if(!this.flags[2]&&k==='echo'&&!this.near(this.objective,1.31))return this.glideTo(this.objective)
+   if(k==='freeze'){
+    if(this.lakeStep!=='freeze')return this.fail(this.lakeHint)
+    this.locked=this.reflected;this.emit('tone',2);this.emit('tip','影子已锁定，可以慢慢走');return true
+   }
+  }
+  if(this.lake&&k==='freeze')return false
+  if(this.garden&&this.ground){
+   if(!this.flags[0]&&k==='echo'){
+    if(this.phase!==this.task.phase||this.near(this.task))return this.fail(this.hint)
+    return this.glideTo(this.task)
+   }
+   if(this.flags[0]&&k==='e'&&!this.near(route(2,0,0),1.78))return this.glideTo(route(2,0,0),true)
+  }
   if(this.wheelTime!=null){if(k==='e'){this.disembark();return true}return false}
   if(k==='e'&&this.boarding){
    Object.assign(this,{wheelTime:0,x:this.base.x+8.49,y:this.base.y+.77,z:this.base.z-4.55,ground:false,vy:0,speed:0,dash:0,yaw:0,pitch:0,dir:[-1,0]})
@@ -276,12 +341,7 @@ export class Expedition{
   if(k==='dash'&&!this.cool){this.cool=.86;this.dash=.19;this.emit('boost');return true}
   if(k==='slam'&&!this.ground){this.vy=-17;this.slam=true;return true}
   if(k==='freeze'&&!this.freezeCD){
-   this.locked=null
-   if(this.lens&&this.parts[2]===2){
-    if(!this.near(this.items[1],1.32))return this.fail('先站到北镜中心，再定住影子')
-    this.locked=this.reflected
-   }
-   this.freeze=this.locked?6:4;this.freezeCD=this.freeze+1.5;this.emit('tone',2);return true}
+   this.freeze=4;this.freezeCD=5.5;this.emit('tone',2);return true}
   if(k==='echo'&&this.winding){
    this.reverse=!this.reverse;this.freeze=0;this.freezeCD=0
    this.emit('tip',this.reverse?'回拨中 · 彗星进入光圈时按定时':'顺行 · 彗星进入光圈时按定时')
@@ -333,6 +393,25 @@ export class Expedition{
   for(const k of ['freeze','freezeCD','dash','cool','impact','pulse','hit','magnet','grace'])this[k]=Math.max(0,this[k]-dt)
   const old=this.env
   if(!this.freeze)this.env+=this.reverse&&this.winding?-dt:dt
+  if(u||v)this.moonLook=0
+  if(this.garden&&this.moonLook>0&&!this.glide){
+   const target=this.task,angle=target?Math.atan2(target.z-this.z,target.x-this.x):0
+   this.yaw+=Math.atan2(sin(angle-this.yaw),cos(angle-this.yaw))*(1-Math.exp(-dt*5.6))
+   this.moonLook-=dt
+  }
+  if(this.glide){
+   this.moonLook=0
+   const g=this.glide,u=g.t=Math.min(1,g.t+dt/g.duration),a=u*u*(3-2*u)
+   this.x=g.x+(g.to.x-g.x)*a;this.z=g.z+(g.to.z-g.z)*a
+   this.y=g.y+(g.to.y-g.y)*a+sin(PI*u)*(g.board?1.15:1.9)
+   const aim=g.board||this.lake?0:Math.atan2(this.dir[1],this.dir[0])
+   this.yaw+=Math.atan2(sin(aim-this.yaw),cos(aim-this.yaw))*(1-Math.exp(-dt*5))
+   if(u===1){
+    this.glide=null;this.ground=true;this.air=0;this.vy=0;this.emit('land')
+    if(g.board)this.press('e')
+   }
+   return
+  }
   if(this.wheelTime!=null){
    this.wheelTime+=dt
    if(this.wheelTime>=15)return this.disembark()

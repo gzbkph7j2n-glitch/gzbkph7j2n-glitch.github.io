@@ -1,3 +1,4 @@
+import {tunnel,canopy,support,step as alpineEase} from './range.mjs'
 import {alpine} from './alpine.mjs'
 import {height as snowHeight,bend,bridgeX} from './powder.mjs'
 import {azimuth} from './look.mjs'
@@ -950,15 +951,33 @@ export async function build(canvas,progress=()=>{}){
   const h0=((s.ski?6.16:s.wet?6.3:level===2?9.4:winter?8.4:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
   const height=(1-f)*h0+f*Math.max(9.7,8.8/aspect)*(photo.lensZoom??photo.zoom),dist=(1-f)*h0*(s.rail?.89:1.018)+f*48
   const lead=photo.on||s.wheelTime!=null?0:f*1.25+(1-f)*(s.climbing?.08:s.rail?1.7:1.36)
-  target.set(s.x+(photo.pan||0)*f+lead*cos(s.yaw),s.y+1.13+2.24*endPan-(s.swing?.31*sin(s.swing.t*PI):0)+(s.climbing?.68:0),s.z+lead*sin(s.yaw)*(1-f))
+  target.set(s.x+(photo.pan||0)*f+lead*cos(s.yaw),s.y+1.13+2.24*endPan-(s.ski&&!s.ground&&!photo.on?clamp(-s.vy*.04,0,1.1):0)-(s.swing?.31*sin(s.swing.t*PI):0)+(s.climbing?.68:0),s.z+lead*sin(s.yaw)*(1-f))
   if(!follow||Math.abs(target.y-look.y)>10||Math.abs(target.x-look.x)>5||s.turn||f>0||photo.on||photo.final||dt>.18){look.copy(target);follow=1}
   else look.lerp(target,1-Math.exp(-dt*12))
   offset.set(sin(az)*cos(pitch),sin(pitch),cos(az)*cos(pitch)).multiplyScalar(dist)
   camera.position.copy(look).add(offset)
   if(winter&&!s.wet)camera.position.y=Math.max(camera.position.y,s.base.y+(Math.abs(camera.position.z-s.base.z)>5.5?1.76:.97))
   if(s.ski){
-   let pos=camera.position
-   pos.y=Math.max(pos.y,snowHeight(pos.x,pos.z)+1.78)
+   const pos=camera.position,inside=s.inCave
+   if(s.serial!==camera.userData.skiSerial){
+    camera.userData.skiSerial=s.serial;look.copy(target);pos.copy(look).add(offset)
+   }
+   // Shorten the camera boom before a rock face or tunnel ceiling crosses it.
+   let shrink=1
+   for(let k=1;k<=12;k++){
+    const u=k/12,x=s.x+u*(pos.x-s.x),z=s.z+u*(pos.z-s.z)
+    const c=tunnel(x,z),floor=support(x,z,s.upper)
+    let py=s.y+1.13+u*(pos.y-s.y-1.13)
+    if(floor>py-1.02&&u>.22)pos.y+=(floor+1.02-py)/u
+    if(!s.upper&&c&&py<canopy(c,x,z)+6&&py>canopy(c,x,z)-1.08||inside&&!c&&x>inside.a&&x<inside.b){
+     shrink=Math.max(.14,(k-1)/12);break
+    }
+   }
+   if(shrink<1)pos.lerp(look,1-shrink)
+   pos.y=Math.max(pos.y,support(pos.x,pos.z,s.upper)+1.62)
+   const shell=tunnel(pos.x,pos.z)
+   if(!s.upper&&shell&&(inside||pos.y<canopy(shell,pos.x,pos.z)+3))pos.y=Math.min(pos.y,canopy(shell,pos.x,pos.z)-.94)
+
    if(!photo.on){
     for(const x of bridgeX){
      if(Math.abs(pos.x-x)<2.35&&Math.abs(pos.z-bend(x))<9.8)pos.y=Math.min(pos.y,3.19)
@@ -966,10 +985,10 @@ export async function build(canvas,progress=()=>{}){
    }
   }
   camera.lookAt(look)
-  camera.near=.09;camera.far=180;camera.aspect=aspect
-  baseCamera.aspect=aspect;baseCamera.near=camera.near;baseCamera.far=180
+  camera.near=.09;camera.far=s.ski?432:180;camera.aspect=aspect
+  baseCamera.aspect=aspect;baseCamera.near=camera.near;baseCamera.far=camera.far
   baseCamera.fov=Math.atan(height/(dist*2))*360/PI;baseCamera.updateProjectionMatrix()
-  ortho.left=-(ortho.right=height*aspect/2);ortho.top=-(ortho.bottom=-height/2);ortho.near=.09;ortho.far=180;ortho.updateProjectionMatrix()
+  ortho.left=-(ortho.right=height*aspect/2);ortho.top=-(ortho.bottom=-height/2);ortho.near=.09;ortho.far=camera.far;ortho.updateProjectionMatrix()
   for(let j=0;j<16;j++)camera.projectionMatrix.elements[j]=(1-f)*baseCamera.projectionMatrix.elements[j]/dist+f*ortho.projectionMatrix.elements[j]
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld()
   windowSize.value.set(canvas.width,canvas.height)
@@ -990,12 +1009,18 @@ export async function build(canvas,progress=()=>{}){
   dust.position.set(cx,s.y,cz)
   renderer.localClippingEnabled=f>.76
   if(s.ski){
-   scene.fog.color.set(s.dusk?0x43568d:0xb6ccea);scene.fog.density=s.dusk?.015:.0127
+   const distant=alpineEase(75,158,Math.hypot(s.x,s.z))
+   const cave=s.inCave,depth=cave?alpineEase(0,13,Math.min(s.x-cave.a,cave.b-s.x)):0
+   scene.fog.color.set(s.dusk?0x303d74:0xb8d2e7)
+   scene.fog.density=(s.dusk?.015:.0127)*(1-.62*distant)
+   if(lite)scene.fog.density*=1.26
+   if(depth){scene.fog.color.lerp(new T.Color(cave.z<0?0x49348d:0x076690),depth);scene.fog.density+=depth*.013}
    hemi.color.set(s.dusk?0x8698ea:0xc1dbff);hemi.intensity=s.dusk?1.09:1.81
    sun.color.set(s.dusk?0x8bbefe:0xffdeba);sun.intensity=s.dusk?1.37:2.18
    sun.position.set(cx+14,s.y+12,cz-7)
    rim.intensity=s.dusk?.56:.64
-   lantern.intensity=s.dusk?3:.9;dust.material.size=.157
+   sun.intensity*=1-depth*.88;hemi.intensity*=1-depth*.57;rim.intensity*=1-depth*.78
+   lantern.intensity=(s.dusk?3:.9)+depth*5;lantern.distance=2.26+depth*2.8;dust.material.size=.157
    realms[level].draw(s,t,restore,yaw)
   }else if(level){
    scene.backgroundIntensity=1
@@ -1012,7 +1037,7 @@ export async function build(canvas,progress=()=>{}){
     const wide=clamp(aspect*.373,.44,.97),h=Math.min(1,wide*2.50/aspect)
     pano.repeat.set(wide,h)
     pano.offset.set(.5-.5*wide+.19*sin(-az-PI/2)+.048*sin(.1*s.x)+.096,clamp(1-h-.5*pitch,0,1-h))
-    scene.background=pano;scene.fog.color.set(0x526e9a);scene.fog.density=.022
+    scene.background=pano;scene.fog.color.set(0x526e9a);scene.fog.density=s.lake?.035:.022
     hemi.color.set(0xc9e6ff);hemi.intensity=1.63;sun.color.set(0xffd694);sun.intensity=2.46
    }
    if(winter&&pano?.ready&&!s.wet){

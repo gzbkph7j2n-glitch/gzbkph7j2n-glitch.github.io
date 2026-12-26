@@ -1,3 +1,5 @@
+import {highlands} from './relief.mjs'
+import {support} from './range.mjs'
 import * as T from './vendor/three.module.min.js'
 import {height,iceDistance,bridgeX,bend,cabins,forest,arches} from './powder.mjs'
 import {winterArt,borough} from './noel.mjs'
@@ -19,7 +21,7 @@ export function alpine(K){
   g.putImageData(im,0,0)
  })
  noise.colorSpace=T.NoColorSpace;noise.wrapS=noise.wrapT=T.RepeatWrapping
- const dome=new T.Mesh(new T.SphereGeometry(168,36,18),new T.ShaderMaterial({
+ const dome=new T.Mesh(new T.SphereGeometry(390,36,18),new T.ShaderMaterial({
   depthWrite:false,side:T.BackSide,uniforms:{dusk,time,noise:{value:noise}},
   vertexShader:`varying vec3 skyDir;
    void main(){skyDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -59,28 +61,7 @@ export function alpine(K){
   }`
  }))
  root.add(dome);dome.renderOrder=-500
- const land=new T.PlaneGeometry(236,146,lite?116:195,lite?74:121)
- land.rotateX(-PI/2)
- const pos=land.attributes.position,colors=new Float32Array(pos.count*3)
- for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),z=pos.getZ(i),d=iceDistance(x,z)
-  pos.setY(i,d<0?max(-1,d*.33):height(x,z))
-  const tone=.88+.093*cos(x*.26)*sin(z*.21)+rand(-.032,.032)
-  colors.set([tone*.97,tone,1.033],i*3)
- }
- land.setAttribute('color',new T.BufferAttribute(colors,3));land.computeVertexNormals()
- const frost=new T.MeshStandardMaterial({vertexColors:true,roughness:.64,metalness:0})
- frost.onBeforeCompile=sh=>{
-  sh.uniforms.iceNoise={value:noise}
-  sh.vertexShader='varying vec2 landPos;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n landPos=position.xz;')
-  sh.fragmentShader='varying vec2 landPos;uniform sampler2D iceNoise;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
-    float grit=texture2D(iceNoise,landPos*.22).r;
-    outgoingLight*=.876+.131*grit+.104*texture2D(iceNoise,landPos*.003).b;
-    outgoingLight+=smoothstep(.937,.997,grit)*.45;
-    #include <opaque_fragment>
-  `)
- }
- const hill=new T.Mesh(land,frost);hill.receiveShadow=true;root.add(hill)
+ const high=highlands(root,K,noise,dusk),hill=high.land
  const mirror=lite?null:new T.WebGLRenderTarget(512,256,{minFilter:T.LinearFilter})
  const reflected=new T.PerspectiveCamera()
  const ice=new T.Mesh(new T.PlaneGeometry(144,94),new T.ShaderMaterial({
@@ -292,7 +273,7 @@ export function alpine(K){
  let serial,lastX=0,lastZ=0,filled=0,frame=0,lastDusk,lastSerial
  const view=new T.Vector3()
  function draw(s,t,restore,yaw){
-  pines(s);time.value=s.env;dusk.value=s.dusk?1:0
+  high.update(s);pines(s);time.value=s.env;dusk.value=s.dusk?1:0
   ribbons.forEach(({kite,wings},i)=>{
    kite.visible=true
    const phi=t*.194+i*.44
@@ -304,7 +285,7 @@ export function alpine(K){
   for(let k=0;k<fleet.length;k++)fleet[k].position.set(-23+k*26,20+4*(k%3)+sin(t*.56+k),(-1)**k*(19+sin(t*.073+k)*8))
   skis.position.set(s.x,s.y+.03,s.z)
   const [a,b]=s.dir
-  const incline=Math.atan2(height(s.x+.55*a,s.z+.55*b)-height(s.x-.55*a,s.z-.55*b),1.1)
+  const incline=max(-.73,min(.73,Math.atan2(support(s.x+.55*a,s.z+.55*b,s.upper)-support(s.x-.55*a,s.z-.55*b,s.upper),1.1)))
   skis.rotation.set(s.ground?-incline:-.23,yaw,s.bank*.29,'YXZ')
   if(hypot(s.x-lastX,s.z-lastZ)>.13||s.serial!==serial||!s.ground){
    if(serial!==s.serial||!s.ground){filled=0;serial=s.serial}
@@ -312,7 +293,7 @@ export function alpine(K){
     pts.copyWithin(12,0,pts.length-12)
     for(let k=0;k<4;k++){
      const d=[-.298,-.184,.184,.298][k],x=s.x+b*d,z=s.z-a*d
-     pts.set([x,height(x,z)+.052,z],k*3)
+     pts.set([x,support(x,z,s.upper)+.094,z],k*3)
     }
     filled=min(nb,filled+1)
     tracks.attributes.position.needsUpdate=true
@@ -326,7 +307,8 @@ export function alpine(K){
    home.visible=(u===0||hypot(x-s.x-u*ax,z-s.z-u*az)>3.45)&&hypot(s.x-x,s.z-z)<(lite?42:70)
   }
   ice.material.uniforms.resolution.value.set(renderer.domElement.width,renderer.domElement.height)
-  if(mirror&&s.x>-46&&(frame++%2===0||lastDusk!==s.dusk||lastSerial!==serial||Math.abs(s.yaw-(draw.prev??0))>.12)){
+  ice.visible=hypot(s.x-35,s.z)<165
+  if(mirror&&ice.visible&&(frame++%2===0||lastDusk!==s.dusk||lastSerial!==serial||Math.abs(s.yaw-(draw.prev??0))>.12)){
    draw.prev=s.yaw
    lastDusk=s.dusk;lastSerial=serial
    reflected.copy(camera);reflected.position.y*=-1

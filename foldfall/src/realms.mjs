@@ -1,3 +1,4 @@
+import {stonePad} from './mirror.mjs'
 import {bell} from './foundry.mjs'
 import {tideArt} from './tide.mjs'
 import {winterArt} from './noel.mjs'
@@ -40,7 +41,7 @@ export function realm(n,kit){
  function stream(s){
   const wanted=new Set(s.wet&&kit.lite?[]:[s.i])
   if(s.rail)wanted.add(s.rail.i+(s.rail.d>0?1:0))
-  else if(!s.wet&&s.wheelTime==null){
+  else if(!s.lake&&!s.wet&&s.wheelTime==null){
    const dx=s.x-center(n,s.i).x
    const margin=kit.lite?3.4:1
    if(s.i<4&&s.flags[s.i]&&dx>margin)wanted.add(s.i+1)
@@ -106,6 +107,16 @@ export function realm(n,kit){
   marks(n,i).forEach((m,j)=>{
    let q=group(area,m.x-c.x,m.y-c.y,m.z-c.z),base=group(q),head=group(q),active=group(q)
    const color=m.phase===undefined?white:phaseColor[m.phase]
+   if(!winter&&i===2){
+    stonePad(kit,base,m.r,j===1?1:-1)
+    const color=j===1?0xffce85:0x9fd9e5
+    circle(active,0,.045,0,m.r*.91,.026,color,true)
+    for(let d of [-1,1])cyl(active,0,.58+.17*d,0,d>0?.005:.095,d>0?.095:.005,.34,color,6,true)
+    batch(base);batch(active)
+    const aura=glow(active,0,.53,0,1.5,color)
+    jobs.push({q,head,active,i,j,base,c,aura,m,outline:group(q),dynamic:false})
+    return
+   }
    if(winter&&i===0){
     // Snow-capped parcels rest on timber platforms with red and brass trim.
     for(let k=-4;k<=4;k++){
@@ -131,7 +142,7 @@ export function realm(n,kit){
     }
    }
    if(!winter&&m.act!=='freeze'){
-    kit.art.panel(base,2,0,.018,0,m.r*1.29,m.r*1.29,0,true)
+    if(i===3)kit.art.panel(base,2,0,.018,0,m.r*1.29,m.r*1.29,0,true)
     for(let b=0;b<12;b++){
      const a=TAU*b/12
      box(base,m.r*.92*cos(a),.012,m.r*.92*sin(a),.15,.05,.05,brass,kit.metal).rotation.y=-a
@@ -145,6 +156,10 @@ export function realm(n,kit){
      const a=k*PI/4
      cyl(base,1.23*cos(a),-(m.y-c.y)/2-.24,1.23*sin(a),.107,.166,m.y-c.y+.3,0x654131,8,kit.timber)
     }
+   }
+   if(!winter&&i===0){
+    circle(base,0,-.06,0,1.6,.035,0xffdb81,kit.metal)
+    circle(base,0,-.52,0,1.27,.052,0xe4a358,kit.metal)
    }
    circle(base,0,.046,0,1.16,winter?.023:.038,color,true)
    circle(base,0,.05,0,.94,.02,brass)
@@ -181,8 +196,8 @@ export function realm(n,kit){
     rock(head,0,.59,0,.24,.43,.24,color,true)
    }
    circle(active,0,.093,0,1.32,.039,color,true)
-   for(let k of [-1,1])cyl(active,0,1.33,k*1.18,.014,.014,2.5,color,6,true)
-   star(active,0,2.79,0,.25,color)
+   if(winter)for(let k of [-1,1])cyl(active,0,1.33,k*1.18,.014,.014,2.5,color,6,true)
+   if(winter)star(active,0,2.79,0,.25,color)
    batch(base);batch(head);batch(active)
    const aura=glow(active,0,.68,0,2.54,color)
    const outline=group(q)
@@ -230,6 +245,9 @@ export function realm(n,kit){
      }
      plank.computeVertexNormals()
      mesh(path,plank,k%5===0?0xa7755b:0x92614a,0,0,0,1,1,1,kit.timber)
+    }else if(i===0||i===2){
+     beam(path,[a.x,a.y-.03,a.z],[b.x,b.y-.03,b.z],.073,0xffd196)
+     if(k%3===0)orb(path,a.x,a.y+.035,a.z,.064,.065,.064,0xffdf96,true)
     }else if(k%8===0&&Math.abs(k-16)>2&&Math.abs(k-40)>2)ring(path,a.x,a.y+1.37,a.z,2.71,.03,brass,true).rotation.y=PI/2
    }
    for(let g of gates(n,i)){
@@ -274,18 +292,17 @@ export function realm(n,kit){
   ring(grip,0,3.62,0,.33,.08,white,true);batch(grip)
   circle(crown,0,0,0,.54,.021,cyan,true);batch(crown)
  }
- const echo=group(root);circle(echo,0,.12,0,.72,.036,cyan,true)
+ const echo=group(root);if(winter)circle(echo,0,.12,0,.72,.036,cyan,true)
  if(winter){
   orb(echo,0,.48,0,.46,.5,.46,snow);orb(echo,0,1.1,0,.34,.34,.34,snow)
   cyl(echo,0,.85,0,.38,.38,.14,red)
   for(let d of [-1,1])orb(echo,-.3,1.16,.125*d,.038,.038,.038,night)
   cyl(echo,-.4,1.075,0,.01,.065,.29,0xff9521).rotation.z=PI/2
  }else{
-  orb(echo,0,1.19,0,.38,.37,.38,0x5ed2ef,true)
-  cyl(echo,0,.64,0,.23,.43,.65,0x3184b0,12)
-  circle(echo,0,1.67,0,.3,.024,white,true)
-  circle(echo,0,.88,0,.34,.065,brass)
-  for(let d of [-1,1])orb(echo,.34,1.25,.14*d,.06,.055,.053,night)
+  const spirit=new T.MeshBasicMaterial({color:0x83e7ff,transparent:true,opacity:.7,depthWrite:false})
+  orb(echo,0,1.2,0,.46,.42,.46,0xffffff,spirit)
+  cyl(echo,0,.58,0,.23,.44,.71,0xffffff,22,spirit)
+  for(let d of [-1,1])orb(echo,.05,.58,d*.35,.12,.25,.119,0xffffff,spirit)
  }
  batch(echo)
  const finale=group(root),last=center(n,4)
@@ -312,7 +329,28 @@ export function realm(n,kit){
   }
   batch(body);batch(tail)
  }else whale.visible=false
+ const trail=[]
+ if(!winter){
+  for(let i=0;i<14;i++){
+   const e=group(root)
+   rock(e,0,0,0,.048,.085,.048,0xfff0b1,true)
+   batch(e)
+   if(i%3===0)glow(e,0,0,0,.67,0xffbc66)
+   trail.push(e)
+  }
+ }
  function draw(s,t,f){
+  if(!winter){
+   const target=s.garden&&s.ground&&!s.glide&&s.objective
+   const far=target&&hypot(target.x-s.x,target.z-s.z)>1.63
+   for(let j=0;j<trail.length;j++){
+    const e=trail[j];e.visible=!!far
+    if(!far)continue
+    const a=(j+(s.clock*5)%1)/trail.length
+    e.position.set(s.x+(target.x-s.x)*a,s.y+.26+(target.y-s.y)*a+1.56*sin(PI*a),s.z+(target.z-s.z)*a)
+    e.scale.setScalar(.33+sin(PI*a)*(.84+.55*sin(11*a-t*3)))
+   }
+  }
   const wanted=stream(s)
   abyss?.draw(s,t)
   grip.visible=!!s.hanging;grip.position.set(s.x,s.y,s.z)
@@ -321,21 +359,36 @@ export function realm(n,kit){
    g.visible=!s.wet&&wanted.has(i)
   })
   links.forEach((g,i)=>g.visible=(winter||s.rail||i===s.i||Math.cos(s.yaw)<.4||s.x-center(n,s.i).x< -7.1)&&!s.wet&&s.wheelTime==null&&s.flags[i]&&Math.abs(i-s.i)<2&&!(winter&&i===3&&s.i===4&&!s.rail&&Math.cos(s.yaw)>.24))
+  if(s.lake&&!s.glide)for(let i=0;i<links.length;i++)links[i].visible=i===1&&s.flags[1]&&Math.cos(s.yaw)<-.45
   for(const {gate,i} of barriers)gate.visible=s.rail?.i===i||s.i===i
   for(const {disc,phase} of objects)disc.visible=s.phase===phase
   for(let {q,i,j,head,active,base,c,aura,dynamic,m,outline} of jobs){
    if(!areas[i].visible)continue
    if(dynamic){let p=marks(n,i,s.env)[j];q.position.set(p.x-c.x,p.y-c.y,p.z-c.z)}
+   if(!winter&&i===2){
+    const cam=kit.camera.position,ax=cam.x-s.x,az=cam.z-s.z,t0=Math.max(0,Math.min(1,((m.x-s.x)*ax+(m.z-s.z)*az)/(ax*ax+az*az||1)))
+    q.visible=!(t0>.17&&hypot(m.x-s.x-t0*ax,m.z-s.z-t0*az)<1.54&&s.y+1+t0*(cam.y-s.y-1)<m.y+.22)
+    const target=s.lake&&!s.flags[2]&&s.objective
+    active.visible=!!target&&target.j===j
+    active.position.y=.025+.022*sin(s.clock*2)
+    aura.material.opacity=.48+.21*sin(s.clock*2)
+    continue
+   }
    const dial=!winter&&i===3
    q.visible=!(winter&&i===2&&j>0&&!s.flags[2])
    if(winter&&i===0){
     const cam=kit.camera.position,A=cam.x-s.x,B=cam.z-s.z,u=Math.max(0,Math.min(1,((m.x-s.x)*A+(m.z-s.z)*B)/(A*A+B*B||1)))
     if(u>.25&&Math.hypot(m.x-s.x-u*A,m.z-s.z-u*B)<m.r+.22&&s.y+1.1+u*(cam.y-s.y-1.1)<m.y+1.62)q.visible=false
    }
-   base.visible=s.flags[i]||winter||i!==0&&i!==4||m.phase===s.phase
+   base.visible=s.flags[i]||(!i&&j<s.parts[i])||winter||i!==0&&i!==4||m.phase===s.phase
    outline.visible=!base.visible
+   if(!winter&&i===0){
+    const cam=kit.camera.position,A=cam.x-s.x,B=cam.z-s.z,u=Math.max(0,Math.min(1,((m.x-s.x)*A+(m.z-s.z)*B)/(A*A+B*B||1)))
+    if((s.rail||s.glide||j!==s.parts[0])&&u>.13&&hypot(m.x-s.x-u*A,m.z-s.z-u*B)<m.r+.45&&s.y+1.1+u*(cam.y-s.y-1.1)<m.y+1.25)q.visible=false
+   }
    head.visible=dial?s.flags[i]||!!(s.dials&(1<<j)):j>=s.parts[i]
    active.visible=!dial&&!(winter&&(!i||i===2))&&i===s.i&&j===s.parts[i]
+   if(!winter&&!i&&j!==s.parts[0])head.visible=false
    head.position.y=.24+.12*sin(t*2+j)
    head.rotation.y=.45*sin(t+j)
    if(winter&&i===1){
@@ -349,11 +402,12 @@ export function realm(n,kit){
    active.position.y=.06*sin(3*t)
   }
   sled.visible=!!s.rail&&!s.hanging;sled.position.set(s.x,s.y,s.z);sled.rotation.y=-Math.atan2(s.dir[1],s.dir[0])
-  echo.visible=!!s.echo;if(s.echo){const e=s.lens?s.reflected:s.echo;echo.position.set(e.x,e.y,e.z);echo.scale.setScalar(s.lens&&s.locked&&s.freeze?1.55:1)}
+  echo.visible=!!s.echo;if(s.echo){const e=s.lens?s.reflected:s.echo;echo.position.set(e.x,e.y,e.z);echo.scale.setScalar(s.lens?.93:1)}
   lights.forEach(({g,k,p})=>{
    g.visible=!s.wet&&!s.collected.has(k)&&Math.abs(p.x-s.x)<32
    g.position.y=p.y+.82+.17*sin(t*2+k)
   })
+  whale.visible=!winter&&!s.lake
   whale.position.set(s.x+23+4*sin(t*.19),s.y+5.22+2.43*sin(t*.47),s.z+13*cos(t*.19))
   whale.scale.setScalar(s.i===4?1.48:1)
   whale.rotation.y=PI/2+.42*sin(t*.21);whale.rotation.z=.14*cos(t*.67);tail.rotation.z=.42*sin(t*1.55)

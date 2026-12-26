@@ -1,3 +1,4 @@
+import {moongate} from './lunaria.mjs'
 import * as T from './vendor/three.module.min.js'
 import {top} from './expedition.mjs'
 const {cos,sin,PI}=Math,tau=2*PI
@@ -116,20 +117,13 @@ export function clockCity(K,F){
     }
    }
    tower(tv,x,-depth,[6.7,8,6.2,6.9,10.3][i]+d*.67,1.63,-d*.14,i%2===0)
-   tower(tv,d*12.5,-depth-2,5.7-d*2,1.12,-d*.44,true)
+   if(i===3)tower(tv,d*12.5,-depth-2,5.7-d*2,1.12,-d*.44,true)
    const face=group(tv,x,3.25,-depth+1.95),pivot=group(mv,x,3.25,-depth+1.95)
-   clock(face,pivot,0,0,0,1.65,d*.53,animate,s=>i===3?!!(s.dials&(d<0?1:4)):s.flags[i]||s.parts[i]>(d<0?0:1))
-   const wheel=gear(mv,x-d*1.83,.3,-depth+1.6,2.17,24)
-   batch(wheel)
-   animate.push(s=>wheel.rotation.z=s.env*.29*d)
-   if(!lite){
-    const pin=gear(mv,x-d*3.88,2.81,-depth+1.6,1.1,12,sea)
-    batch(pin);animate.push(s=>pin.rotation.z=.25-s.env*.58*d)
-   }
+   if(i===1)clock(face,pivot,0,0,0,1.65,d*.53,animate,s=>i===3?!!(s.dials&(d<0?1:4)):s.flags[i]||s.parts[i]>(d<0?0:1))
    // A row of brass colonnades, banners and glazed observatories frames each bank.
-   for(let j=0;j<4;j++){
+   if(i!==0&&i!==4)for(let j=0;j<4;j++){
     const x=-8.7+j*5.1,z=d*(12.5+(j%2)*1.5)
-    if((j===1||j===3)&&i!==2)tower(p,x,z,4+i*.7+sin(i+j)*1.3,1.38,d>0?PI:0,j===3)
+    if(j===3&&i===1)tower(p,x,z,4+i*.7+sin(i+j)*1.3,1.38,d>0?PI:0,j===3)
     for(let y of [-2.4,2.18,4.46]){
      box(p,x+2.55,y,d*10.9,5.11,.19,.62,azure)
      box(p,x+2.55,y+.15,d*10.9,5.11,.081,.69,brass,metal)
@@ -142,7 +136,7 @@ export function clockCity(K,F){
      if(k===0)panel(p,3,u,2.76,d*10.52,1.29,3.06,d<0?0:PI)
     }
    }
-   for(let j=0;j<7;j++){
+   for(let j=0;j<7;j+=2){
     const x=-7.5+j*2.5,z=d*(6.2+.82*sin(j*.94)),y=top(2,i,x,z)
     if(y==null)continue
     const h=j%2?2.02:1.07
@@ -161,10 +155,10 @@ export function clockCity(K,F){
   }
   if(i!==2){
    const z=-depth+.18,y=i===4?8.75:i===3?5.6:6.65
-   for(const r of [5,5.25,5.65]){
+   for(const r of [5,5.25]){
     arch(tv,0,y-1,z,r,r===5.25?.26:.057,r===5.25?sea:edge,r!==5.25)
    }
-   for(let j=0;j<=24;j++){
+   if(i===1)for(let j=0;j<=24;j++){
     const a=j*PI/24
     box(tv,5.49*cos(a),y-1+5.49*sin(a),z+.23,j%2?.082:.18,j%2?.46:.89,.17,brass,metal).rotation.z=a-PI/2
    }
@@ -184,15 +178,6 @@ export function clockCity(K,F){
     batch(pend);glow(pend,0,-7,.15,2.85,edge)
     animate.push(s=>pend.rotation.z=.55*sin(.82*s.env))
    }
-  }else{
-   for(let d of [-1,1]){
-    const q=group(mv,d*3.9,3,-10)
-    for(let j=0;j<3;j++)ring(q,0,0,0,2.06+j*.18,.061,j===0?mint:brass,j===0)
-    for(let k=0;k<12;k++)dot(q,2.29*sin(k*PI/6),2.29*cos(k*PI/6),0,.12,edge)
-    batch(q)
-    const beamLight=glow(q,0,0,0,5,mint)
-    animate.push(s=>{q.rotation.z=s.env*d*.21;beamLight.material.opacity=s.locked&&s.freeze?1:s.echo?.56:.12})
-   }
   }
   if(i===3){
    for(let d of [-1,1]){
@@ -200,13 +185,8 @@ export function clockCity(K,F){
     batch(w);animate.push(s=>w.rotation.z=d*s.env*.55)
    }
   }
-  if(i===0||i===4){
-   const q=group(mv,0,i===4?10.2:6.42,-depth+1)
-   gear(q,0,0,0,3.22,36)
-   ring(q,0,0,.12,2.18,.046,mint,true)
-   for(let j=0;j<6;j++)dot(q,1.65*sin(j*PI/3),1.65*cos(j*PI/3),.15,.21,j%2?ivory:mint)
-   batch(q);animate.push(s=>q.rotation.z=s.env*.16)
-  }
+  if(i===0)moongate(K,tv,mv,F,animate)
+
  }
  return {build}
 }

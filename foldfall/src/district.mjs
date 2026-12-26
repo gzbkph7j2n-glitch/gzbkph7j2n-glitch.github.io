@@ -1,3 +1,5 @@
+import {stonePad,mirrorLake} from './mirror.mjs'
+import {orchard} from './lunaria.mjs'
 import {channel} from './glacier.mjs'
 import {snowShading} from './foundry.mjs'
 import {clockCity} from './tide.mjs'
@@ -51,26 +53,10 @@ export function district(n,K){
   }
   if(!winter){
    g.fillStyle='#122d44a6';g.fillRect(0,0,w,h)
-   g.translate(w/2,h/2)
-   for(let k=0;k<96;k++){
-    g.rotate(tau/96)
-    g.fillStyle=k%4?'#fbc672':'#fff6b9';g.fillRect(-1.4,218,2.8,k%4?9:23)
-    g.fillStyle='#c59753';g.fillRect(-.9,110,1.8,75)
-    if(k%8===0){
-     g.font='25px Georgia,serif';g.textAlign='center';g.fillStyle='#ffe9b8'
-     g.fillText(['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][k/8],0,-250)
-     g.beginPath();g.moveTo(0,97);g.lineTo(18,147);g.lineTo(0,205);g.lineTo(-18,147);g.closePath()
-     g.fillStyle='#dab570bd';g.fill()
-    }
-   }
-   for(let r of [95,111,185,190,215,219,275,280,292,330,340]){
-    g.strokeStyle='#ffd89cde';g.lineWidth=r%2?2:1;g.beginPath();g.arc(0,0,r,0,tau);g.stroke()
-   }
-   for(let k=0;k<48;k++){
-    g.rotate(tau/48);g.fillStyle=k%4?'#c8996c':'#fff3c8';g.fillRect(-1,294,2,k%4?11:31)
-    if(k%4===0){
-     g.beginPath();g.moveTo(0,96);g.quadraticCurveTo(67,178,0,278);g.quadraticCurveTo(-67,178,0,96);g.stroke()
-    }
+   for(let j=0;j<3500;j++){
+    const x=rand(0,1024),y=rand(0,1024)
+    g.fillStyle=j%2?'#3657673d':'#9eb5b914'
+    g.fillRect(x,y,rand(.12,8),.85)
    }
   }
  })
@@ -156,6 +142,7 @@ export function district(n,K){
   geo.setAttribute('candles',new T.BufferAttribute(candles,1))
   const floor=new T.Mesh(geo,floorMat);floor.receiveShadow=true;area.add(floor)
   }
+  if(!winter&&i===2)return
   for(let j=0;j<76;j++){
    const a=tau*j/76,r=width(n,i,a),x=r*cos(a),z=r*sin(a)
    if(!winter&&abs(x)>gap){
@@ -318,19 +305,15 @@ export function district(n,K){
   }
   dot(q,0,.25,0,.19,ivory)
  }
- function coral(p,x,z,h){
-  const q=group(p,x,.21,z);q.scale.setScalar(h)
-  for(let k=0;k<7;k++){
-   const a=k*2.4,b=[.4*sin(a),1.45,.4*cos(a)],d=[1.72*sin(a),2.65+sin(k),1.72*cos(a)]
-   beam(q,[0,0,0],b,.14,0x704471);beam(q,b,d,.074,0x995575)
-   for(let j=0;j<5;j++)rock(q,d[0]+rand(-.62,.62),d[1]+rand(-.4,.4),d[2]+rand(-.52,.52),.75,.48,.67,[0xffc1bd,0xc88dd0,0xe988af,0xe9a3d7][(j+k)%4])
-   beam(q,d,[d[0],d[1]-1.28,d[2]],.014,gilt);dot(q,d[0],d[1]-1.28,d[2],.082,ivory)
-  }
- }
  const market=winter?borough(K,K.art,{dot,circle,ring,lightString}):clockCity(K,{dot,circle,ring,arch})
  function build(area,p,i){
   const c=center(n,i),animate=[]
   terrain(area,p,i)
+  if(!winter&&i===2){
+   mirrorLake(K,area,p,animate)
+   for(const b of stairs(n,i))stonePad(K,group(p,b.x-c.x,b.y-c.y,b.z-c.z),b.r)
+   return s=>animate.forEach(f=>f(s))
+  }
   market.build(area,p,i,animate)
   // Offset the skyline behind the playable terraces. Keep the east-west sightline open.
   for(let d of [-1,1]){
@@ -375,8 +358,8 @@ export function district(n,K){
      }
     }
    }else{
-    if(i===0)for(let j=0;j<3;j++)coral(p,-5+5*j,d*(j===1?8.7:7.42),j===1?1.64:1.22)
-    if(i===2)coral(p,6,d*6.93,1.04)
+    if(i===0&&d===1)orchard(K,area,p,animate)
+
     if(i===0||i===4)for(let k=0;k<18;k++){
      const x=rand(-6,6),z=d*rand(5.72,7.5),y=top(n,i,x,z)
      if(y!=null)blossom(p,x,y,z,rand(.42,1))
@@ -460,22 +443,7 @@ export function district(n,K){
      for(let d of [-1,1])dot(q,6.5*d,5,0,.15,ivory)
     }
    }
-   if(i===2){
-    for(let d of [-1,1]){
-     const q=group(p,3.52,d>0?3.12:4.33,4*d);q.rotation.y=-PI/2
-     for(let r of [1.45,1.65])ring(q,0,0,0,r,.052,r>1.5?gilt:rose,true)
-     for(let j=0;j<8;j++)dot(q,1.55*sin(j*PI/4),1.55*cos(j*PI/4),0,.1,aqua)
-    }
-   }
-   if(i===2){
-    for(let k=0;k<42;k++)box(p,rand(-1.56,1.56),-.42,rand(-8,8),.032,.03,rand(.22,1.08),rose,true)
-    box(p,0,-.57,0,3.5,.2,18,0x1f6475,metal)
-    for(let d of [-1,1])for(let j=0;j<13;j++){
-     const v=(j-6)*1.21
-     cyl(p,d*1.98,.1,v,.088,.14,.41,gilt,8,metal)
-     dot(p,d*1.98,.37,v,.087,j%3?ivory:aqua)
-    }
-   }
+
   }
   for(const b of stairs(n,i)){
    const q=group(area,b.x-c.x,b.y-c.y,b.z-c.z),solid=group(q),rim=group(q),r=b.r
@@ -492,7 +460,7 @@ export function district(n,K){
     cyl(solid,0,-.17,0,r,.9*r,.34,amethyst,16,stone)
     cyl(solid,0,-.55,0,r*.9,.4,.47,slate,8)
     circle(solid,0,.036,0,r*.8,.032,col,true)
-    K.art.panel(solid,2,0,.012,0,r*1.29,r*1.29,0,true)
+    if(i===3)K.art.panel(solid,2,0,.012,0,r*1.29,r*1.29,0,true)
     if(i===4&&!b.j)for(let j=0;j<32;j++)dot(solid,sin(j*.43),j*.11,cos(j*.43),.052,aqua)
    }
    batch(rim);batch(solid)
@@ -504,6 +472,7 @@ export function district(n,K){
      q.position.y=b.y-c.y-1.8*(1-q.userData.lift)
     }
     q.visible=!(winter&&[1,3,4].includes(i)||!winter&&[2,4].includes(i))||bridgeOn(n,i,s.parts,s.flags)
+    if(!winter&&i===0)rim.visible=!s.flags[i]
     solid.visible=b.phase==null||s.phase===b.phase||s.flags[i]
     if(winter&&i===3&&!b.j)q.position.y=stairs(n,i,s.env)[0].y-c.y
    })

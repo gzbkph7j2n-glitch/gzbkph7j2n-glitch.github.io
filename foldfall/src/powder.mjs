@@ -1,17 +1,12 @@
 const {hypot,sin,cos,exp,max,min,abs}=Math
-const clamp=(x,l,h)=>max(l,min(h,x))
-const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
-export const bend=x=>5*sin(.083*x)
-export const iceDistance=(x,z)=>min(hypot(x-54,z*.95)-38,max(abs(z-bend(x))-8.5-1.58*sin(x*.21),-x-27,x-52))
-export function height(x,z){
- const d=iceDistance(x,z),mount=smooth((-x-17)/98),shelf=smooth(d/7)
- return max(0,mount*34+mount*(1.86*sin(.144*x+.12*z)+2.1*sin(.093*z)+1.47*cos(x*.26))+
-  smooth(d/1.93)*.72+shelf*(1.2+.96*sin(.18*x+.11*z)*cos(.2*z)+.53*cos(.33*x-.13*z))+
-  smooth((abs(z)-29)/31)*(14+4.5*cos(x*.13)+4*sin(z*.33))+smooth((x-87)/24)*11+smooth((-x-101)/13)*9)
-}
+import {bounds,clamp,height,support,bend,iceDistance,canopy,tunnel,line,width,step,deepIce,zone} from './range.mjs'
+export {bend,height,iceDistance,bounds} from './range.mjs'
 export const bridgeX=[-7,15]
 export const cabins=[[-76,15,2.89,4],[-24,-17,.19,3],[-1,18,3.1,1],[9,-13,.21,0],[32,46,-2.91,4],[71,-46,.29,2]]
-export const spots=[['风铃山巅',-98,0,0],['松林弯道',-55,-7,.12],['双桥冰河',-21,-5,.21],['镜光湖',29,4,-.06],['蓝晶拱廊',44,-22,.61],['暖灯小镇',-15,0,-1.12]]
+export const spots=[['风铃山巅',-98,0,0],['松林弯道',-55,-7,.12],['双桥冰河',-21,-5,.21],['镜光湖',29,4,-.06],['蓝晶拱廊',44,-22,.61],['暖灯小镇',-15,0,-1.12],
+ ['云海之巅',694,0,Math.PI],['落星断崖',561,0,Math.PI],['长昼冰川',478,0,Math.PI],
+ ['蓝鲸洞口',428,0,Math.PI],['冰洞深处',361,0,Math.PI],['暮蓝冰原',-638,-158,0],
+ ['星河冰窟',-527,-158,0],['回声崖',-309,126,0],['北风群峰',143,-331,2.22],['双峰峡谷',-37,380,-.92]]
 export const forest=[]
 let seed=8723
 const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -21,25 +16,44 @@ for(let i=0;i<570;i++){
  forest.push([x,z,3.2+7.6*rnd()])
 }
 export const arches=[[48,-19,.72],[58,-10,.68],[70,-3,.31]]
+for(let j=0;j<3900;j++){
+ const x=rnd()*1550-775,z=rnd()*976-488
+ if(abs(x)<114&&abs(z)<67||height(x,z)>115||deepIce(x,z)>.04||tunnel(x,z,20)||x>95&&abs(z)<33||spots.some(([,a,b])=>hypot(a-x,b-z)<6))continue
+ if(abs(height(x+2,z)-height(x-2,z))+abs(height(x,z-2)-height(x,z+2))>3.8)continue
+ forest.push([x,z,4+rnd()*10])
+}
 const blocks=[...forest.map(([x,z])=>[x,z,.67]),...cabins.map(([x,z])=>[x,z,3.32])]
 for(const [x,z,a] of arches)for(let d of [-1,1])blocks.push([x-5.64*d*sin(a),z+5.64*d*cos(a),1.59])
 for(let x of bridgeX)for(let d of [-1,1])blocks.push([x,bend(x)+d*10,1.53])
+const cells=new Map()
+for(const [x,z,r] of blocks)for(let a=Math.floor((x-r)/20);a<=Math.floor((x+r)/20);a++)for(let b=Math.floor((z-r)/20);b<=Math.floor((z+r)/20);b++){
+ const id=a*128+b
+ if(!cells.has(id))cells.set(id,[])
+ cells.get(id).push([x,z,r])
+}
 export class Powder{
  constructor(emit=()=>{}){
   Object.assign(this,{level:3,ski:true,i:0,flags:[false,false,false,false,false],collected:new Set(),impact:0,hit:0,fold:0,env:0,clock:0,emit,dusk:false,serial:0,bank:0})
   this.reset()
  }
- reset(k=0){
+ reset(k=6){
   const [,x,z,yaw]=spots[k]
-  Object.assign(this,{x,z,yaw,y:height(x,z),pitch:0,ground:true,vx:0,vz:0,vy:0,dir:[cos(yaw),sin(yaw)],dash:0,speed:0,park:true,serial:this.serial+1})
+  Object.assign(this,{objective:null,x,z,yaw,bank:0,upper:false,lip:false,launch:0,y:height(x,z),pitch:0,ground:true,vx:0,vz:0,vy:0,dir:[cos(yaw),sin(yaw)],dash:0,speed:0,park:true,serial:this.serial+1})
  }
- get terrain(){return {h:height(this.x,this.z)}}
- get location(){return this.x< -68?'风铃山巅':this.x< -25?'银松雪坡':this.x<22?'双桥冰河':this.z<0&&this.x<79?'蓝晶拱廊':'镜光湖'}
- get hint(){return this.park?'推摇杆出发　·　拖动看景':this.env<6?'松手惯性滑行　·　点刹车停下':''}
+ get terrain(){return {h:support(this.x,this.z,this.upper)}}
+ get location(){return zone(this.x,this.z,this.upper)}
+ get inCave(){return !this.upper&&tunnel(this.x,this.z)}
+ get hint(){
+  if(this.park)return '推摇杆出发　·　点地名看地图'
+  if(abs(this.x)>760||abs(this.z)>472)return '雪场边缘　·　转向返回山谷'
+  if(this.inCave)return '沿蓝光穿过冰洞'
+  if(this.x>547&&this.x<578&&abs(this.z)<60)return '前方断崖　·　两侧可绕行'
+  return this.env<5?'松手惯性滑行　·　点刹车停下':''
+ }
  press(k){
   if(k==='jump'&&this.ground){this.vy=6.7;this.ground=false}
-  if(k==='dash'&&!this.dash){this.park=false;this.dash=.82;this.vx+=5*cos(this.yaw);this.vz+=5*sin(this.yaw)}
-  if(k==='slam'){this.park=true;this.vx=this.vz=this.speed=this.dash=0}
+  if(k==='dash'&&!this.dash&&this.ground){this.park=false;this.dash=.82;this.vx+=5*cos(this.yaw);this.vz+=5*sin(this.yaw)}
+  if(k==='slam'){if(this.ground){this.park=true;this.vx=this.vz=this.speed=this.dash=0}else this.vy=min(this.vy,-8)}
   if(k==='shift')this.dusk=!this.dusk
   if(k==='e')this.reset()
   if(k==='echo'||k==='freeze')this.emit(k)
@@ -51,29 +65,59 @@ export class Powder{
   this.env+=t;this.clock+=t;this.dash=max(0,this.dash-t)
   const n=hypot(u,v),x=this.x,z=this.z
   if(n>.12)this.park=false
-  const onIce=iceDistance(x,z)<0
+  const outer=abs(x)>110||abs(z)>63
+  const onIce=iceDistance(x,z)<0||deepIce(x,z)>.45
   const dx=(-v*cos(this.yaw)-u*sin(this.yaw))/max(1,n),dz=(-v*sin(this.yaw)+u*cos(this.yaw))/max(1,n)
   if(!this.park&&this.ground){
    const steer=n>.12?(onIce?2.4:3.58):onIce?.213:.46
-   const drive=this.dash?20:onIce?12:10.6
-   const slope=(a,b)=>(height(x-a,z-b)-height(x+a,z+b))/.6
+   const drive=outer?(this.dash?37:onIce?22:18):this.dash?20:onIce?12:10.6
+   const slope=(a,b)=>clamp((support(x-a,z-b,this.upper)-support(x+a,z+b,this.upper))/.6,-1,1)
    this.vx+=t*(steer*(drive*dx-this.vx)+slope(.3,0)*10)
    this.vz+=t*(steer*(drive*dz-this.vz)+slope(0,.3)*10)
+  }else if(!this.ground){
+   this.vx+=t*dx*3;this.vz+=t*dz*3
   }
-  let X=clamp(x+t*this.vx,-105,98),Z=clamp(z+t*this.vz,-56,56)
-  for(const [a,b,r] of blocks){
+  const [bx,bz]=bounds
+  let X=clamp(x+t*this.vx,-bx,bx),Z=clamp(z+t*this.vz,-bz,bz)
+  for(const [a,b,r] of cells.get(Math.floor(X/20)*128+Math.floor(Z/20))||[]){
    if(abs(X-a)>r||abs(Z-b)>r)continue
    const dist=hypot(X-a,Z-b)||.001
    if(dist>=r)continue
    const nx=(X-a)/dist,nz=(Z-b)/dist,proj=min(0,nx*this.vx+nz*this.vz)
    X=a+nx*r;Z=b+nz*r;this.vx-=proj*nx;this.vz-=proj*nz
   }
-  this.x=clamp(X,-105,98);this.z=clamp(Z,-56,56)
-  if(this.x===-105||this.x===98)this.vx=0
-  if(abs(this.z)===56)this.vz=0
-  const floor=height(this.x,this.z)
-  if(!this.ground){this.vy-=16.9*t;this.y+=this.vy*t;if(this.y<=floor){this.vy=0;this.ground=true}}
+  const prev=tunnel(x,z),next=tunnel(X,Z)
+  if(next&&!prev){
+   const side=x>next.a&&x<next.b
+   this.upper=side||this.y>canopy(next,X,Z)-1.8
+  }
+  if(next&&!this.upper){
+   const middle=line(next,X),r=width(next,X)-1.45
+   if(abs(Z-middle)>r){Z=middle+Math.sign(Z-middle)*r;this.vz=0}
+   const roof=canopy(next,X,Z)-2.1
+   if(this.y>roof){this.y=roof;this.vy=min(0,this.vy)}
+  }
+  if(!next)this.upper=false
+  let floor=support(X,Z,this.upper),delta=hypot(X-x,Z-z)
+  if(this.ground&&outer&&floor-this.y>max(.09,2.96*delta)&&!(next&&!prev)){
+   // Deflect at a sheer face. A gentler approach around its flank stays open.
+   if(abs(height(X,z)-this.y)>abs(height(x,Z)-this.y)){X=x;this.vx=0}
+   else {Z=z;this.vz=0}
+   floor=support(X,Z,this.upper)
+   if(floor-this.y>max(.09,2.96*delta)){X=x;Z=z;this.vx=this.vz=0;floor=this.y}
+  }
+  this.x=clamp(X,-bx,bx);this.z=clamp(Z,-bz,bz)
+  if(abs(this.x)===bx)this.vx=0
+  if(abs(this.z)===bz)this.vz=0
+  if(this.ground&&outer&&!this.park&&this.y-floor>max(.035,delta*1.22)){
+   this.ground=false;this.vy=min(4,this.speed*.14)
+  }
+  if(!this.ground){
+   this.vy=max(-45,this.vy-18*t);this.y+=this.vy*t
+   if(this.y<=floor){this.vy=0;this.ground=true}
+  }
   if(this.ground)this.y=floor
+  if(this.objective&&hypot(this.x-this.objective.x,this.z-this.objective.z)<14)this.objective=null
   this.speed=hypot(this.vx,this.vz)
   const a=this.vx/(this.speed||1),b=this.vz/(this.speed||1)
   this.bank+=(clamp((dz*a-dx*b)*1.33,-.42,.42)-this.bank)*t*6
