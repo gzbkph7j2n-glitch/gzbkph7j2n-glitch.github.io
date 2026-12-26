@@ -1,12 +1,11 @@
 {
   "name": "foldfall-windvale",
-  "version": "1.9.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node tests/guide.mjs && node tests/viewport.mjs && node tests/windvale.mjs && node tests/expedition.mjs"
+    "test": "node tests/guide.mjs && node tests/viewport.mjs && node tests/windvale.mjs && node tests/expedition.mjs && node tests/budget.mjs && node tests/pacing.mjs"
   },
   "devDependencies": {"esbuild": "0.28.2"}
 }
-
