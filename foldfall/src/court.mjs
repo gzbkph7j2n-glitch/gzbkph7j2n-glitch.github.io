@@ -26,7 +26,7 @@ export function readStars(s){
   s.signs.add(k);s.emit('tone',2+k);s.flashAt=s.env
   s.emit('tip',name+'星座亮起　'+s.signs.size+' / 3')
   if(s.signs.size===3){
-   s.starsUntil=s.env+40;s.emit('tip','星图完成 · 抬头看三座星座与流星雨')
+   s.shower(40);s.emit('tip','星图完成 · 抬头看三座星座与流星雨')
   }
  })
 }

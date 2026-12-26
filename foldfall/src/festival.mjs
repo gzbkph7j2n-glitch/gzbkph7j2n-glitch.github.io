@@ -39,12 +39,12 @@ export function festivalTick(s){
   for(let j=0;j<gates.length;j++){
    if(abs(gates[j][0]-s.x)>1.25||s.rings.has(j))continue
    s.rings.add(j);s.emit('tone',j)
-   if(s.rings.size===gates.length){s.emit('tip','六盏星灯已亮，向西去看流星雨');s.starsUntil=s.env+35}
+   if(s.rings.size===gates.length){s.emit('tip','六盏星灯已亮，向西去看流星雨');s.shower(35)}
   }
  }
  if(s.x< -490)readStars(s)
  if(hypot(s.x+552,s.z-225)<6&&s.env>s.nextLaunch&&s.ground&&!s.park){
-  s.vy=17.4;s.ground=false;s.nextLaunch=s.env+3.5;s.starsUntil=max(s.starsUntil,s.env+14)
+  s.vy=17.4;s.ground=false;s.nextLaunch=s.env+3.5;s.shower(14)
   s.emit('tone',2);s.emit('tip','星盘弹跳 · 抬头看流星雨')
  }
 }

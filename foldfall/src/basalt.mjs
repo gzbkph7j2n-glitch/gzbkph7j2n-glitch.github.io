@@ -1,3 +1,4 @@
+import {district} from './skate-batch.mjs'
 import * as T from './vendor/three.module.min.js'
 
 // Jointed lava. Each prism keeps its own fracture plane and six unequal sides.
@@ -90,7 +91,8 @@ export function basaltField(parent){
     gl_FragColor=vec4(mix(c,mist,smoothstep(58.,460.,distance(cameraPosition,P))*.84),1.);
     #include <colorspace_fragment>
    }`})
-  parent.add(new T.Mesh(geo,mat))
+  const cliffs=new T.Mesh(geo,mat)
+  parent.add(cliffs);district(parent,cliffs,80)
   return s=>{uniforms.night.value=s.dusk?1:0}
  }
  return {column,finish}

@@ -1,3 +1,4 @@
+import {cluster} from './skate-batch.mjs'
 import {inSurf} from './swell.mjs'
 import {breaker} from './breaker.mjs'
 import {highlands} from './relief.mjs'
@@ -70,7 +71,7 @@ export function alpine(K){
    #include <colorspace_fragment>
   }`
  }))
- root.add(dome);dome.renderOrder=-500
+ root.add(dome);dome.renderOrder=100
 
  const updateScenic=scenic(K,root)
  const mirror=lite?null:new T.WebGLRenderTarget(512,256,{minFilter:T.LinearFilter})
@@ -141,35 +142,59 @@ export function alpine(K){
   }
  }
  batch(far)
- const lods=[pine,far].map(source=>{
-  source.removeFromParent()
-  return source.children.map(part=>{
-   const inst=new T.InstancedMesh(part.geometry,part.material,forest.length)
-   inst.castShadow=inst.receiveShadow=source===pine&&!lite;inst.frustumCulled=false
-   root.add(inst);K.shared.add(inst)
+ // Build each tree transform once. Bins keep the exact radial LOD tests but
+ // avoid scanning the entire map or uploading the entire forest every turn.
+ const forestBins=new Map(),binWidth=52
+ for(const [x,z,h] of forest){
+  const a=Math.floor(x/binWidth),b=Math.floor(z/binWidth),key=a*128+b
+  if(!forestBins.has(key))forestBins.set(key,{a,b,items:[],lods:null})
+  tr.position.set(x,height(x,z)-.19,z);tr.scale.setScalar(h/7.47);tr.rotation.y=x;tr.updateMatrix()
+  forestBins.get(key).items.push({x,z,h,matrix:tr.matrix.clone()})
+ }
+ pine.removeFromParent();far.removeFromParent()
+ const sources=[pine,far]
+ for(const source of sources)for(const m of source.children)K.shared.add(m.geometry)
+ function allocate(bin){
+  return sources.map(source=>source.children.map(part=>{
+   const inst=new T.InstancedMesh(part.geometry,part.material,bin.items.length)
+   inst.castShadow=inst.receiveShadow=source===pine&&!lite
+   inst.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   inst.matrixAutoUpdate=false;root.add(inst);K.shared.add(inst)
    return inst
-  })
- })
+  }))
+ }
  let prevX=-10000,prevZ=0
  function pines(s,wide){
   if(pines.wide===wide&&hypot(s.x-prevX,s.z-prevZ)<1.3 && Math.abs(s.yaw-(pines.yaw??0))<.13)return
   pines.wide=wide;pines.yaw=s.yaw
   prevX=s.x;prevZ=s.z
-  const counts=[0,0]
-  for(let [x,z,h] of forest){
-   const range=hypot(x-s.x,z-s.z)
-   if(!wide&&range<16){
-    const ax=camera.position.x-s.x,az=camera.position.z-s.z
-    const u=max(0,min(1,((x-s.x)*ax+(z-s.z)*az)/(ax*ax+az*az||1)))
-    if(u>.02&&hypot(x-s.x-u*ax,z-s.z-u*az)<h*.28)continue
+  const reach=wide?(lite?150:245):lite?82:135
+  const ax=camera.position.x-s.x,az=camera.position.z-s.z,divisor=ax*ax+az*az||1
+  for(const bin of forestBins.values()){
+   const dx=(bin.a+.5)*binWidth-s.x,dz=(bin.b+.5)*binWidth-s.z
+   if(dx*dx+dz*dz>(reach+binWidth*.708)**2){
+    if(bin.lods)for(const list of bin.lods)for(const o of list)o.visible=false
+    continue
    }
-   if(range>(wide?(lite?150:245):lite?82:135))continue
-   const lod=range<(lite?14:23)?0:1
-   tr.position.set(x,height(x,z)-.19,z);tr.scale.setScalar(h/7.47);tr.rotation.y=x;tr.updateMatrix()
-   for(const part of lods[lod])part.setMatrixAt(counts[lod],tr.matrix)
-   counts[lod]++
+   const lods=bin.lods??=allocate(bin),counts=[0,0]
+   for(const {x,z,h,matrix} of bin.items){
+    const r2=(x-s.x)**2+(z-s.z)**2
+    if(r2>reach*reach)continue
+    if(!wide&&r2<256){
+     const u=max(0,min(1,((x-s.x)*ax+(z-s.z)*az)/divisor))
+     if(u>.02&&hypot(x-s.x-u*ax,z-s.z-u*az)<h*.28)continue
+    }
+    const lod=r2<(lite?14:23)**2?0:1
+    for(const o of lods[lod])o.setMatrixAt(counts[lod],matrix)
+    counts[lod]++
+   }
+   for(let i=0;i<2;i++)for(const o of lods[i]){
+    o.count=counts[i];o.visible=o.count>0
+    if(!o.visible)continue
+    o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,o.count*16)
+    o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere()
+   }
   }
-  lods.forEach((list,i)=>list.forEach(o=>{o.count=counts[i];o.instanceMatrix.needsUpdate=true}))
  }
  const hamlet=[]
  for(const [x,z,a,j] of cabins){
@@ -269,7 +294,7 @@ export function alpine(K){
   batch(tail);glow(kite,0,0,0,6.2,0x60eaff)
   ribbons.push({kite,wings})
  }
- batch(objects)
+ batch(objects);cluster(objects,40)
  const skis=group(root)
  for(let d of [-1,1]){
   const q=group(skis,.227*d,.039,0)

@@ -1,3 +1,4 @@
+import {lights} from './skate-batch.mjs'
 import * as T from './vendor/three.module.min.js'
 import {portHouses} from './powder.mjs'
 import {height} from './range.mjs'
@@ -234,7 +235,7 @@ export function lanternTown(K,parent){
   const light=glow(building,0,h+rise*.45,4.48,4.4,0xff9b4e)
   light.material.opacity=.42
   for(const side of sides)glow(building,2.23*side,2.1,4.55,4.7,0xffae52).material.opacity=.4
-  houses.push(building)
+  lights(building);houses.push(building)
  }
  for(const data of portHouses)cottage(...data)
  // A clock spans the ice on twin towers. Hands turn independently of the casing.

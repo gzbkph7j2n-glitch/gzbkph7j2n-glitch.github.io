@@ -56,7 +56,7 @@ for(const [x,z,r] of blocks)for(let a=Math.floor((x-r)/20);a<=Math.floor((x+r)/2
 export class Powder{
  constructor(emit=()=>{}){
   Object.assign(this,{level:3,ski:true,i:0,flags:[false,false,false,false,false],collected:new Set(),impact:0,hit:0,fold:0,env:0,clock:0,emit,dusk:false,serial:0,bank:0,camera:{...cameraDefaults}})
-  this.surfEpoch=0;this.signs=new Set();this.flashAt=-20;this.rings=new Set();this.starsUntil=0;this.musicUntil=0;this.note=-1;this.nextLaunch=0
+  this.surfEpoch=0;this.signs=new Set();this.flashAt=-20;this.rings=new Set();this.showerStart=0;this.starsUntil=0;this.musicUntil=0;this.note=-1;this.nextLaunch=0
   this.reset()
  }
  reset(k=6){
@@ -67,6 +67,15 @@ export class Powder{
   if(k===25||k===24){this.signs.clear();this.flashAt=-20;this.starsUntil=0}
   this.note=-1;this.nextLaunch=0;this.skyway=insideWalk(x,z)
   Object.assign(this,{objective:null,x,z,yaw,bank:0,upper:false,lip:false,launch:0,y:this.floorAt(x,z),pitch:k===16&&this.camera.tilt===0?-.184:k>=19&&this.camera.tilt===0?([-.205,-.22,-.17,-.205,-.285,-.328,-.308,-.34,-.33,-.295,-.212][k-19]??0):0,ground:true,vx:0,vz:0,vy:0,dir:[cos(yaw),sin(yaw)],dash:0,speed:0,park:true,serial:this.serial+1})
+ }
+ shower(seconds){
+  if(this.starsUntil<=this.env)this.showerStart=this.env
+  this.starsUntil=max(this.starsUntil,this.env+seconds)
+ }
+ watchStars(){
+  this.reset(25);this.dusk=true
+  this.pitch=-.755-this.camera.tilt*Math.PI/180
+  this.shower(40)
  }
  floorAt(x,z){return this.skyway?walkY(x):support(x,z,this.upper)+surfHeight(x,z,this.env-this.surfEpoch)}
  waveRoof(x,z){return waveCeiling(x,z,this.env-this.surfEpoch)}

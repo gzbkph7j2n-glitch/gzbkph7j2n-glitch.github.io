@@ -1,3 +1,4 @@
+import {lights,cluster} from './skate-batch.mjs'
 import {midway} from './midway.mjs'
 import {lanternTown} from './lantern-town.mjs'
 import {market} from './festival.mjs'
@@ -75,7 +76,7 @@ export function scenic(K,parent){
   }
   glow(town,x,y+2.41,z-1.17,4.52,amber)
  }
- batch(staticTown)
+ batch(staticTown);cluster(staticTown,64);lights(town)
  const people=[]
  const coats=[0xb94345,0x387f9b,0xdda747,0x557f64,0x9160a2,0x83a6ab]
  for(let i=0;i<(lite?12:21);i++){

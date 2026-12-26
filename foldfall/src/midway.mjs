@@ -1,3 +1,4 @@
+import {lights} from './skate-batch.mjs'
 import {observatory} from './observatory.mjs'
 import * as T from './vendor/three.module.min.js'
 import {carousel,gates,dial} from './festival.mjs'
@@ -64,7 +65,7 @@ export function midway(K,parent){
    const a=j*turn/7
    glow(base,6.6*cos(a),6.8,6.6*sin(a),3.67,amber).material.opacity=.5
   }
-  batch(deck)
+  batch(deck);lights(base)
   const whales=[]
   for(let j=0;j<7;j++){
    const g=group(spin);g.rotation.y=j*turn/7

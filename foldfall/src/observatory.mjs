@@ -1,3 +1,5 @@
+import {cluster,lights} from './skate-batch.mjs'
+import {meteorShower} from './meteors.mjs'
 import * as T from './vendor/three.module.min.js'
 import {dial,towers,posts,lamps,signs} from './court.mjs'
 const {sin,cos,PI,abs,min,max}=Math,tau=PI*2
@@ -193,7 +195,7 @@ export function observatory(K,root){
   bead(l,0,6.43,0,.19)
   halo(origin,x,4.58,z,8,amber,.78)
  }
- batch(town)
+ batch(town);cluster(town,34);lights(origin)
  // Transparent dial engraving preserves the actual ice and reflections below.
  const size=lite?1024:2048
  const engraving=texture(size,size,g=>{
@@ -243,12 +245,7 @@ export function observatory(K,root){
   sky.scale.setScalar(2.34)
   return {seal,sky}
  })
- const rain=[]
- for(let j=0;j<22;j++){
-  const q=group(origin)
-  for(let i=0;i<16;i++)bead(q,i*.58,i*.54,0,.305-i*.018,j%2?gold:blue)
-  batch(q);rain.push(q)
- }
+ const rain=meteorShower(origin)
  return s=>{
   const t=s.env,lit=s.signs.size
   mount.rotation.y=.94+.22*sin(.16*t)
@@ -262,10 +259,6 @@ export function observatory(K,root){
    seal.children[0].material.color.set(sky.visible?0xffb236:0xffffff)
    seal.scale.y=1+.26*sin(t*2)+.62*Math.exp(-3*(s.env-s.flashAt))
   })
-  rain.forEach((p,j)=>{
-   p.visible=s.starsUntil>t
-   const a=(t*.37+j*.137)%1
-   p.position.set(83*sin(j*21)-43*a,97-65*a,-34+39*cos(j*7))
-  })
+  rain(s)
  }
 }

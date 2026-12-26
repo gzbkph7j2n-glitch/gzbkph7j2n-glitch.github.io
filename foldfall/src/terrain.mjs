@@ -47,8 +47,64 @@ export function terrainPatch(x,z,n,edges,sample=surface){
  g.computeBoundingSphere()
  return g
 }
+// Distant patches share one material and never receive the local shadow map.
+// Keep every sample, compact only the visible triangles into one draw. The
+// reflection pass hides land, and panorama mode retains all three directions.
+export function farTerrain(root,mat,camera){
+ const view=new T.Frustum(),vp=new T.Matrix4()
+ const mesh=new T.Mesh(new T.BufferGeometry(),mat)
+ mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.renderOrder=21
+ root.add(mesh)
+ const chunks=[]
+ let dirty=true
+ function rebuild(parts){
+  chunks.length=0
+  let vertices=0,indices=0
+  for(const m of parts){
+   if(m.receiveShadow)continue
+   const g=m.geometry
+   chunks.push({g,base:vertices,active:false})
+   vertices+=g.attributes.position.count;indices+=g.index.count
+  }
+  let dst=mesh.geometry
+  if(!dst.index||dst.index.count<indices||dst.attributes.position.count<vertices){
+   dst.dispose();mesh.geometry=dst=new T.BufferGeometry()
+   const n=Math.ceil(vertices*1.16)
+   for(const key of ['position','normal','climate','detail']){
+    dst.setAttribute(key,new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage))
+   }
+   const Index=n>65535?Uint32Array:Uint16Array
+   dst.setIndex(new T.BufferAttribute(new Index(Math.ceil(indices*1.16)),1).setUsage(T.DynamicDrawUsage))
+  }
+  for(const name of Object.keys(dst.attributes)){
+   const attr=dst.attributes[name]
+   for(const {g,base} of chunks)attr.array.set(g.attributes[name].array,base*3)
+   attr.clearUpdateRanges();attr.addUpdateRange(0,vertices*3);attr.needsUpdate=true
+  }
+  dirty=true
+ }
+ function cull(wide){
+  if(!wide)view.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  for(const c of chunks){
+   const visible=wide||view.intersectsSphere(c.g.boundingSphere)
+   if(visible!==c.active){dirty=true;c.active=visible}
+  }
+  if(!dirty)return
+  const dst=mesh.geometry.index
+  let count=0
+  for(const {g,base,active} of chunks){
+   if(!active)continue
+   const ids=g.index.array
+   for(let i=0;i<ids.length;i++)dst.array[count++]=ids[i]+base
+  }
+  mesh.geometry.setDrawRange(0,count);mesh.visible=count>0
+  if(count){dst.clearUpdateRanges();dst.addUpdateRange(0,count);dst.needsUpdate=true}
+  dirty=false
+ }
+ return {rebuild,cull}
+}
 export function tiles(root,K,mat){
- const cache=new Map(),lite=K.lite
+ const cache=new Map(),lite=K.lite,far=farTerrain(root,mat,K.camera)
  // Reuse height samples across neighbouring patches and LOD changes.
  // Evict distant cells on travel so long sessions stay bounded.
  const samplesByCell=new Map()
@@ -63,7 +119,7 @@ export function tiles(root,K,mat){
  let prev=''
  return (s,wide)=>{
   const X=floor(s.x/24),Z=floor(s.z/24),key=X+','+Z+','+wide
-  if(key===prev)return
+  if(key===prev)return far.cull(wide)
   prev=key
   const active=new Set(),reach=wide?(lite?395:568):(lite?272:371),r=Math.ceil(reach/span)
   const samples=(a,b)=>{
@@ -81,11 +137,12 @@ export function tiles(root,K,mat){
    if(part?.name!==signature){
     if(part){part.removeFromParent();part.geometry.dispose()}
     part=new T.Mesh(terrainPatch(span*a,span*b,n,edges,sample),mat)
-    part.name=signature;part.receiveShadow=n>=16;root.add(part);cache.set(id,part)
+    part.matrixAutoUpdate=false;part.renderOrder=20;part.name=signature;part.receiveShadow=n>=16;if(part.receiveShadow)root.add(part);cache.set(id,part)
    }
    active.add(id)
   }
   for(const [id,{a,b}] of samplesByCell)if(hypot(a*span-s.x,b*span-s.z)>reach+122)samplesByCell.delete(id)
   for(const [id,part] of cache)if(!active.has(id)){part.removeFromParent();part.geometry.dispose();cache.delete(id)}
+  far.rebuild(cache.values());far.cull(wide)
  }
 }
