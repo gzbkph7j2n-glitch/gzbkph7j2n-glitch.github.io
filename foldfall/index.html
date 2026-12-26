@@ -1,13 +1,12 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>冒险 · FOLDFALL — A World Between Dimensions</title><link rel="stylesheet" href="style.css?windvale-phone-v17"><link rel="stylesheet" href="diag.css?v=17"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache"><title>冒险 · FOLDFALL — A World Between Dimensions</title><link rel="stylesheet" href="style.css?guide-18"></head>
 <body><main id="game">
 <canvas id="world" aria-label="浮岛冒险"></canvas><div class="grade"></div><div id="flash"></div>
 <section id="hud" hidden>
  <header><div id="location" class="location" aria-label="山谷地图"><i id="needle">➤</i><span id="chapter"></span><strong id="name"></strong><div id="progress"></div></div>
  <div id="view"></div><div class="tools"><button id="lights" aria-label="光灵图鉴"><i>✧</i> <span id="count"></span></button>
- <button id="music" aria-label="音乐">♫</button><button id="photo" aria-label="拍照"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ <button id="observe" aria-label="观察周围" title="观察周围 (V)"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="3.6"/></svg>观察</button><button id="music" aria-label="音乐">♫</button><button id="photo" aria-label="拍照"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
  <button id="pause" aria-label="暂停">❚❚</button></div></header>
- <div id="message"></div>
- <div id="verBadge">原版还原 · v1.7</div>
+ <div id="coach" hidden><span id="step"></span><span id="cue"></span><button id="skip">跳过</button></div><div id="message"></div>
  <footer><div id="hint"></div><small class="keyguide">WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift 折叠</small></footer>
  <div id="joystick" aria-label="方向摇杆"><div id="knob"></div></div>
  <div id="skills"><button data-act="jump" data-label="跳跃" aria-label="跳跃"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 12 9 19 16M5 10 12 3 19 10M5 21H19"/></svg></button>
@@ -20,17 +19,17 @@
 </div>
 </section>
 <section id="title">
- <div class="plate"><div class="verTag">原版还原 · v1.7</div><div class="imprint"><span>✧</span> STRATUM CLAUSUM</div>
+ <div class="plate"><div class="build">v1.8　·　风谷初行</div><div class="imprint"><span>✧</span> STRATUM CLAUSUM</div>
  <h1>F<span>O</span>LDFALL</h1><div class="subtitle">A World Between Dimensions</div>
- <div class="deco">✧</div><p>循着风铃穿过树梢，<br>让灯塔再次亮起。</p>
+ <div class="deco">✧</div><p>循着风铃，穿过圣诞雪夜，<br>去月海听鲸的歌。</p>
  <button id="start" disabled>正在载入游戏…</button>
- <div class="links"><button id="stages" disabled>山谷地图</button><button id="manual">操作指南</button><button id="gallery">画廊</button><button class="leave" hidden>返回桌面</button></div>
+ <div class="links"><button id="peek" disabled>预览场景</button><button id="stages" disabled>选择关卡</button><button id="manual">操作指南</button><button id="gallery">画廊</button><button class="leave" hidden>返回桌面</button></div>
  <div id="error" role="status"></div><button id="retry" hidden onclick="location.reload()">重新载入</button>
-<noscript>此窗口无法运行游戏。请复制网址到 Safari 打开并允许 JavaScript。</noscript></div><div class="edition">冒 险　 /　 WINDVALE</div>
+<noscript>此窗口无法运行游戏。请复制网址到 Safari 打开并允许 JavaScript。</noscript></div><div class="edition">冒 险　 /　 WINDVALE　·　NOËL　·　LUNAR TIDE</div>
 </section>
 <div id="panel" hidden><article><div class="imprint">✧　F O L D F A L L</div><h2 id="heading"></h2><div id="content"></div><div id="menu"></div></article></div>
-<div id="photos" hidden><small>拖动旋转视角　·　滚轮或 ± 缩放</small><div><button id="closer">＋</button><button id="farther">−</button><button id="shoot">保存照片</button><button id="pback">返回</button></div></div>
-<div id="finish" hidden><em>Where light returns</em><h2>群岛复苏</h2><p id="finishMsg"></p><button id="explore">继续探索</button> <button id="endhome">回到扉页</button></div>
+<div id="photos" hidden><small id="photoTitle">拖动旋转视角　·　滚轮或 ± 缩放</small><div><button id="closer">＋</button><button id="farther">−</button><button id="centerCam" hidden>回正</button><button id="shoot">保存照片</button><button id="pback">返回</button></div></div>
+<div id="finish" hidden><em id="ending">Where light returns</em><h2 id="finishTitle">群岛复苏</h2><p id="finishMsg"></p><button id="next">下一关</button> <button id="explore">继续探索</button> <button id="endhome">回到扉页</button></div>
 </main><script>
 // The exit remains usable while the model loads and if WebGL cannot start.
 if(window.parent!==window && new URLSearchParams(location.search).get('embed')==='phone'){
@@ -50,6 +49,6 @@ window.loadDeadline=setTimeout(function(){
  window.showLoadError('载入时间较长。请检查网络，或复制网址到 Safari 打开。')
 },45000);
 </script>
-<script type="module" src="game.js?windvale-phone-v17" onerror="showLoadError('未能下载游戏，请检查网络后重试。')"></script>
-<script src="diag.js?v=17" defer></script>
+<script type="module" src="game.js?guide-18" onerror="showLoadError('未能下载游戏，请检查网络后重试。')"></script>
 </body></html>
+

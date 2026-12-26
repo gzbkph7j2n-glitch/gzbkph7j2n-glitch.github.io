@@ -31,13 +31,32 @@ header,body.night .tools{color:#fffbea;text-shadow:0 2px 4px #171d18d9}
 #hint:before,#hint:after{content:'✧';margin:0 12px;color:#ffd774}
 .keyguide{color:#fcf4d3;font-size:11px;margin-top:6px}
 
-/* A single landscape stage. In a locked portrait viewport its axes rotate with the overlay. */
+/* Keep the clipping box unrotated. WebGL, the tint and the controls are sibling
+   layers. Only the layers rotate, never the viewport that clips them. */
 *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 html,body{overscroll-behavior:none;position:fixed;inset:0;background:#0d1918}
-#game{position:absolute;left:0;top:0;width:100vw;height:100dvh;overflow:hidden;transform-origin:0 0;--safeL:env(safe-area-inset-left);--safeR:env(safe-area-inset-right)}
-@media (orientation:portrait){
- #game{width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);--safeL:env(safe-area-inset-top);--safeR:env(safe-area-inset-bottom)}
+#game{
+ position:absolute;inset:0;isolation:isolate;
+ --safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px);
+ --safeB:env(safe-area-inset-bottom,0px);
 }
+#game.turned{
+ --safeL:env(safe-area-inset-top,0px);--safeR:env(safe-area-inset-bottom,0px);
+ --safeB:env(safe-area-inset-left,0px);
+}
+#game>canvas,#game>.grade,#game>div,#game>section{
+ inset:0 auto auto 0;width:var(--stage-width,100%);height:var(--stage-height,100%);
+ transform-origin:0 0;
+}
+#game.turned>canvas,#game.turned>.grade,#game.turned>div,#game.turned>section{
+ transform:translate3d(var(--stage-height),0,0) rotate(90deg);
+}
+#world{z-index:0}
+.grade,#flash{z-index:1}
+#hud{z-index:2;transform:translateZ(0)}
+#title,#finish,#photos{z-index:3}
+#game.turned .grade{mix-blend-mode:normal;opacity:.44}
+#game.turned .tools button{backdrop-filter:none}
 #joystick,#skills{display:none}
 #error,#retry{font-size:14px;line-height:1.5}#retry{padding:9px 22px;background:#29483e;color:#fff4dd}
 #hud,#hud *{touch-action:none}
@@ -46,17 +65,17 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;background:#0d1918}
 #panel{padding:6px}article{max-height:96%;padding:24px;overscroll-behavior:contain}
 #content{font-size:16px}#content button{padding:8px;color:#315647}
 #menu{gap:6px}#menu button,#finish button,#photos button,.links button{font-size:14px}
-@media (any-pointer:coarse),(max-width:920px),(orientation:portrait){
- #game{--unit:clamp(42px,13.7vmin,64px)}
- #joystick{display:grid;place-items:center;position:absolute;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px);width:calc(var(--unit)*2.62);aspect-ratio:1;border-radius:50%;border:1px solid #fff6d4a3;background:radial-gradient(circle,#14232f60,#13232682 65%,#fff9dc42 67%,#1125224d 69%);box-shadow:0 2px 15px #1114,inset 0 0 0 5px #f6ecb229}
+@media (any-pointer:coarse),(max-width:920px),(orientation:portrait),(hover:none) and (max-height:540px){
+ #game{--unit:clamp(42px,calc(var(--stage-height,100vmin) * .137),64px)}
+ #joystick{display:grid;place-items:center;position:absolute;left:max(calc(var(--safeL) + 9px),5%);bottom:max(6%,12px,var(--safeB));width:calc(var(--unit)*2.62);height:calc(var(--unit)*2.62);border-radius:50%;border:1px solid #fff6d4a3;background:radial-gradient(circle,#14232f60,#13232682 65%,#fff9dc42 67%,#1125224d 69%);box-shadow:0 2px 15px #1114,inset 0 0 0 5px #f6ecb229}
  #joystick:before,#joystick:after{content:'';width:1px;height:90%;position:absolute;background:#fffdd33d}
  #joystick:after{transform:rotate(90deg)}
- #knob{width:42%;aspect-ratio:1;border:1px solid #fff4ce;border-radius:50%;background:radial-gradient(circle at 32% 19%,#fff9e4ec,#cfaa63bb 56%,#5a4124cb);box-shadow:0 3px 12px #1b180f7a, inset 0 0 0 4px #f9f6dc35;pointer-events:none}
- #skills{display:block;position:absolute;bottom:max(3%,8px);right:max(calc(var(--safeR) + 7px),2%);width:calc(var(--unit)*4.21);height:calc(var(--unit)*3.12);pointer-events:none}
- #skills button{display:grid;place-items:center;align-content:center;gap:1px;position:absolute;width:var(--unit);aspect-ratio:1;border-radius:50%;background:linear-gradient(153deg,#233d3da8,#081311ac);box-shadow:inset 0 0 0 3px #ffedc018,0 3px 10px #0d191946;border:1px solid #fff0c7ab;color:#fffae9;padding:0;pointer-events:auto}
+ #knob{width:42%;height:42%;border:1px solid #fff4ce;border-radius:50%;background:radial-gradient(circle at 32% 19%,#fff9e4ec,#cfaa63bb 56%,#5a4124cb);box-shadow:0 3px 12px #1b180f7a, inset 0 0 0 4px #f9f6dc35;pointer-events:none}
+ #skills{display:block;position:absolute;bottom:max(5%,16px,var(--safeB));right:max(calc(var(--safeR) + 7px),2%);width:calc(var(--unit)*4.21);height:calc(var(--unit)*3.12);pointer-events:none}
+ #skills button{display:grid;place-items:center;align-content:center;gap:1px;position:absolute;width:var(--unit);height:var(--unit);border-radius:50%;background:linear-gradient(153deg,#233d3da8,#081311ac);box-shadow:inset 0 0 0 3px #ffedc018,0 3px 10px #0d191946;border:1px solid #fff0c7ab;color:#fffae9;padding:0;pointer-events:auto}
  #skills button:after{content:attr(data-label);font:clamp(11px,3vmin,14px)/1.1 "Songti SC",serif;pointer-events:none}
  #skills svg{width:42%;height:auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
- #skills [data-act=jump]{bottom:0;right:23%;width:calc(var(--unit)*1.35);background:#1d403dda;color:#ffe39a;border-color:#f5df9a}
+ #skills [data-act=jump]{bottom:0;right:23%;width:calc(var(--unit)*1.35);height:calc(var(--unit)*1.35);background:#1d403dda;color:#ffe39a;border-color:#f5df9a}
  #skills [data-act=e]{right:0;bottom:34%;background:#604428db;color:#ffe6ad}
  #skills [data-act=dash]{right:59%;bottom:2%}
  #skills [data-act=slam]{right:34%;bottom:47%}
@@ -112,10 +131,85 @@ article:has(.chart) .imprint{display:none}
 article:has(.chart) h2{font-size:20px;margin:0}
 article:has(.chart) #menu{margin:7px auto 0}
 @media(max-height:540px),(orientation:portrait){.chart{height:calc(var(--unit)*3.95)}.legend{font-size:11px;line-height:1.45}article:has(.chart){max-height:98%}}
+article:has(.chapters){width:min(740px,97%);text-align:center}
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#content .chapters button{display:grid;gap:3px;padding:0 0 10px;border:1px solid #b9aa7599;background:#fffbed;overflow:hidden}
+.chapters svg{display:block;width:100%;background:linear-gradient(150deg,#6ba8b7,#e3ca87);margin-bottom:5px}
+.chapters button:nth-child(2) svg{background:linear-gradient(165deg,#121c51,#4599a7)}
+.chapters button:nth-child(3) svg{background:linear-gradient(135deg,#1b174b,#895186)}
+.chapters strong{font-size:16px;font-weight:500}.chapters span{font-size:14px}
+#content .chapters button:disabled{cursor:default;opacity:.81}
+#content .chapters button:disabled svg{filter:saturate(.68)}
+#content .chapters button:not(:disabled):hover{background:#f1e4bd}
+.route{display:flex;flex-wrap:wrap;gap:10px}.route .here{color:#a76021;border-bottom:1px solid}
+#finish #next{background:#ffe6ae;color:#3b2917;outline-color:#ae7c40}
+#game[data-realm="1"] #next{background:#942337;color:white;outline-color:#f8c67c}
+#game[data-realm="2"] #skills button[data-act=shift]{color:#a9f5ff;border-color:#61ecfb;background:#162f5cdb}
+#game[data-realm="2"] #skills button[data-act=shift].ready{color:#ffdf92;border-color:#ffd58f;background:#593948}
+@media(max-height:540px),(orientation:portrait){
+ article:has(.chapters){max-height:calc(var(--stage-height) - 14px);padding:14px 22px}
+ article:has(.chapters) .imprint{display:none}
+ article:has(.chapters) h2{margin:0 0 6px}
+ .chapters svg{max-height:calc(var(--stage-height)*.24)}
+ .chapters strong{font-size:14px}
+ #finish{padding:0 4% 5%;gap:6px}
+ #finish p{margin:3px auto 6px}
+ #finish button{padding:11px 15px}
+ .tools button#lights{font-size:13px;padding:0 6px}
+}
 
-.links .leave{color:#224138;border-bottom:1px solid #967447;padding-inline:4px}
-@media(max-height:540px),(orientation:portrait){.links{flex-wrap:wrap;align-items:center}.links button{padding:6px 8px}.plate{max-width:96%}}
+/* The clip stays in physical screen coordinates. The canvas never contains the controls. */
+#game{left:0;top:0;width:100%;height:100%}
+#game>canvas,#game>.grade,#game>div,#game>section{left:0;top:0;right:auto;bottom:auto}
+#game.turned>canvas,#game.turned>.grade,#game.turned>div,#game.turned>section{
+ transform:matrix(0,1,-1,0,0,0);left:var(--stage-height)
+}
+#hud:not([hidden]){display:block;visibility:visible;opacity:1;z-index:2}
+#hud{transform:none}
+#game .grade{mix-blend-mode:normal;opacity:.38}
+#game .tools button{backdrop-filter:none;background:#172521b5}
+#observe{width:auto;padding:0 10px;gap:4px;font:14px system-ui}
+#observe svg{width:18px}
+.build{font:12px system-ui;letter-spacing:.1em;color:#514328;margin-bottom:5px}
+.links{flex-wrap:wrap;align-items:center}
+.links button{padding:6px 7px}
+#coach{display:flex;align-items:center;gap:10px;position:absolute;top:9%;left:50%;transform:translateX(-50%);z-index:3;max-width:90%;border-radius:24px;background:#10221eee;color:#fffbee;border:1px solid #f9d48090;box-shadow:0 2px 14px #101e2340;padding:4px 5px 4px 15px;font:15px/1.4 system-ui;white-space:nowrap;text-shadow:none}
+#step{color:#ffda83;font:600 13px system-ui}
+#skip{border-radius:22px;background:#ffffff1a;padding:8px 13px;font:14px system-ui;color:#fff4d9}
+#hud.learning #hint{display:none}
+#hud.learning #message{top:30%}
+#hud #joystick.teach,#hud #skills button.teach{opacity:1;outline:2px solid #ffe597;outline-offset:4px;box-shadow:0 0 18px 5px #ffb62f91,inset 0 0 0 2px #ffde83}
+#hud.look:after{content:"‹　　›";pointer-events:none;position:absolute;left:50%;top:40%;transform:translateX(-50%);font:36px/1 system-ui;color:#ffe6a0;text-shadow:0 1px 6px #1e241f}
+#photos{background:linear-gradient(#0f1c2999,transparent 26%,transparent 71%,#0f1c2988);padding:5% 0}
+#photoTitle{font:15px system-ui;background:#142826b5;padding:7px 15px;border-radius:20px}
+#photos button{min-width:44px;min-height:42px}
+#message,#view{translate:none;transform:translateX(-50%)}
+@media (any-pointer:coarse),(max-width:920px),(orientation:portrait),(hover:none) and (max-height:540px){
+ #hud header{top:10px;left:max(3%,var(--safeL));right:max(3%,var(--safeR))}
+ #game.turned header{left:max(6%,var(--safeL));right:max(5.5%,var(--safeR))}
+ #game.turned #joystick{left:max(7%,calc(var(--safeL) + 8px))}
+ #game.turned #skills{right:max(5%,calc(var(--safeR) + 8px))}
+ #coach{top:57px;gap:7px;font-size:14px}
+ #step,#skip{font-size:13px}
+ #hud footer{width:43%;left:25%;top:12px}
+ #hud #hint{padding:5px 12px}
+ #hud #message{top:22%}
+ #hud.learning #message{top:31%}
+ .tools{gap:4px}
+ #observe{font-size:13px;padding:0 7px}
+ .links{margin-top:7px}
+ .links button{font-size:13px;padding:5px}
+ .plate{width:54%}
+ #photos{padding:12px 0 max(18px,var(--safeB))}
+ #title{padding-left:max(4%,var(--safeL))}
+ .tools button#lights{font-size:13px}
+}
+@media(max-width:715px) and (orientation:landscape),(max-height:715px) and (orientation:portrait){
+ #hud footer{top:52px;left:11%;width:78%}
+ #hud #message{top:29%}
+ #coach{top:49px;font-size:13px}
+ .links{margin-top:2px}
+ #title .subtitle{margin:4px 0 9px}
+ .build{margin:0}
+}
 
-/* 仅显示版本号，不改动任何原版布局 */
-.verTag{display:inline-block;margin:4px 0 2px;padding:2px 9px;border:1px solid #967447;border-radius:99px;background:#fff6dcc4;color:#5a4325;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em}
-#verBadge{position:absolute;left:8px;bottom:4px;font:10px/1.4 ui-monospace,monospace;letter-spacing:.06em;color:#fff6dc;opacity:.75;pointer-events:none;text-shadow:0 1px 3px #000a;z-index:4}

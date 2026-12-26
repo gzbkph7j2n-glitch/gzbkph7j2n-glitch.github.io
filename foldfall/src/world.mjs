@@ -1,3 +1,5 @@
+import {azimuth} from './look.mjs'
+import {realm} from './realms.mjs'
 import * as T from './vendor/three.module.min.js'
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js'
 import {GLTFLoader} from './vendor/GLTFLoader.js'
@@ -20,18 +22,21 @@ export async function build(canvas,progress=()=>{}){
  const [sky,atlas,glb]=await Promise.all([new T.TextureLoader().loadAsync('./assets/garden.png'),new T.TextureLoader().loadAsync('./assets/surfaces.png'),new GLTFLoader().loadAsync('./assets/lumi.glb')])
  const bg=sky;bg.colorSpace=T.SRGBColorSpace;scene.background=bg
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
- const phone=matchMedia('(pointer:coarse)').matches
- let quality=1
+ const phone=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
+ const light=phone&&Math.min(innerWidth,innerHeight)<=390
+ let quality=light?.76:1
  function resize(){
-  const w=canvas.clientWidth,h=canvas.clientHeight;aspect=w/h
+  const w=canvas.clientWidth,h=canvas.clientHeight
+  if(!w||!h)return
+  aspect=w/h
   const ratio=Math.min(Math.max(1,window.devicePixelRatio||1),phone?2.5:3,Math.sqrt((phone?3600000:8350000)/(w*h)))
   renderer.setPixelRatio(ratio*quality);renderer.setSize(w,h,false)
   bg.repeat.set(Math.min(1,aspect*.425),Math.min(.85,1.98/aspect))
  }
- resize();addEventListener('resize',resize)
+ resize()
  scene.fog=new T.FogExp2(0xffdeb4,.032)
  const sun=new T.DirectionalLight(0xffeac2,2.6);scene.add(sun,sun.target)
- sun.castShadow=true;sun.shadow.mapSize.setScalar(phone?1536:2048)
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(light?768:phone?1536:2048)
  Object.assign(sun.shadow.camera,{left:-13,right:13,bottom:-13,top:13,near:.1,far:53})
  sun.shadow.bias=-.00028;sun.shadow.normalBias=.018;sun.shadow.camera.updateProjectionMatrix()
  const hemi=new T.HemisphereLight(0xfffaff,0x97a3c9,1.43);scene.add(hemi)
@@ -708,6 +713,18 @@ export async function build(canvas,progress=()=>{}){
       }`)
    }
  })
+ const forest=group(scene),realms=[]
+ for(const child of [...scene.children])if(child!==forest&&!child.isLight&&child!==sun.target)forest.add(child)
+ let current=-1
+ function activate(level){
+  if(level===current)return
+  current=level;follow=0
+  forest.visible=!level
+  if(level&&!realms[level])realms[level]=realm(level,{scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand})
+  realms.forEach((o,i)=>o.root.visible=level===i)
+  scene.background=level?realms[level].sky:bg
+  scene.fog.color.set(level===1?0x546993:level===2?0x765898:0xffdeb4)
+ }
  const model=glb.scene
  model.traverse(o=>{
   if(!o.isMesh)return
@@ -792,7 +809,9 @@ export async function build(canvas,progress=()=>{}){
  }
 
  function draw(s,dt,photo,end){
-  time+=dt;const t=time,f=s.fold,night=photo.night,restore=s.flags[4]?clamp(end/4,0,1):0
+  const level=s.level||0,winter=level===1
+  activate(level)
+  time+=dt;const t=time,f=s.fold,night=level||photo.night,restore=s.flags[4]?clamp(end/4,0,1):0
   breeze.value=t
   let walking=s.speed>.008&&s.ground
   if(walking)stride+=dt*13
@@ -826,6 +845,7 @@ export async function build(canvas,progress=()=>{}){
     pts.set([x,y+.085,z,x+.06*sin(a),y-.11,z-.053],k*6)
   }
   ribbon.attributes.position.needsUpdate=true;ribbon.computeVertexNormals()
+  if(!level){
   mills.forEach((o,j)=>o.rotation.z+=(s.freeze?0:dt)*(.24+.15*j+(s.flags[[0,1,3][j]]?.59:0)))
   falls.forEach((tex,j)=>tex.offset.y=t*(.64+j*.04))
   tokens.forEach((o,k)=>{o.visible=!s.collected.has(k)&&!s.side;o.position.y=o.userData.height+.71+.138*sin(t*2.28+k);o.rotation.y=.62*sin(t*2.93+k)})
@@ -838,23 +858,24 @@ export async function build(canvas,progress=()=>{}){
   portal.visible=s.flags[0]&&s.i===0&&f<.5;portalSkin.material.opacity=.19+.09*sin(t*3.9)
   lamp.material.opacity=.16+restore*.84;aurora.visible=restore>0;aurora.rotation.y=t*.58;aurora.scale.setScalar(restore)
   blossoms.forEach((b,i)=>{b.scale.y=.001+Math.max(restore,s.flags[i]?.54:0);b.visible=b.scale.y>.01})
+  }
   for(let i=0;i<dustCount;i++){
     const [x,y,z]=dustBase[i]
     let sparkle=s.turn?1-Math.abs(.5-f)*2:0
     dustPos[i*3]=x+.44*sin(t+i)+sparkle*sin(i*4)
-    dustPos[i*3+1]=((y+2+t*(.114+restore*.25))%10)-2
+    dustPos[i*3+1]=winter?9-((y+2+t*(1.5+i%4*.27))%12):((y+2+t*(.114+restore*.25))%10)-2
     dustPos[i*3+2]=z+.41*cos(t+i)
   }
-  dustGeo.attributes.position.needsUpdate=true;dust.material.size=.135+.29*restore+sin(f*PI)*.45
+  dustGeo.attributes.position.needsUpdate=true;dust.material.color.set(winter?0xcaf5ff:level?0xffbaff:0xffeb9d);dust.material.size=(winter?.208:.135)+.29*restore+sin(f*PI)*.45
 
   const endPan=photo.final?clamp(end/5,0,1):0
   const cx=s.x,cz=s.z
-  const pitch=clamp((s.climbing?.23:s.rail?.48:s.swing?.22:.404)+s.pitch+photo.pitch+.18*endPan,-.13,1.22)*(1-f)
-  const az=(-PI/2+(s.swing?1.41*sin(PI*s.swing.t)**.65:0)-s.yaw+photo.yaw+endPan*1.07)*(1-f)
-  const h0=(6.58+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*photo.zoom+endPan*10
-  const height=(1-f)*h0+f*Math.max(9.7,8.8/aspect),dist=(1-f)*h0*(s.rail?.89:1.018)+f*48
+  const pitch=clamp((s.climbing?.23:s.rail?.48:s.swing?.22:level===2?.49:winter?.32:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
+  const az=azimuth(s.yaw,photo.yaw,s.swing?1.41*sin(PI*s.swing.t)**.65:0,endPan,f)
+  const h0=((level===2?9.4:winter?7.85:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
+  const height=(1-f)*h0+f*Math.max(9.7,8.8/aspect)*(photo.lensZoom??photo.zoom),dist=(1-f)*h0*(s.rail?.89:1.018)+f*48
   const lead=photo.on?0:f*1.25+(1-f)*(s.climbing?.08:s.rail?1.7:1.36)
-  target.set(s.x+lead*cos(s.yaw),s.y+1.13+2.24*endPan-(s.swing?.31*sin(s.swing.t*PI):0)+(s.climbing?.68:0),s.z+lead*sin(s.yaw)*(1-f))
+  target.set(s.x+(photo.pan||0)*f+lead*cos(s.yaw),s.y+1.13+2.24*endPan-(s.swing?.31*sin(s.swing.t*PI):0)+(s.climbing?.68:0),s.z+lead*sin(s.yaw)*(1-f))
   if(!follow||Math.abs(target.x-look.x)>5||s.turn||f>0||photo.on||photo.final||dt>.18){look.copy(target);follow=1}
   else look.lerp(target,1-Math.exp(-dt*12))
   offset.set(sin(az)*cos(pitch),sin(pitch),cos(az)*cos(pitch)).multiplyScalar(dist)
@@ -881,6 +902,17 @@ export async function build(canvas,progress=()=>{}){
   lantern.position.copy(lumi.position);lantern.position.y+=.46;lantern.position.z-=.49;lantern.intensity=night?2:1
   dust.position.set(cx,s.y,cz)
   renderer.localClippingEnabled=f>.76
+  if(level){
+   scene.backgroundIntensity=1
+   scene.fog.density=photo.final?.016:winter?.032:.025
+   scene.fog.color.set(winter?0x536c9a:0x755099)
+   hemi.color.set(winter?0xbcdcff:0xe1c7ff)
+   hemi.intensity=winter?1.54:1.86
+   sun.color.set(winter?0xffdfc8:0xffdaef)
+   sun.intensity=(winter?1.96:2.05)+restore*.66
+   rim.intensity=1.45
+   realms[level].draw(s,t,restore)
+  }else{
   tiles.forEach((o,i)=>{
    o.visible=f>.66?Math.abs(i-s.i)<2:Math.hypot(o.position.x-cx,o.position.z-cz)<(phone?33:50)
   })
@@ -893,9 +925,12 @@ export async function build(canvas,progress=()=>{}){
   })
   lanterns.forEach(({g,i})=>g.visible=f<.62&&i===s.i)
   if(f>.99)lumi.position.z=7
+  }
+  if(photo.wide)scene.fog.density*=.68
   if(s.freeze>0){sun.color.set(0xa4e4ff);rim.color.set(0x65e3ff)}
-  else rim.color.set(0xffdb86)
+  else rim.color.set(level===2?0x92d4ff:0xffdb86)
   finishFrame(dist,f,s.i,s.hit,night,restore)
  }
  return {draw,resize,renderer,bones,scene,camera,setQuality(q){quality=q;resize()}}
 }
+
