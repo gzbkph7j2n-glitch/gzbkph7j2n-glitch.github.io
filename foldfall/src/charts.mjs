@@ -1,6 +1,7 @@
 import {width,stairs,trench,motes,chain,stepping,rocks,route} from './expedition.mjs'
 import {cache,launch,rails,basin} from './lagoon.mjs'
 export function control(s,k,base){
+ if(k==='echo'&&s.winding)return s.reverse?'顺行':'回拨'
  if(s.wet||s.hanging){
   if(k==='shift')return s.pole?'红极':'蓝极'
   if(s.hanging)return k==='jump'?'换链':base

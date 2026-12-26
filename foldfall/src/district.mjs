@@ -1,4 +1,7 @@
-import {borough} from './noel.mjs'
+import {channel} from './glacier.mjs'
+import {snowShading} from './foundry.mjs'
+import {clockCity} from './tide.mjs'
+import {borough,streets} from './noel.mjs'
 import * as T from './vendor/three.module.min.js'
 import {center,width,trench,top,stairs,marks,dist,bridgeOn,bellBeat} from './expedition.mjs'
 const {PI,sin,cos,abs,sqrt,hypot}=Math,tau=2*PI
@@ -13,7 +16,7 @@ export function district(n,K){
  const arch=(p,x,y,z,r,w,c,lit=false)=>mesh(p,new T.TorusGeometry(r,w,5,24,PI),c,x,y,z,1,1,1,lit)
  const wh=K.lite?512:1024,ground=texture(wh,wh,(g,w,h)=>{
   g.scale(wh/1024,wh/1024);w=h=1024
-  let hue=winter?'#d2e0ef':'#514c76'
+  let hue=winter?'#d2e0ef':'#23445a'
   g.fillStyle=hue;g.fillRect(0,0,w,h)
   function spot(x,y,r,color){
    const a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,color.slice(0,7)+'00');g.fillStyle=a;g.fillRect(x-r,y-r,r*2,r*2)
@@ -22,12 +25,12 @@ export function district(n,K){
    const X=x+(y%48?23:0)
    g.fillStyle=winter?'rgba(88,111,151,.24)':'rgba(20,14,62,.64)'
    g.fillRect(X,y,45,23)
-   g.fillStyle='hsla('+(winter?219:254)+',25%,'+rand(50,90)+'%,.45)';g.fillRect(X+1,y+1,43,20)
+   g.fillStyle='hsla('+(winter?219:206)+',25%,'+rand(50,90)+'%,.45)';g.fillRect(X+1,y+1,43,20)
    g.fillStyle='#fff3';g.fillRect(X+2,y+1,41,1)
   }
   for(let i=0;i<660;i++){
    let x=rand(0,w),y=rand(0,h)
-   spot(x,y,rand(22,115),winter?(i%3?'#f9ffffdc':'#b4d4f9bc'):(i%2?'#2d255880':'#969ede64'))
+   spot(x,y,rand(22,115),winter?(i%3?'#f9ffffdc':'#b4d4f9bc'):(i%2?'#112d4988':'#45899764'))
   }
   for(let i=0;i<(K.lite?12000:46000);i++){
    g.fillStyle=i%2?'#4d567423':'#ffffff45';g.fillRect(rand(0,w),rand(0,h),rand(.6,2.1),rand(.6,2.1))
@@ -47,9 +50,21 @@ export function district(n,K){
    g.globalAlpha=1
   }
   if(!winter){
+   g.fillStyle='#122d44a6';g.fillRect(0,0,w,h)
    g.translate(w/2,h/2)
-   for(let r of [95,111,185,190,280,292,330,340]){
-    g.strokeStyle='#ffd89c96';g.lineWidth=r%2?2:1;g.beginPath();g.arc(0,0,r,0,tau);g.stroke()
+   for(let k=0;k<96;k++){
+    g.rotate(tau/96)
+    g.fillStyle=k%4?'#fbc672':'#fff6b9';g.fillRect(-1.4,218,2.8,k%4?9:23)
+    g.fillStyle='#c59753';g.fillRect(-.9,110,1.8,75)
+    if(k%8===0){
+     g.font='25px Georgia,serif';g.textAlign='center';g.fillStyle='#ffe9b8'
+     g.fillText(['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][k/8],0,-250)
+     g.beginPath();g.moveTo(0,97);g.lineTo(18,147);g.lineTo(0,205);g.lineTo(-18,147);g.closePath()
+     g.fillStyle='#dab570bd';g.fill()
+    }
+   }
+   for(let r of [95,111,185,190,215,219,275,280,292,330,340]){
+    g.strokeStyle='#ffd89cde';g.lineWidth=r%2?2:1;g.beginPath();g.arc(0,0,r,0,tau);g.stroke()
    }
    for(let k=0;k<48;k++){
     g.rotate(tau/48);g.fillStyle=k%4?'#c8996c':'#fff3c8';g.fillRect(-1,294,2,k%4?11:31)
@@ -59,11 +74,67 @@ export function district(n,K){
    }
   }
  })
- const floorMat=new T.MeshStandardMaterial({map:ground,bumpMap:K.lite?null:ground,bumpScale:.023,roughness:winter?.86:.34,metalness:winter?.01:.22,side:T.DoubleSide})
+ const floorMat=new T.MeshStandardMaterial({map:ground,vertexColors:winter,bumpMap:K.lite?null:ground,bumpScale:.023,roughness:winter?.86:.61,metalness:winter?.01:.08,side:T.DoubleSide})
+ if(winter)floorMat.onBeforeCompile=sh=>{
+  sh.vertexShader='attribute float candles;varying float heat;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nheat=candles;')
+  sh.fragmentShader='varying float heat;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+   outgoingLight*=1.-min(.36,heat*.26);
+   outgoingLight+=heat*vec3(1.06,.459,.106)*(.5+.65*diffuseColor.rgb);
+   #include <opaque_fragment>
+  `)
+ }
  K.shared.add(ground);K.shared.add(floorMat)
+ // A fitted brass rim follows the playable shoreline, including both sides of the mirror channel.
+ function island(area,i,gap){
+  const row=K.lite?22:32,segs=K.lite?84:126
+  const pos=[],uv=[],indices=[],lip=[],idx=[]
+  for(const d of [-1,1]){
+   function shore(a){
+    const b=d===1?a:PI-a,r=width(2,i,b)-.002
+    return [d*r*cos(a),r*sin(a)]
+   }
+   function stop(side){
+    let a=0,b=PI/2
+    for(let j=0;j<20;j++){
+     const t=(a+b)/2
+     if(abs(shore(t*side)[0])<gap)b=t;else a=t
+    }
+    return side*a
+   }
+   const a=stop(-1),b=stop(1),base=pos.length/3
+   for(let k=0;k<=segs;k++){
+    const [X,Z]=shore(a+(b-a)*k/segs)
+    for(let l=0;l<=row;l++){
+     const f=l/row,x=gap*d+(X-gap*d)*f,z=Z*f,h=top(2,i,x,z)??0
+     pos.push(x,h,z);uv.push(.5+x/26,.5-z/26)
+     const v=base+k*(row+1)+l
+     if(k&&l){
+      const w=v-row-1
+      if(d>0)indices.push(w-1,v-1,w,v-1,v,w)
+      else indices.push(w-1,w,v-1,v-1,w,v)
+     }
+    }
+    const m=lip.length/3
+    lip.push(X,pos[pos.length-2]-.004,Z,X,-.86,Z)
+    if(k)idx.push(m-2,m-1,m,m,m-1,m+1)
+   }
+  }
+  function render(data,ids,mat,tex){
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(data,3))
+   if(tex)geo.setAttribute('uv',new T.Float32BufferAttribute(tex,2))
+   geo.setIndex(ids);geo.computeVertexNormals()
+   const deck=new T.Mesh(geo,mat);deck.receiveShadow=true;area.add(deck)
+  }
+  render(pos,indices,floorMat,uv)
+  render(lip,idx,new T.MeshLambertMaterial({color:0x18405c,side:T.DoubleSide}))
+ }
  function terrain(area,p,i){
+  const gap=trench(n,i)
+  if(!winter)island(area,i,gap)
+  else{
   const geo=new T.PlaneGeometry(26,26,K.lite?56:96,K.lite?56:96);geo.rotateX(-PI/2)
-  const pos=geo.attributes.position,indices=[],gap=trench(n,i)
+  const pos=geo.attributes.position,indices=[]
   for(let k=0;k<pos.count;k++){
    const x=pos.getX(k),z=pos.getZ(k);pos.setY(k,top(n,i,x,z)??-.08)
   }
@@ -73,9 +144,31 @@ export function district(n,K){
    if(top(n,i,x,z)!=null)indices.push(a,b,d)
   }
   geo.setIndex(indices);geo.computeVertexNormals()
+  const origin=center(n,i)
+  snowShading(geo,i,marks(n,i).map(m=>({...m,x:m.x-origin.x,z:m.z-origin.z})))
+  const candles=new Float32Array(pos.count)
+  const spots=streets[i].map(([x,z,a,j,r])=>[x+sin(a)*2.8*r,z+cos(a)*2.8*r,a,2.35,1.26,.91])
+  for(const d of [-1,1])for(const e of [-1,1])spots.push([6.24*d,3.16*e,0,1.56,1.57,.85])
+  for(let v=0;v<pos.count;v++)for(let [x,z,a,w,h,power] of spots){
+   let u=pos.getX(v)-x,t=pos.getZ(v)-z
+   candles[v]+=power*Math.exp(-(((u*cos(a)-t*sin(a))/w)**2+((u*sin(a)+t*cos(a))/h)**2))
+  }
+  geo.setAttribute('candles',new T.BufferAttribute(candles,1))
   const floor=new T.Mesh(geo,floorMat);floor.receiveShadow=true;area.add(floor)
+  }
   for(let j=0;j<76;j++){
    const a=tau*j/76,r=width(n,i,a),x=r*cos(a),z=r*sin(a)
+   if(!winter&&abs(x)>gap){
+    const a2=tau*(j+1)/76,r2=width(n,i,a2)
+    const u=r2*cos(a2),v=r2*sin(a2),h=top(n,i,.958*x,.958*z)??0
+    if(abs(u)>gap&&u*x>0){
+     const b=group(p,(x+u)*.5,h-.63,(z+v)*.5);b.rotation.y=-Math.atan2(v-z,u-x)
+     const l=hypot(u-x,v-z)
+     box(b,0,-1.23,0,l+.21,3.34,1.21,0x16364c)
+     for(const f of [.37,-.08,-.42])box(b,0,f,0,l+.18,.081,1.32,gilt,metal)
+     dot(b,0,.49,0,.075,ivory)
+    }
+   }
    if(abs(x)<gap||abs(z)<2.78&&(!winter||x>0&&i<4))continue
    const y=(top(n,i,x*.96,z*.96)??0)
    rock(p,x,y-1.85,z,rand(.84,1.55),rand(1.65,2.25),1.45,winter?0x596886:slate,stone)
@@ -83,8 +176,8 @@ export function district(n,K){
     rock(p,x,y-.16,z,1.04,rand(.29,.53),1.02,frost)
     if(j%2) cyl(p,x*1.05,y-1.4,z*1.05,.21,.01,rand(1.5,3.25),ice,6)
    }else{
-    cyl(p,x,y-1.45,z,.79,.22,2.88,amethyst,5)
-    if(j%3===0)rock(p,x,y+.32,z,.23,rand(.48,1.56),.28,aqua,true)
+    cyl(p,x,y-2.45,z,.79,.22,3.18,0x145068,5)
+    if(j%3===0)dot(p,x,y+.11,z,.11,ivory)
    }
   }
   if(gap)for(let d of [-1,1])for(let j=-8;j<=8;j++){
@@ -234,15 +327,15 @@ export function district(n,K){
    beam(q,d,[d[0],d[1]-1.28,d[2]],.014,gilt);dot(q,d[0],d[1]-1.28,d[2],.082,ivory)
   }
  }
- const market=winter?borough(K,K.art,{dot,circle,ring,lightString}):null
+ const market=winter?borough(K,K.art,{dot,circle,ring,lightString}):clockCity(K,{dot,circle,ring,arch})
  function build(area,p,i){
   const c=center(n,i),animate=[]
   terrain(area,p,i)
-  if(winter)market.build(area,p,i,animate)
+  market.build(area,p,i,animate)
   // Offset the skyline behind the playable terraces. Keep the east-west sightline open.
   for(let d of [-1,1]){
    const ang=d>0?PI:0
-   for(let k=0;k<(winter?3:9);k++){
+   for(let k=0;k<(3);k++){
     const x=rand(-16,16),z=d*rand(17,32),h=rand(6,21)
     if(winter){
      cyl(p,x,h/2-10,z,.08,rand(5,10),h,k%2?0x475381:0x627da0,6)
@@ -262,10 +355,19 @@ export function district(n,K){
      else facade(p,x,y,z,rand(.78,1.13),k+i+(d+1),ang+rand(-.21,.21))
     }
     const x=i===2?9.22:4.54
-    fir(p,-x,d*7.64,rand(4.5,6),0,true);if(i!==1)fir(p,x,d*8.47,rand(4,6.5))
+    for(const sign of (i===1?[-1]:[-1,1])){
+     const tree=group(area),tx=sign*x,tz=d*(sign<0?7.64:8.47)
+     fir(tree,tx,tz,rand(4.5,6),0,sign<0);batch(tree)
+     animate.push(s=>{
+      const ax=K.camera.position.x-s.x,az=K.camera.position.z-s.z
+      const dx=c.x+tx-s.x,dz=c.z+tz-s.z
+      const u=Math.max(0,Math.min(1,(dx*ax+dz*az)/(ax*ax+az*az||1)))
+      tree.visible=u===0||Math.hypot(dx-ax*u,dz-az*u)>1.64||s.y+u*(K.camera.position.y-s.y)>c.y+6.3
+     })
+    }
     if(i!==2)lightString(p,[-x,4.2,d*6.66],[x,4.21,d*6.66],.94,25)
     for(let j of [-1,1]){
-     if(i!==2||j>0){lantern(p,6.24*j,.14,3.16*d);glow(area,6.24*j,2.87,3.16*d,2.85)}
+     if(i!==2||j>0){lantern(p,6.24*j,.14,3.16*d);glow(area,6.24*j,2.87,3.16*d,2.36).material.opacity=.74}
      for(let k=0;k<5;k++){
       let x=(5.2+.64*k)*j,z=d*(5.7-k*.42)
       box(p,x,.62,z,.14,1.04,.14,wood,timber);dot(p,x,1.18,z,.105,ivory)
@@ -273,27 +375,18 @@ export function district(n,K){
      }
     }
    }else{
-    const x=i%2?4*d:-4*d
-    rock(p,x,-3,d*10,4,5.1,4,slate,stone)
-    pavilion(p,x,1.55,d*10,i===4?1.38:.88+i*.05,i!==3)
-    coral(p,-x,d*6.98,1.03+i*.113)
-    for(let k=0;k<14;k++){
-     let x=rand(-6,6),z=d*rand(5.5,7.16),y=top(n,i,x,z)
+    if(i===0)for(let j=0;j<3;j++)coral(p,-5+5*j,d*(j===1?8.7:7.42),j===1?1.64:1.22)
+    if(i===2)coral(p,6,d*6.93,1.04)
+    if(i===0||i===4)for(let k=0;k<18;k++){
+     const x=rand(-6,6),z=d*rand(5.72,7.5),y=top(n,i,x,z)
      if(y!=null)blossom(p,x,y,z,rand(.42,1))
-    }
-    for(let k=0;k<6;k++){
-     let x=(k-2.5)*2.13,z=d*14
-     cyl(p,x,1,z,.2,.4,12,amethyst,8,stone)
-     cyl(p,x,7,z,.39,.43,.43,gilt,8,metal)
-     if(k<5)arch(p,x+1.065,7,z,1.06,.14,ivory,true)
-     dot(p,x,7.74,z,.2,rose)
     }
    }
   }
   if(winter){
    if(!i||i===4)belfry(p,10,0,-9.6,1.03,-1.24,true)
    if(i===1){
-    const swing=group(area,3.3,5.76,3.75)
+    const swing=group(area,2.54,5.76,3.75)
     for(const d of [-1,1]){
      box(p,3.3,2.92,3.75+d*1.98,.22,5.92,.25,walnut,timber)
      beam(p,[3.3,4.99,3.75+d*1.98],[3.3,5.76,3.75+d*.95],.093,wood)
@@ -302,7 +395,7 @@ export function district(n,K){
     box(p,3.3,6.06,3.75,.57,.14,4.74,frost)
     beam(swing,[0,0,0],[0,-1.86,0],.065,gilt)
     orb(swing,0,-1.86,0,.27,.27,.27,ivory,true);batch(swing)
-    const flash=glow(area,3.3,3.92,3.75,3.1)
+    const flash=glow(area,2.54,3.92,3.75,3.1)
     animate.push(s=>{swing.rotation.x=.85*bellBeat(s.env);flash.visible=s.sync||s.flags[1]})
    }
    if(i===1){
@@ -313,9 +406,16 @@ export function district(n,K){
     for(let k=0;k<14;k++)box(p,0,-1.1,k-6.5,2.75,.1,.98,0x2a91ac)
    }
    if(i===2){
-    const sea=new T.Mesh(new T.PlaneGeometry(9.06,23),new T.MeshPhongMaterial({color:0x1684a5,specular:0x97fcff,shininess:40}))
-    sea.rotation.x=-PI/2;sea.position.y=-.84;area.add(sea)
-    for(let j=0;j<75;j++)box(p,rand(-4.3,4.3),-.79,rand(-11,11),rand(.12,.94),.012,.034,j%4?aqua:frost,true)
+    channel(area,animate)
+    for(let d of [-1,1])for(let j=-8;j<=8;j++){
+     const x=d*(4.6+.12*sin(j*3.32))
+     for(let z of [j-.25,j+.25])rock(p,x,-.26,z,.38+.31*cos(z*3),.29,.52,frost)
+     if(j%3===1||j%3===-1){
+      cyl(p,x,-.46,j,.121,.081,1.27,wood,9,timber)
+      cyl(p,x,.27,j,.136,.151,.22,gilt,9,metal)
+      dot(p,x,.51,j,.162,ivory)
+     }
+    }
    }
    if(i===3){
     for(let j=0;j<3;j++){
@@ -353,8 +453,8 @@ export function district(n,K){
   }else{
    if(i===1){
     circle(p,0,1.06,0,4.28,.039,aqua,true)
-    for(let j=0;j<5;j++){
-     const q=group(p,j*3-6,0,0);q.rotation.y=PI/2
+    for(let j=0;j<3;j++){
+     const q=group(p,j*5-5,0,0);q.rotation.y=PI/2
      arch(q,0,1,0,7.8,.14,slate)
      arch(q,0,1,0,7.64,.023,aqua,true)
      for(let d of [-1,1])dot(q,6.5*d,5,0,.15,ivory)
@@ -369,22 +469,12 @@ export function district(n,K){
    }
    if(i===2){
     for(let k=0;k<42;k++)box(p,rand(-1.56,1.56),-.42,rand(-8,8),.032,.03,rand(.22,1.08),rose,true)
-    box(p,0,-.57,0,3.5,.2,18,0x3686ab,metal)
-   }
-   if(i===3||i===4||i===0){
-    const rotor=group(area,i===4?7.7:9.9,i===4?10:6,0)
-    for(let j=0;j<3;j++){
-     const r=2.62+j*.52
-     ring(rotor,0,0,0,r,j===1?.118:.032,j===1?gilt:ivory,j===1?metal:true).rotation.y=.38*j
-     for(let k=0;k<24;k++){
-      let a=k*tau/24
-      if(j===0)box(rotor,r*sin(a),r*cos(a),0,.095,k%3?.31:.62,.17,gilt,metal).rotation.z=-a
-      else if(k%6===0)dot(rotor,r*sin(a)*cos(j*.38),r*cos(a),-r*sin(a)*sin(j*.38),.23,j===1?rose:aqua)
-     }
+    box(p,0,-.57,0,3.5,.2,18,0x1f6475,metal)
+    for(let d of [-1,1])for(let j=0;j<13;j++){
+     const v=(j-6)*1.21
+     cyl(p,d*1.98,.1,v,.088,.14,.41,gilt,8,metal)
+     dot(p,d*1.98,.37,v,.087,j%3?ivory:aqua)
     }
-    orb(rotor,0,0,0,1.13,1.13,1.13,0xfacaaa,true)
-    batch(rotor);glow(rotor,0,0,0,5.45)
-    animate.push(s=>rotor.rotation.set(.22*sin(s.env*.5),PI/2,s.env*.19))
    }
   }
   for(const b of stairs(n,i)){
@@ -402,10 +492,17 @@ export function district(n,K){
     cyl(solid,0,-.17,0,r,.9*r,.34,amethyst,16,stone)
     cyl(solid,0,-.55,0,r*.9,.4,.47,slate,8)
     circle(solid,0,.036,0,r*.8,.032,col,true)
+    K.art.panel(solid,2,0,.012,0,r*1.29,r*1.29,0,true)
     if(i===4&&!b.j)for(let j=0;j<32;j++)dot(solid,sin(j*.43),j*.11,cos(j*.43),.052,aqua)
    }
    batch(rim);batch(solid)
    animate.push(s=>{
+    if(winter&&i===1){
+     const rise=bridgeOn(n,i,s.parts,s.flags)
+     if(!rise)q.userData.start=s.clock
+     q.userData.lift=rise?Math.min(1,(s.clock-(q.userData.start??-1))*2.75):0
+     q.position.y=b.y-c.y-1.8*(1-q.userData.lift)
+    }
     q.visible=!(winter&&[1,3,4].includes(i)||!winter&&[2,4].includes(i))||bridgeOn(n,i,s.parts,s.flags)
     solid.visible=b.phase==null||s.phase===b.phase||s.flags[i]
     if(winter&&i===3&&!b.j)q.position.y=stairs(n,i,s.env)[0].y-c.y

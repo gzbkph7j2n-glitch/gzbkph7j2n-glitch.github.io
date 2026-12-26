@@ -1,10 +1,11 @@
+import {chalet,finishes} from './chalet.mjs'
 import * as T from './vendor/three.module.min.js'
 import {center,top} from './expedition.mjs'
 const {PI,cos,sin,abs,max}=Math,tau=PI*2
 const pine=0x08443b,jade=0x127265,red=0xc11937,claret=0x711731,ink=0x1a2438,cream=0xffebbe,
  amber=0xffb552,light=0xffe2a1,gold=0xd49846,snow=0xe3f5ff,walnut=0x572837,copper=0xac5e38
 const signText=['Toys','Gingerbread','Tick Tock','North Post','Star Light','Atlas']
-const colors=[claret,pine,0x134067,jade,0x8c1831,0x82492e]
+
 // All artwork is local. Unmodified 1.9 assets and map geometry remain usable if downloads fail.
 let holidayFont
 export function winterArt(K){
@@ -115,45 +116,13 @@ export function borough(K,art,F){
    for(let j=0;j<8;j++){const a=j*PI/4;rock(star,.19*cos(a),.19*sin(a),0,j%2?.31:.52,.14,.12,light,true).rotation.z=a}
   }
  }
+ const M=finishes(K)
  function store(p,x,y,z,angle,j,size=1){
-  const g=group(p,x,y,z);g.rotation.y=angle;g.scale.setScalar(size)
-  const paint=colors[j],trim=0x522735
-  box(g,0,.06,0,4.48,.39,3.35,0x52617a,slate)
-  box(g,0,2.35,0,4.18,4.36,2.91,paint,timber)
-  for(let d of [-1,1]){
-   box(g,2.08*d,2.44,1.48,.23,4.63,.32,trim,timber)
-   for(let k of [.32,3.24,4.5])box(g,2.08*d,k,1.48,.33,.19,.46,gold,metal)
-   print(g,2.11*d,1.81,0,2.81,3.02,j,1,PI/2*d)
-   box(g,1.15*d,5.42,0,3.37,.28,3.91,trim,timber).rotation.z=-d*.767
-   box(g,1.15*d,5.62,0,3.54,.23,4.12,snow).rotation.z=-d*.767
-   for(let k=0;k<11;k++){
-    dot(g,d*k*.224,6.48-.213*k,2.01,.069,k%4?light:red)
-    if(k%2)cyl(g,d*k*.224,6.33-.213*k,1.93,.058,.004,rand(.17,.48),0xbfeaff,5)
-   }
-   for(let k of [-1,1]){
-    box(g,1.44*d,3.92,1.49,.69,.82,.064,0xffad4c,true)
-    box(g,1.44*d+k*.21,3.92,1.55,.055,.86,.063,trim)
-    box(g,1.44*d,3.92,1.55,.74,.053,.064,trim)
-   }
-  }
-  for(let j=0;j<11;j++)box(g,0,4.57+j*.178,0,4.18-j*.39,.184,2.91,paint,timber)
-  print(g,0,1.74,1.51,3.99,3.04,j,1)
-  for(let k of [-1,1]){
-   box(g,k*1.97,1.84,1.61,.092,3,.11,gold,metal)
-   box(g,k*1.06,1.84,1.56,.056,2.77,.076,trim)
-  }
-  print(g,0,3.5,1.71,3.59,.58,j,2)
-  for(let k=-7;k<=7;k++){
-   box(g,k*.296,3.06,1.85,.298,.091,.97,k%2?cream:paint).rotation.x=.31
-   box(g,k*.296,2.845,2.29,.298,.19,.08,k%2?cream:paint)
-  }
-  garland(g,0,4.56,1.8,4.08,.39,19)
-  cyl(g,0,5.31,1.48,.72,.72,.19,trim,20).rotation.x=PI/2
-  ring(g,0,5.31,1.58,.695,.049,amber,true)
-  print(g,0,5.31,1.61,1.16,1.16,j)
-  box(g,-1.53,5.75,-.46,.48,1.98,.65,trim,timber);box(g,-1.53,6.77,-.46,.63,.15,.75,snow)
-  box(g,0,.32,1.68,4.47,.118,.4,snow)
-  for(let d of [-1,1])parcel(g,1.64*d,.31,2.13,.55,d<0?pine:red)
+  p.position.set(x,y,z);p.rotation.y=angle;p.scale.setScalar(size)
+  chalet(K,p,j,{dot,print,parcel,garland,ring,bow},M)
+  batch(p)
+  for(const d of [-1,1])glow(p,.674*d,2.21,2.48,1.43,0xffb24b).material.opacity=.55
+  glow(p,0,5.948,2.111,3.22,0xffb45b).material.opacity=.354
  }
  function bear(p,x,y,z,r,col){
   const g=group(p,x,y,z);g.scale.setScalar(r);g.rotation.y= -PI/2+rand(-.55,.55)
@@ -233,11 +202,100 @@ export function borough(K,art,F){
   })
  }
  function wheel(area,p,animate){
-  const hub=group(area,12.75,4.08,3.29),rim=group(hub)
-  hub.rotation.y=-1.87
-  for(let d of [-1,1])beam(p,[12.75,4.08,3.29],[14.1,-6,5.87+d*4.4],.32,claret)
+  const hub=group(area,9.55,6.45,-4.55),rim=group(hub)
+  hub.rotation.y=-PI/2
+  for(let d of [-1,1])beam(p,[9.55,6.45,-4.55],[10.32,-2,-4.55+d*4.4],.32,claret)
   for(let r of [1.14,1.49,5.28,5.61])ring(rim,0,0,0,r,.096,r>5?gold:red,metal)
-  print(rim,0,0,.18,2.32,2.32,6)
+  const cradle=group(hub)
+  for(let d of [-1,1]){
+   beam(p,[9.55,6.45,-4.55],[9.55,-.5,-4.55+3.6*d],.21,gold)
+   for(let k=0;k<12;k++){
+    const a=k*PI/6,b=a+PI/6
+    beam(rim,[1.32*sin(a),1.32*cos(a),d*.26],[5.37*sin(b),5.37*cos(b),d*.26],.05,copper)
+    beam(rim,[5.37*sin(a),5.37*cos(a),d*.26],[5.37*sin(b),5.37*cos(b),d*.26],.09,claret)
+    dot(rim,1.32*sin(a),1.32*cos(a),.46,.112,amber)
+   }
+  }
+  cyl(rim,0,0,0,1.1,1.1,.61,pine,24).rotation.x=PI/2
+  cyl(rim,0,0,.46,.64,.91,.38,copper,20,metal).rotation.x=PI/2
+  for(let j=0;j<8;j++)box(rim,0,0,.686,.082,1.46,.08,light,true).rotation.z=j*PI/8
+  for(let k=0;k<13;k++){
+   box(p,5.91+.239*k,.056+k*.013,-4.55,.228,.17,2.45,k%2?walnut:0x965437,timber)
+   if(k%3===0)for(let d of [-1,1]){
+    cyl(p,5.91+.239*k,.13,-4.55+1.15*d,.081,.131,1.46,ink,8)
+    dot(p,5.91+.239*k,.87,-4.55+1.15*d,.138,amber)
+   }
+  }
+  cyl(cradle,0,-.84,1.06,1.06,.78,.26,claret,16)
+  cyl(cradle,0,-.7,1.06,1.02,.99,.086,gold,16,metal)
+  for(let d of [-1,1]){
+   beam(cradle,[.91*d,-.69,1.06],[.91*d,1.27,1.06],.046,gold)
+   beam(cradle,[.91*d,1.27,1.06],[0,1.939,1.06],.052,copper)
+   beam(cradle,[.91*d,.25,1.06],[0,0,0],.052,copper)
+   dot(cradle,.91*d,1.25,1.06,.126,light)
+  }
+  cyl(cradle,0,-.51,1.06,.99,1.04,.39,0x993044,16,metal)
+  cyl(cradle,0,-.315,1.06,1.018,1.018,.061,gold,16,metal)
+  for(let k=0;k<14;k++){
+   const a=k*PI/7
+   dot(cradle,1.025*sin(a),-.51,1.06+1.025*cos(a),.047,light)
+   if(k>1&&k<13){
+    cyl(cradle,.938*sin(a),-.14,1.06+.938*cos(a),.029,.035,.51,gold,6)
+    beam(cradle,[.938*sin(a),.12,1.06+.938*cos(a)],[.938*sin(a+PI/7),.12,1.06+.938*cos(a+PI/7)],.044,gold)
+   }
+  }
+  cyl(cradle,0,2.0,1.06,.07,1.24,.64,claret,12)
+  cyl(cradle,0,2.163,1.06,.073,.95,.51,snow,12)
+  cyl(cradle,0,1.672,1.06,1.232,1.241,.079,gold,12)
+  for(let d of [-1,1])beam(cradle,[.91*d,1.19,1.06],[.91*d,1.78,1.06],.052,gold)
+  batch(cradle)
+  const festival=group(area),lamps=group(hub)
+  // Live garlands follow two cables across the market and light when the generator returns.
+  for(let lane of [-1,1]){
+   const z=lane*6.35
+   for(let d of [-1,1]){
+    cyl(p,4.9*d,2.53,z,.069,.117,5.27,walnut,8)
+    cyl(p,4.9*d,5.26,z,.057,.18,.39,gold,8,metal)
+   }
+   for(let k=0;k<33;k++){
+    const a=k/32,x=9.8*a-4.9,y=5.1-1.52*sin(a*PI)
+    const w=group(p,x,y,z);w.rotation.z=-.46*cos(PI*a)
+    rock(w,0,0,0,.27,.103,.148,k%2?pine:jade)
+    if(k%4===0){
+     beam(p,[x,y,z],[x,y-.44,z],.017,copper)
+     const bauble=group(p,x,y-.51,z)
+     cyl(bauble,0,0,0,.128,.215,.29,k%8?claret:gold,8,metal)
+     cyl(bauble,0,-.16,0,.23,.235,.064,gold,8,metal)
+     dot(festival,x,y-.7,z,.105,light)
+    }
+    dot(festival,x,y-.092,z+.15,.076,k%3?light:0xff5e38)
+   }
+   for(let d of [-1,1]){
+    const tree=group(p,d*2.37,-.81,lane*8.3),h=d>0?3.92:2.42
+    rock(tree,0,-.14,0,1.7,.65,1.77,0xa8cadd)
+    rock(tree,.03,.12,0,1.42,.39,1.47,snow)
+    for(let k=0;k<5;k++){
+     const r=(.248-.035*k)*h
+     cyl(tree,0,h*(.31+.131*k),0,.032,r,h*.37,k%2?pine:jade,10)
+     cyl(tree,0,h*(.37+.131*k),0,.034,r*.91,h*.312,snow,10)
+    }
+    for(let k=0;k<36;k++){
+     let v=k/36,r=(.268-.204*v)*h
+     dot(festival,2.37*d+r*sin(k*.65),-.74+h*(.173+.704*v),lane*8.3+r*cos(k*.65),.077,k%5?light:red)
+    }
+    for(let k=0;k<4;k++)box(festival,2.37*d,h-.81,lane*8.3,.058,.606,.055,light,true).rotation.x=k*PI/4
+    for(let k=0;k<3;k++)parcel(tree,.47*k-.46,.32,-lane*.91,.45+k*.063,k?claret:jade)
+   }
+  }
+  for(let k=0;k<24;k++){
+   const z=-5.75+k*.5
+   dot(festival,4.53,.27+.13*sin(k*.8),z,.079,k%2?amber:light)
+   box(festival,4.25,-.807,z,.36+.19*sin(k),.027,.062,amber,true)
+  }
+  batch(festival)
+  for(let z of [-6.35,6.35])for(let x of [-2.45,0,2.45])glow(festival,x,2.94+Math.abs(x)*.184,z,2.75).material.opacity=.63
+  for(let j=0;j<48;j++)dot(lamps,5.28*sin(j*PI/24),5.28*cos(j*PI/24),.43,.106,light)
+  batch(lamps)
   for(let j=0;j<12;j++){
    const a=j*PI/6
    beam(rim,[0,0,0],[5.4*sin(a),5.4*cos(a),0],.064,cream)
@@ -247,6 +305,7 @@ export function borough(K,art,F){
   const pods=group(hub)
   for(let j=0;j<12;j++){
    const a=j*PI/6
+   if(j===6)continue
    const g=group(pods,5.4*sin(a),5.4*cos(a),.24)
    cyl(g,0,-.48,0,.59,.42,.61,j%2?red:jade,8)
    cyl(g,0,0,0,.4,.4,.6,amber,8,true)
@@ -262,8 +321,11 @@ export function borough(K,art,F){
   })
   const dx=new Float32Array(12),dy=new Float32Array(12)
   animate.push(s=>{
-   const a=.14*s.env;rim.rotation.z=a
-   if(!hub.visible)return
+   const a=(s.wheelTime??0)*tau/15;rim.rotation.z=a
+   cradle.position.set(5.4*sin(a),-5.4*cos(a),0)
+   festival.visible=lamps.visible=s.flags[2];lamps.rotation.z=a
+   if(!hub.visible||hub.userData.angle===a)return
+   hub.userData.angle=a
    for(let j=0;j<12;j++){
     const t=j*PI/6
     dx[j]=5.4*(sin(t-a)-sin(t));dy[j]=5.4*(cos(t-a)-cos(t))
@@ -283,7 +345,7 @@ export function borough(K,art,F){
   for(let j=0;j<5;j++){
    const a=j*2.4,r=2.51-j*.36
    const q=group(tree,r*sin(a),1.46+1.37*j,r*cos(a));q.rotation.y=a
-   print(q,0,0,.22,.72,.72,[8,11,4,6,2][j])
+   bow(q,0,0,.22,1.19);orb(q,0,-.33,.22,.21,.247,.21,j%2?red:gold,metal)
   }
  }
  function hedge(p,x,y,z,r,seed){
@@ -339,7 +401,7 @@ export function borough(K,art,F){
    }
    for(let k=0;k<4;k++){
     const X=5.63+k*.62,Z=d*(4.82-.43*k),Y=top(1,i,X,Z)
-    if(Y!==null)hedge(trim,X,Y,Z,.66,k)
+    if(Y!==null&&(i!==2||d>0))hedge(trim,X,Y,Z,.66,k)
    }
   }
   batch(trim)
@@ -348,18 +410,11 @@ export function borough(K,art,F){
   borders(area,p,i)
   const c=center(1,i)
   // Storefronts rotate toward the playable street and frame a different landmark at each stop.
-  const streets=[
-   [[-1.1,-8.56,.28,3,1.16],[1.8,8.41,-2.86,1,1.14],[7.81,5.9,-2.17,0,.99],[7.91,-5.3,-1.06,4,1]],
-   [[-.33,8.95,-2.8,2,1.14],[-1.64,-8.64,.3,4,1.05],[9,-4.34,-1.28,5,.92]],
-   [[-5.81,-8.97,.18,5,.99],[6.94,6.67,-2.47,1,1.2],[7.12,-6.55,-.97,0,1.15]],
-   [[-2.52,8.44,-3,0,1.12],[1.53,-8.7,-.1,2,1.17],[8.67,6,-2.2,3,.97]],
-   [[.9,8.79,-2.98,4,1.2],[-1.41,-8.72,.33,1,.99],[7.4,6.64,-2.37,5,1.1],[7.39,-6.48,-.9,0,1]]
-  ]
   const stores=[]
   for(const [x,z,a,j,r] of streets[i]){
    const shops=group(area)
    store(shops,x,.24,z,a,j,r)
-   batch(shops)
+
    stores.push({shops,x,z,r})
    const X=x+sin(a)*r*2.61,Z=z+cos(a)*r*2.61
    const y=top(1,i,X,Z)
@@ -370,7 +425,7 @@ export function borough(K,art,F){
    const cam=K.camera.position,A=cam.x-s.x,B=cam.z-s.z,L=A*A+B*B
    for(let {shops,x,z,r} of stores){
     const dx=c.x+x-s.x,dz=c.z+z-s.z,u=Math.min(1,Math.max(0,(A*dx+B*dz)/(L||1)))
-    shops.visible=u===0||Math.hypot(dx-u*A,dz-u*B)>2.49*r||s.y+u*(cam.y-s.y)>c.y+6.8*r
+    shops.visible=u===0||Math.hypot(dx-u*A,dz-u*B)>3.36*r||s.y+u*(cam.y-s.y)>c.y+9*r
    }
   })
   const stall=group(area)
@@ -385,15 +440,41 @@ export function borough(K,art,F){
    pool(area,-6.24,(y??0)+.103,3.16*d,3.8,3.8)
    const lamp=group(stall,-6.24,.14,3.16*d);lamp.rotation.y=-1.57
    if(i===2)continue
-   print(lamp,0,1.98,.147,.72,.72,[[7,2],[2,7],[6,6],[10,8],[11,4]][i][d===1?0:1])
+   bow(lamp,0,1.87,.153,.87)
+   for(let run of [-1,1]){
+    const chime=group(lamp,.13*run,1.63,.18)
+    chime.rotation.z=run*.35
+    cyl(chime,0,0,0,.091,.152,.214,gold,10,metal)
+    dot(chime,0,-.12,0,.048,amber)
+   }
    for(let k=0;k<13;k++)rock(lamp,.086*sin(k),.38+.116*k,.086*cos(k),.073,.087,.075,k%2?red:cream)
    const post=group(stall,5.86,.21,d*4.46)
    post.rotation.y=-PI/2
    if(i!==1)bear(post,0,0,.15,.89,d===1?claret:pine)
   }
   batch(stall)
+  for(let d of [-1,1]){
+   glow(area,-6.29,2.69,d*3.16,3.23).material.opacity=.4
+   if(i===1)glow(area,d<0?-3.66:2.79,d<0?3.02:3.3,d<0?-3.85:3.75,2.18).material.opacity=.42
+  }
   if(i===0)express(area,p,animate)
-  if(i===2)wheel(area,p,animate)
+  if(i===2){
+   wheel(area,p,animate)
+   for(let d of [-1,1]){
+    const t=group(p,5.69,.05,d>0?3.06:-6.65)
+    for(let j=0;j<3;j++){
+     cyl(t,0,1.32+j*.85,0,.066,1.21-j*.29,2.32,j%2?pine:jade,10)
+     cyl(t,0,1.53+j*.85,0,.063,1.03-j*.24,2.07,snow,10)
+    }
+    for(let j=0;j<30;j++){
+     const a=j*.693,r=1.24-.03*j
+     dot(t,r*sin(a),.48+.093*j,r*cos(a),.085,j%3?amber:red)
+    }
+    for(let k=0;k<4;k++)box(t,0,4.14,0,.065,.79,.054,light,true).rotation.x=k*PI/4
+    for(let j=0;j<4;j++)parcel(t,-.93,.18,.49*j-.73,.44+j*.057,j%2?claret:pine)
+    glow(area,5.69,4.14,d>0?3.06:-6.65,2.21)
+   }
+  }
   if(i===1||i===4){
    const arch=group(p,i===1?7.25:5.97,0,0);arch.rotation.y=-PI/2
    for(const d of [-1,1]){
@@ -404,7 +485,10 @@ export function borough(K,art,F){
    for(let j=-3;j<=3;j++){
     let y=5.13+.138*j*j
     beam(arch,[j*1.16,y,0],[j*1.16,y-.53,0],.013,gold)
-    print(arch,j*1.16,y-.64,.12,j?.69:1.12,j?.69:1.12,j%2?6:2)
+    const ornament=group(arch,j*1.16,y-.64,.12)
+    if(j%2)orb(ornament,0,0,0,.205,.242,.205,red,metal)
+    else for(let k=0;k<6;k++)box(ornament,0,0,0,.044,j?.54:.96,.061,amber,true).rotation.z=k*PI/6
+    cyl(ornament,0,.19,0,.066,.083,.103,gold,8,metal)
    }
   }
   if(i===3){
@@ -432,5 +516,13 @@ export function borough(K,art,F){
    animate.push(s=>rail.rotation.y=s.env*.73)
   }
  }
- return {build,decorateTree}
+ return {build,decorateTree,store,evergreen}
 }
+
+export const streets=[
+   [[-1.1,-8.56,.28,3,1.16],[1.8,8.41,-2.86,1,1.14],[7.81,5.9,-2.17,0,.99],[7.91,-5.3,-1.06,4,1]],
+   [[-.33,8.95,-2.8,2,1.14],[-1.64,-8.64,.3,4,1.05],[9,-4.34,-1.28,5,.92]],
+   [[-5.81,-8.97,.18,5,.99],[6.94,6.67,-2.47,1,1.2],[4.24,-8.33,-.31,0,.88]],
+   [[-2.52,8.44,-3,0,1.12],[1.53,-8.7,-.1,2,1.17],[8.67,6,-2.2,3,.97]],
+   [[.9,8.79,-2.98,4,1.2],[-1.41,-8.72,.33,1,.99],[7.4,6.64,-2.37,5,1.1],[7.39,-6.48,-.9,0,1]]
+  ]

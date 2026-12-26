@@ -143,3 +143,28 @@ const load=new Expedition(1,JSON.parse(JSON.stringify(ice.save())))
 assert.equal(load.wet,false);assert.ok(load.pearl&&load.found)
 assert.deepEqual(load.cells,[1,.5])
 console.log('PASS charts, fall recovery, obstacle setback, reverse chain, dive checkpoint')
+
+// The clock corridor shares a single time axis with the comet hit test and the scenery.
+{
+ const s=new Expedition(2,{i:1,flags:[true]})
+ const t=Math.PI/.82
+ s.env=t+.6
+ assert.ok(s.winding&&s.press('echo'))
+ s.tick(.6)
+ assert.ok(Math.abs(s.env-t)<.0001)
+ assert.ok(s.press('freeze'))
+ s.tick(.5)
+ assert.ok(Math.abs(s.env-t)<.0001)
+ const {x,y,z}=stairs(2,1)[0]
+ Object.assign(s,{x,y,z})
+ assert.ok(s.press('e')&&s.parts[1]===1)
+ assert.ok(s.press('echo')&&!s.reverse&&!s.freeze)
+ s.tick(.1)
+ assert.ok(s.env>t)
+ const old=new Expedition(2,s.save())
+ assert.equal(old.parts[1],1)
+ assert.ok(!old.reverse)
+ const done=new Expedition(2,{i:1,flags:[true,true]})
+ assert.equal(done.winding,false)
+ console.log('PASS reverse, stop and restart time, comet contact, old progress')
+}

@@ -53,7 +53,7 @@ export function command(s,k){
  if(p===launch){
   const c=s.base;s.wet=false;s.parts[2]=3;s.flags[2]=true
   Object.assign(s,{x:c.x+5.9,y:c.y,z:c.z,vy:0,ground:true,yaw:0,pitch:0,dash:0})
-  s.emit('seal',2);return true
+  s.emit('seal',2);s.emit('tip','冰湾恢复供电 · 左侧栈台可乘摩天轮');return true
  }
  if(Math.abs(a.y-p.y)>1.6||Math.abs(a.z-p.z)>2)return s.fail(depthHint(s))
  if(Math.abs(a.x-p.x)<.48)return s.fail('沿着轨道游到磁芯前方或后方')

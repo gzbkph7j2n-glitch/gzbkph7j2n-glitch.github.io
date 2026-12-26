@@ -1,3 +1,5 @@
+import {bell} from './foundry.mjs'
+import {tideArt} from './tide.mjs'
 import {winterArt} from './noel.mjs'
 import {district} from './district.mjs'
 import {reef} from './reef.mjs'
@@ -31,23 +33,23 @@ export function realm(n,kit){
  if(winter){
   kit.art=winterArt(kit)
   for(const m of [kit.art.enamel,kit.art.glass]){kit.shared.add(m);kit.shared.add(m.map)}
- }
+ }else kit.art=tideArt(kit)
  const build=district(n,kit),chunks=new Map()
  let abyss=null
  // Keep decoration and terrain only at the current stop and the approach to the next stop.
  function stream(s){
-  const wanted=new Set([s.i])
+  const wanted=new Set(s.wet&&kit.lite?[]:[s.i])
   if(s.rail)wanted.add(s.rail.i+(s.rail.d>0?1:0))
-  else if(!s.wet){
+  else if(!s.wet&&s.wheelTime==null){
    const dx=s.x-center(n,s.i).x
    const margin=kit.lite?3.4:1
    if(s.i<4&&s.flags[s.i]&&dx>margin)wanted.add(s.i+1)
    else if(s.i&&dx< -margin&&Math.cos(s.yaw)<-.25)wanted.add(s.i-1)
   }
-  for(const [i,tile] of chunks)if(!wanted.has(i)&&(wanted.size===2||Math.abs(s.x-center(n,i).x)>33)){
+  for(const [i,tile] of chunks)if(!wanted.has(i)&&(s.wet&&kit.lite||wanted.size===2||Math.abs(s.x-center(n,i).x)>33)){
    kit.release(tile.root,kit.shared);chunks.delete(i)
   }
-  if(abyss&&s.i!==2){kit.release(abyss.root,kit.shared);abyss=null}
+  if(abyss&&(s.i!==2||kit.lite&&!s.wet)){kit.release(abyss.root,kit.shared);abyss=null}
   if(s.wet&&!abyss){
    const dive=group(root);kit.reseed(74555)
    abyss={root:dive,draw:reef(dive,kit)}
@@ -64,7 +66,7 @@ export function realm(n,kit){
   }
   return wanted
  }
- const W=winter?512:kit.lite?1024:2048
+ const W=512
  const sky=texture(W,W/2,(g,w,h)=>{
   const grad=g.createLinearGradient(0,0,0,h)
   ;(winter?['#060f35','#143667','#5888af','#967eaa','#2a4269']:['#110935','#332359','#79459d','#e68daa','#362966']).forEach((c,i)=>grad.addColorStop(i/4,c))
@@ -128,6 +130,13 @@ export function realm(n,kit){
      orb(base,-2.6,-.72,d*.71,.91,.14,.5,0x7fa9cd).rotation.y=.76*d
     }
    }
+   if(!winter&&m.act!=='freeze'){
+    kit.art.panel(base,2,0,.018,0,m.r*1.29,m.r*1.29,0,true)
+    for(let b=0;b<12;b++){
+     const a=TAU*b/12
+     box(base,m.r*.92*cos(a),.012,m.r*.92*sin(a),.15,.05,.05,brass,kit.metal).rotation.y=-a
+    }
+   }
    if(!winter&&i===3)for(let a=0;a<12;a++){
     const h=a*PI/6;box(base,1.55*cos(h),-.16,1.55*sin(h),.53,.23,.24,brass).rotation.y=-h
    }
@@ -148,12 +157,24 @@ export function realm(n,kit){
    }
    if(winter&&i===0)gift(head,0,0,0,1.15,[0xffb823,red,ever][j])
    else if(winter&&i===1){
-    cyl(head,0,.57,0,.31,.52,.79,0xfaca46,18)
-    orb(head,0,.91,0,.32,.26,.32,brass);orb(head,0,.12,0,.15,.16,.15,white,true)
-    circle(head,0,.18,0,.51,.06,white,true)
-    for(let d of [-1,1])orb(head,0,1.21,.21*d,.12,.14,.28,red)
+    bell(kit,base,head,j)
    }else if(winter&&i===2){
-    for(let k=-1;k<2;k++)rock(head,0,.4,.36*k,.22,k?.44:.89,.23,0x4dafea).rotation.x=k*.34
+    cyl(base,0,-.071,0,1.74,1.79,.206,0x113959,28)
+    cyl(base,0,.012,0,1.44,1.45,.052,0x347d9e,24)
+    circle(base,0,.06,0,1.48,.085,brass,kit.metal)
+    for(let k=0;k<12;k++){
+     const arm=group(base);arm.rotation.y=k*PI/6
+     box(arm,0,-.084,1.666,.242,.29,.28,brass,kit.metal)
+     cyl(arm,0,.099,1.652,.066,.074,.11,white,6,true)
+     if(k%2)continue
+     box(arm,0,.061,.64,.063,.042,1.28,cyan,true)
+     for(let d of [-1,1])box(arm,d*.122,.066,.868,.048,.04,.349,cyan,true).rotation.y=d*.781
+    }
+    for(let k=-1;k<=1;k++){
+     const sprig=group(head,0,.22,.34*k);sprig.rotation.x=k*.52
+     cyl(sprig,0,.28,0,.009,.226,k?.76:1.12,0x9af2ff,5,true)
+     cyl(sprig,0,-.24,0,.23,.02,.39,0x3786af,5)
+    }
    }else if(winter||m.act==='freeze')star(head,0,.58,0,.6,color)
    else{
     ring(head,0,.59,0,.53,.043,color,true).rotation.y=PI/2
@@ -259,7 +280,13 @@ export function realm(n,kit){
   cyl(echo,0,.85,0,.38,.38,.14,red)
   for(let d of [-1,1])orb(echo,-.3,1.16,.125*d,.038,.038,.038,night)
   cyl(echo,-.4,1.075,0,.01,.065,.29,0xff9521).rotation.z=PI/2
- }else rock(echo,0,.84,0,.46,.9,.46,cyan,true)
+ }else{
+  orb(echo,0,1.19,0,.38,.37,.38,0x5ed2ef,true)
+  cyl(echo,0,.64,0,.23,.43,.65,0x3184b0,12)
+  circle(echo,0,1.67,0,.3,.024,white,true)
+  circle(echo,0,.88,0,.34,.065,brass)
+  for(let d of [-1,1])orb(echo,.34,1.25,.14*d,.06,.055,.053,night)
+ }
  batch(echo)
  const finale=group(root),last=center(n,4)
  finale.position.set(last.x+(winter?.32:7.7),last.y+(winter?9.69:10),last.z)
@@ -270,6 +297,11 @@ export function realm(n,kit){
  batch(finale);glow(finale,0,0,0,12)
  const whale=group(root),tail=group(whale,-3.3,0,0),body=group(whale)
  if(!winter){
+  for(let k=0;k<10;k++){
+   const u=k/10
+   const g=group(body,-.6-2.1*u,.4-.28*u,0)
+   ring(g,0,0,0,1.06-.59*u,.018,brass,kit.metal).rotation.y=PI/2
+  }
   orb(body,.5,0,0,3.05,1.12,1.17,0x5063b2);orb(body,.78,-.42,0,2.67,.77,1.09,0xb9eaff)
   cyl(body,-2.45,0,0,.25,.84,2.63,0x5063b2).rotation.z=PI/2
   for(let d of [-1,1]){
@@ -288,7 +320,7 @@ export function realm(n,kit){
   areas.forEach((g,i)=>{
    g.visible=!s.wet&&wanted.has(i)
   })
-  links.forEach((g,i)=>g.visible=!s.wet&&s.flags[i]&&Math.abs(i-s.i)<2&&!(winter&&i===3&&s.i===4&&!s.rail&&Math.cos(s.yaw)>.24))
+  links.forEach((g,i)=>g.visible=(winter||s.rail||i===s.i||Math.cos(s.yaw)<.4||s.x-center(n,s.i).x< -7.1)&&!s.wet&&s.wheelTime==null&&s.flags[i]&&Math.abs(i-s.i)<2&&!(winter&&i===3&&s.i===4&&!s.rail&&Math.cos(s.yaw)>.24))
   for(const {gate,i} of barriers)gate.visible=s.rail?.i===i||s.i===i
   for(const {disc,phase} of objects)disc.visible=s.phase===phase
   for(let {q,i,j,head,active,base,c,aura,dynamic,m,outline} of jobs){
@@ -296,12 +328,23 @@ export function realm(n,kit){
    if(dynamic){let p=marks(n,i,s.env)[j];q.position.set(p.x-c.x,p.y-c.y,p.z-c.z)}
    const dial=!winter&&i===3
    q.visible=!(winter&&i===2&&j>0&&!s.flags[2])
+   if(winter&&i===0){
+    const cam=kit.camera.position,A=cam.x-s.x,B=cam.z-s.z,u=Math.max(0,Math.min(1,((m.x-s.x)*A+(m.z-s.z)*B)/(A*A+B*B||1)))
+    if(u>.25&&Math.hypot(m.x-s.x-u*A,m.z-s.z-u*B)<m.r+.22&&s.y+1.1+u*(cam.y-s.y-1.1)<m.y+1.62)q.visible=false
+   }
    base.visible=s.flags[i]||winter||i!==0&&i!==4||m.phase===s.phase
    outline.visible=!base.visible
    head.visible=dial?s.flags[i]||!!(s.dials&(1<<j)):j>=s.parts[i]
-   active.visible=!dial&&!(winter&&!i)&&i===s.i&&j===s.parts[i]
+   active.visible=!dial&&!(winter&&(!i||i===2))&&i===s.i&&j===s.parts[i]
    head.position.y=.24+.12*sin(t*2+j)
    head.rotation.y=.45*sin(t+j)
+   if(winter&&i===1){
+    head.visible=true;head.position.y=j?3.49:3.92
+    head.rotation.y=0
+    const struck=s.parts[i]>j
+    head.rotation.x=struck?.38*sin(s.env*4.1+j):.04*sin(s.env*2)
+    active.visible=false
+   }
    aura.material.opacity=.66+.27*sin(t*3)
    active.position.y=.06*sin(3*t)
   }
@@ -311,7 +354,8 @@ export function realm(n,kit){
    g.visible=!s.wet&&!s.collected.has(k)&&Math.abs(p.x-s.x)<32
    g.position.y=p.y+.82+.17*sin(t*2+k)
   })
-  whale.position.set(s.x+16+4*sin(t*.19),s.y+4.7+1.43*sin(t*.67),s.z+10*cos(t*.21))
+  whale.position.set(s.x+23+4*sin(t*.19),s.y+5.22+2.43*sin(t*.47),s.z+13*cos(t*.19))
+  whale.scale.setScalar(s.i===4?1.48:1)
   whale.rotation.y=PI/2+.42*sin(t*.21);whale.rotation.z=.14*cos(t*.67);tail.rotation.z=.42*sin(t*1.55)
   finale.visible=f>0;finale.rotation.set(t*.4,PI/2,.4);finale.scale.setScalar(.01+f)
  }

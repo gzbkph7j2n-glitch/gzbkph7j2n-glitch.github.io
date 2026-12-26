@@ -1,3 +1,5 @@
+import {alpine} from './alpine.mjs'
+import {height as snowHeight,bend,bridgeX} from './powder.mjs'
 import {azimuth} from './look.mjs'
 import {realm} from './realms.mjs'
 import * as T from './vendor/three.module.min.js'
@@ -83,6 +85,18 @@ export async function build(canvas,progress=()=>{}){
  const relief=(map,bumpScale,roughness=.83)=>new T.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale,roughness,side:T.DoubleSide})
  const surface=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const slate=relief(rockTex,.047),timber=relief(woodTex,.021),moss=relief(grassTex,.032),metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.33,metalness:.35})
+ // Analytic warm window and blue sky reflections for brass, without a cube map.
+ const frostMetal={value:0}
+ metal.onBeforeCompile=shader=>{
+  shader.uniforms.frostMetal=frostMetal
+  shader.fragmentShader='uniform float frostMetal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 ray=reflect(-normalize(vViewPosition),normalize(normal));
+    float strip=pow(max(0.,1.-abs(ray.y-.28)),9.);
+    float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+    outgoingLight+=frostMetal*(diffuseColor.rgb*(.12+.76*strip)+edge*vec3(.24,.28,.37));
+    #include <opaque_fragment>
+  `)
+ }
  const bright=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
  const halo=texture(96,96,(g,w)=>{let s=g.createRadialGradient(48,48,1,48,48,47);s.addColorStop(0,'#fffce8');s.addColorStop(.19,'#ffc45296');s.addColorStop(.52,'#fbce682e');s.addColorStop(1,'#ffb33100');g.fillStyle=s;g.fillRect(0,0,w,w)})
  const shadowMap=texture(64,64,g=>{let a=g.createRadialGradient(32,32,0,32,32,32);a.addColorStop(0,'#112d26cf');a.addColorStop(1,'#12272200');g.fillStyle=a;g.fillRect(0,0,64,64)})
@@ -760,7 +774,7 @@ export async function build(canvas,progress=()=>{}){
    release(forest.root,core,[bg]);forest=null;bg=null
   }else{
    const old=realms[current]
-   release(old.root,core,[old.sky,old.panorama,...old.extra])
+   release(old.root,core,[old.sky?.isTexture?old.sky:null,old.panorama,...old.extra])
    realms[current]=null
   }
   scene.background=null
@@ -771,7 +785,8 @@ export async function build(canvas,progress=()=>{}){
   if(level===current)return
   unload();current=level;follow=0;seed=32140+level*317
   if(level){
-   realms[level]=realm(level,{camera,scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand,timber,metal,slate,lite,core,release,reseed:v=>{seed=v}})
+   const kit={renderer,camera,scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand,timber,metal,slate,lite,core,release,reseed:v=>{seed=v}}
+   realms[level]=level===3?alpine(kit):realm(level,kit)
    scene.background=realms[level].sky
   }else{
    forest=makeForest(group(scene))
@@ -871,21 +886,26 @@ export async function build(canvas,progress=()=>{}){
  function draw(s,dt,photo,end){
   const level=s.level||0,winter=level===1
   activate(level)
+  frostMetal.value=winter?(s.wet?.44:1.):0
   time+=dt;const t=time,f=s.fold,night=level||photo.night,restore=s.flags[4]?clamp(end/4,0,1):0
-  let walking=s.speed>.008&&s.ground
+  let walking=!s.ski&&s.speed>.008&&s.ground
   if(walking)stride+=dt*13
   yaw+=Math.atan2(sin(Math.atan2(...s.dir)-yaw),cos(Math.atan2(...s.dir)-yaw))*(1-Math.exp(-dt*15))
   lumi.position.set(s.x,s.y+.055,s.z);pivot.rotation.y=yaw
   const under=s.terrain?.h??-10
   shade.position.set(s.x,under+.096,s.z)
   shade.scale.setScalar(clamp(1-.14*(s.y-under),.18,1))
-  shade.visible=!s.swing&&!s.climbing&&!s.rail&&under>-9
+  shade.visible=!s.swing&&!s.climbing&&!s.rail&&(under>-9||s.ski)
   pivot.position.y=(walking?.056*Math.abs(cos(stride)):.017*sin(t*2.6))
   let gait=walking?sin(stride):0
   const flex=(bone,x,z=0)=>{let b=bones[bone];b.quaternion.copy(b.userData.base).multiply(qtemp.setFromEuler(new T.Euler(x,0,z)))}
-  flex('Boot_L',s.ground?gait*.69:.68);flex('Boot_R',s.ground?-gait*.69:-.32)
+  flex('Boot_L',s.ground||s.wheelTime!=null?gait*.69:.68);flex('Boot_R',s.ground||s.wheelTime!=null?-gait*.69:-.32)
   flex('Arm_L',s.swing?-2.53:-gait*.51);flex('Arm_R',s.swing?-.65:gait*.39);flex('Lantern',-.58*gait)
   flex('Head',.052*sin(t*1.9),.045*sin(t*1.8));flex('Chest',walking?-.095:0)
+  if(s.ski){
+   flex('Chest',-.34,s.bank);flex('Arm_L',.53,.64);flex('Arm_R',.56,-.68)
+   flex('Boot_L',.085);flex('Boot_R',-.062);flex('Head',.14,-s.bank*.59)
+  }
   if(s.climbing){
    let up=sin(9*s.y)
    flex('Arm_L',-2.69+.37*up);flex('Arm_R',-2.69-.37*up)
@@ -899,12 +919,13 @@ export async function build(canvas,progress=()=>{}){
    flex('Arm_L',-.15,1.04);flex('Arm_R',-.19,-1.13);flex('Boot_L',.47);flex('Boot_R',-.42);flex('Chest',-.31,.16*sin(t*5))
   }
   if(s.swing){flex('Arm_R',-2.52);flex('Boot_R',.32);flex('Chest',.22*cos(s.swing.t*PI))}
-  if(s.dash>0)flex('Chest',-.44)
+  if(s.dash>0&&!s.ski)flex('Chest',-.44)
   if(s.slam)flex('Chest',-.68)
   fire.material.opacity=.73+.12*sin(t*11)
+  const minSpeed=Math.min(1,s.speed*.1)
   for(let k=0;k<n;k++){
-    let u=k/(n-1),a=u*8-t*7,l=(s.rail?1.84:walking||s.swing?1.28:.84)*u
-    let x=-.26-.65*u+.16*u*sin(a*.67),y=.86+u*(walking||s.rail||s.swing?.045:-.38)+u*.13*sin(a),z=-.2-l
+    let u=k/(n-1),a=u*8-t*7,l=(s.ski?1.2+minSpeed*.76:s.rail?1.84:walking||s.swing?1.28:.84)*u
+    let x=-.26-.65*u+.16*u*sin(a*.67),y=.86+u*(walking||s.rail||s.swing||s.ski?.045:-.38)+u*.13*sin(a),z=-.2-l
     pts.set([x,y+.085,z,x+.06*sin(a),y-.11,z-.053],k*6)
   }
   ribbon.attributes.position.needsUpdate=true;ribbon.computeVertexNormals()
@@ -920,20 +941,31 @@ export async function build(canvas,progress=()=>{}){
     dustPos[i*3+1]=winter?9-((y+2+t*(1.5+i%4*.27))%12):((y+2+t*(.114+restore*.25))%10)-2
     dustPos[i*3+2]=z+.41*cos(t+i)
   }
-  dustGeo.attributes.position.needsUpdate=true;dust.material.color.set(winter?0xcaf5ff:level?0xffbaff:0xffeb9d);dust.material.size=(winter?.208:.135)+.29*restore+sin(f*PI)*.45
+  dustGeo.attributes.position.needsUpdate=true;dust.material.color.set(winter?0xcaf5ff:level?0xffbaff:0xffeb9d);dust.material.size=(winter?s.wet?.115:.302:.135)+.29*restore+sin(f*PI)*.45
 
   const endPan=photo.final?clamp(end/5,0,1):0
   const cx=s.x,cz=s.z
-  const pitch=clamp((s.wet?.26:s.hanging?.19:s.climbing?.23:s.rail?.43:s.swing?.22:level===2?.36:winter?.26:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
+  const pitch=clamp((s.ski?.176:s.wheelTime!=null?.14:s.wet?.26:s.hanging?.19:s.climbing?.23:s.rail?.43:s.swing?.22:level===2?.225:winter?.26:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
   const az=azimuth(s.yaw,photo.yaw,s.swing?1.41*sin(PI*s.swing.t)**.65:0,endPan,f)
-  const h0=((s.wet?6.3:level===2?9.4:winter?8.4:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
+  const h0=((s.ski?6.16:s.wet?6.3:level===2?9.4:winter?8.4:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
   const height=(1-f)*h0+f*Math.max(9.7,8.8/aspect)*(photo.lensZoom??photo.zoom),dist=(1-f)*h0*(s.rail?.89:1.018)+f*48
-  const lead=photo.on?0:f*1.25+(1-f)*(s.climbing?.08:s.rail?1.7:1.36)
+  const lead=photo.on||s.wheelTime!=null?0:f*1.25+(1-f)*(s.climbing?.08:s.rail?1.7:1.36)
   target.set(s.x+(photo.pan||0)*f+lead*cos(s.yaw),s.y+1.13+2.24*endPan-(s.swing?.31*sin(s.swing.t*PI):0)+(s.climbing?.68:0),s.z+lead*sin(s.yaw)*(1-f))
   if(!follow||Math.abs(target.y-look.y)>10||Math.abs(target.x-look.x)>5||s.turn||f>0||photo.on||photo.final||dt>.18){look.copy(target);follow=1}
   else look.lerp(target,1-Math.exp(-dt*12))
   offset.set(sin(az)*cos(pitch),sin(pitch),cos(az)*cos(pitch)).multiplyScalar(dist)
-  camera.position.copy(look).add(offset);camera.lookAt(look)
+  camera.position.copy(look).add(offset)
+  if(winter&&!s.wet)camera.position.y=Math.max(camera.position.y,s.base.y+(Math.abs(camera.position.z-s.base.z)>5.5?1.76:.97))
+  if(s.ski){
+   let pos=camera.position
+   pos.y=Math.max(pos.y,snowHeight(pos.x,pos.z)+1.78)
+   if(!photo.on){
+    for(const x of bridgeX){
+     if(Math.abs(pos.x-x)<2.35&&Math.abs(pos.z-bend(x))<9.8)pos.y=Math.min(pos.y,3.19)
+    }
+   }
+  }
+  camera.lookAt(look)
   camera.near=.09;camera.far=180;camera.aspect=aspect
   baseCamera.aspect=aspect;baseCamera.near=camera.near;baseCamera.far=180
   baseCamera.fov=Math.atan(height/(dist*2))*360/PI;baseCamera.updateProjectionMatrix()
@@ -954,10 +986,18 @@ export async function build(canvas,progress=()=>{}){
   sun.intensity=(night?1.12:2.91)+restore*.65;rim.intensity=night?.54:1.24
   sun.color.lerp(new T.Color(night?0xadcfff:[0xffedc4,0xffce8a,0xffdeff,0xe2fffa,0xffc494][s.i]),.055)
   sun.position.set(cx+6,16+s.y,cz-12);sun.target.position.set(cx,s.y,cz)
-  lantern.position.copy(lumi.position);lantern.position.y+=.46;lantern.position.z-=.49;lantern.intensity=night?2:1
+  lantern.distance=2.26;lantern.color.set(0xff9224);lantern.position.copy(lumi.position);lantern.position.y+=.46;lantern.position.z-=.49;lantern.intensity=night?2:1
   dust.position.set(cx,s.y,cz)
   renderer.localClippingEnabled=f>.76
-  if(level){
+  if(s.ski){
+   scene.fog.color.set(s.dusk?0x43568d:0xb6ccea);scene.fog.density=s.dusk?.015:.0127
+   hemi.color.set(s.dusk?0x8698ea:0xc1dbff);hemi.intensity=s.dusk?1.09:1.81
+   sun.color.set(s.dusk?0x8bbefe:0xffdeba);sun.intensity=s.dusk?1.37:2.18
+   sun.position.set(cx+14,s.y+12,cz-7)
+   rim.intensity=s.dusk?.56:.64
+   lantern.intensity=s.dusk?3:.9;dust.material.size=.157
+   realms[level].draw(s,t,restore,yaw)
+  }else if(level){
    scene.backgroundIntensity=1
    scene.fog.density=photo.final?.016:.025
    scene.fog.color.set(winter?0x3f6798:0x755099)
@@ -968,18 +1008,28 @@ export async function build(canvas,progress=()=>{}){
    rim.intensity=1.45
    scene.background=realms[level].sky
    const pano=realms[level].panorama
+   if(!winter&&pano?.ready){
+    const wide=clamp(aspect*.373,.44,.97),h=Math.min(1,wide*2.50/aspect)
+    pano.repeat.set(wide,h)
+    pano.offset.set(.5-.5*wide+.19*sin(-az-PI/2)+.048*sin(.1*s.x)+.096,clamp(1-h-.5*pitch,0,1-h))
+    scene.background=pano;scene.fog.color.set(0x526e9a);scene.fog.density=.022
+    hemi.color.set(0xc9e6ff);hemi.intensity=1.63;sun.color.set(0xffd694);sun.intensity=2.46
+   }
    if(winter&&pano?.ready&&!s.wet){
     const wide=clamp(aspect*.39,.4,.98)
     pano.repeat.set(wide,Math.min(1,wide*2.5/aspect))
     pano.offset.x=.5-.5*wide+.23*sin(-az-PI/2)+.12*sin(s.x*.061)
     pano.offset.y=clamp(.14-pitch*.55,0,1-pano.repeat.y)
     scene.background=pano
-    hemi.color.set(0xb2cafd);hemi.intensity=1.57
-    sun.color.set(0xffc88c);sun.intensity=2.23;rim.color.set(0xffaf56)
+    scene.fog.color.set(0x48628d);scene.fog.density=photo.final?.018:.027
+    hemi.color.set(0x94aeee);hemi.intensity=1.07
+    sun.color.set(0xb1d5ff);sun.intensity=1.73;rim.intensity=.91;rim.color.set(0xffaf56)
    }
    if(s.wet){
-    scene.fog.density=.057;scene.fog.color.set(0x075674);scene.background=scene.fog.color
-    hemi.color.set(0x8cefee);sun.color.set(0x94edff);sun.intensity=2.6;lantern.intensity=3.6
+    scene.fog.density=.079;scene.fog.color.set(0x073647);scene.background=scene.fog.color
+    hemi.color.set(0x51aaa7);hemi.intensity=.89;sun.color.set(0x77dfea);sun.intensity=1.24;rim.intensity=.4
+    lantern.distance=5.8;lantern.intensity=15;lantern.color.set(0xb5ffef)
+    lantern.position.x+=1.3*cos(s.yaw);lantern.position.z+=1.3*sin(s.yaw)
    }
    realms[level].draw(s,t,restore)
   }else{

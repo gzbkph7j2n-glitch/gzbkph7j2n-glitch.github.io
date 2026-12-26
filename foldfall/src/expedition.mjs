@@ -1,7 +1,7 @@
 import {floor,dive,swim,command,depthHint,target} from './lagoon.mjs'
 import {clamp} from './valley.mjs'
-export const chapters=['风谷群岛','圣诞雪镇','月海星宫']
-export const regions=[null,['雪松邮局','双铃钟楼','冰下藏湾','极光悬链站','平安夜之树'],['月相花园','流星回廊','双生镜湖','逆转星盘','鲸歌神殿']]
+export const chapters=['风谷群岛','圣诞雪镇','月海钟城']
+export const regions=[null,['雪松邮局','双铃钟楼','冰下藏湾','极光悬链站','平安夜之树'],['月相花园','钟摆回廊','双生镜湖','逆转星盘','鲸歌神殿']]
 const {sin,cos,PI,hypot,abs}=Math
 export const center=(n,i)=>({x:i*34,y:(n===1?[0,-4,-7,-5,-9]:[0,4,7,11,16])[i],z:[0,-8,5,-6,0][i]})
 export function route(n,i,t){
@@ -88,7 +88,7 @@ export class Expedition{
   this.cells=[0,1].map(j=>clamp(+file.cells?.[j]||0,0,1))
   if(n===1&&!this.flags[2])this.parts[2]=0
   this.dials=file.dials==null?2:file.dials&7
-  this.clock=this.env=this.stepTime=this.fold=0;this.side=false
+  this.reverse=false;this.clock=this.env=this.stepTime=this.fold=0;this.side=false
   this.reset()
  }
  save(){return {cells:this.cells,found:this.found,pearl:this.pearl,flags:this.flags,parts:this.parts,collected:[...this.collected],i:this.i,phase:this.phase,dials:this.dials}}
@@ -99,7 +99,7 @@ export class Expedition{
   this.resume()
  }
  resume(){
-  this.echo=null
+  this.wheelTime=null;this.reverse=false;this.echo=null
   if(this.parts[this.i]&&!this.flags[this.i]&&this.items[0].act==='echo')this.echo=this.items[0]
 
  }
@@ -109,6 +109,7 @@ export class Expedition{
  get task(){return this.flags[this.i]?null:this.items[this.parts[this.i]]}
  get location(){return regions[this.level][this.i]}
  get canFold(){return this.wet||this.hanging||!this.magnet}
+ get winding(){return this.level===2&&this.i===1&&!this.flags[1]&&!this.rail}
  get lens(){return this.level===2&&this.i===2&&!!this.echo}
  get reflected(){if(this.locked&&this.freeze)return this.locked;const c=this.base;return {x:2*c.x-this.x,y:this.y,z:2*c.z-this.z}}
  get puzzle(){return this.level===2&&this.i===3&&!this.flags[3]}
@@ -141,7 +142,11 @@ export class Expedition{
   return best
  }
  near(p,r=1.61){return !!p&&dist(this,p)<r&&abs(this.y-p.y)<.85}
+ get boarding(){
+  return this.level===1&&this.i===2&&this.flags[2]&&!this.wet&&!this.rail&&this.ground&&this.near({...this.base,x:this.base.x+7,z:this.base.z-4.55},1.88)
+ }
  get action(){
+  if(this.wheelTime!=null||this.boarding)return {kind:'wheel'}
   if(!this.ground||this.rail)return null
   if(this.task&&(this.near(this.task)||this.nearby))return {kind:'task'}
   for(const d of [1,-1]){
@@ -153,7 +158,7 @@ export class Expedition{
  }
  get objective(){
   if(this.wet){const p=target(this),c=this.base;return {...p,x:p.x+c.x,y:p.y+c.y+floor,z:p.z+c.z}}
-  if(this.rail)return null
+  if(this.rail||this.wheelTime!=null)return null
   const i=this.i
   if(this.puzzle)return {...this.base,name:'三环同亮'}
   if(this.lens&&this.parts[2]===2&&!(this.locked&&this.freeze))return this.items[1]
@@ -171,6 +176,8 @@ export class Expedition{
   return p?{...p,name:'光灵'}:null
  }
  get hint(){
+  if(this.wheelTime!=null)return '乘坐摩天轮 · 拖动环顾，互动可提前下车'
+  if(this.boarding)return '摩天轮已通电 · 按互动登上金色吊篮'
   if(this.wet)return depthHint(this)
   const p=this.task,a=this.action,j=this.parts[this.i]
   if(this.rail){
@@ -184,14 +191,14 @@ export class Expedition{
   if(!p)return this.i===4?'点地名查看路线，或寻找光灵':stepping(this.level,this.i)?'看星阶的颜色，落地前切换月相':'去前方金环，按互动出发'
   if(this.level===1)return [
    '邮戳顺序：日光、炉火、松针 · '+j+'/3',
-   !j?'跳上西钟台，留个雪人压住绳索':this.near(p)?(this.sync?'钟锤居中！现在按互动':'等摆锤划过中心 · 可用定时'):'踏上亮起的木桥，去东钟台',
+   !j?'跳上西钟台，留影拉紧绳索升起木桥':this.near(p)?(this.sync?'钟锤居中！现在按互动':'等摆锤划过中心 · 可用定时'):'踏上亮起的木桥，去东钟台',
    '跳到蓝冰上方，空中下砸潜入水底',
    !j?'登上左侧绞盘，互动启动升降台':this.freeze?'跳上高台，靠近飞星互动':'乘升降台上山，定住飞星再互动',
    !j?'留影压住树根的雪花纹章':j===1?'沿树旁亮起的木台向上，点亮树灯':'从树灯后方绕到顶层，挂上星星'
   ][this.i]
   return [
    '同色平台才能落脚 · '+p.name+' · '+(p.phase?'金月':'蓝月'),
-   (j?'金星入东环':'蓝星入西环')+'时定住，再同色互动',
+   (j?'金星入东环':'蓝星入西环')+'时定住，同色互动 · '+(this.reverse?'回拨中':'错过可回拨'),
    !j?'在西岸镜心留影，唤醒镜像':j===1?'登北镜，切金月与对岸镜像共鸣':this.locked&&this.freeze?'赶到南镜，切蓝月互动 · '+this.freeze.toFixed(1)+' 秒':this.freezeCD?'回北镜，等定时恢复':'站回北镜，按定时锁住对岸的影子',
    '下砸会翻转相邻环 · '+[1,2,4].map(b=>this.dials&b?'◆':'◇').join('  ')+' · 全亮解锁',
    !j?'切金月，跳上潮汐之眼留影':j===1?'切蓝月，借上升气流跳上鲸背互动':'向星门跳，落地前切金月并互动'
@@ -230,7 +237,17 @@ export class Expedition{
   }else{this.emit('tone',p.j);this.emit('tip',p.act==='echo'?'留影已就位':p.name+'已启动');this.emit('camp')}
   return true
  }
+ disembark(){
+  const c=this.base
+  Object.assign(this,{x:c.x+6.42,z:c.z-4.55,y:c.y+top(1,2,6.42,-4.55),wheelTime:null,ground:true,vy:0,speed:0,yaw:1.54,pitch:0})
+  this.emit('land')
+ }
  press(k){
+  if(this.wheelTime!=null){if(k==='e'){this.disembark();return true}return false}
+  if(k==='e'&&this.boarding){
+   Object.assign(this,{wheelTime:0,x:this.base.x+8.49,y:this.base.y+.77,z:this.base.z-4.55,ground:false,vy:0,speed:0,dash:0,yaw:0,pitch:0,dir:[-1,0]})
+   this.emit('tone',1);return true
+  }
   if(this.wet&&k!=='dash'&&k!=='freeze')return command(this,k)
   if(this.hanging){
    const r=this.rail,g=r.checks[r.next]
@@ -265,6 +282,11 @@ export class Expedition{
     this.locked=this.reflected
    }
    this.freeze=this.locked?6:4;this.freezeCD=this.freeze+1.5;this.emit('tone',2);return true}
+  if(k==='echo'&&this.winding){
+   this.reverse=!this.reverse;this.freeze=0;this.freezeCD=0
+   this.emit('tip',this.reverse?'回拨中 · 彗星进入光圈时按定时':'顺行 · 彗星进入光圈时按定时')
+   return true
+  }
   if(k==='echo'||k==='e'){
    const a=this.action
    if(k==='e'&&a?.kind==='ride'){
@@ -310,7 +332,14 @@ export class Expedition{
   this.clock+=dt
   for(const k of ['freeze','freezeCD','dash','cool','impact','pulse','hit','magnet','grace'])this[k]=Math.max(0,this[k]-dt)
   const old=this.env
-  if(!this.freeze)this.env+=dt
+  if(!this.freeze)this.env+=this.reverse&&this.winding?-dt:dt
+  if(this.wheelTime!=null){
+   this.wheelTime+=dt
+   if(this.wheelTime>=15)return this.disembark()
+   const a=this.wheelTime*PI*2/15,c=this.base
+   this.x=c.x+8.49;this.y=c.y+.77+5.4*(1-cos(a));this.z=c.z-4.55+5.4*sin(a)
+   return
+  }
   if(this.wet)return swim(this,dt,u,v)
   if(this.rail)this.ride(dt,u)
   else{

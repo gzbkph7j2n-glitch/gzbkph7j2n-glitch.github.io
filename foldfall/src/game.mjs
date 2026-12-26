@@ -1,3 +1,4 @@
+import {Powder,spots} from './powder.mjs'
 import {frameAdvisor} from './pacing.mjs'
 const advisor=frameAdvisor()
 import {profiles} from './budget.mjs'
@@ -37,7 +38,7 @@ function emit(k,data){
  if(['step','jump','land','grind','clasp','swing'].includes(k)){sound.fx(k);return}
  if(k==='light'){sound.fx(k);tell(s.collected.size===15?'光灵都回家了':'光灵回到了提灯里')}
  if(k==='shift'){sound.fx(k);sound.adapt(s.i,data)}
- if(k==='arrive')tell(places()[data])
+ if(k==='arrive')tell(level===2&&data===1?'错过彗星时，按回拨让时间倒流。':places()[data])
  if(k==='sun'){sound.fx(k);tell('日之印已亮，荡到对岸寻找月印')}
  if(k==='seal'){sound.fx(k);tell(level?(level===1?['礼物装上了雪橇','双铃齐鸣','藏湾通电，极光站亮了','飞星落进了提灯']:['三轮月亮重合了','流星化成了星阶','双星相映','星盘已归位'])[data]:['拱门已苏醒　·　可以折叠世界了','风帆转动了','钟声传遍山谷','日月重逢　·　听见海潮了吗'][data])}
  if(k==='final'){sound.fx(k);photo.final=true;end=0;release();$('hud').hidden=true}
@@ -80,28 +81,45 @@ function writeLabel(id,value){
  const node=$(id)
  if(node.textContent!==value)node.textContent=value
 }
+const skiLabels={jump:'跳跃',dash:'加速',slam:'刹车',echo:'看景',freeze:'选景',shift:'极光',e:'山顶'}
+let returning=null
+function enterSnow(){
+ if(playing&&level===1&&!s.ski)returning={s,trial,trialStart,end}
+ else returning=null
+ begin(1,false,0,true)
+}
+function skiMap(){
+ modal('自由滑雪 · 选景','雪坡、河道与冰湖互相连通。可以一路滑过去，也可以直接选个起点。<br>推摇杆自由滑行，松手后会滑一段。点刹车停下，拖动画面环顾，观察和拍照时会停在原地。',spots.map(([title],i)=>[title,()=>{s.reset(i);tell(title)}]))
+}
+function leaveSnow(){
+ if(!returning)return home()
+ const r=returning;returning=null
+ s=r.s;trial=r.trial;trialStart=r.trialStart;end=r.end
+ $('game').dataset.realm=1;release();notice=0;ui();sound.adapt(s.i,s.side)
+ document.querySelector('.keyguide').textContent='WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift 摇铃 / 切极'
+}
 function ui(){
  coach()
  const obj=s.objective
  const theta=obj?Math.atan2(obj.z-s.z,obj.x-s.x)-s.yaw-Math.PI/2:0
  $('needle').style.transform='rotate('+theta+'rad)'
  $('needle').hidden=!obj||s.side
- writeLabel('chapter',obj?obj.name:chapters[level])
- writeLabel('name',(trial?'试玩 · ':'')+s.location)
- writeLabel('count',s.collected.size+' / 15')
+ writeLabel('chapter',s.ski?'自由滑雪':obj?obj.name:chapters[level])
+ writeLabel('name',(trial&&!s.ski?'试玩 · ':'')+s.location)
+ writeLabel('count',s.ski?'选景':s.collected.size+' / 15')
  let msg=s.hint
  if(touchMode())msg=msg.replaceAll('按 Shift ','点').replaceAll('Shift ','点').replaceAll('按 E ','按互动').replaceAll('空格','跳跃')
  writeLabel('hint',msg)
- writeLabel('progress',s.flags.map(a=>a?'◆':'◇').join(' '))
- writeLabel('view',s.turn?'✧':s.side?'侧 影':label(level))
+ writeLabel('progress',s.ski?'':s.flags.map(a=>a?'◆':'◇').join(' '))
+ writeLabel('view',s.ski?(s.dusk?'极光之夜':'冬日晴空'):s.turn?'✧':s.side?'侧 影':label(level))
  for(const button of document.querySelectorAll('[data-act]')){
   const k=button.dataset.act
   const original=button.dataset.original||(button.dataset.original=button.getAttribute('aria-label'))
-  const normal=k==='shift'? (level===1?'摇铃':level===2?(s.phase?'金月':'蓝月'):s.side?'展开':'折叠'):k==='e'?(level?(s.action?.kind==='ride'?(level===1?'雪橇':'星轨'):'互动'):s.rail?'掉头':s.climbing?'攀爬':({rail:'滑轨',climb:'攀爬',rope:'荡绳'})[s.action?.kind]||'互动'):original
-  const label=level?control(s,k,normal):normal
+  const normal=k==='shift'? (level===1?'摇铃':level===2?(s.phase?'金月':'蓝月'):s.side?'展开':'折叠'):k==='e'?(level?(s.action?.kind==='wheel'?(s.wheelTime!=null?'下车':'乘坐'):s.action?.kind==='ride'?(level===1?'雪橇':'星轨'):'互动'):s.rail?'掉头':s.climbing?'攀爬':({rail:'滑轨',climb:'攀爬',rope:'荡绳'})[s.action?.kind]||'互动'):original
+  const label=s.ski?(k==="shift"&&s.dusk?"晴天":skiLabels[k]):level?control(s,k,normal):normal
   if(k==='shift')button.dataset.pole=s.wet||s.hanging?(s.pole?'red':'blue'):''
   if(button.dataset.label!==label){button.dataset.label=label;button.setAttribute('aria-label',label)}
-  button.classList.toggle('dim',!!(s.hanging&&k!=='jump'&&k!=='shift'||s.turn||s.side&&k!=='shift'&&k!=='e'&&k!=='jump'||k==='freeze'&&s.freezeCD&&!s.freeze||k==='dash'&&s.cool||k==='shift'&&(!s.canFold&&!s.side)))
+  button.classList.toggle('dim',!s.ski&&!!(s.hanging&&k!=='jump'&&k!=='shift'||s.turn||s.side&&k!=='shift'&&k!=='e'&&k!=='jump'||k==='freeze'&&s.freezeCD&&!s.freeze||k==='dash'&&s.cool||k==='shift'&&(!s.canFold&&!s.side)))
   button.classList.toggle('ready',!!(k==='freeze'&&s.freeze||k==='e'&&(s.action||s.rail)||k==='echo'&&s.echo||k==='shift'&&(s.side||s.magnet||s.phase)))
  }
  $('message').style.opacity=Math.min(1,notice*2)
@@ -110,18 +128,19 @@ function chapterMenu(){
  const icons=[
  '<path d="M4 48Q37 11 75 44T152 40V66H0Z" fill="#79a286"/><path d="M65 49L71 22H80L86 49M71 22L76 14L81 22" fill="#fbebbd"/><path d="M58 5L94 41M58 41L94 5" stroke="#ffe6a2" stroke-width="4"/>',
  '<path d="M0 49Q48 31 90 44T152 36V66H0Z" fill="#cee6fa"/><path d="M75 7L57 34H64L51 48H99L86 34H93Z" fill="#185056"/><path d="M75 3L78 9L85 9L79 14L81 20L75 16L69 20L71 14L65 9L72 9Z" fill="#ffdf80"/><path d="M60 30L91 42M90 30L62 43" stroke="#ffbf72" stroke-dasharray="2 4" stroke-width="3"/>',
- '<circle cx="76" cy="31" r="22" fill="#ffcab3"/><ellipse cx="76" cy="31" rx="43" ry="9" fill="none" stroke="#fff3b2" stroke-width="2" transform="rotate(-23 76 31)"/>'
+ '<path d="M0 55H152V62H0Z M19 55V26L25 10L31 26V55 M121 55V26L127 10L133 26V55" fill="#0c3041"/><path d="M0 50H152M25 26V42M127 26V42" stroke="#f6c577" stroke-width="2"/><g transform="translate(76 31)"><circle r="26" fill="#0b3245" stroke="#dea35e" stroke-width="3"/><circle r="20" fill="#f5db9e" stroke="#ab6626" stroke-width="2"/><path d="M0 -17V-13 M0 13V17 M-17 0H-13 M13 0H17 M-9 -7L0 0L11 -11" fill="none" stroke="#4f2a26" stroke-width="2"/><circle r="2.6" fill="#ce7828"/></g>'
  ]
  modal('选择关卡','<div class="chapters">'+chapters.map((a,i)=>{
   const data=book.load(i),lock=i>book.unlocked
   return '<button data-level="'+i+'" '+(lock?'disabled':'')+'><svg viewBox="0 0 152 62">'+icons[i]+'</svg><strong>'+label(i)+'</strong><span>'+(lock?'通关上一关解锁':(data.flags?.[4]?'已唤醒':data.flags?'继续':'出发')+'　✧ '+(data.collected?.length||0)+'/15')+'</span></button>'
- }).join('')+'</div>',[['试玩圣诞街',()=>begin(1,false,0)],['试玩冰下藏湾',()=>begin(1,false,2)],['试玩双生镜湖',()=>begin(2,false,2)]])
+ }).join('')+'</div>',[['试玩圣诞街',()=>begin(1,false,0)],['试玩冰下藏湾',()=>begin(1,false,2)],...regions[2].map((name,i)=>[i===0?'试玩月海钟城':'试玩'+name,()=>begin(2,false,i)]),['自由滑雪 · 探景',enterSnow]])
  for(const b of document.querySelectorAll('[data-level]'))b.onclick=()=>{close();begin(+b.dataset.level)}
 }
 function map(){
+ if(s.ski)return skiMap()
  if(practice)return manual()
  if(level){
-  return modal(label(level),'<div class="route">'+places().map((a,i)=>'<span class="'+(s.i===i?'here':'')+'">'+(s.flags[i]?'✦ ':'◇ ')+a+'</span>').join('')+'</div>'+diagram(s),[['操作',manual],['选择关卡',chapterMenu]])
+  return modal(label(level),'<div class="route">'+places().map((a,i)=>'<span class="'+(s.i===i?'here':'')+'">'+(s.flags[i]?'✦ ':'◇ ')+a+'</span>').join('')+'</div>'+diagram(s),[...(level===1?[['自由滑雪 · 探景',enterSnow]]:[]),['操作',manual],['选择关卡',chapterMenu]])
  }
  const m=playing?s:new Journey(read())
  const route=(line,rail=false)=>Array.from({length:48},(_,j)=>{const p=curve(line,j/47,rail);return p.x+','+p.z}).join(' ')
@@ -132,7 +151,8 @@ function map(){
 }
 $('stages').onclick=chapterMenu
 $('location').onclick=map
-function begin(index=book.next,restart=false,sample=null){
+function begin(index=book.next,restart=false,sample=null,snow=false){
+ if(!snow)returning=null
  if(index<0||index>2||sample===null&&index>book.unlocked)return
  advisor.reset();trial=sample!==null;trialStart=sample??0
  release();guide=null;practice=null;preview=observing=false;level=index;paused=false;notice=0
@@ -140,14 +160,19 @@ function begin(index=book.next,restart=false,sample=null){
  Object.assign(photo,{on:false,final:false,yaw:0,pitch:0,zoom:1})
  const file=trial?{i:sample,flags:Array.from({length:5},(_,j)=>j<sample)}:restart?{}:read()
  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
- s=level?new Expedition(level,file,emit):new Journey(file,emit);end=s.flags[4]?6:0;photo.final=false
+ s=snow?new Powder(k=>k==='echo'?camera(true,true):skiMap()):level?new Expedition(level,file,emit):new Journey(file,emit);end=s.flags[4]?6:0;photo.final=false
  if(!level&&!s.flags[0]&&!s.i&&needsGuide())guide=lesson(s)
  playing=true;$('title').hidden=true;$('hud').hidden=false
  $('game').dataset.realm=level
  document.querySelector('.keyguide').textContent='WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift '+['折叠','摇铃 / 切极','切换月相'][level]
- tell(trial?'试玩中 · 不会覆盖存档':label(level));save();sound.start();sound.adapt(s.i,s.side);ui();last=performance.now()
+ if(snow){
+  $('game').dataset.realm='ski'
+  document.querySelector('.keyguide').textContent='WASD 滑行　空格 跳跃　C 刹车　R 加速　F 选景　E 山顶　Shift 晴天 / 极光'
+  tell('自由滑雪 · 点左上角地名选景')
+ }else tell(trial?'试玩中 · 不会覆盖存档':level===2&&!s.flags[0]?'让五座时钟重新走动，唤回鲸群。':label(level));save();sound.start();sound.adapt(s.i,s.side);ui();last=performance.now()
 }
 function home(){
+ returning=null;
  if(practice)endGuide(false)
  stage.unload();trial=false;guide=null;playing=false;photo.final=false;paused=false;release();$('hud').hidden=$('finish').hidden=$('panel').hidden=true;$('title').hidden=false
  sound.track?.pause();$('start').textContent=startText()
@@ -165,14 +190,16 @@ function modal(title,html,buttons=[],suggestion=false){
 }
 function close(){advisor.reset();deadline=0;paused=false;$('panel').hidden=true;if(s)sound.adapt(s.i,s.side);last=performance.now()}
 function manual(){
- if(playing&&level)return modal(label(level),'摇杆 / WASD 移动，拖动转向，双击回正。按地名查看路线。<br>空格连跳，E 互动，R 冲刺，C 空中下砸，Q 留影，F 定时。<br>'+(level===1?'摇铃吸引光灵。乘雪橇时往灯笼侧避开栅栏，跳过横杆。<br>冰下用跳跃上浮、下砸下潜，定时可暂时停住水流。开箱后用 Shift 切换磁极。沿轨道靠近磁芯，互动时同色推、异色拉。<br>乘悬链时切成与下一条链相反的磁极，靠近后按跳跃换链。':'按蓝月或金月 / Shift 切换月相。光圈的颜色要和你当前的月相一致。落到星阶前切换颜色。<br>镜湖先留影，再站在金色北镜互动。按定时把影子留在对岸，赶到南镜切蓝月互动。<br>星盘下砸会同时翻转相邻环。鲸歌神殿的上升气流能把你送上鲸背。'))
+ if(playing&&level)return modal(label(level),(level===2?'钟摆回廊按回拨（Q）让彗星倒转，按定时锁住，再切换同色月相互动。<br>':'')+'摇杆 / WASD 移动，拖动转向，双击回正。按地名查看路线。<br>空格连跳，E 互动，R 冲刺，C 空中下砸，Q 留影，F 定时。<br>'+(level===1?'摇铃吸引光灵。乘雪橇时往灯笼侧避开栅栏，跳过横杆。<br>冰下用跳跃上浮、下砸下潜，定时可暂时停住水流。开箱后用 Shift 切换磁极。沿轨道靠近磁芯，互动时同色推、异色拉。<br>乘悬链时切成与下一条链相反的磁极，靠近后按跳跃换链。':'按蓝月或金月 / Shift 切换月相。光圈的颜色要和你当前的月相一致。落到星阶前切换颜色。<br>镜湖先留影，再站在金色北镜互动。按定时把影子留在对岸，赶到南镜切蓝月互动。<br>星盘下砸会同时翻转相邻环。鲸歌神殿的上升气流能把你送上鲸背。'))
  modal('操作指南','<b>摇杆 / WASD</b>自由移动。向右滑向右看，双击回正。点观察可拉远<br><b>地名 / M</b>查看地图。罗盘指向未苏醒的印记<br><b>互动 / E</b>在金环抓绳、滑轨或抓藤，推摇杆上下爬<br><b>跳跃 / 空格</b>空中可再跳，也能提前松手<br><b>冲刺 / R</b>加速滑轨，滑行中按互动可掉头<br><b>下砸 / C</b>腾空后敲响钟台<br><b>留影 / Q</b>用影子压住风阀<br><b>定时 / F</b>暂停风车和风阀<br><b>折叠 / Shift</b>唤醒拱门后在村中木路上使用，沿金桥换岸<br><b>摄影 / P</b>旋转与缩放。Esc 暂停。旅途自动保存。')}
-function pause(){modal('暂歇片刻','练习新手教学时会保留原来的位置和进度。',practice?[['重新练习',train],['退出练习',()=>endGuide(false)],['操作',manual]]:[['新手教学',train],['操作',manual],['选择关卡',chapterMenu],['本关地图',map],['镜头回正',()=>{s.yaw=s.pitch=0}],['画质',qualityMenu],['返回落脚处',()=>{s.reset();sound.adapt(s.i,false)}],['回扉页',home],trial?['重新试玩',()=>begin(level,false,trialStart)]:['重玩本关',()=>modal('重玩本关','仅重置'+chapters[level]+'的进度和光灵，保留已解锁的关卡。',[['确认重玩',()=>begin(level,true)]])],...(embedded?[['返回桌面',leave]]:[])])}
+function pause(){
+ if(s.ski)return modal('自由滑雪','随时换个起点，或者停在这里看一会儿。',[['选景',skiMap],['画质',qualityMenu],['回山顶',()=>s.reset()],['拍照',()=>camera(true)],[returning?'回到雪镇':'回扉页',leaveSnow],['选择关卡',chapterMenu]])
+ modal('暂歇片刻','练习新手教学时会保留原来的位置和进度。',practice?[['重新练习',train],['退出练习',()=>endGuide(false)],['操作',manual]]:[...(level===1?[['自由滑雪 · 探景',enterSnow]]:[]),['新手教学',train],['操作',manual],['选择关卡',chapterMenu],['本关地图',map],['镜头回正',()=>{s.yaw=s.pitch=0}],['画质',qualityMenu],['返回落脚处',()=>{s.reset();sound.adapt(s.i,false)}],['回扉页',home],trial?['重新试玩',()=>begin(level,false,trialStart)]:['重玩本关',()=>modal('重玩本关','仅重置'+chapters[level]+'的进度和光灵，保留已解锁的关卡。',[['确认重玩',()=>begin(level,true)]])],...(embedded?[['返回桌面',leave]]:[])])}
 const embedded=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="phone"
 function leave(){release();if(s&&playing&&!preview)save();if(playing)home();else stage?.unload();sound.track?.pause();try{screen.orientation?.unlock?.()}catch{}window.parent.postMessage('foldfall:close',location.origin)}
 if(embedded){document.querySelector('.leave').hidden=false;document.querySelector('.leave').onclick=leave}
 $('manual').onclick=manual;$('gallery').onclick=()=>modal('群岛画廊','<img src="assets/cover.png">风车原 · 概念原画<br><a href="gallery/index.html" target="_blank" rel="noopener">查看风景与角色图册 ↗</a>')
-$('lights').onclick=()=>modal('提灯里的光灵',places().map((a,i)=>'<b>'+a+'</b>'+[0,1,2].map(k=>s.collected.has(3*i+k)?'✦':'◇').join('　')).join('<br>')+(level?'<br><br>留意岛屿边缘和途中漂浮的光灵。':'<br><br>到村口、山脊和水岸听一听。'))
+$('lights').onclick=()=>s.ski?skiMap():modal('提灯里的光灵',places().map((a,i)=>'<b>'+a+'</b>'+[0,1,2].map(k=>s.collected.has(3*i+k)?'✦':'◇').join('　')).join('<br>')+(level?'<br><br>留意岛屿边缘和途中漂浮的光灵。':'<br><br>到村口、山脊和水岸听一听。'))
 $('pause').onclick=pause;$('music').onclick=()=>{sound.toggle();$('music').textContent=sound.muted?'×':'♫'}
 $('explore').onclick=()=>{photo.final=false;$('finish').hidden=true;$('hud').hidden=false}
 $('endhome').onclick=home
@@ -223,7 +250,11 @@ let drag
 $('photos').onpointerdown=e=>{if(e.target.closest('button')||drag)return;drag=[...point(e),e.pointerId];capture($('photos'),e.pointerId)}
 $('photos').onpointermove=e=>{if(!drag||drag[2]!==e.pointerId)return;const dx=point(e)[0]-drag[0];if(s.side)photo.pan=clamp((photo.pan||0)+dx*.025,-7,7);else photo.yaw+=lookRight(dx,.009);photo.pitch=clamp(photo.pitch+(point(e)[1]-drag[1])*.005,-.34,.88);drag=[...point(e),e.pointerId]}
 $('photos').onpointerup=$('photos').onpointercancel=$('photos').onlostpointercapture=e=>{if(drag?.[2]===e.pointerId)drag=null}
-function action(k){if(playing&&!paused&&!photo.on&&!photo.final)s.press(k)}
+function action(k){
+ if(!playing||paused||photo.on||photo.final)return
+ if(s.ski&&(k==='slam'||k==='e')){clearStick();keys.clear()}
+ s.press(k)
+}
 addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
  if(['w','s','a','d',' ','e','shift','p','escape'].includes(k))e.preventDefault()
@@ -344,7 +375,7 @@ try{
  $('start').textContent='正在载入模型和纹理…'
  stage=await build($('world'),i=>$('start').textContent='正在唤醒'+names[i]+'…')
  showQuality();$('quality').disabled=false;$('quality').onclick=qualityMenu
- clearTimeout(window.loadDeadline);$('retry').hidden=true;$('error').textContent='';$('peek').disabled=false;$('stages').disabled=false;$('start').disabled=false;$('start').textContent=startText();$('start').onclick=()=>begin();if(embedded)window.parent.postMessage('foldfall:ready',location.origin)
+ clearTimeout(window.loadDeadline);$('retry').hidden=true;$('error').textContent='';$('peek').disabled=false;$('stages').disabled=false;$('skiNow').disabled=false;$('skiNow').onclick=enterSnow;$('start').disabled=false;$('start').textContent=startText();$('start').onclick=()=>begin();if(embedded)window.parent.postMessage('foldfall:ready',location.origin)
  if(new URLSearchParams(location.search).has('inspect')){
    window.inspector={get s(){return s},step:update,advance:d=>update(d,false),stage,photo,sound,frame}
  }else requestAnimationFrame(frame)

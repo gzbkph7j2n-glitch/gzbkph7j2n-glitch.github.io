@@ -228,3 +228,18 @@ article:has(.chapters){width:min(740px,97%);text-align:center}
 .suggestion #menu button:nth-child(2){background:#fffbed;color:#264537;border-color:#ac9a6c;outline:none}
 .suggestion #menu button:last-child{grid-column:1/-1;color:#526652;background:none;border:none;outline:none;box-shadow:none;font-size:13px;padding:8px}
 @media(max-height:340px),(max-width:340px){.suggestion article{padding:16px}.suggestion .imprint{display:none}.suggestion #menu{margin-top:8px}}
+
+article:has(.chapters) #menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+article:has(.chapters) #menu button{padding:11px 2px;font-size:14px;letter-spacing:.03em}
+.chapters button:nth-child(3) svg{background:linear-gradient(155deg,#143658,#386084 46%,#e4a580)}
+@media(max-height:360px),(max-width:400px){
+ article:has(.chapters) #menu button{font-size:12px;padding:9px 1px}
+}
+#game[data-realm=ski] #hint:empty,#game[data-realm=ski] #progress,#game[data-realm=ski] #skills [data-act=echo],#game[data-realm=ski] #skills [data-act=freeze]{display:none}
+#game[data-realm=ski] #location{border-radius:12px;background:#0d243b9c;padding:7px 14px;color:#fff4d9;text-shadow:0 1px 5px #0f171c}
+#game[data-realm=ski] #view{display:none}
+#game[data-realm=ski] #skills [data-act=shift]{right:6%;top:1%}
+#game[data-realm=ski] #skills [data-act=slam]{background:#5a233cbf}
+#game[data-realm=ski] #lights i{display:none}
+#title .links{flex-wrap:wrap}
+#title .links #skiNow{color:#80441a;font-weight:bold}

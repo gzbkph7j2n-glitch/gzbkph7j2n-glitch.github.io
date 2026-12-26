@@ -36,6 +36,7 @@ export function pack(root,{timber,bright,rand}){
   const norm=mat.isMeshBasicMaterial?null:new Int8Array(vertices*3)
   const col=mat.vertexColors?new Uint8Array(vertices*3):null
   const uv=mat.map?new Float32Array(vertices*2):null
+  const finish=mat.userData.finishes?new Uint8Array(vertices):null
   const ids=indexed?(vertices<65535?new Uint16Array(indices):new Uint32Array(indices)):null
   let cursor=0,base=0
   for(const {o,ox,oy} of list){
@@ -45,6 +46,7 @@ export function pack(root,{timber,bright,rand}){
     if(g.index)for(let i=0;i<g.index.count;i++)ids[cursor++]=base+g.index.getX(i)
     else for(let i=0;i<n;i++)ids[cursor++]=base+i
    }
+   if(finish)finish.fill(o.userData.finish||0,base,base+n)
    for(let i=0;i<n;i++){
     let k=(base+i)*3
     v.fromBufferAttribute(position,i).applyMatrix4(m).toArray(pos,k)
@@ -66,6 +68,7 @@ export function pack(root,{timber,bright,rand}){
   if(norm)out.setAttribute('normal',new T.BufferAttribute(norm,3,true))
   if(col)out.setAttribute('color',new T.BufferAttribute(col,3,true))
   if(uv)out.setAttribute('uv',new T.BufferAttribute(uv,2))
+  if(finish)out.setAttribute("finish",new T.BufferAttribute(finish,1))
   if(ids)out.setIndex(new T.BufferAttribute(ids,1))
   const mesh=new T.Mesh(out,mat)
   mesh.receiveShadow=mesh.castShadow=mat!==bright&&!mat.isMeshBasicMaterial
