@@ -1,7 +1,7 @@
 /* 独立排查浮层：只读诊断信息，不修改任何游戏逻辑与布局 */
 (function () {
   'use strict';
-  var VER = '原版还原 · v1.6';
+  var VER = '原版还原 · v1.7';
   if (document.getElementById('diagRoot')) return;
 
   var root = document.createElement('div');

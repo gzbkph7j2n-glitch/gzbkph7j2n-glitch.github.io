@@ -20,18 +20,18 @@ export async function build(canvas,progress=()=>{}){
  const [sky,atlas,glb]=await Promise.all([new T.TextureLoader().loadAsync('./assets/garden.png'),new T.TextureLoader().loadAsync('./assets/surfaces.png'),new GLTFLoader().loadAsync('./assets/lumi.glb')])
  const bg=sky;bg.colorSpace=T.SRGBColorSpace;scene.background=bg
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
- const phone=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||innerWidth<900
- let quality=phone?0.8:1
+ const phone=matchMedia('(pointer:coarse)').matches
+ let quality=1
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight;aspect=w/h
-  const ratio=Math.min(Math.max(1,window.devicePixelRatio||1),phone?1.6:3,Math.sqrt((phone?2400000:8350000)/(w*h)))
+  const ratio=Math.min(Math.max(1,window.devicePixelRatio||1),phone?2.5:3,Math.sqrt((phone?3600000:8350000)/(w*h)))
   renderer.setPixelRatio(ratio*quality);renderer.setSize(w,h,false)
   bg.repeat.set(Math.min(1,aspect*.425),Math.min(.85,1.98/aspect))
  }
  resize();addEventListener('resize',resize)
  scene.fog=new T.FogExp2(0xffdeb4,.032)
  const sun=new T.DirectionalLight(0xffeac2,2.6);scene.add(sun,sun.target)
- sun.castShadow=true;sun.shadow.mapSize.setScalar(phone?768:2048)
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(phone?1536:2048)
  Object.assign(sun.shadow.camera,{left:-13,right:13,bottom:-13,top:13,near:.1,far:53})
  sun.shadow.bias=-.00028;sun.shadow.normalBias=.018;sun.shadow.camera.updateProjectionMatrix()
  const hemi=new T.HemisphereLight(0xfffaff,0x97a3c9,1.43);scene.add(hemi)
@@ -40,7 +40,7 @@ export async function build(canvas,progress=()=>{}){
  function tile(i,r=1,v=r){
   const im=atlas.image,w=im.width*.5,h=im.height*.5
   let tex=texture(Math.round(w)-8,Math.round(h)-8,(g,W,H)=>g.drawImage(im,(i%2)*w+4,(i>>1)*h+4,W,H,0,0,W,H))
-  tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(r,v);tex.anisotropy=Math.min(phone?2:8,renderer.capabilities.getMaxAnisotropy());return tex
+  tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(r,v);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex
  }
  const rockTex=tile(2),woodTex=tile(1,1,.48),wool=tile(3,4,2),grassTex=tile(0,.38)
  const relief=(map,bumpScale,roughness=.83)=>new T.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale,roughness,side:T.DoubleSide})
