@@ -2,6 +2,7 @@ import {tunnel,canopy,step as alpineEase} from './range.mjs'
 import {alpine} from './alpine.mjs'
 import {height as snowHeight,bend,bridgeX} from './powder.mjs'
 import {azimuth} from './look.mjs'
+import {inSurf} from './swell.mjs'
 import {skiView} from './ski-camera.mjs'
 import {realm} from './realms.mjs'
 import * as T from './vendor/three.module.min.js'
@@ -977,12 +978,15 @@ export async function build(canvas,progress=()=>{}){
     const c=tunnel(x,z),floor=s.floorAt(x,z)
     let py=s.y+1.13+u*(pos.y-s.y-1.13)
     if(floor>py-.79&&u>.08)pos.y+=(floor+.79-py)/u
+    const overhang=s.waveRoof(x,z)
+    if(py>overhang-.75){shrink=Math.max(.13,(k-1)/12);break}
     if(!s.upper&&c&&py<canopy(c,x,z)+6&&py>canopy(c,x,z)-1.08||inside&&!c&&x>inside.a&&x<inside.b){
      shrink=Math.max(.14,(k-1)/12);break
     }
    }
    if(shrink<1)pos.lerp(look,1-shrink)
    pos.y=Math.max(pos.y,s.floorAt(pos.x,pos.z)+1.62)
+   pos.y=Math.min(pos.y,s.waveRoof(pos.x,pos.z)-.52)
    const shell=tunnel(pos.x,pos.z)
    if(!s.upper&&shell&&(inside||pos.y<canopy(shell,pos.x,pos.z)+3))pos.y=Math.min(pos.y,canopy(shell,pos.x,pos.z)-.94)
 
@@ -1001,7 +1005,14 @@ export async function build(canvas,progress=()=>{}){
   }else if(ski&&ski.aim<.14){
    // Keep the boom safely above the terrain, but aim independently into the sky.
    const horizontal=Math.hypot(camera.position.x-look.x,camera.position.z-look.z)
-   camera.lookAt(look.x,camera.position.y-horizontal*Math.tan(ski.aim),look.z)
+   // On a steep descent the crest behind the rider can raise the camera.
+   // Ease the aim down by that extra lift only, fading out for manual sky views.
+   let dip=0
+   if(!photo.on&&inSurf(s.x,s.z)&&s.ground){
+    const lift=camera.position.y-(s.y+1.13+dist*sin(pitch))
+    dip=clamp(lift-.12,0,.25*horizontal)*clamp((ski.aim+.47)/.35,0,1)*clamp((.14-ski.aim)/.1,0,1)*.84
+   }
+   camera.lookAt(look.x,camera.position.y-horizontal*Math.tan(ski.aim)-dip,look.z)
   }else camera.lookAt(look)
   camera.near=.09;camera.far=s.ski?1120:180;camera.aspect=aspect
   baseCamera.aspect=aspect;baseCamera.near=camera.near;baseCamera.far=camera.far

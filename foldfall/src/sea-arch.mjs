@@ -1,7 +1,8 @@
 import * as T from './vendor/three.module.min.js'
 import {height,coastLine} from './range.mjs'
 import {stacks} from './shore.mjs'
-import {icebergs} from './powder.mjs'
+import {basaltField} from './basalt.mjs'
+import {icebergs,basaltStacks} from './powder.mjs'
 const {sin,cos,PI,abs,sqrt}=Math
 const basalt=[0x242438,0x363648,0x313046,0x463f51,0x373947]
 const snow=0xeffbff,warm=0xffcb74
@@ -11,37 +12,25 @@ export function cliffs(K,parent){
  let seed=341
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  // Fluted basalt columns and irregular, snow-capped vaults over the two routes.
- function column(p,x,y,z,r,h){
-  const a=(rand()-.5)*.154
-  const top=r*(.68+.24*rand())
-  const c=basalt[Math.floor(rand()*basalt.length)]
-  cyl(p,x,y+h*.46,z,top,r,h*1.1,c,6).rotation.z=a
-  cyl(p,x-h*.55*sin(a),y+h*1.005,z,top,top*1.02,.42,snow,6).rotation.z=a
-  if(r>1.68){
-   for(const d of [.42,.77]){
-    const w=r+(top-r)*d
-    cyl(p,x-(d-.46)*h*sin(a),y+h*d,z,w*1.02,w*1.038,.18,0x171928,6).rotation.z=a
-   }
-  }
- }
+ const {column,finish}=basaltField(parent)
  function arch(x,z,w,h,depth,yaw){
   const gate=group(bed,x,47,z);gate.rotation.y=yaw
   for(const d of [-1,1]){
-   for(let j=0;j<25;j++){
-    const a=j*2.4,r=depth*.73*sqrt(j/25)
-    column(gate,d*w+r*cos(a),0,r*sin(a),depth*(.29+.17*rand()),h*(.72+.21*rand()-.29*j/25))
+   for(let j=0;j<32;j++){
+    const a=j*2.4,r=depth*1.12*sqrt(j/32)
+    column(gate,d*w+r*cos(a),0,r*sin(a),depth*(.21+.10*rand()),h*(.92+.16*rand()-.54*j/32),-.13*d)
    }
   }
-  for(let i=-24;i<=24;i++){
-   const u=i/24,v=sqrt(1-u*u),H=h*(.39+.52*v)
-   const q=rock(gate,w*u,H,0,depth*.75,depth*(.67+.28*rand()),depth*.87,basalt[(i+24)%5])
-   q.rotation.z=-u
-   const L=depth*(.19+.47*rand())
+  for(let i=-19;i<=19;i++){
+   const u=i/19,v=sqrt(1-u*u),H=h*(.39+.52*v)+.11*depth*cos(i*.54)
+   const L=depth*(.21+.46*rand())
+   rock(gate,w*u,H,0,depth*.75,depth*(.64+.24*rand()),depth*.87,basalt[(i+19)%5]).rotation.z=-u
    for(const d of [-1,1]){
-    column(gate,w*u,H-.23*depth,d*depth*(.29+.33*rand()),depth*.26,L+.43*depth)
-    cyl(gate,w*u,H-depth*.64-L*.47,d*depth*.45,.55,.008,L,0x9ad7e6,5)
+    const z=d*depth*(.58+.18*rand())
+    column(gate,w*u,H-depth*(.45+.32*rand()),z,depth*(.159+.11*rand()),L+depth*(.7+.68*rand()),-.35*u)
+    cyl(gate,w*u,H-depth*.64-L*.47,z,.32,.008,L,0x9ad7e6,5)
    }
-   rock(gate,w*u,H+.66*depth,0,depth*.62,depth*.27,depth*.7,snow)
+   column(gate,w*u,H,0,depth*.49,depth*(.88+.19*cos(i*.43)+.28*rand()))
   }
  }
  arch(512,374,35,43,9,PI/2)
@@ -52,10 +41,8 @@ export function cliffs(K,parent){
    column(bed,x+R*cos(a),47,z+R*sin(a),r*(.25+.19*rand()),h*(1-.031*j)*(.94+.17*rand()))
   }
  }
- for(let i=0;i<98;i++){
-  const x=309+i*1.25,z=239+4*sin(i*.09)-rand()*8
-  column(bed,x,48,z,1.22+rand()*2.4,5+4*rand()+4*sin(.062*i)+11*abs(sin(i*.126)))
- }
+ for(const [x,z,r,h] of basaltStacks)column(bed,x,height(x,z)-.35,z,r,h,.106*sin(x*.037))
+ const shadeStone=finish()
  // Glacial ridges beyond the playable ice and smaller transparent blue fragments.
  const crystal=new T.MeshPhongMaterial({vertexColors:true,emissive:0x073850,specular:0x96edff,shininess:29,flatShading:true})
  function floe(x,z,r,h){
@@ -125,6 +112,7 @@ export function cliffs(K,parent){
   flock.push([p,wings])
  }
  return s=>{
+  shadeStone(s)
   rotor.rotation.y=s.env*.51;light.visible=s.dusk
   flare.material.opacity=.46+.39*cos(rotor.rotation.y)**8
   flock.forEach(([p,w],j)=>{

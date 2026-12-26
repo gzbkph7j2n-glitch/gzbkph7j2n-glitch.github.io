@@ -92,7 +92,7 @@ function enterSnow(){
  begin(1,false,0,true)
 }
 function skiMap(section='destinations'){
- const routes=[['黑沙湾 · 冰浪冲浪',[29,16,17,18]],['星环天文台 · 空中花园',[25,24,27,28]],['星灯港 · 钟楼长街',[22,26,19,21,20,23]],['雪山 · 冰川与峡谷',[6,7,8,9,10,11,12,13,14,15]],['镜光湖 · 松林与谷地',[0,1,2,3,4,5]]]
+ const routes=[['黑沙湾 · 卷浪穿行',[29,16,17,18]],['星环天文台 · 空中花园',[25,24,27,28]],['星灯港 · 钟楼长街',[22,26,19,21,20,23]],['雪山 · 冰川与峡谷',[6,7,8,9,10,11,12,13,14,15]],['镜光湖 · 松林与谷地',[0,1,2,3,4,5]]]
  if(section==='destinations'){
   modal('自由滑冰 · 地图与选景','<canvas id="atlas" width="800" height="500" aria-label="滑冰世界地图"></canvas>点击地图标记方向，或选择区域直接出发。',[...routes.map(([name,ids])=>[name,()=>skiMap(ids)]),...(s.objective?[['清除标记',()=>s.objective=null]]:[])])
  }else{
@@ -204,7 +204,7 @@ function begin(index=book.next,restart=false,sample=null,snow=false){
   s.reset(29);s.dusk=true
   $('game').dataset.realm='ski'
   document.querySelector('.keyguide').textContent='WASD 滑行　空格 跳跃　Q 海边追浪　C 刹车　R 加速　F 选景　E 山顶　Shift 晴天 / 极光'
-  tell('向前冲浪 · 点左上角地名可去星环天文台')
+  tell('向前滑 · 穿进冻结的卷浪')
  }else tell(trial?'试玩中 · 不会覆盖存档':level===2&&!s.flags[0]?'让五座时钟重新走动，唤回鲸群。':label(level));save();sound.start();sound.adapt(s.i,s.side);ui();last=performance.now()
 }
 function home(){

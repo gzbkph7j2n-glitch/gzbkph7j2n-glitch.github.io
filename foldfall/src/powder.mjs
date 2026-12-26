@@ -1,4 +1,4 @@
-import {inSurf,surfHeight,ride,waveHint} from './swell.mjs'
+import {inSurf,surfHeight,ride,waveHint,waveWall,waveCeiling,lockTime,phaseOf} from './swell.mjs'
 import {crossWalk,insideWalk,walkY} from './skyway.mjs'
 import {visits,westBasin,festivalBlocks,festivalTick,festivalHint} from './festival.mjs'
 import {getaways,bay,quayBlocks} from './shore.mjs'
@@ -33,7 +33,14 @@ for(let i=0;i<8;i++)for(const d of [-1,1]){
  if(d===1&&(i===3||i===4))continue // town square
  portHouses.push([x,z,d,i])
 }
-export const basaltStacks=Array.from({length:14},(_,i)=>[299+i*3.2,248+4*Math.sin(i*.8),2.1+((i*7)%5)*.45,7+((i*3)%6)*1.7])
+export const basaltStacks=[]
+for(let row=0;row<5;row++)for(let i=0;i<52;i++){
+ const x=299+3.22*i+1.61*(row%2)
+ const lip=245+6.1*sin(x*.069)+3.5*cos(x*.153)
+ const z=lip-row*2.84
+ const h=(1.6+2.82*row+1.31*sin(i*1.49+row)+1.7*cos(i*.39))*(1.07+.38*sin(x*.14))+.71
+ basaltStacks.push([x,z,1.91+.12*sin(i*2.2),max(1.3,h)])
+}
 export const icebergs=[[412,336,3.8,5],[443,309,2.2,3.4],[337,342,3.1,4.5],[389,351,4,7]]
 const scenicBlocks=[[467,253,2.6],...festivalBlocks,...portHouses.map(([x,z])=>[x,z,5.6]),...basaltStacks.map(([x,z,r])=>[x,z,r]),...icebergs.map(([x,z,r])=>[x,z,r])]
 for(let i=0;i<10;i++)for(const d of [-1,1])scenicBlocks.push([-220+i*15,225+d*15,.48])
@@ -54,14 +61,15 @@ export class Powder{
  }
  reset(k=6){
   const [,x,z,yaw]=spots[k]
-  if(k===29)this.surfEpoch=this.env-1.9
+  if(k===29)this.surfEpoch=this.env-1.03
   if(k>=16&&k<=18)this.surfEpoch=this.env-7
   if(k===24)this.rings.clear()
   if(k===25||k===24){this.signs.clear();this.flashAt=-20;this.starsUntil=0}
   this.note=-1;this.nextLaunch=0;this.skyway=insideWalk(x,z)
-  Object.assign(this,{objective:null,x,z,yaw,bank:0,upper:false,lip:false,launch:0,y:this.floorAt(x,z),pitch:k>=19&&this.camera.tilt===0?([-.205,-.22,-.17,-.205,-.285,-.328,-.308,-.34,-.33,-.295,.076][k-19]??0):0,ground:true,vx:0,vz:0,vy:0,dir:[cos(yaw),sin(yaw)],dash:0,speed:0,park:true,serial:this.serial+1})
+  Object.assign(this,{objective:null,x,z,yaw,bank:0,upper:false,lip:false,launch:0,y:this.floorAt(x,z),pitch:k===16&&this.camera.tilt===0?-.184:k>=19&&this.camera.tilt===0?([-.205,-.22,-.17,-.205,-.285,-.328,-.308,-.34,-.33,-.295,-.212][k-19]??0):0,ground:true,vx:0,vz:0,vy:0,dir:[cos(yaw),sin(yaw)],dash:0,speed:0,park:true,serial:this.serial+1})
  }
  floorAt(x,z){return this.skyway?walkY(x):support(x,z,this.upper)+surfHeight(x,z,this.env-this.surfEpoch)}
+ waveRoof(x,z){return waveCeiling(x,z,this.env-this.surfEpoch)}
  get canSurf(){return this.x>285&&this.z>255}
  get terrain(){return {h:this.floorAt(this.x,this.z)}}
  get location(){return inSurf(this.x,this.z)?'黑沙湾 · 冰浪冲浪':this.skyway?'树冠云桥':this.x<=-242&&this.x>=-255&&abs(this.z-206)<6?'冰桥东坡':zone(this.x,this.z,this.upper)}
@@ -77,7 +85,7 @@ export class Powder{
   return this.env<5?'松手惯性滑行　·　点刹车停下':''
  }
  press(k){
-  if(k==='echo'&&this.canSurf){this.reset(29);this.emit('tip','追浪 · 向前沿浪脊滑行');return}
+  if(k==='echo'&&this.canSurf){this.reset(29);this.emit('tip','追浪 · 向前滑进卷浪');return}
   if(k==='jump'&&this.ground){this.vy=surfHeight(this.x,this.z,this.env-this.surfEpoch)>4?12.8:6.7;this.ground=false}
   if(k==='dash'&&!this.dash&&this.ground){this.park=false;this.dash=.82;this.vx+=5*cos(this.yaw);this.vz+=5*sin(this.yaw)}
   if(k==='slam'){if(this.ground){this.park=true;this.vx=this.vz=this.speed=this.dash=0}else this.vy=min(this.vy,-8)}
@@ -107,7 +115,10 @@ export class Powder{
   }
   const [bx,bz]=bounds
   let X=clamp(x+t*this.vx,-bx,bx),Z=clamp(z+t*this.vz,-bz,bz)
-  Z=crossWalk(this,X,Z)
+  Z=waveWall(this,X,crossWalk(this,X,Z))
+  if(inSurf(x,z)&&phaseOf(this.env-this.surfEpoch-t)<lockTime&&phaseOf(this.env-this.surfEpoch)>=lockTime){
+   this.emit('tone',5);this.emit('tip','卷浪冻结 · 顺着冰洞向前滑')
+  }
   if(!this.skyway)for(const [a,b,r] of cells.get(Math.floor(X/20)*128+Math.floor(Z/20))||[]){
    if(abs(X-a)>r||abs(Z-b)>r)continue
    const dist=hypot(X-a,Z-b)||.001
@@ -143,6 +154,10 @@ export class Powder{
   }
   if(!this.ground){
    this.vy=max(-45,this.vy-18*t);this.y+=this.vy*t
+   if(inSurf(X,Z)){
+    const ceiling=this.waveRoof(X,Z)-2.12
+    if(this.y>ceiling){this.y=max(floor,ceiling);this.vy=min(0,this.vy)}
+   }
    if(this.y<=floor){this.vy=0;this.ground=true}
   }
   if(this.ground)this.y=floor

@@ -3,7 +3,6 @@ import {lanternTown} from './lantern-town.mjs'
 import {market} from './festival.mjs'
 import {cliffs} from './sea-arch.mjs'
 import {height,coast,coastLine} from './range.mjs'
-import {basaltStacks} from './powder.mjs'
 const {sin,cos,PI,hypot}=Math
 // Original, lightweight Arctic shore and inhabited coastal town. Static
 // architecture is batched; mobile-friendly walkers retain their own motion.
@@ -11,11 +10,6 @@ export function scenic(K,parent){
  const {group,box,cyl,rock,orb,beam,batch,glow,rand,lite}=K
  const shore=group(parent),town=group(parent),staticShore=group(shore),staticTown=group(town)
  const snow=0xe5f4ff,iron=0x19303f,wood=0x794f3b,amber=0xffd88b
- for(const [x,z,r,h] of basaltStacks){
-  const y=height(x,z)
-  cyl(staticShore,x,y+h*.48,z,r*.83,r,h,0x303945,6)
-  cyl(staticShore,x,y+h*.99,z,r*.83,r*.85,.23,snow,6)
- }
  // Pebbles above the winter tide line.
  for(let i=0;i<(lite?100:230);i++){
   const x=rand(257,474),z=coastLine(x)-rand(5,36)
