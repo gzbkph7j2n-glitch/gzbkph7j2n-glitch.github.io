@@ -1,7 +1,7 @@
 import {azimuth} from './look.mjs'
 import {realm} from './realms.mjs'
 import * as T from './vendor/three.module.min.js'
-import {automatic,profiles,key,readProfile,ratioFor,pack,release} from './budget.mjs'
+import {mergeGeometries} from './vendor/BufferGeometryUtils.js'
 import {GLTFLoader} from './vendor/GLTFLoader.js'
 import {islands,goals,lights,clamp,gap,high,ridges,swings,rails,bridges,curve} from './valley.mjs'
 const abs=Math.abs
@@ -19,32 +19,24 @@ export async function build(canvas,progress=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(),ortho=new T.OrthographicCamera()
  let aspect=1
 
+ const [sky,atlas,glb]=await Promise.all([new T.TextureLoader().loadAsync('./assets/garden.png'),new T.TextureLoader().loadAsync('./assets/surfaces.png'),new GLTFLoader().loadAsync('./assets/lumi.glb')])
+ const bg=sky;bg.colorSpace=T.SRGBColorSpace;scene.background=bg
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  const phone=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
- const fallback=automatic(phone,Math.min(innerWidth,innerHeight),navigator.deviceMemory,navigator.hardwareConcurrency)
- let pref=readProfile(),idx=pref<0?fallback:pref,q=profiles[idx],lite=q.lite
- function art(name,small){
-  const loader=new T.TextureLoader(),full='./assets/'+name+'.png'
-  return small?loader.loadAsync('./assets/lite/'+name+'.webp').catch(()=>loader.loadAsync(full)):loader.loadAsync(full)
- }
- const [atlas,glb]=await Promise.all([art('surfaces',lite),new GLTFLoader().loadAsync('./assets/lumi.glb')])
- let bg=null
- renderer.shadowMap.enabled=!!q.shadow;renderer.shadowMap.type=T.PCFShadowMap
- function fitSky(){
-  if(!bg)return
-  bg.repeat.set(Math.min(1,aspect*.425),Math.min(.85,1.98/aspect))
- }
+ const light=phone&&Math.min(innerWidth,innerHeight)<=390
+ let quality=light?.76:1
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
   aspect=w/h
-  const ratio=ratioFor(w,h,window.devicePixelRatio||1,idx,phone)
-  if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setDrawingBufferSize(w,h,ratio)
-  fitSky()
+  const ratio=Math.min(Math.max(1,window.devicePixelRatio||1),phone?2.5:3,Math.sqrt((phone?3600000:8350000)/(w*h)))
+  renderer.setPixelRatio(ratio*quality);renderer.setSize(w,h,false)
+  bg.repeat.set(Math.min(1,aspect*.425),Math.min(.85,1.98/aspect))
  }
  resize()
  scene.fog=new T.FogExp2(0xffdeb4,.032)
  const sun=new T.DirectionalLight(0xffeac2,2.6);scene.add(sun,sun.target)
- sun.castShadow=true;sun.shadow.mapSize.setScalar(q.shadow||1)
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(light?768:phone?1536:2048)
  Object.assign(sun.shadow.camera,{left:-13,right:13,bottom:-13,top:13,near:.1,far:53})
  sun.shadow.bias=-.00028;sun.shadow.normalBias=.018;sun.shadow.camera.updateProjectionMatrix()
  const hemi=new T.HemisphereLight(0xfffaff,0x97a3c9,1.43);scene.add(hemi)
@@ -53,10 +45,9 @@ export async function build(canvas,progress=()=>{}){
  function tile(i,r=1,v=r){
   const im=atlas.image,w=im.width*.5,h=im.height*.5
   let tex=texture(Math.round(w)-8,Math.round(h)-8,(g,W,H)=>g.drawImage(im,(i%2)*w+4,(i>>1)*h+4,W,H,0,0,W,H))
-  tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(r,v);tex.anisotropy=Math.min(lite?2:8,renderer.capabilities.getMaxAnisotropy());return tex
+  tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;tex.repeat.set(r,v);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex
  }
  const rockTex=tile(2),woodTex=tile(1,1,.48),wool=tile(3,4,2),grassTex=tile(0,.38)
- atlas.dispose();atlas.image=null
  const relief=(map,bumpScale,roughness=.83)=>new T.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale,roughness,side:T.DoubleSide})
  const surface=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const slate=relief(rockTex,.047),timber=relief(woodTex,.021),moss=relief(grassTex,.032),metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.33,metalness:.35})
@@ -71,20 +62,43 @@ export async function build(canvas,progress=()=>{}){
   let m=new T.Mesh(new T.PlaneGeometry(sx,sz),new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(x,y,z);p.add(m);return m
  }
 
- const boxG=new T.BoxGeometry(),rockG=new T.IcosahedronGeometry(1,0),orbG=new T.SphereGeometry(1,12,8),tinyOrb=new T.SphereGeometry(1,7,5),tinyRock=new T.OctahedronGeometry(1),budG=new T.IcosahedronGeometry(1,0)
+ const boxG=new T.BoxGeometry(),rockG=new T.IcosahedronGeometry(1,0),orbG=new T.SphereGeometry(1,12,8),budG=new T.IcosahedronGeometry(1,0)
  const materials=new Map([[bark,timber],[stone,slate],[gold,metal]])
  function mesh(p,geo,c,x,y,z,w,h,d,lit=false){
   let m=new T.Mesh(geo,lit===true?bright:lit||materials.get(c)||surface);m.userData.col=c;m.position.set(x,y,z);m.scale.set(w,h,d);p.add(m);return m
  }
  const box=(p,x,y,z,w,h,d,c,lit)=>mesh(p,boxG,c,x,y,z,w,h,d,lit)
- const rock=(p,x,y,z,w,h,d,c,lit)=>mesh(p,lite&&Math.max(w,h,d)<.78?tinyRock:rockG,c,x,y,z,w,h,d,lit)
- const orb=(p,x,y,z,w,h,d,c,lit)=>mesh(p,lite?tinyOrb:orbG,c,x,y,z,w,h,d,lit)
- const cyl=(p,x,y,z,a,b,h,c,n=18,lit)=>mesh(p,new T.CylinderGeometry(a,b,1,lite&&n>9?Math.max(9,Math.ceil(n*.65)):n),c,x,y,z,1,h,1,lit)
+ const rock=(p,x,y,z,w,h,d,c,lit)=>mesh(p,rockG,c,x,y,z,w,h,d,lit)
+ const orb=(p,x,y,z,w,h,d,c,lit)=>mesh(p,orbG,c,x,y,z,w,h,d,lit)
+ const cyl=(p,x,y,z,a,b,h,c,n=18,lit)=>mesh(p,new T.CylinderGeometry(a,b,1,n),c,x,y,z,1,h,1,lit)
  function beam(p,a,b,r,c){const A=new V(...a),B=new V(...b),m=cyl(p,...A.clone().lerp(B,.5).toArray(),r,r,A.distanceTo(B),c,6);m.quaternion.setFromUnitVectors(new V(0,1,0),B.sub(A).normalize());return m}
 
- const batch=root=>pack(root,{timber,bright,rand})
- const core=new Set([timber,slate,surface,metal,bright,moss,rockTex,woodTex,wool,grassTex,halo,shadowMap,boxG,rockG,orbG,budG,tinyRock,tinyOrb])
- function makeForest(scene){
+ function batch(root){
+  const parts=new Map();root.updateWorldMatrix(true,true);let inv=root.matrixWorld.clone().invert()
+  root.traverse(o=>{
+    if(o.userData.col===undefined)return
+    let geo=o.geometry.clone()
+    geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld))
+    if(o.material===timber){
+     const uv=geo.attributes.uv,ox=rand(0,2),oy=rand(0,2)
+     for(let k=0;k<uv.count;k++)uv.setXY(k,ox+uv.getX(k)*.78,oy+uv.getY(k)*.67)
+    }
+    let col=new T.Color(o.userData.col),n=geo.attributes.position.count,buf=new Float32Array(n*3),normal=geo.attributes.normal
+    for(let i=0;i<n;i++){
+      const f=.88+.12*normal.getY(i)
+      buf[i*3]=col.r*f;buf[i*3+1]=col.g*f;buf[i*3+2]=col.b*f
+    }
+    geo.setAttribute('color',new T.BufferAttribute(buf,3))
+    if(!parts.has(o.material))parts.set(o.material,[])
+    parts.get(o.material).push(geo)
+  })
+  root.clear()
+  parts.forEach((a,mat)=>{
+    const mixed=a.some(g=>g.index)&&a.some(g=>!g.index)
+    let m=new T.Mesh(mergeGeometries(mixed?a.map(g=>g.index?g.toNonIndexed():g):a),mat)
+    m.receiveShadow=m.castShadow=mat!==bright;root.add(m)
+  })
+ }
  const mainOnly=[],mills=[],falls=[],tokens=[],sigils=[],blossoms=[],tiles=[],guides=[],hiders=[],lanterns=[]
  function windows(p,x,y,z,w,h){
   box(p,x,y,z,w+.095,h+.09,.09,bark)
@@ -141,9 +155,9 @@ export async function build(canvas,progress=()=>{}){
  }
  function vine(p,points,r,col,mat){
   const curve=new T.CatmullRomCurve3(points.map(pt=>new V(...pt)))
-  mesh(p,new T.TubeGeometry(curve,lite?Math.max(4,points.length):Math.max(8,points.length*3),r,lite?4:7,false),col,0,0,0,1,1,1,mat);return curve
+  mesh(p,new T.TubeGeometry(curve,Math.max(8,points.length*3),r,7,false),col,0,0,0,1,1,1,mat);return curve
  }
- const ring=(p,x,y,z,r,w,col,lit=false,arc=tau)=>mesh(p,new T.TorusGeometry(r,w,lite?5:8,lite?26:48,arc),col,x,y,z,1,1,1,lit)
+ const ring=(p,x,y,z,r,w,col,lit=false,arc=tau)=>mesh(p,new T.TorusGeometry(r,w,8,48,arc),col,x,y,z,1,1,1,lit)
  function arch(p,x,z){
   const q=group(p,x,0,z);q.rotation.y=-PI/2
   for(let d of [-1,1]){
@@ -209,12 +223,11 @@ export async function build(canvas,progress=()=>{}){
  const skin=relief(stipple,.006,.5)
  function lamina(len,bend,leafy){
   const pos=[],uv=[],idx=[]
-  const seg=lite?4:7
-  for(let j=0;j<=seg;j++)for(let k=-1;k<=1;k++){
-    let u=j/seg,r=Math.pow(Math.max(.001,sin(u*PI)),leafy?.87:.52)*(.84+u*.36)
+  for(let j=0;j<=7;j++)for(let k=-1;k<=1;k++){
+    let u=j/7,r=Math.pow(Math.max(.001,sin(u*PI)),leafy?.87:.52)*(.84+u*.36)
     pos.push(len*u,len*(u*u*bend+sin(u*PI)*.19+.081*Math.abs(k)*r+.04*sin(u*12)*k),k*r*len*(leafy?.26:.178))
     uv.push((k+1)*.5,u)
-    let a=j*3+k+1;if(k<1&&j<seg)idx.push(a,a+1,a+3,a+1,a+4,a+3)
+    let a=j*3+k+1;if(k<1&&j<7)idx.push(a,a+1,a+3,a+1,a+4,a+3)
   }
   let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return geo
  }
@@ -229,12 +242,12 @@ export async function build(canvas,progress=()=>{}){
   }
   if(!flower)return
   const head=group(q,0,1,0);head.rotation.z=rand(.2,1.19);head.rotation.x=rand(-.4,.4)
-  for(let j=0;j<(lite?9:14);j++){
-   const a=j*tau/(lite?9:14),r=.041
+  for(let j=0;j<14;j++){
+   const a=j*tau/14,r=.041
    mesh(head,pick(petals),c,cos(a)*r,rand(-.01,.022),sin(a)*r,rand(.77,1.13),1,1.13,petal).rotation.set(rand(-.12,.12),-a,rand(-.13,.12))
   }
   orb(head,0xe79816,0,.048,0,.086,.065,.086)
-  if(h>1)for(let j=0;j<(lite?10:23);j++){
+  if(h>1)for(let j=0;j<23;j++){
    const a=j*2.4,r=.018*Math.sqrt(j)
    mesh(head,budG,0xffdf5b,cos(a)*r,.116-r*.34,sin(a)*r,.015,.021,.015)
   }
@@ -247,8 +260,8 @@ export async function build(canvas,progress=()=>{}){
   let top=group(q,0,.64,0);top.rotation.z=rand(-.19,.19)
   mesh(top,capGeo,col,0,0,0,1,1,1,skin)
   orb(top,0,0,0,.54,.087,.54,0xffcd8b)
-  for(let j=0;j<(lite?9:24);j++){
-    let a=j*2.4,r=Math.sqrt(j/(lite?9:24))*.48,y=.374*Math.sqrt(1-(r/.531)**2),b=rand(.008,.034)
+  for(let j=0;j<24;j++){
+    let a=j*2.4,r=Math.sqrt(j/24)*.48,y=.374*Math.sqrt(1-(r/.531)**2),b=rand(.008,.034)
     mesh(top,budG,0xffe9b7,cos(a)*r,y,sin(a)*r,b,.011,b).rotation.set(0,-a,-r*1.73)
   }
   return q
@@ -268,13 +281,13 @@ export async function build(canvas,progress=()=>{}){
      if(j<l)indices.push(b,b+1,b+2,b+2,b+1,b+3)
     }
   }
-  for(let j=0;j<(lite?475:1200);j++){
+  for(let j=0;j<1200;j++){
    let x=rand(-9.95,9.95),z=rand(-5,5)
    if(gap(idx,x)||Math.abs(x)+.76*Math.max(0,Math.abs(z)-1.45)>10.25||Math.abs(z)<1.14)continue
    let size=rand(.09,.38)*Math.min(1,(Math.abs(z)-.88)*.77)
    for(let k=0;k<6;k++)blades(x+rand(-.14,.14),z+rand(-.14,.14),size*rand(.55,1.56),rand(.012,.046),rand(0,tau),pick([0x96bf32,0x97b441,0x558b1b,0x3a922f,0xb3ca3c]),1)
   }
-  for(let j=0;j<(lite?20:49);j++){
+  for(let j=0;j<49;j++){
    let x=rand(-8.2,8.2),z=pick([-1,1])*rand(2,4.89)
    if(gap(idx,x))continue
    for(let k=0;k<9;k++)blades(x,z,rand(.25,1.33)*(Math.abs(z)-1)*.46,rand(.055,.225),k*2.4,pick([0x207247,0x368629,0x68ae37,0x648b24,0x9cb541]),6)
@@ -363,7 +376,8 @@ export async function build(canvas,progress=()=>{}){
   sigils.push({jewel,i,glyph})
  }
  for(const [i,{x,z}] of islands.entries()){
-
+  progress(i)
+  await new Promise(resolve=>setTimeout(resolve,0))
   let island=group(scene,x,0,z),p=group(island),back=group(island),front=group(island);tiles.push(island)
   const bank=group(island)
   land(bank,i);batch(bank);meadow(bank,i)
@@ -409,7 +423,7 @@ export async function build(canvas,progress=()=>{}){
   if(i===4){tower(back,island,5.8,-4.1,true);house(front,3,4.25,1.26)}
   for(let d of [-1,1]){
    let garden=d>0?front:back,c=pick(pinks[i])
-   for(let j=0;j<(lite?14:22);j++){
+   for(let j=0;j<22;j++){
     let x=rand(-8.4,8.4),z=d*rand(1.32,4.63)
     if(gap(i,x)||Math.abs(x+islands[i].x-ridges[i].x)<1.54)continue
     plant(garden,x,z,rand(.2,.78),pick(pinks[i]))
@@ -494,7 +508,7 @@ export async function build(canvas,progress=()=>{}){
     for(let n=0;n<3;n++){
      let X=u+rand(-.81,.81),Y=h+rand(-.5,.39),Z=v+rand(-.81,.81)
      beam(base,pts[3],[X,Y,Z],.051,bark)
-     for(let k=0;k<(lite?11:23);k++){
+     for(let k=0;k<23;k++){
       let a=k*2.4,b=rand(.22,1.26),dy=rand(-.31,.46)-b*.32
       let leaflet=mesh(base,leaves,palette[dy>.01?2:dy>-.42?1:0],X+cos(a)*b,Y+dy,Z+sin(a)*b,rand(1.15,2.1),rand(.96,1.8),1,leaf)
       leaflet.rotation.set(rand(.76,2.3),-a,rand(-1,1),'YXZ')
@@ -519,11 +533,11 @@ export async function build(canvas,progress=()=>{}){
    let geo=new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelThickness:.074,bevelSize:.11,bevelSegments:2})
    mesh(p,geo,c,0,h-d,0,1,1,1,m).rotation.x=-PI/2
   }
-  for(let k=0;k<(lite?52:100);k++){
+  for(let k=0;k<100;k++){
    const a=k*tau/100,u=cos(a)*5.62,v=sin(a)*4.52
    if(abs(u)<1.2&&sign*v>0)continue
    let h=rand(.9,2.4)
-   mesh(p,new T.IcosahedronGeometry(1,lite?0:1),pick([0x958271,0xb3a38c,0x787266]),u,-h-.33,v,.64,h,.61,slate).rotation.y=a
+   mesh(p,new T.IcosahedronGeometry(1,1),pick([0x958271,0xb3a38c,0x787266]),u,-h-.33,v,.64,h,.61,slate).rotation.y=a
    rock(p,u,-.24,v,.51,.32,.48,pick([0x567130,0x849d37,0x526643]))
    for(let j=0;j<rand(3,14);j++){
     const b=mesh(p,leaves,pick([0x4e723d,0x70993b,0xb4b64c]),u*1.095+.12*sin(j*2),-.28-j*.21,v*1.13,.89,.86,1,leaf)
@@ -536,7 +550,7 @@ export async function build(canvas,progress=()=>{}){
    plant(p,u,v,rand(.23,1.05),pick(pinks[i]),k%3!==0)
   }
   // Scatter low, curved grass along the rim but leave the routes open.
-  for(let k=0;k<(lite?144:330);k++){
+  for(let k=0;k<330;k++){
    const a=k*2.4,r=Math.sqrt(rand(.17,.98)),x=5.53*cos(a)*r,z=4.48*sin(a)*r
    if(abs(z)<.96||abs(x)<1.13)continue
    let tuft=mesh(p,leaves,pick([0x508948,0x728f35,0x97b534,0x95a54a]),x,.016,z,.36,rand(.23,1),.7,leaf)
@@ -651,7 +665,7 @@ export async function build(canvas,progress=()=>{}){
  const sparks=Array.from({length:19},()=>{let m=new T.Mesh(budG,new T.MeshBasicMaterial({color:0xffde81}));valley.add(m);return m})
  function scenery(s,t,f){
   valley.visible=f<.66
-  nodes.forEach(g=>g.visible=Math.hypot(g.position.x-s.x,g.position.z-s.z)<(lite?24:phone?35:54))
+  nodes.forEach(g=>g.visible=Math.hypot(g.position.x-s.x,g.position.z-s.z)<(phone?35:54))
   mist.forEach((q,i)=>{q.scale.setScalar(4+sin(t+i));q.position.y=-6.3+1.55*sin(i*4.1+t*.75)})
   for(const {line,g,rope,hook,H} of cords){
     const active=s.swing?.line===line
@@ -678,38 +692,10 @@ export async function build(canvas,progress=()=>{}){
  let portalSkin=new T.Mesh(new T.CircleGeometry(1,48),new T.MeshBasicMaterial({color:0xffe797,transparent:true,opacity:.23,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}))
  portal.rotation.y=-PI/2;portalSkin.scale.set(1.49,1.85,1);portal.add(portalSkin)
  glow(portal,0,0,0,3.8)
- return {root:scene,tick(s,t,dt,f,restore){
-  breeze.value=t
-  mills.forEach((o,j)=>o.rotation.z+=(s.freeze?0:dt)*(.24+.15*j+(s.flags[[0,1,3][j]]?.59:0)))
-  falls.forEach((tex,j)=>tex.offset.y=t*(.64+j*.04))
-  tokens.forEach((o,k)=>{o.visible=!s.collected.has(k)&&!s.side;o.position.y=o.userData.height+.71+.138*sin(t*2.28+k);o.rotation.y=.62*sin(t*2.93+k)})
-  sigils.forEach(({jewel,i,glyph})=>{
-    glyph.visible=f<.62
-    jewel.position.y=(i===2?1:1.21)+.084*sin(t*2.3+i);jewel.rotation.y=t*1.23
-    jewel.visible=i===5?!s.twin&&!s.flags[3]:!s.flags[i]
-  })
-  guides.forEach((q,i)=>{q.visible=f>.76&&s.flags[i]&&Math.abs(q.position.x-s.x)<13;q.scale.setScalar(clamp((f-.76)*5.6,0,1));q.position.z=5.24; q.children[1].material.opacity=.6+.29*sin(t*3)})
-  portal.visible=s.flags[0]&&s.i===0&&f<.5;portalSkin.material.opacity=.19+.09*sin(t*3.9)
-  lamp.material.opacity=.16+restore*.84;aurora.visible=restore>0;aurora.rotation.y=t*.58;aurora.scale.setScalar(restore)
-  blossoms.forEach((b,i)=>{b.scale.y=.001+Math.max(restore,s.flags[i]?.54:0);b.visible=b.scale.y>.01})
- },cull(s,t,f,cx,cz,offset,photo,restore){
-  tiles.forEach((o,i)=>{
-   o.visible=f>.66?Math.abs(i-s.i)<2:Math.hypot(o.position.x-cx,o.position.z-cz)<(lite?23:phone?33:50)
-  })
-  mainOnly.forEach(({g,i})=>g.visible=f<.66)
-  scenery(s,t,f)
-  lamp.visible=aurora.visible=s.i===4&&restore>0
-  hiders.forEach(({g,i,pos,r,foreground})=>{
-   if(foreground)g.visible=f<.66&&!(s.i===i&&offset.z>2.4&&s.v+offset.z>3.15&&s.v<4.5&&offset.y<4.75&&!photo.final)
-   else g.visible=f<.61&&!(s.i===i&&abs(s.v)<2&&Math.abs(pos-s.u)<r+Math.abs(offset.x)*.92&&(pos-s.u)*offset.x>0)
-  })
-  lanterns.forEach(({g,i})=>g.visible=f<.62&&i===s.i)
- }}
- }
  // Fade a peephole in scenery between Lumi and the lens, keeping distant canopies intact.
- const groundCut={value:-2},eyeDepth={value:100},heroUV={value:new V()},windowSize={value:new T.Vector2()}
- const prepared=new WeakSet()
- function cutaway(root){root.traverse(o=>{
+ const eyeDepth={value:100},heroUV={value:new V()},windowSize={value:new T.Vector2()}
+ const prepared=new Set()
+ scene.traverse(o=>{
    const mat=o.material
    if(!o.isMesh||!mat||mat.transparent||prepared.has(mat))return
    prepared.add(mat)
@@ -717,49 +703,26 @@ export async function build(canvas,progress=()=>{}){
    mat.customProgramCacheKey=()=>kind+'-windvale'
    mat.onBeforeCompile=function(shader,r){
     base.call(this,shader,r)
-    Object.assign(shader.uniforms,{groundCut,eyeDepth,heroUV,windowSize})
-    shader.fragmentShader='uniform float groundCut;uniform float eyeDepth;uniform vec3 heroUV;uniform vec2 windowSize;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+    Object.assign(shader.uniforms,{eyeDepth,heroUV,windowSize})
+    shader.fragmentShader='uniform float eyeDepth;uniform vec3 heroUV;uniform vec2 windowSize;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
       #include <clipping_planes_fragment>
       if (eyeDepth>0. && 1./gl_FragCoord.w < eyeDepth-.08) {
         vec2 delta=(gl_FragCoord.xy-heroUV.xy)/windowSize.y;
         float keep=smoothstep(.105,.25,length(delta));
-        if(delta.y>groundCut&&keep<fract(dot(gl_FragCoord.xy,vec2(.375,.625))))discard;
+        if(keep<fract(dot(gl_FragCoord.xy,vec2(.375,.625))))discard;
       }`)
    }
  })
- }
- for(const m of [timber,metal,surface,slate,bright])cutaway(new T.Mesh(boxG,m))
- const realms=[]
- let current=-1,forest=null
- function unload(){
-  if(current<0)return
-  if(current===0){
-   release(forest.root,core,[bg]);forest=null;bg=null
-  }else{
-   const old=realms[current]
-   release(old.root,core,[old.sky,old.panorama,...old.extra])
-   realms[current]=null
-  }
-  scene.background=null
-  renderer.renderLists.dispose()
-  current=-1
- }
+ const forest=group(scene),realms=[]
+ for(const child of [...scene.children])if(child!==forest&&!child.isLight&&child!==sun.target)forest.add(child)
+ let current=-1
  function activate(level){
   if(level===current)return
-  unload();current=level;follow=0;seed=32140+level*317
-  if(level){
-   realms[level]=realm(level,{camera,scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand,timber,metal,slate,lite,core,release,reseed:v=>{seed=v}})
-   scene.background=realms[level].sky
-  }else{
-   forest=makeForest(group(scene))
-   cutaway(forest.root)
-   const pending=forest
-   scene.background=new T.Color(0xffdeb4)
-   art('garden',lite).then(tex=>{
-    if(pending!==forest){tex.dispose();return}
-    tex.colorSpace=T.SRGBColorSpace;bg=tex;fitSky();scene.background=tex
-   }).catch(()=>{})
-  }
+  current=level;follow=0
+  forest.visible=!level
+  if(level&&!realms[level])realms[level]=realm(level,{scene,group,batch,mesh,box,rock,orb,beam,cyl,glow,texture,rand,timber,metal,slate})
+  realms.forEach((o,i)=>o.root.visible=level===i)
+  scene.background=level?realms[level].sky:bg
   scene.fog.color.set(level===1?0x546993:level===2?0x765898:0xffdeb4)
  }
  const model=glb.scene
@@ -837,7 +800,7 @@ export async function build(canvas,progress=()=>{}){
  const grade=[[1.03,1.02,1],[1.16,.99,.94],[1,.98,1.22],[.83,1.08,1.19],[1.14,.91,.96]]
  function finishFrame(dist,f,isle,hurt,night,restore){
   const w=canvas.width,h=canvas.height
-  if(!q.post){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
+  if(quality<.8){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
   screen.setSize(w,h);uniform.focus.value=dist;uniform.fold.value=f;uniform.px.value.set(1/w,1/h)
   uniform.tint.value.lerp(new V(...grade[isle]).multiplyScalar(1+.14*restore),.055)
   uniform.hurt.value=hurt;uniform.dark.value=night?1:0
@@ -849,6 +812,7 @@ export async function build(canvas,progress=()=>{}){
   const level=s.level||0,winter=level===1
   activate(level)
   time+=dt;const t=time,f=s.fold,night=level||photo.night,restore=s.flags[4]?clamp(end/4,0,1):0
+  breeze.value=t
   let walking=s.speed>.008&&s.ground
   if(walking)stride+=dt*13
   yaw+=Math.atan2(sin(Math.atan2(...s.dir)-yaw),cos(Math.atan2(...s.dir)-yaw))*(1-Math.exp(-dt*15))
@@ -886,11 +850,20 @@ export async function build(canvas,progress=()=>{}){
   }
   ribbon.attributes.position.needsUpdate=true;ribbon.computeVertexNormals()
   if(!level){
-   forest.tick(s,t,dt,f,restore)
+  mills.forEach((o,j)=>o.rotation.z+=(s.freeze?0:dt)*(.24+.15*j+(s.flags[[0,1,3][j]]?.59:0)))
+  falls.forEach((tex,j)=>tex.offset.y=t*(.64+j*.04))
+  tokens.forEach((o,k)=>{o.visible=!s.collected.has(k)&&!s.side;o.position.y=o.userData.height+.71+.138*sin(t*2.28+k);o.rotation.y=.62*sin(t*2.93+k)})
+  sigils.forEach(({jewel,i,glyph})=>{
+    glyph.visible=f<.62
+    jewel.position.y=(i===2?1:1.21)+.084*sin(t*2.3+i);jewel.rotation.y=t*1.23
+    jewel.visible=i===5?!s.twin&&!s.flags[3]:!s.flags[i]
+  })
+  guides.forEach((q,i)=>{q.visible=f>.76&&s.flags[i]&&Math.abs(q.position.x-s.x)<13;q.scale.setScalar(clamp((f-.76)*5.6,0,1));q.position.z=5.24; q.children[1].material.opacity=.6+.29*sin(t*3)})
+  portal.visible=s.flags[0]&&s.i===0&&f<.5;portalSkin.material.opacity=.19+.09*sin(t*3.9)
+  lamp.material.opacity=.16+restore*.84;aurora.visible=restore>0;aurora.rotation.y=t*.58;aurora.scale.setScalar(restore)
+  blossoms.forEach((b,i)=>{b.scale.y=.001+Math.max(restore,s.flags[i]?.54:0);b.visible=b.scale.y>.01})
   }
-  const count=lite?160:dustCount
-  dustGeo.setDrawRange(0,count)
-  for(let i=0;i<count;i++){
+  for(let i=0;i<dustCount;i++){
     const [x,y,z]=dustBase[i]
     let sparkle=s.turn?1-Math.abs(.5-f)*2:0
     dustPos[i*3]=x+.44*sin(t+i)+sparkle*sin(i*4)
@@ -901,7 +874,7 @@ export async function build(canvas,progress=()=>{}){
 
   const endPan=photo.final?clamp(end/5,0,1):0
   const cx=s.x,cz=s.z
-  const pitch=clamp((s.wet?.26:s.hanging?.19:s.climbing?.23:s.rail?.43:s.swing?.22:level===2?.36:winter?.26:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
+  const pitch=clamp((s.wet?.26:s.hanging?.19:s.climbing?.23:s.rail?.43:s.swing?.22:level===2?.36:winter?.28:.404)+s.pitch+(photo.lensPitch??photo.pitch)+.18*endPan,-.13,1.22)*(1-f)
   const az=azimuth(s.yaw,photo.yaw,s.swing?1.41*sin(PI*s.swing.t)**.65:0,endPan,f)
   const h0=((s.wet?6.3:level===2?9.4:winter?8.4:6.58)+(s.rail?.96*sin(PI*s.rail.t):s.swing?2.4*sin(PI*s.swing.t):0))*(photo.lensZoom??photo.zoom)+endPan*10
   const height=(1-f)*h0+f*Math.max(9.7,8.8/aspect)*(photo.lensZoom??photo.zoom),dist=(1-f)*h0*(s.rail?.89:1.018)+f*48
@@ -919,11 +892,10 @@ export async function build(canvas,progress=()=>{}){
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld()
   windowSize.value.set(canvas.width,canvas.height)
   heroUV.value.copy(lumi.position);heroUV.value.y+=.76
-  groundCut.value=winter?-.105:-2
   eyeDepth.value=photo.on||f>.001?-1:-heroUV.value.clone().applyMatrix4(camera.matrixWorldInverse).z/dist
   heroUV.value.project(camera);heroUV.value.x=(heroUV.value.x+1)*canvas.width/2;heroUV.value.y=(heroUV.value.y+1)*canvas.height/2
-  if(bg)bg.offset.x=(1-bg.repeat.x)*(.52+.38*sin(az+1.65)+.08*sin(s.x*.21))
-  if(bg)bg.offset.y=clamp(1-bg.repeat.y-.05-(pitch-.2)*.48-.1*f,0,1-bg.repeat.y)
+  bg.offset.x=(1-bg.repeat.x)*(.52+.38*sin(az+1.65)+.08*sin(s.x*.21))
+  bg.offset.y=clamp(1-bg.repeat.y-.05-(pitch-.2)*.48-.1*f,0,1-bg.repeat.y)
   scene.backgroundIntensity=night?.21+.41*restore:.96+.15*restore
   scene.fog.density=(.035-.031*f)*(photo.final?.55:1)
   scene.fog.color.lerp(new T.Color(night?0x447590:[0xffe4bb,0xffc791,0xded5ff,0x95e7ef,0xffcfaf][s.i]),dt*2)
@@ -936,31 +908,31 @@ export async function build(canvas,progress=()=>{}){
   renderer.localClippingEnabled=f>.76
   if(level){
    scene.backgroundIntensity=1
-   scene.fog.density=photo.final?.016:.025
-   scene.fog.color.set(winter?0x3f6798:0x755099)
+   scene.fog.density=photo.final?.016:winter?.032:.025
+   scene.fog.color.set(winter?0x536c9a:0x755099)
    hemi.color.set(winter?0xbcdcff:0xe1c7ff)
    hemi.intensity=winter?1.54:1.86
    sun.color.set(winter?0xffdfc8:0xffdaef)
    sun.intensity=(winter?1.96:2.05)+restore*.66
    rim.intensity=1.45
    scene.background=realms[level].sky
-   const pano=realms[level].panorama
-   if(winter&&pano?.ready&&!s.wet){
-    const wide=clamp(aspect*.39,.4,.98)
-    pano.repeat.set(wide,Math.min(1,wide*2.5/aspect))
-    pano.offset.x=.5-.5*wide+.23*sin(-az-PI/2)+.12*sin(s.x*.061)
-    pano.offset.y=clamp(.14-pitch*.55,0,1-pano.repeat.y)
-    scene.background=pano
-    hemi.color.set(0xb2cafd);hemi.intensity=1.57
-    sun.color.set(0xffc88c);sun.intensity=2.23;rim.color.set(0xffaf56)
-   }
    if(s.wet){
     scene.fog.density=.057;scene.fog.color.set(0x075674);scene.background=scene.fog.color
     hemi.color.set(0x8cefee);sun.color.set(0x94edff);sun.intensity=2.6;lantern.intensity=3.6
    }
    realms[level].draw(s,t,restore)
   }else{
-   forest.cull(s,t,f,cx,cz,offset,photo,restore)
+  tiles.forEach((o,i)=>{
+   o.visible=f>.66?Math.abs(i-s.i)<2:Math.hypot(o.position.x-cx,o.position.z-cz)<(phone?33:50)
+  })
+  mainOnly.forEach(({g,i})=>g.visible=f<.66)
+  scenery(s,t,f)
+  lamp.visible=aurora.visible=s.i===4&&restore>0
+  hiders.forEach(({g,i,pos,r,foreground})=>{
+   if(foreground)g.visible=f<.66&&!(s.i===i&&offset.z>2.4&&s.v+offset.z>3.15&&s.v<4.5&&offset.y<4.75&&!photo.final)
+   else g.visible=f<.61&&!(s.i===i&&abs(s.v)<2&&Math.abs(pos-s.u)<r+Math.abs(offset.x)*.92&&(pos-s.u)*offset.x>0)
+  })
+  lanterns.forEach(({g,i})=>g.visible=f<.62&&i===s.i)
   if(f>.99)lumi.position.z=7
   }
   if(photo.wide)scene.fog.density*=.68
@@ -968,26 +940,6 @@ export async function build(canvas,progress=()=>{}){
   else rim.color.set(level===2?0x92d4ff:0xffdb86)
   finishFrame(dist,f,s.i,s.hit,night,restore)
  }
- function budget(){
-  sun.castShadow=renderer.shadowMap.enabled=!!q.shadow
-  sun.shadow.mapSize.setScalar(q.shadow||1)
-  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
-  for(const m of [slate,timber,moss]){
-   m.bumpMap=lite?null:m.map;m.needsUpdate=true
-  }
-  if(!q.post&&screen.width>1){screen.setSize(1,1);screen.dispose()}
-  resize()
- }
- function setQuality(next){
-  if(next!==-1&&!profiles[next])return
-  pref=next
-  try{localStorage.setItem(key,String(next))}catch{}
-  const id=pref<0?fallback:pref
-  if(id===idx)return
-  if(lite!==profiles[id].lite)unload()
-  idx=id;q=profiles[idx];lite=q.lite
-  budget()
- }
- budget()
- return {draw,resize,renderer,bones,scene,camera,setQuality,unload,get preset(){return pref},get profile(){return q}}
+ return {draw,resize,renderer,bones,scene,camera,setQuality(q){quality=q;resize()}}
 }
+

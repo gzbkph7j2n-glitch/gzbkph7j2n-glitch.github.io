@@ -76,3 +76,4 @@ export function swim(s,dt,u,v){
  s.y=c.y+floor+clamp(a.y+s.vy*dt,.6,9.2)
  s.vy*=Math.exp(-dt*2.45)
 }
+

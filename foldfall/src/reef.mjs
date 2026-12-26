@@ -85,3 +85,4 @@ export function reef(root,K){
   spout.visible=s.cells.every(v=>v===1);spout.position.y=t%1*.62;bubbles.position.y=t%3-1
  }
 }
+

@@ -65,3 +65,4 @@ export function diagram(s){
  line(me.x,me.z,me.x+1.33*Math.cos(s.yaw),me.z+1.33*Math.sin(s.yaw),'#ea483d')
  return out+'</svg><div class="legend">红点是你，短线指向镜头前方　·　'+s.hint+'</div>'
 }
+

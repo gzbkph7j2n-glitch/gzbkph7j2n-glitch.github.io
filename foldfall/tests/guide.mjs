@@ -29,3 +29,4 @@ const run=(frames,x=0,y=0)=>{for(let i=0;i<frames;i++)s.tick(1/60,x,y)}
 step(1);run(15,0,-1);step(2);g.turn(.4,0);step(3);s.press('jump');step(4)
 run(100,0,-1);step(5);s.press('e');step(6);s.press('shift');run(45);step(7);run(95,1);run(50);assert.equal(g.prompt(true),null);assert.equal(s.i,1)
 console.log('PASS seven lessons from spawn across the bridge')
+
