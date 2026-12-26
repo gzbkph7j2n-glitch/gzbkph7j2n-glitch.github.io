@@ -1,3 +1,5 @@
+import {inSurf} from './swell.mjs'
+import {breaker} from './breaker.mjs'
 import {highlands} from './relief.mjs'
 import {coast} from './range.mjs'
 import {scenic} from './scenic.mjs'
@@ -42,7 +44,7 @@ export function alpine(K){
    night+=smoothstep(.985,1.,texture2D(noise,r.xz*.87+r.yy*.79).g)*2.;
    vec3 color=mix(day,night,dusk);
    float dist=distance(r,normalize(vec3(1.,.49,-.33)));
-   color+=mix(vec3(1.,.62,.237),vec3(.27,.46,.74),dusk)*(exp(-dist*7.)*.54+.69*exp(-dist*24.)+1.-smoothstep(.041,.044,dist));
+   color+=(1.-shoreSky)*mix(vec3(1.,.62,.237),vec3(.27,.46,.74),dusk)*(exp(-dist*7.)*.54+.69*exp(-dist*24.)+1.-smoothstep(.041,.044,dist));
    // Successive snow ridges with shaded gullies surround the full valley.
    vec2 bearing=normalize(r.xz+vec2(1.e-6));
    for(int i=0;i<3;i++){
@@ -61,6 +63,9 @@ export function alpine(K){
    }
    vec3 horizon=mix(vec3(.565,.694,.791),vec3(.041,.067,.184),dusk);
    color=mix(horizon,color,smoothstep(-.033,.085,r.y));
+   float sunD=distance(r,normalize(vec3(.93,.203,.351)));
+   vec3 skyTint=mix(vec3(1.,.42,.18),vec3(.97,.39,.53),dusk);
+   color+=shoreSky*(skyTint*(.45*exp(-sunD*4.)+.21*exp(-max(r.y,0.)*8.))+vec3(1.,.91,.67)*(1.-smoothstep(.055,.057,sunD)));
    gl_FragColor=vec4(color,1.);
    #include <colorspace_fragment>
   }`
@@ -69,7 +74,8 @@ export function alpine(K){
 
  const updateScenic=scenic(K,root)
  const mirror=lite?null:new T.WebGLRenderTarget(512,256,{minFilter:T.LinearFilter})
- const glass={iceView:{value:mirror?.texture||noise},iceScreen:{value:new T.Vector2()},iceWeight:{value:0}}
+ const water=group(root),updateWave=breaker(water,lite,noise,dusk)
+ const glass={tideTime:time,iceView:{value:mirror?.texture||noise},iceScreen:{value:new T.Vector2()},iceWeight:{value:0}}
  const high=highlands(root,K,noise,dusk,glass),hill=high.land
  const reflected=new T.PerspectiveCamera()
  const ice=new T.Mesh(new T.PlaneGeometry(144,94),new T.ShaderMaterial({
@@ -273,6 +279,22 @@ export function alpine(K){
   box(q,0,.064,0,.206,.132,.446,0x162138)
  }
  batch(skis)
+ const board=group(root)
+ // A single upturned runner replaces the paired blades on the breakers.
+ for(let i=-12;i<=12;i++){
+  const k=i/13,w=.59*Math.sqrt(1-k*k)
+  box(board,0,.035+.19*k**4,k*1.91,w*2,.13,.167,0x143858).rotation.x=-.42*k**3
+  for(const d of [-1,1])box(board,d*w,.041+.19*k**4,k*1.91,.074,.116,.18,0x68ffe7,true)
+  box(board,0,.109+.19*k**4,k*1.91,.093,.027,.161,0xffc254,true)
+ }
+ batch(board)
+ // Keep the deck opaque when the chase camera is low behind the rider.
+ for(const part of board.children)part.material=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:1})
+
+ const wakeGeo=new T.BufferGeometry(),wakePos=new T.BufferAttribute(new Float32Array(270),3)
+ wakeGeo.setAttribute('position',wakePos)
+ const wake=new T.Points(wakeGeo,new T.PointsMaterial({color:0xe5fcff,size:.107,transparent:true,opacity:.83,depthWrite:false}))
+ wake.frustumCulled=false;root.add(wake)
  const tracks=new T.BufferGeometry(),nb=114,pts=new Float32Array(nb*12),idx=[]
  for(let i=1;i<nb;i++)for(let d of [0,2]){
   let k=i*4+d;idx.push(k-4,k-3,k,k,k-3,k+1)
@@ -282,7 +304,10 @@ export function alpine(K){
  let serial,lastX=0,lastZ=0,filled=0,frame=0,lastDusk,lastSerial
  const view=new T.Vector3()
  function draw(s,t,restore,yaw,wide=false){
-  skis.visible=grooves.visible=!wide
+  const surfing=inSurf(s.x,s.z)
+  skis.visible=grooves.visible=!wide&&!surfing
+  board.visible=surfing&&!wide
+  wake.visible=board.visible&&s.ground&&s.speed>5
   ice.material.uniforms.wide.value=wide?1:0
   high.update(s,wide);pines(s,wide);updateScenic(s,wide);time.value=s.env;dusk.value=s.dusk?1:0;shoreSky.value=coast(s.x,s.z)
   ribbons.forEach(({kite,wings},i)=>{
@@ -298,6 +323,18 @@ export function alpine(K){
   const [a,b]=s.dir
   const incline=max(-.73,min(.73,Math.atan2(s.floorAt(s.x+.55*a,s.z+.55*b)-s.floorAt(s.x-.55*a,s.z-.55*b),1.1)))
   skis.rotation.set(s.ground?-incline:-.23,yaw,s.bank*.29,'YXZ')
+  if(surfing){
+   board.position.copy(skis.position);board.rotation.copy(skis.rotation)
+   board.rotation.z+=.54*Math.atan2(s.floorAt(s.x+.46*b,s.z-.46*a)-s.floorAt(s.x-.46*b,s.z+.46*a),.92)
+   if(wake.visible){
+    for(let j=0;j<90;j++){
+     const u=(s.env*2.9+j*.137)%1,d=(j%2?1:-1)*(.54+u*(.92+.47*sin(j)))
+     wakePos.setXYZ(j,s.x+d*b-a*4.1*u,s.y+.1+u*(1-u)*(2.7+2*sin(j*3)),s.z-d*a-b*4.1*u)
+    }
+    wakePos.needsUpdate=true
+   }
+   filled=0;tracks.setDrawRange(0,0);lastX=s.x;lastZ=s.z
+  }
   if(hypot(s.x-lastX,s.z-lastZ)>.13||s.serial!==serial||!s.ground){
    if(serial!==s.serial||!s.ground){filled=0;serial=s.serial}
    else if(hypot(lastX-s.x,lastZ-s.z)>.129){
@@ -319,14 +356,17 @@ export function alpine(K){
   }
   ice.material.uniforms.resolution.value.set(renderer.domElement.width,renderer.domElement.height)
   ice.visible=hypot(s.x-35,s.z)<(wide?420:212)
+  water.visible=s.x>115&&s.z>80
+  if(water.visible)updateWave(s)
+  const ocean=coast(s.x,s.z)>.6
   const canal=s.z>143&&s.z<309&&s.x< -56&&s.x> -655&&Math.abs(s.y-58)<18
   glass.iceScreen.value.copy(ice.material.uniforms.resolution.value)
-  glass.iceWeight.value=canal&&!wide&&mirror?1:0
-  if(!wide&&mirror&&(ice.visible||canal)&&(frame++%2===0||draw.wasWide||draw.canal!==canal||lastDusk!==s.dusk||lastSerial!==serial||Math.abs(s.yaw-(draw.prev??0))>.12)){
+  glass.iceWeight.value=(canal||ocean)&&!wide&&mirror?1:0
+  if(!wide&&mirror&&(ice.visible||canal||ocean)&&(frame++%2===0||draw.wasWide||draw.canal!==canal||lastDusk!==s.dusk||lastSerial!==serial||Math.abs(s.yaw-(draw.prev??0))>.12)){
    draw.prev=s.yaw
    lastDusk=s.dusk;lastSerial=serial
    draw.canal=canal
-   reflected.copy(camera);reflected.position.y=(canal?116:0)-camera.position.y
+   reflected.copy(camera);reflected.position.y=(canal?116:ocean?96:0)-camera.position.y
    camera.getWorldDirection(view);view.y*=-1;reflected.lookAt(view.add(reflected.position))
    dome.position.copy(reflected.position)
    const old=renderer.getRenderTarget(),auto=renderer.shadowMap.autoUpdate
@@ -334,7 +374,7 @@ export function alpine(K){
    ice.visible=hill.visible=grooves.visible=false;renderer.shadowMap.autoUpdate=false
    renderer.setRenderTarget(mirror);renderer.render(scene,reflected)
    renderer.setRenderTarget(old);renderer.shadowMap.autoUpdate=auto
-   ice.visible=lake;hill.visible=grooves.visible=true;dome.position.copy(camera.position)
+   ice.visible=lake;hill.visible=true;grooves.visible=skis.visible;dome.position.copy(camera.position)
   }
   draw.wasWide=wide
  }

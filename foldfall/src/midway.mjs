@@ -1,5 +1,6 @@
+import {observatory} from './observatory.mjs'
 import * as T from './vendor/three.module.min.js'
-import {carousel,gates,pillars,dial} from './festival.mjs'
+import {carousel,gates,dial} from './festival.mjs'
 import {winterGarden} from './winter-garden.mjs'
 const {PI,sin,cos,abs,hypot}=Math,turn=2*PI
 const navy=0x132748,red=0xcb2848,cream=0xffebba,amber=0xffbd49,gold=0xe58d39,aqua=0x65fff8
@@ -128,54 +129,7 @@ export function midway(K,parent){
    })
   }
  }
- function observatory(root){
-  const center=group(root,dial[0],58,dial[1]),base=group(center),orbit=group(center,0,21,0)
-  for(const [x,z,a] of pillars){
-   const g=group(base,x-dial[0],0,z-dial[1]);g.rotation.y=-a
-   for(const [y,r,h,c] of [[.75,2.2,1.52,navy],[1.6,2,.26,gold],[7,1.4,11,0x2b5182],[12.38,1.78,.29,gold],[13,2,.97,navy],[13.7,1.9,.44,amber]]){
-    cyl(g,0,y,0,r,r,h,c,10)
-   }
-   for(const d of pair)cyl(g,-1.29,7,.52*d,.08,.12,10,aqua,6,true)
-   mesh(g,gem,aqua,0,16.3,0,1.15,2.47,1.15,true)
-   glow(root,x,74.3,z,6,aqua).material.opacity=.61
-  }
-  for(const r of [5.1,6.4,14.9,26,33,34.18])ring(base,0,.14,0,r,.095,r<7?cream:amber,true,true)
-  for(let i=0;i<96;i++){
-   const a=i*turn/96,p=group(base);p.rotation.y=a
-   box(p,0,.117,24.29,.15,.058,i%4?1.48:3.58,i%4?amber:cream,true)
-   if(i%12===0){
-    mesh(p,gem,cream,0,.119,10.45,.91,.086,3.86,true)
-    mesh(p,gem,aqua,0,.125,19.52,.63,.093,2.15,true)
-   }
-  }
-  for(let j=0;j<3;j++)ring(base,0,12.86+j*.37,0,34.03,.188,j===1?gold:navy,j===1,true)
-  batch(base)
-  orb(orbit,0,0,0,4.28,4.28,4.28,amber,true)
-  for(let j=0;j<5;j++){
-   const arm=group(orbit)
-   arm.rotation.set(.56+j*.67,j*.89,j*.6)
-   ring(arm,0,0,0,7+j*1.65,.172,gold)
-   ring(arm,0,0,0,7.26+j*1.65,.057,cream,true)
-   orb(arm,0,7+j*1.65,0,1.24,1.24,1.24,[aqua,0xf48291,amber,0xb68aff,cream][j],true)
-   for(let k=0;k<15;k++)bead(arm,(7+j*1.65)*cos(k*turn/15),(7+j*1.65)*sin(k*turn/15),0,.174)
-  }
-  batch(orbit);glow(center,0,21,0,30,0xffbe4b)
-  const rain=[]
-  for(let j=0;j<22;j++){
-   const p=group(center)
-   for(let k=0;k<15;k++)bead(p,k*.48,k*.71,0,.26-k*.015,j%2?cream:aqua)
-   batch(p);rain.push(p)
-  }
-  return s=>{
-   orbit.rotation.set(.11*s.env,.23*s.env,.06*s.env)
-   rain.forEach((p,j)=>{
-    p.visible=s.starsUntil>s.env
-    const a=(s.env*.42+j*.137)%1
-    p.position.set(70*sin(j*21)-51*a,76-72*a,68*cos(j*7))
-   })
-  }
- }
- const scenes=[[...carousel,110,musicBox],[-375,225,192,grove],[...dial,158,observatory]]
+ const scenes=[[...carousel,110,musicBox],[-375,225,192,grove],[...dial,185,root=>observatory(K,root)]]
  const entries=scenes.map(([x,z,r,init])=>({x,z,r,init,root:group(parent)}))
  return (s,wide)=>{
   for(const o of entries){

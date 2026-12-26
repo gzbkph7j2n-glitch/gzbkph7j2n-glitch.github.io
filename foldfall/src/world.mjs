@@ -909,6 +909,9 @@ export async function build(canvas,progress=()=>{}){
   flex('Head',.052*sin(t*1.9),.045*sin(t*1.8));flex('Chest',walking?-.095:0)
   if(s.ski){
    flex('Chest',-.34,s.bank);flex('Arm_L',.53,.64);flex('Arm_R',.56,-.68)
+   if(s.canSurf&&s.z>342&&s.z<424){
+    flex('Chest',-.46,s.bank+.11*sin(s.env*3.6));flex('Arm_L',.31,1.14);flex('Arm_R',.2,-1.07)
+   }
    flex('Boot_L',.085);flex('Boot_R',-.062);flex('Head',.14,-s.bank*.59)
   }
   if(s.climbing){
@@ -1008,7 +1011,7 @@ export async function build(canvas,progress=()=>{}){
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld()
   windowSize.value.set(canvas.width,canvas.height)
   heroUV.value.copy(lumi.position);heroUV.value.y+=.76
-  groundCut.value=winter?-.105:-2
+  groundCut.value=s.ski?-.059:winter?-.105:-2
   eyeDepth.value=photo.on||f>.001?-1:-heroUV.value.clone().applyMatrix4(camera.matrixWorldInverse).z/dist
   heroUV.value.project(camera);heroUV.value.x=(heroUV.value.x+1)*canvas.width/2;heroUV.value.y=(heroUV.value.y+1)*canvas.height/2
   if(bg)bg.offset.x=(1-bg.repeat.x)*(.52+.38*sin(az+1.65)+.08*sin(s.x*.21))

@@ -13,10 +13,12 @@ export function coastHeight(x,z,h){
  const dune=.42*sin(.19*x+.27*z)+.23*cos(.24*x-.41*z)
  const rise=2.1*surf+dune*surf*(1-surf)*3
  const bluff=ease(-28,-84,d)*ease(534,623,x)*(23+6*sin(x*.11))
- return h*(1-b)+b*(seaLevel+rise+bluff)
+ const overlook=ease(34,11,Math.hypot(x-621,z-219))
+ const shelf=seaLevel+rise+bluff
+ return h*(1-b)+b*(shelf+(83-shelf)*overlook)
 }
-export const stacks=[[476,377,7,22],[488,387,4,16],[494,392,3,11],[356,423,8,28],[341,422,3,12],[597,356,11,33],[606,369,6,16]]
-export const quayBlocks=stacks.map(([x,z,r])=>[x,z,r*1.18])
+export const stacks=[[476,430,8,26],[488,439,5,17],[494,444,3,11],[356,442,9,28],[341,438,4,12],[597,322,11,33],[606,333,6,16]]
+export const quayBlocks=[...stacks.map(([x,z,r])=>[x,z,r*1.18]),[512,339,11],[512,409,11],[453,296,9],[493,296,9]]
 export const getaways=[
- ['玄武岩黑沙滩',365,261,.27],['蓝冰海面',376,311,.23],['海岬观景台',621,219,2.52],
+ ['玄武岩黑沙滩',365,261,.53],['蓝冰海面',376,311,.41],['海岬观景台',621,219,2.52],
  ['星灯冰河',-206,225,0],['灯节广场',-152,244,1.57],['沿河街市',-102,209,2.89]]

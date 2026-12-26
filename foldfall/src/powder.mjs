@@ -1,3 +1,4 @@
+import {inSurf,surfHeight,ride,waveHint} from './swell.mjs'
 import {crossWalk,insideWalk,walkY} from './skyway.mjs'
 import {visits,westBasin,festivalBlocks,festivalTick,festivalHint} from './festival.mjs'
 import {getaways,bay,quayBlocks} from './shore.mjs'
@@ -48,21 +49,26 @@ for(const [x,z,r] of blocks)for(let a=Math.floor((x-r)/20);a<=Math.floor((x+r)/2
 export class Powder{
  constructor(emit=()=>{}){
   Object.assign(this,{level:3,ski:true,i:0,flags:[false,false,false,false,false],collected:new Set(),impact:0,hit:0,fold:0,env:0,clock:0,emit,dusk:false,serial:0,bank:0,camera:{...cameraDefaults}})
-  this.rings=new Set();this.starsUntil=0;this.musicUntil=0;this.note=-1;this.nextLaunch=0
+  this.surfEpoch=0;this.signs=new Set();this.flashAt=-20;this.rings=new Set();this.starsUntil=0;this.musicUntil=0;this.note=-1;this.nextLaunch=0
   this.reset()
  }
  reset(k=6){
   const [,x,z,yaw]=spots[k]
+  if(k===29)this.surfEpoch=this.env-1.9
+  if(k>=16&&k<=18)this.surfEpoch=this.env-7
   if(k===24)this.rings.clear()
+  if(k===25||k===24){this.signs.clear();this.flashAt=-20;this.starsUntil=0}
   this.note=-1;this.nextLaunch=0;this.skyway=insideWalk(x,z)
-  Object.assign(this,{objective:null,x,z,yaw,bank:0,upper:false,lip:false,launch:0,y:this.floorAt(x,z),pitch:k>=19&&this.camera.tilt===0?([-.205,-.22,-.17,-.205,-.285,-.328,-.35,-.34,-.33,-.295][k-19]??0):0,ground:true,vx:0,vz:0,vy:0,dir:[cos(yaw),sin(yaw)],dash:0,speed:0,park:true,serial:this.serial+1})
+  Object.assign(this,{objective:null,x,z,yaw,bank:0,upper:false,lip:false,launch:0,y:this.floorAt(x,z),pitch:k>=19&&this.camera.tilt===0?([-.205,-.22,-.17,-.205,-.285,-.328,-.308,-.34,-.33,-.295,.076][k-19]??0):0,ground:true,vx:0,vz:0,vy:0,dir:[cos(yaw),sin(yaw)],dash:0,speed:0,park:true,serial:this.serial+1})
  }
- floorAt(x,z){return this.skyway?walkY(x):support(x,z,this.upper)}
+ floorAt(x,z){return this.skyway?walkY(x):support(x,z,this.upper)+surfHeight(x,z,this.env-this.surfEpoch)}
+ get canSurf(){return this.x>285&&this.z>255}
  get terrain(){return {h:this.floorAt(this.x,this.z)}}
- get location(){return this.skyway?'树冠云桥':this.x<=-242&&this.x>=-255&&abs(this.z-206)<6?'冰桥东坡':zone(this.x,this.z,this.upper)}
+ get location(){return inSurf(this.x,this.z)?'黑沙湾 · 冰浪冲浪':this.skyway?'树冠云桥':this.x<=-242&&this.x>=-255&&abs(this.z-206)<6?'冰桥东坡':zone(this.x,this.z,this.upper)}
  get inCave(){return !this.upper&&tunnel(this.x,this.z)}
  get hint(){
-  const local=festivalHint(this)
+  if(this.x>724&&this.z>342&&this.z<424)return '本次冲浪到达海湾尽头 · 追浪可再来一次'
+  const local=waveHint(this)||festivalHint(this)
   if(local)return local
   if(this.park)return '推摇杆出发　·　点地名看地图'
   if(abs(this.x)>760||abs(this.z)>472)return '雪场边缘　·　转向返回山谷'
@@ -71,7 +77,8 @@ export class Powder{
   return this.env<5?'松手惯性滑行　·　点刹车停下':''
  }
  press(k){
-  if(k==='jump'&&this.ground){this.vy=6.7;this.ground=false}
+  if(k==='echo'&&this.canSurf){this.reset(29);this.emit('tip','追浪 · 向前沿浪脊滑行');return}
+  if(k==='jump'&&this.ground){this.vy=surfHeight(this.x,this.z,this.env-this.surfEpoch)>4?12.8:6.7;this.ground=false}
   if(k==='dash'&&!this.dash&&this.ground){this.park=false;this.dash=.82;this.vx+=5*cos(this.yaw);this.vz+=5*sin(this.yaw)}
   if(k==='slam'){if(this.ground){this.park=true;this.vx=this.vz=this.speed=this.dash=0}else this.vy=min(this.vy,-8)}
   if(k==='shift')this.dusk=!this.dusk
@@ -94,6 +101,7 @@ export class Powder{
    const slope=(a,b)=>this.skyway?0:clamp((support(x-a,z-b,this.upper)-support(x+a,z+b,this.upper))/.6,-1,1)
    this.vx+=t*(steer*(drive*dx-this.vx)+slope(.3,0)*10)
    this.vz+=t*(steer*(drive*dz-this.vz)+slope(0,.3)*10)
+   if(inSurf(x,z))ride(this,x,z,t,dx,dz)
   }else if(!this.ground){
    this.vx+=t*dx*3;this.vz+=t*dz*3
   }
@@ -120,7 +128,7 @@ export class Powder{
   }
   if(!next)this.upper=false
   let floor=this.floorAt(X,Z),delta=hypot(X-x,Z-z)
-  if(this.ground&&outer&&floor-this.y>max(.09,2.96*delta)&&!(next&&!prev)){
+  if(this.ground&&outer&&!inSurf(x,z)&&floor-this.y>max(.09,2.96*delta)&&!(next&&!prev)){
    // Deflect at a sheer face. A gentler approach around its flank stays open.
    if(abs(height(X,z)-this.y)>abs(height(x,Z)-this.y)){X=x;this.vx=0}
    else {Z=z;this.vz=0}
@@ -130,7 +138,7 @@ export class Powder{
   this.x=clamp(X,-bx,bx);this.z=clamp(Z,-bz,bz)
   if(abs(this.x)===bx)this.vx=0
   if(abs(this.z)===bz)this.vz=0
-  if(this.ground&&outer&&!this.park&&this.y-floor>max(.035,delta*1.22)){
+  if(this.ground&&outer&&!inSurf(x,z)&&!this.park&&this.y-floor>max(.035,delta*1.22)){
    this.ground=false;this.vy=min(4,this.speed*.14)
   }
   if(!this.ground){

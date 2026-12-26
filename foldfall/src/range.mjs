@@ -86,6 +86,11 @@ export function height(x,z){
   const blend=western*ledge*step(100,163,z)*step(-14,-65,x)
   h+=(min(h,60+.105*max(0,h-60)+2.4*cos(x*.11+z*.07))-h)*blend
  }
+ // Leave the western sky open above the domes, tapering back into the mountains.
+ if(x< -495&&z>44&&z<406){
+  const fade=step(181,84,abs(z-225))*step(-495,-577,x)
+  h-=max(0,h-62-2.8*cos(.089*z+.047*x))*.88*fade
+ }
  const port=harbor(x,z)
  if(port)h=h*(1-port)+port*(58+.29*(1-canalIce(x,z)))
  const basinWest=westBasin(x,z)

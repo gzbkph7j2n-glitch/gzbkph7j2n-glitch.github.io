@@ -1,22 +1,19 @@
+import {dial,courtBlocks,readStars} from './court.mjs'
+export {dial}
 import {trees,walkZ} from './skyway.mjs'
 // Distances shared between the renderer, skating physics and the atlas.
 const {abs,sin,cos,PI,hypot,min,max}=Math
 export const visits=[
  ['钟楼长街',-177,222,.055],['鲸歌八音盒',-150,247,PI/2],
  ['霜华空中花园',-268,225,PI],['星环天文台',-492,225,PI],
- ['糖霜面包坊',-211.4,210,-1.55],['冰桥东坡',-250,206,PI],['树冠云桥',-320,walkZ(-320),PI]]
+ ['糖霜面包坊',-211.4,210,-1.55],['冰桥东坡',-250,206,PI],['树冠云桥',-320,walkZ(-320),PI],['冰浪冲浪',338,371,0]]
 export const gates=[[-302,225],[-331,225],[-360,225],[-389,225],[-418,225],[-447,225]]
 export const carousel=[-150,267]
 export const market=[[-169,269],[-131,269],[-150,286]]
-export const dial=[-552,225]
-export const pillars=Array.from({length:12},(_,i)=>{
- const a=(i+.5)*PI/6
- return [dial[0]+34*cos(a),dial[1]+34*sin(a),a]
-})
 export const festivalBlocks=[
  ...market.map(([x,z])=>[x,z,2.45]),[...carousel,7.4],
  ...[-1,1].map(d=>[-118,225+d*8.7,2.2]),
- ...pillars.map(([x,z])=>[x,z,1.8]),
+ ...courtBlocks,
  ...trees.map(([x,z,h])=>[x,z,h*.114+1]),
  ...[-267,-283,-297,-455,-471,-483].flatMap(x=>[[x,walkZ(x)-2.1,.72],[x,walkZ(x)+2.1,.72]]),
  ...gates.flatMap(([x,z])=>[[x,z-6.4,1],[x,z+6.4,1]])
@@ -45,8 +42,9 @@ export function festivalTick(s){
    if(s.rings.size===gates.length){s.emit('tip','六盏星灯已亮，向西去看流星雨');s.starsUntil=s.env+35}
   }
  }
+ if(s.x< -490)readStars(s)
  if(hypot(s.x+552,s.z-225)<6&&s.env>s.nextLaunch&&s.ground&&!s.park){
-  s.vy=17.4;s.ground=false;s.nextLaunch=s.env+3.5;s.starsUntil=s.env+14
+  s.vy=17.4;s.ground=false;s.nextLaunch=s.env+3.5;s.starsUntil=max(s.starsUntil,s.env+14)
   s.emit('tone',2);s.emit('tip','星盘弹跳 · 抬头看流星雨')
  }
 }
@@ -55,6 +53,6 @@ export function festivalHint(s){
  if(s.skyway)return '沿冰桥滑行　·　刹车驻足，点相机拍全景'
  if(s.x> -255&&s.x< -242&&abs(s.z-206)<6)return '向前上桥，穿越擎天树冠'
  if(abs(s.z-225)<40&&s.x< -265&&s.x> -473)return s.rings.size===6?'穿过花园，滑向星盘':'穿过星门点灯　'+s.rings.size+' / 6'
- if(hypot(s.x+552,s.z-225)<79)return '滑进星盘正中，跃起召唤流星雨'
+ if(hypot(s.x+552,s.z-225)<79)return s.signs.size===3?'滑向中央金色星盘，跃起看流星雨':'滑过三枚蓝色星印点亮星座　'+s.signs.size+' / 3'
  return ''
 }

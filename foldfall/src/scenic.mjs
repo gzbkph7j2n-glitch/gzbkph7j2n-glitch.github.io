@@ -1,9 +1,9 @@
 import {midway} from './midway.mjs'
 import {lanternTown} from './lantern-town.mjs'
 import {market} from './festival.mjs'
-import {stacks} from './shore.mjs'
+import {cliffs} from './sea-arch.mjs'
 import {height,coast,coastLine} from './range.mjs'
-import {basaltStacks,icebergs} from './powder.mjs'
+import {basaltStacks} from './powder.mjs'
 const {sin,cos,PI,hypot}=Math
 // Original, lightweight Arctic shore and inhabited coastal town. Static
 // architecture is batched; mobile-friendly walkers retain their own motion.
@@ -11,24 +11,10 @@ export function scenic(K,parent){
  const {group,box,cyl,rock,orb,beam,batch,glow,rand,lite}=K
  const shore=group(parent),town=group(parent),staticShore=group(shore),staticTown=group(town)
  const snow=0xe5f4ff,iron=0x19303f,wood=0x794f3b,amber=0xffd88b
- for(const [x,z,r,h] of stacks){
-  for(let j=0;j<10;j++){
-   const a=j*2.4,scale=Math.sqrt(j/10),R=r*scale*.87
-   const H=h*(1-scale*.66)*(.89+.19*sin(j*1.2)),X=x+R*cos(a),Z=z+R*sin(a)
-   const y=height(X,Z)
-   const pillar=cyl(staticShore,X,y+H*.45,Z,r*.25,r*.54,H,0x263443,6)
-   pillar.rotation.z=.07+.09*cos(j)
-   cyl(staticShore,X-H*.5*pillar.rotation.z,y+H*.95,Z,r*.255,r*.26,.24,snow,6)
-  }
- }
  for(const [x,z,r,h] of basaltStacks){
   const y=height(x,z)
   cyl(staticShore,x,y+h*.48,z,r*.83,r,h,0x303945,6)
   cyl(staticShore,x,y+h*.99,z,r*.83,r*.85,.23,snow,6)
- }
- for(const [x,z,r,h] of icebergs){
-  rock(staticShore,x,height(x,z)+h*.32,z,r,h,r*.8,0x83cfea)
-  rock(staticShore,x+.35,height(x,z)+h*.76,z,r*.61,h*.36,r*.48,0xdffbff)
  }
  // Pebbles above the winter tide line.
  for(let i=0;i<(lite?100:230);i++){
@@ -37,13 +23,7 @@ export function scenic(K,parent){
   const r=rand(.12,.52)
   rock(staticShore,x,height(x,z)+r*.13,z,r,r*.33,r*.76,i%3?0x303b46:0x65717b)
  }
- // Small lighthouse on the headland, not in the skating lane.
- const lx=467,lz=253,ly=height(lx,lz)
- cyl(staticShore,lx,ly+4.5,lz,1.48,2.5,9,0xd8d9d0,10)
- for(let i=0;i<3;i++)cyl(staticShore,lx,ly+1.5+i*2.7,lz,2.07-i*.2,2.16-i*.2,.75,0xa63c35,10)
- cyl(staticShore,lx,ly+9.6,lz,1.65,1.65,1.25,amber,10,true)
- cyl(staticShore,lx,ly+10.6,lz,.12,2,1.1,iron,10)
- glow(shore,lx,ly+9.7,lz,11,amber)
+ let updateShore
  batch(staticShore)
  const updateMidway=midway(K,parent)
  let updateTown
@@ -125,6 +105,7 @@ export function scenic(K,parent){
  return (s,wide)=>{
   updateMidway(s,wide)
   shore.visible=hypot(s.x-470,s.z-305)<370
+  if(shore.visible){updateShore??=cliffs(K,shore);updateShore(s)}
   town.visible=hypot(s.x+150,s.z-225)<210
   if(town.visible){updateTown??=lanternTown(K,town);updateTown(s,wide)}
   if(town.visible)for(const {p,body,legs,skate,cx,cz,phase,rx,rz} of people){

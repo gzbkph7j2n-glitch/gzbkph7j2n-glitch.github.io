@@ -92,7 +92,7 @@ function enterSnow(){
  begin(1,false,0,true)
 }
 function skiMap(section='destinations'){
- const routes=[['空中花园 · 冬日灯会',[24,27,28,25]],['星灯港 · 钟楼长街',[22,26,19,21,20,23]],['黑沙湾 · 海岸与冻海',[16,17,18]],['雪山 · 冰川与峡谷',[6,7,8,9,10,11,12,13,14,15]],['镜光湖 · 松林与谷地',[0,1,2,3,4,5]]]
+ const routes=[['黑沙湾 · 冰浪冲浪',[29,16,17,18]],['星环天文台 · 空中花园',[25,24,27,28]],['星灯港 · 钟楼长街',[22,26,19,21,20,23]],['雪山 · 冰川与峡谷',[6,7,8,9,10,11,12,13,14,15]],['镜光湖 · 松林与谷地',[0,1,2,3,4,5]]]
  if(section==='destinations'){
   modal('自由滑冰 · 地图与选景','<canvas id="atlas" width="800" height="500" aria-label="滑冰世界地图"></canvas>点击地图标记方向，或选择区域直接出发。',[...routes.map(([name,ids])=>[name,()=>skiMap(ids)]),...(s.objective?[['清除标记',()=>s.objective=null]]:[])])
  }else{
@@ -150,7 +150,7 @@ function ui(){
   button.style.visibility=hide?'hidden':''
   const original=button.dataset.original||(button.dataset.original=button.getAttribute('aria-label'))
   const normal=k==='shift'? (level===1?'摇铃':level===2?(s.phase?'金月':'蓝月'):s.side?'展开':'折叠'):k==='e'?(level?(s.action?.kind==='wheel'?(s.wheelTime!=null?'下车':'乘坐'):s.action?.kind==='ride'?(level===1?'雪橇':'星轨'):'互动'):s.rail?'掉头':s.climbing?'攀爬':({rail:'滑轨',climb:'攀爬',rope:'荡绳'})[s.action?.kind]||'互动'):original
-  const label=s.ski?(k==="shift"&&s.dusk?"晴天":skiLabels[k]):level?control(s,k,normal):normal
+  const label=s.ski?(k==="echo"&&s.canSurf?"追浪":k==="shift"&&s.dusk?"晴天":skiLabels[k]):level?control(s,k,normal):normal
   if(k==='shift')button.dataset.pole=s.wet||s.hanging?(s.pole?'red':'blue'):''
   if(button.dataset.label!==label){button.dataset.label=label;button.setAttribute('aria-label',label)}
   button.classList.toggle('dim',!s.ski&&!!(s.hanging&&k!=='jump'&&k!=='shift'||s.turn||s.side&&k!=='shift'&&k!=='e'&&k!=='jump'||k==='freeze'&&s.freezeCD&&!s.freeze||k==='dash'&&s.cool||k==='shift'&&(!s.canFold&&!s.side)))
@@ -201,10 +201,10 @@ function begin(index=book.next,restart=false,sample=null,snow=false){
  document.querySelector('.keyguide').textContent='WASD 移动　空格 连跳　R 冲刺　C 下砸　Q 留影　F 定时　E 互动　Shift '+['折叠','摇铃 / 切极','切换月相'][level]
  if(snow){
   s.camera=readCamera({getItem:k=>localStorage.getItem(k)})
-  s.reset(24);s.dusk=true
+  s.reset(29);s.dusk=true
   $('game').dataset.realm='ski'
-  document.querySelector('.keyguide').textContent='WASD 滑行　空格 跳跃　C 刹车　R 加速　F 选景　E 山顶　Shift 晴天 / 极光'
-  tell('霜华花园 · 直行点亮星门，选景可上冰桥')
+  document.querySelector('.keyguide').textContent='WASD 滑行　空格 跳跃　Q 海边追浪　C 刹车　R 加速　F 选景　E 山顶　Shift 晴天 / 极光'
+  tell('向前冲浪 · 点左上角地名可去星环天文台')
  }else tell(trial?'试玩中 · 不会覆盖存档':level===2&&!s.flags[0]?'让五座时钟重新走动，唤回鲸群。':label(level));save();sound.start();sound.adapt(s.i,s.side);ui();last=performance.now()
 }
 function home(){

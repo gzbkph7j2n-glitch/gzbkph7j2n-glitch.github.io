@@ -44,5 +44,5 @@ for(const [x,z,yaw] of [[767,0,0],[-767,0,Math.PI],[0,479,Math.PI/2],[0,-479,-Ma
  s.tick(1,0,-1)
  assert.ok(Math.abs(s.x)<=768&&Math.abs(s.z)<=480)
 }
-console.log('PASS 29 ski starts, turning, ice momentum, braking, jumping, daylight, cliff flight, both tunnels both ways, lake, town, four boundaries')
+console.log('PASS 30 ski starts, turning, ice momentum, braking, jumping, daylight, cliff flight, both tunnels both ways, lake, town, four boundaries')
 

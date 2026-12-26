@@ -17,7 +17,7 @@ function landMaterial(noise,dusk,reach,glassUniforms){
   Object.assign(sh.uniforms,glassUniforms)
   sh.uniforms.reach=reach;sh.uniforms.iceNoise={value:noise};sh.uniforms.skyNight=dusk
   sh.vertexShader='attribute vec3 climate,detail;varying vec3 vGround,vZone,vSlope,vDetail;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDetail=detail;vGround=position;vZone=climate;vSlope=normal;')
-  sh.fragmentShader=vein+'uniform sampler2D iceView;uniform vec2 iceScreen;uniform float iceWeight,reach;varying vec3 vGround,vZone,vSlope,vDetail;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+  sh.fragmentShader=vein+'uniform float tideTime;uniform sampler2D iceView;uniform vec2 iceScreen;uniform float iceWeight,reach;varying vec3 vGround,vZone,vSlope,vDetail;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 P=vGround;
    vec2 uv=P.xz;
    float grit=texture2D(iceNoise,uv*.22).r;
@@ -66,7 +66,29 @@ function landMaterial(noise,dusk,reach,glassUniforms){
     sea=mix(sea,vec3(.49,.71,.87)*(1.-.79*skyNight),.62*rim*rim);
     sea+=vec3(1.,.71,.39)*spark*(.31+.7*bank)*(1.-.76*skyNight);
     sea+=vec3(.21,.32,.39)*(1.-smoothstep(0.,3.8,abs(shore-2.+bank*2.+drift*1.3)))*(1.-skyNight*.76);
-    outgoingLight=mix(outgoingLight,sea,coast*smoothstep(-.45,2.,shore));
+    vec2 waterUV=gl_FragCoord.xy/iceScreen;
+    waterUV.y=1.-waterUV.y;
+    float line=shore+1.83*sin(.49*tideTime+.15*uv.x)+.87*sin(.6*uv.x)+3.*(bank-.5);
+    float wash=(1.-smoothstep(.0,2.4,abs(line)))*(.38+.7*grit);
+    float lace=1.-smoothstep(.0,.38+fwidth(line),abs(line+2.43-.56*bank));
+    vec3 reflectedSea=texture2D(iceView,waterUV+vec2(bank-.5,veins-.5)*vec2(.014,.019)).rgb;
+    vec2 cell=uv*.12+.19*sin(uv.yx*.113)+.115*(bank-.5);
+    vec2 tile=floor(cell),part=fract(cell);
+    float near1=8.,near2=8.;
+    for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+     vec2 nb=vec2(float(i),float(j));
+     vec2 center=nb+.13+.74*texture2D(iceNoise,(tile+nb+.5)/256.).rg-part;
+     float d=dot(center,center);
+     near2=min(max(d,near1),near2);near1=min(d,near1);
+    }
+    float vein=1.-smoothstep(.005,.018+fwidth(near2),near2-near1);
+    sea*=vec3(.56,.8,.96);
+    sea+=vec3(.28,.63,.74)*(vein*(.42+.31*grit)+.28*near1)*(.24+.76*nearDetail);
+    sea=mix(sea,reflectedSea,iceWeight*(.12+.48*rim));
+    outgoingLight=mix(outgoingLight,sea,coast*smoothstep(-1.8,2.,line));
+    outgoingLight+=coast*(wash+lace*.35)*vec3(.63,.87,1.)*(1.-.53*skyNight);
+    outgoingLight+=coast*vec3(.11,.14,.16)*pow(grit,4.)*(1.-smoothstep(-9.,0.,shore));
+
    }
    if(P.x< -60.&&P.z>155.&&P.z<310.){
     float river=glacier*(1.-smoothstep(.018,.36,abs(P.y-58.)));

@@ -13,7 +13,7 @@ for(const tilt of [-65,0,60]){
  assert.ok(skiView(cfg,skiDrag(0,-650,1,tilt)).aim< -1.4)
  assert.ok(skiView(cfg,skiDrag(0,650,1,tilt)).aim>1.4)
 }
-assert.equal(spots.length,29)
+assert.equal(spots.length,30)
 const s=new Powder()
 s.reset(17);assert.ok(deepIce(s.x,s.z)>.98)
 s.yaw=0;s.tick(2,0,-1);assert.ok(s.x>400 && s.ground)
